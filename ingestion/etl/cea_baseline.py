@@ -83,7 +83,7 @@ def _flat(col) -> str:
 
 
 def read_stations(path: Path = RAW) -> pd.DataFrame:
-    d = pd.read_excel(path, sheet_name="Data", header=0)
+    d = pd.read_excel(path, sheet_name="Data", header=0, engine="openpyxl")
     d.columns = [_flat(c) for c in d.columns]
     need = {"S_NO", "NAME", "UNIT_NO", "STATE", "SYSTEM", "TYPE", "FUEL 1"}
     if not need <= set(d.columns):
@@ -119,7 +119,7 @@ def read_stations(path: Path = RAW) -> pd.DataFrame:
 
 
 def read_national(path: Path = RAW) -> pd.DataFrame:
-    r = pd.read_excel(path, sheet_name="Results", header=None)
+    r = pd.read_excel(path, sheet_name="Results", header=None, engine="openpyxl")
     hdr = r.iloc[_R_FY_ROW]
     left = {str(v): j for j, v in hdr.items() if isinstance(v, str) and _FY.match(v) and j < 15}
     right = {str(v): j for j, v in hdr.items() if isinstance(v, str) and _FY.match(v) and j >= 15}

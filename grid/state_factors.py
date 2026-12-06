@@ -43,7 +43,7 @@ Limitations (assumptions register):
   A-N1-06  td_loss is CEA's T&D loss incl. unaccounted energy (see ingestion/etl/cea_general_review.py).
   A-N1-07  td_loss is FY 2023-24 (latest published), used with FY 2025-26 factors.
 
-Run:  python -m grid.state_factors        -> data/processed/grid_state_year.parquet
+Run:  python -m grid.state_factors        -> data/processed/grid_state_fy2025.parquet
 """
 from __future__ import annotations
 
@@ -155,7 +155,7 @@ def build(fy: str = "2025-26", dvc_share_jharkhand: float = 0.5,
 
 def main() -> int:
     res = build()
-    out = cea_baseline.OUT / "grid_state_year.parquet"
+    out = cea_baseline.OUT / "grid_state_fy2025.parquet"   # base year only; grid.scenarios publishes all years
     res.states.to_parquet(out, index=False)
     print(f"FY {res.fy}: k = {res.k_loss:.4f}, EF_pool = {res.ef_pool:.3f} t/MWh")
     print(f"consumption-weighted national = {res.ef_national:.4f} vs CEA official {res.ef_cea_official:.4f} "
