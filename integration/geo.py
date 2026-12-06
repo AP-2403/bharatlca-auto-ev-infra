@@ -68,7 +68,18 @@ _BY_NAME.update({
     "daman and diu": "IN-DH",
     "all india": "IN",
     "india": "IN",
+    # spellings used in the CEA CO2 Baseline Database (v22 'Data' sheet)
+    "chattisgarh": "IN-CT",
+    "himachal": "IN-HP",
+    "arunachal": "IN-AR",
+    "jammu and kashmir": "IN-JK",
+    "andaman and nicobar": "IN-AN",
+    "telengana": "IN-TG",
 })
+
+
+def _key(name: str) -> str:
+    return " ".join(name.lower().replace("&", " and ").split())
 
 
 class GeoError(ValueError):
@@ -85,6 +96,6 @@ def normalise(code_or_name: str) -> str:
         return up
     if up in ALIASES:
         return ALIASES[up]
-    if s.lower() in _BY_NAME:
-        return _BY_NAME[s.lower()]
+    if _key(s) in _BY_NAME:
+        return _BY_NAME[_key(s)]
     raise GeoError(f"unknown state or region: {code_or_name!r}")
