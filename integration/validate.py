@@ -108,3 +108,57 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
     if all(r["passed"] for r in results):
         results.append(_r("semantic", True, "units, geography, references and ranges OK"))
     return results
+
+
+# Vehicle plausibility (lab energy per km), from ICCT ID-364 Table 7 test-cycle means (ICE 1.7-2.1 MJ/km,
+# HEV 1.1-1.3, BEV 0.3-1.0) widened x0.5 / x2, converted with RED II LHVs (petrol 32 MJ/L, CNG 45.1 MJ/kg
+# ~ 0.75 kg/m3 basis) -> a value outside means a unit or transcription error, not a bad car.
+LAB_ENERGY_RANGES: dict[tuple[str, str], tuple[float, float]] = {
+    ("petrol-E20", "L/km"): (0.85 / 32, 4.2 / 32), ("petrol-E20", "MJ/km"): (0.85, 4.2),
+    ("strong-hybrid", "L/km"): (0.55 / 32, 2.6 / 32), ("strong-hybrid", "MJ/km"): (0.55, 2.6),
+    ("CNG", "kg/km"): (0.85 / 45.1, 4.2 / 45.1), ("CNG", "MJ/km"): (0.85, 4.2),
+    ("diesel", "L/km"): (0.85 / 36, 4.2 / 36), ("diesel", "MJ/km"): (0.85, 4.2),
+    ("BEV", "kWh/km"): (0.15 / 3.6, 2.0 / 3.6),
+}
+MASS_BALANCE_TOL = 0.05     # BOM lines must add up to kerb mass within 5 % (PDF §4.5, check 1)
+
+
+def check_bom_payload(payload: dict, known_flows: dict[str, str] | None = None,
+                      known_sources: set[str] | None = None) -> list[dict]:
+    """Semantic checks for a vehicle + BOM template; `known_*` describe what is already in the DB."""
+    results = check_schema("bom", payload)
+    if not all(r["passed"] for r in results):
+        return results
+    v, bom = payload["vehicle"], payload["bom"]
+    flows, sources = known_flows or {}, known_sources or set()
+
+    rng = LAB_ENERGY_RANGES.get((v["powertrain"], v["lab_energy_unit"]))
+    if rng is None:
+        results.append(_r("unit", False, f"vehicle {v['id']}: {v['lab_energy_unit']} is not valid for {v['powertrain']}"))
+    else:
+        ok = rng[0] <= v["lab_energy"] <= rng[1]
+        results.append(_r("range", ok, f"vehicle {v['id']}: lab energy {v['lab_energy']:.4g} {v['lab_energy_unit']}, "
+                                       f"expected {rng[0]:.3g}-{rng[1]:.3g}"))
+    if v["powertrain"] in ("BEV", "strong-hybrid") and not v.get("battery_kwh"):
+        results.append(_r("completeness", False, f"vehicle {v['id']}: battery_kwh required for {v['powertrain']}"))
+    if v["provenance"]["source_id"] not in sources:
+        results.append(_r("provenance", False, f"vehicle {v['id']}: unknown source {v['provenance']['source_id']}"))
+
+    for i, b in enumerate(bom):
+        where = f"bom line {i} ({b['component']}/{b['material_flow_id']})"
+        if b["material_flow_id"] not in flows:
+            results.append(_r("reference", False, f"{where}: unknown material flow"))
+        elif flows[b["material_flow_id"]] != "kg":
+            results.append(_r("unit", False, f"{where}: material flow must be in kg"))
+        if b["provenance"]["source_id"] not in sources:
+            results.append(_r("provenance", False, f"{where}: unknown source {b['provenance']['source_id']}"))
+        if b["component"] == "battery-pack" and v["powertrain"] in ("BEV", "strong-hybrid") and not b.get("battery_id"):
+            results.append(_r("completeness", False, f"{where}: battery-pack lines need a battery_id (Battery Pack Aadhaar)"))
+
+    total = sum(b["mass_kg"] for b in bom)
+    dev = total / v["kerb_mass_kg"] - 1
+    results.append(_r("mass_balance", abs(dev) <= MASS_BALANCE_TOL,
+                      f"BOM {total:.0f} kg vs kerb {v['kerb_mass_kg']:.0f} kg ({dev:+.1%}, tolerance {MASS_BALANCE_TOL:.0%})"))
+    if all(r["passed"] for r in results):
+        results.append(_r("semantic", True, "units, references, ranges and mass balance OK"))
+    return results

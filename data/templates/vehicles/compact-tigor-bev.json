@@ -1,0 +1,804 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.bom_cs_a",
+  "vehicle": {
+    "id": "compact-tigor-bev",
+    "name": "Tata Tigor EV 26 kWh (2023)",
+    "segment": "compact-car",
+    "powertrain": "BEV",
+    "kerb_mass_kg": 1180.0,
+    "lab_energy": 0.089636,
+    "lab_energy_unit": "kWh/km",
+    "lab_cycle": "MIDC",
+    "provenance": {
+      "source_id": "tml-tigor-ev-brochure-2023",
+      "page": "24-25",
+      "table_ref": "Technical Specifications",
+      "quoted_span": "Battery Pack 26 kWh; ARAI Certified Full Charge Range (km) 315 | Kerb weight (Unladen) 1170 - 1190; HV Battery Lithium-ion 75 Ah (24 kWh)"
+    },
+    "battery_kwh": 26.0
+  },
+  "bom": [
+    {
+      "component": "battery-pack",
+      "material_flow_id": "cathode-lfp",
+      "mass_kg": 50.2343,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "graphite",
+      "mass_kg": 25.9712,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "other",
+      "mass_kg": 0.7614,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 5.5359,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "copper",
+      "mass_kg": 19.4887,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 26.568,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electrolyte",
+      "mass_kg": 14.8995,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "plastic-pp",
+      "mass_kg": 0.1646,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "steel",
+      "mass_kg": 36.158,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "steel-stainless",
+      "mass_kg": 13.7676,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.1029,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "coolant",
+      "mass_kg": 8.952,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electronics-board",
+      "mass_kg": 3.1898,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "26 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 206 kg"
+      },
+      "battery_id": "BPA-DRAFT:compact-tigor-bev"
+    },
+    {
+      "component": "other",
+      "material_flow_id": "battery-lead-acid",
+      "mass_kg": 10.0244,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' row 17",
+        "table_ref": "12 V lead-acid battery weight",
+        "quoted_span": "10.0 kg (A-V-11)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "brake-fluid",
+      "mass_kg": 0.9072,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "brake-fluid 0.91 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "transmission-fluid",
+      "mass_kg": 0.8388,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "transmission-fluid 0.84 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "coolant",
+      "mass_kg": 7.1536,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "coolant 7.15 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "washer-fluid",
+      "mass_kg": 2.7216,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "washer-fluid 2.72 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "adhesives",
+      "mass_kg": 13.6078,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "adhesives 13.61 kg"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "steel",
+      "mass_kg": 325.7547,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 23.8269,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.2901,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "copper",
+      "mass_kg": 7.8574,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0975,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "glazing",
+      "material_flow_id": "glass-automotive",
+      "mass_kg": 25.0424,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "cfrp",
+      "mass_kg": 0.2212,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 179.8252,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "rubber",
+      "mass_kg": 4.6382,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "other",
+      "mass_kg": 0.1109,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 8.0191,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.6213,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.9319,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 3.9935,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 7.9351,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.1173,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 7.3082,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 0.1845,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.45,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.7045,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "steel",
+      "mass_kg": 189.8149,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 12.9223,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 55.0996,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "copper",
+      "mass_kg": 0.8219,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "magnesium",
+      "mass_kg": 1.667,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 2.9578,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "tyres",
+      "material_flow_id": "rubber",
+      "mass_kg": 16.4874,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 20.1774,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel-stainless",
+      "mass_kg": 0.4439,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 12.7461,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 4.0981,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "ndfeb-magnet",
+      "mass_kg": 1.1216,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.6698,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "other",
+      "mass_kg": 0.3567,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "nickel",
+      "mass_kg": 0.0119,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0079,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "steel",
+      "mass_kg": 0.5923,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 11.4317,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "copper",
+      "mass_kg": 5.865,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.2356,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 1.3728,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "other",
+      "mass_kg": 0.9296,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "nickel",
+      "mass_kg": 0.0346,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "plastic-pp",
+      "mass_kg": 0.9209,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.2356,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, EV conventional",
+        "quoted_span": "GREET 2025 Rev1 EV glider scaled to Tata Tigor EV 26 kWh (2023) kerb mass (A-V-08)"
+      }
+    }
+  ]
+}

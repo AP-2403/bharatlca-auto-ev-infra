@@ -18,7 +18,7 @@ from psycopg.types.json import Jsonb
 from db.connect import connect
 from integration import geo, units
 from integration.pedigree import DEFAULT_BASIC_UNCERTAINTY, Pedigree, gsd
-from integration.validate import check_process_payload
+from integration.validate import check_bom_payload, check_process_payload
 
 
 class LoadError(RuntimeError):
@@ -106,6 +106,46 @@ def load_process_template(conn: psycopg.Connection, payload: dict, extractor: st
              Jsonb({"processes": len(payload["processes"]), "exchanges": n_ex})),
         )
     return {"checks": checks, "processes": [p["id"] for p in payload["processes"]], "exchanges": n_ex}
+
+
+def load_bom_template(conn: psycopg.Connection, payload: dict, extractor: str = "template") -> dict:
+    """Validate and insert a vehicle + BOM (contracts/templates/bom.schema.json). Replaces an existing vehicle."""
+    def prov_id(cur, prov: dict) -> int:
+        cur.execute(
+            """INSERT INTO provenance (source_id, page, table_ref, quoted_span, extractor, extractor_version)
+               VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (prov["source_id"], prov.get("page"), prov.get("table_ref"), prov.get("quoted_span"),
+             extractor, f"template-{payload['template_version']}"))
+        return cur.fetchone()[0]
+
+    with conn.transaction():
+        cur = conn.cursor()
+        flows, sources, _ = _known(cur)
+        checks = check_bom_payload(payload, flows, sources)
+        if not all(c["passed"] for c in checks):
+            raise LoadError(checks)
+        v = payload["vehicle"]
+        cur.execute("DELETE FROM vehicle WHERE id = %s", (v["id"],))
+        cur.execute(
+            """INSERT INTO vehicle (id, name, segment, powertrain, kerb_mass_kg, lab_energy, lab_energy_unit,
+                                    lab_cycle, battery_kwh, is_synthetic, provenance_id)
+               VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s)""",
+            (v["id"], v["name"], v["segment"], v["powertrain"], v["kerb_mass_kg"], v["lab_energy"],
+             v["lab_energy_unit"], v.get("lab_cycle", "MIDC"), v.get("battery_kwh"), v.get("is_synthetic", False),
+             prov_id(cur, v["provenance"])))
+        bom_id = f"{v['id']}-bom"
+        cur.execute("INSERT INTO bom (id, vehicle_id) VALUES (%s, %s)", (bom_id, v["id"]))
+        for b in payload["bom"]:
+            cur.execute(
+                """INSERT INTO bom_item (bom_id, component, material_flow_id, mass_kg, origin, battery_id, provenance_id)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s)""",
+                (bom_id, b["component"], b["material_flow_id"], b["mass_kg"], b["origin"], b.get("battery_id"),
+                 prov_id(cur, b["provenance"])))
+        cur.execute(
+            """INSERT INTO audit_log (actor, action, object_type, object_id, after)
+               VALUES (%s, 'load_template', 'bom', %s, %s)""",
+            (payload["submitter"], v["id"], Jsonb({"lines": len(payload["bom"])})))
+    return {"checks": checks, "vehicle": v["id"], "bom_id": bom_id, "lines": len(payload["bom"])}
 
 
 def main(argv: list[str] | None = None) -> int:

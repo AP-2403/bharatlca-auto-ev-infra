@@ -1,0 +1,514 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.bom_cs_a",
+  "vehicle": {
+    "id": "compact-dzire-petrol",
+    "name": "Maruti Suzuki Dzire 1.2 petrol MT (2024)",
+    "segment": "compact-car",
+    "powertrain": "petrol-E20",
+    "kerb_mass_kg": 940.0,
+    "lab_energy": 0.039761,
+    "lab_energy_unit": "L/km",
+    "lab_cycle": "MIDC",
+    "provenance": {
+      "source_id": "msil-dzire-brochure-2024",
+      "page": "5",
+      "table_ref": "Technical specifications",
+      "quoted_span": "Kerb Weight (kg) 920-960; 25.15 km/l (MT)"
+    }
+  },
+  "bom": [
+    {
+      "component": "other",
+      "material_flow_id": "battery-lead-acid",
+      "mass_kg": 16.3293,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' row 17",
+        "table_ref": "12 V lead-acid battery weight",
+        "quoted_span": "16.3 kg (A-V-11)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "engine-oil",
+      "mass_kg": 3.8555,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "engine-oil 3.86 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "brake-fluid",
+      "mass_kg": 0.9072,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "brake-fluid 0.91 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "transmission-fluid",
+      "mass_kg": 10.9042,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "transmission-fluid 10.90 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "coolant",
+      "mass_kg": 10.4326,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "coolant 10.43 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "washer-fluid",
+      "mass_kg": 2.7216,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "washer-fluid 2.72 kg"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "adhesives",
+      "mass_kg": 13.6078,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 35-39",
+        "table_ref": "fluids weight",
+        "quoted_span": "adhesives 13.61 kg"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "steel",
+      "mass_kg": 316.8784,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 9.269,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.4009,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "copper",
+      "mass_kg": 7.1473,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0188,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "glazing",
+      "material_flow_id": "glass-automotive",
+      "mass_kg": 19.4256,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "cfrp",
+      "mass_kg": 0.3171,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 120.5384,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "rubber",
+      "mass_kg": 3.9605,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "other",
+      "mass_kg": 2.1303,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "steel",
+      "mass_kg": 45.2831,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "cast-iron",
+      "mass_kg": 0.2865,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 6.6315,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 22.4041,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "copper",
+      "mass_kg": 7.3647,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 23.8882,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "rubber",
+      "mass_kg": 2.0117,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "pgm",
+      "mass_kg": 0.0025,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "steel",
+      "mass_kg": 41.8529,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "copper",
+      "mass_kg": 0.9856,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.8462,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 16.1106,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 2.9238,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0458,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "other",
+      "mass_kg": 0.0066,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "steel",
+      "mass_kg": 146.9878,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 10.7459,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 41.0549,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "copper",
+      "mass_kg": 2.984,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0274,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "magnesium",
+      "mass_kg": 0.5765,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 5.8468,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "tyres",
+      "material_flow_id": "rubber",
+      "mass_kg": 22.2854,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "other",
+      "mass_kg": 0.0054,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "component shares + material composition, ICEV conventional",
+        "quoted_span": "GREET 2025 Rev1 ICEV glider scaled to Maruti Suzuki Dzire 1.2 petrol MT (2024) kerb mass (A-V-08)"
+      }
+    }
+  ]
+}
