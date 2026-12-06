@@ -1,0 +1,269 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.aluminium",
+  "sources": [
+    {
+      "id": "lse-aluminium-india-2026",
+      "title": "Decarbonising the aluminium sector in India: implications of the CCTS (policy brief)",
+      "publisher": "Grantham Research Institute, LSE",
+      "year": 2026,
+      "tier": 2,
+      "licence": "citation-only",
+      "sha256": "da8db6575dacabce509ca8742ad82f1da4ffe1a66ac007edbdc537e3fd22c7cf",
+      "url": "https://www.lse.ac.uk/granthaminstitute/wp-content/uploads/2026/08/Decarbonising-the-aluminium-sector-in-India.pdf"
+    },
+    {
+      "id": "ccts-gei-gsr739e-2025",
+      "title": "GHG Emission Intensity Target Rules 2025 (G.S.R. 739(E))",
+      "publisher": "MoEFCC",
+      "year": 2025,
+      "tier": 1,
+      "licence": "public-gov-publication",
+      "sha256": "363a9012455d7cd511cc75f0f9464e154311a777c3d3559309d138288d4656d8"
+    },
+    {
+      "id": "ccts-gei-gsr25e-2026",
+      "title": "GHG Emission Intensity Target (Amendment) Rules (G.S.R. 25(E))",
+      "publisher": "MoEFCC",
+      "year": 2026,
+      "tier": 1,
+      "licence": "public-gov-publication",
+      "sha256": "877c71816ee1e846b426f6d8c7d1583bcfdaa161335eda5907bc1d2ea815a485"
+    },
+    {
+      "id": "cea-general-review-2025",
+      "title": "All India Electricity Statistics, General Review 2025",
+      "publisher": "Central Electricity Authority",
+      "year": 2025,
+      "tier": 1,
+      "licence": "public-gov-publication"
+    }
+  ],
+  "flows": [
+    {
+      "id": "electricity-medium-voltage",
+      "name": "Electricity, medium voltage",
+      "kind": "technosphere",
+      "unit": "kWh"
+    },
+    {
+      "id": "alumina",
+      "name": "Aluminium oxide (alumina)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-primary-ingot",
+      "name": "Aluminium, primary, liquid",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-secondary-ingot",
+      "name": "Aluminium, secondary ingot",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "cf4-air",
+      "name": "Tetrafluoromethane (CF4)",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "electricity-aluminium-industry-in-2023",
+      "name": "Electricity, aluminium industry supply mix (captive coal + grid), India, FY 2023-24",
+      "reference_flow_id": "electricity-medium-voltage",
+      "reference_amount": 1,
+      "reference_unit": "MWh",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "captive coal CPP + grid",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.9464,
+          "unit": "t",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "cea-general-review-2025",
+            "page": "91-92",
+            "table_ref": "Table 5.5",
+            "quoted_span": "Aluminium: self-consumed 46098.77 of 52316.70 GWh (captive share 0.881); fuels/captive_power.py"
+          }
+        }
+      ]
+    },
+    {
+      "id": "alumina-bayer-in-2023",
+      "name": "Alumina, Bayer refining, India, FY 2023-24 (CCTS output-weighted)",
+      "reference_flow_id": "alumina",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "Bayer",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.9846,
+          "unit": "t",
+          "basic_uncertainty": 1.4094,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "ccts-gei-gsr739e-2025",
+            "table_ref": "Schedule Table 1, Sub-Sector - Refinery",
+            "quoted_span": "Baseline GHG Emission Intensity 2023-24, 5 refineries, output-weighted"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aluminium-primary-in-2023",
+      "name": "Aluminium, primary, liquid, India, FY 2023-24",
+      "reference_flow_id": "aluminium-primary-ingot",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "Hall-Heroult, prebake, captive coal",
+      "gapfill_level": 2,
+      "exchanges": [
+        {
+          "flow_id": "alumina",
+          "direction": "input",
+          "amount": 1.93,
+          "unit": "t",
+          "provider_process_id": "alumina-bayer-in-2023",
+          "basic_uncertainty": 1.02,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 1,
+            "temporal": 1,
+            "geographic": 2,
+            "technological": 1
+          },
+          "provenance": {
+            "source_id": "lse-aluminium-india-2026",
+            "page": "4",
+            "quoted_span": "A-M-05: stoichiometric 1.889 t Al2O3/t Al + ~2% loss; LSE refining ~2.0 tCO2e/t Al"
+          }
+        },
+        {
+          "flow_id": "electricity-medium-voltage",
+          "direction": "input",
+          "amount": 15.219,
+          "unit": "MWh",
+          "provider_process_id": "electricity-aluminium-industry-in-2023",
+          "basic_uncertainty": 1.1391,
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "ccts-gei-gsr739e-2025",
+            "table_ref": "Schedule Table 1, Sub-sector - smelter",
+            "quoted_span": "A-M-04: (GEI 16.204 - anode 1.53 - PFC 0.27) / EF_elec 0.946"
+          }
+        },
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.53,
+          "unit": "t",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 2,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "lse-aluminium-india-2026",
+            "page": "4",
+            "quoted_span": "Direct process emissions from anode consumption (~1.53 tCO2/t Al)"
+          }
+        },
+        {
+          "flow_id": "cf4-air",
+          "direction": "output",
+          "amount": 0.0366,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 2,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "lse-aluminium-india-2026",
+            "page": "4",
+            "quoted_span": "perfluorocarbons (~0.27 tCO2e/t Al); A-M-06 as CF4-equivalent"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aluminium-secondary-in-2023",
+      "name": "Aluminium, secondary ingot from scrap, India, FY 2023-24",
+      "reference_flow_id": "aluminium-secondary-ingot",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "remelting (cut-off)",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.2527,
+          "unit": "t",
+          "basic_uncertainty": 1.087,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "ccts-gei-gsr25e-2026",
+            "table_ref": "Sector: Aluminium, Sub-Sector - Secondary Aluminium",
+            "quoted_span": "Baseline GHG Emission Intensity 2023-24, 3 plants, output-weighted"
+          }
+        }
+      ]
+    }
+  ]
+}

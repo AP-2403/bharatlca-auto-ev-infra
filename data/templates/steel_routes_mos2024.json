@@ -1,0 +1,198 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.mos_steel",
+  "sources": [
+    {
+      "id": "mos-greening-steel-roadmap-2024",
+      "title": "Greening the Steel Sector in India: Roadmap and Action Plan",
+      "publisher": "Ministry of Steel, Government of India",
+      "year": 2024,
+      "tier": 1,
+      "licence": "public-gov-publication",
+      "sha256": "feaa0b01dd65c1cc746b7773d8c4a54fa7e91b79716441cac0a876aba10e913d",
+      "notes": "Table 1.7 national average 2.54 tCO2/tcs; route values are range midpoints"
+    }
+  ],
+  "flows": [
+    {
+      "id": "steel-crude",
+      "name": "Steel, crude (liquid steel cast)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "steel-crude-coal-dri-if-in-2023",
+      "name": "Crude steel, coal DRI-IF route, India average, FY 2023-24",
+      "reference_flow_id": "steel-crude",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "coal DRI-IF",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 2.9,
+          "unit": "t",
+          "basic_uncertainty": 1.0715,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "mos-greening-steel-roadmap-2024",
+            "page": "52",
+            "table_ref": "Table 1.7",
+            "quoted_span": "1 Coal-based DRI- EIF route 2.70-3.10"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel-crude-syngas-dri-eaf-in-2023",
+      "name": "Crude steel, syngas DRI-EAF route, India average, FY 2023-24",
+      "reference_flow_id": "steel-crude",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "syngas DRI-EAF",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 2.7,
+          "unit": "t",
+          "basic_uncertainty": 1.077,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "mos-greening-steel-roadmap-2024",
+            "page": "52",
+            "table_ref": "Table 1.7",
+            "quoted_span": "2 SynGas (Coal Gasification) based DRI - EAF route 2.50-2.90"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel-crude-bf-bof-in-2023",
+      "name": "Crude steel, BF-BOF route, India average, FY 2023-24",
+      "reference_flow_id": "steel-crude",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "BF-BOF",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 2.4,
+          "unit": "t",
+          "basic_uncertainty": 1.0871,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "mos-greening-steel-roadmap-2024",
+            "page": "52",
+            "table_ref": "Table 1.7",
+            "quoted_span": "3 BF \u2013 BOF 2.20 - 2.60"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel-crude-gas-dri-eaf-in-2023",
+      "name": "Crude steel, gas DRI-EAF route, India average, FY 2023-24",
+      "reference_flow_id": "steel-crude",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "gas DRI-EAF",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.5,
+          "unit": "t",
+          "basic_uncertainty": 1.069,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "mos-greening-steel-roadmap-2024",
+            "page": "52",
+            "table_ref": "Table 1.7",
+            "quoted_span": "4 Natural Gas-based DRI - EAF route 1.40 - 1.60"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel-crude-scrap-eaf-in-2023",
+      "name": "Crude steel, scrap EAF route, India average, FY 2023-24",
+      "reference_flow_id": "steel-crude",
+      "reference_amount": 1,
+      "reference_unit": "t",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "scrap EAF",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.6,
+          "unit": "t",
+          "basic_uncertainty": 1.0871,
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "mos-greening-steel-roadmap-2024",
+            "page": "52",
+            "table_ref": "Table 1.7",
+            "quoted_span": "5 100% Scrap based steel making through the EAF route 0.55 - 0.65"
+          }
+        }
+      ]
+    }
+  ]
+}

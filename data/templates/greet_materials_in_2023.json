@@ -1,0 +1,407 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.greet",
+  "sources": [
+    {
+      "id": "greet-2025-rev1",
+      "title": "R&D GREET 2025 Rev1 (GREET1 and GREET2 Excel models)",
+      "publisher": "Argonne National Laboratory",
+      "year": 2025,
+      "tier": 3,
+      "licence": "GREET-public",
+      "url": "https://greet.anl.gov",
+      "sha256": "a584c6d74b07147195853576a62e49874f81cf80a69d45f3c7da01b3d723cebc",
+      "notes": "Tier-3 international proxy, re-run with Indian electricity (gap-filling level 4)"
+    }
+  ],
+  "flows": [
+    {
+      "id": "glass-automotive",
+      "name": "Glass, automotive (flat, tempered/laminated)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "rubber",
+      "name": "Rubber (SBR), moulded, average",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "plastic-pp",
+      "name": "PP part, moulded/extruded (GREET converting mix)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "plastic-abs",
+      "name": "ABS part, moulded/extruded (GREET converting mix)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "copper-wire",
+      "name": "Copper wire, sulfide route, concentrate imported, smelted & drawn in India",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "ch4-fossil-air",
+      "name": "Methane, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "n2o-air",
+      "name": "Dinitrogen monoxide",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "glass-automotive-greet-in-2023",
+      "name": "Glass, automotive (flat, tempered/laminated), GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "glass-automotive",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.784929,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Glass: summary col 'Final Automotive Glass Product'; stage electricity row 32",
+            "quoted_span": "GREET (US) 1.627 kg CO2e/kg; 0.72 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00244566,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Glass: summary col 'Final Automotive Glass Product'; stage electricity row 32",
+            "quoted_span": "GREET (US) 1.627 kg CO2e/kg; 0.72 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 2.8184e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Glass: summary col 'Final Automotive Glass Product'; stage electricity row 32",
+            "quoted_span": "GREET (US) 1.627 kg CO2e/kg; 0.72 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rubber-greet-in-2023",
+      "name": "Rubber (SBR), moulded, average, GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "rubber",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 3.802694,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Rubber: summary col 'Final Average Rubber Product'; rows 6, 10, 33",
+            "quoted_span": "GREET (US) 3.717 kg CO2e/kg; 0.83 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00560472,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Rubber: summary col 'Final Average Rubber Product'; rows 6, 10, 33",
+            "quoted_span": "GREET (US) 3.717 kg CO2e/kg; 0.83 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 7.9353e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Rubber: summary col 'Final Average Rubber Product'; rows 6, 10, 33",
+            "quoted_span": "GREET (US) 3.717 kg CO2e/kg; 0.83 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plastic-pp-greet-in-2023",
+      "name": "PP part, moulded/extruded (GREET converting mix), GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "plastic-pp",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.704876,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final PP Product: Combined'; shares row 34; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 1.558 kg CO2e/kg; 1.04 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00636285,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final PP Product: Combined'; shares row 34; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 1.558 kg CO2e/kg; 1.04 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.9425e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final PP Product: Combined'; shares row 34; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 1.558 kg CO2e/kg; 1.04 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plastic-abs-greet-in-2023",
+      "name": "ABS part, moulded/extruded (GREET converting mix), GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "plastic-abs",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 3.657364,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final ABS Product: Combined'; shares row 25; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 3.723 kg CO2e/kg; 1.91 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.02267712,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final ABS Product: Combined'; shares row 25; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 3.723 kg CO2e/kg; 1.91 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 8.1748e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final ABS Product: Combined'; shares row 25; GREET1 Plastics resin electricity row 101, converting rows 81/195",
+            "quoted_span": "GREET (US) 3.723 kg CO2e/kg; 1.91 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copper-wire-greet-in-2023",
+      "name": "Copper wire, sulfide route, concentrate imported, smelted & drawn in India, GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "copper-wire",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 4.967937,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Copper: summary col 'Final Copper Product (Sulfide)'; electricity row 125 cols 5, 9",
+            "quoted_span": "GREET (US) 4.780 kg CO2e/kg; 2.36 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00558506,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Copper: summary col 'Final Copper Product (Sulfide)'; electricity row 125 cols 5, 9",
+            "quoted_span": "GREET (US) 4.780 kg CO2e/kg; 2.36 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.001555334,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Copper: summary col 'Final Copper Product (Sulfide)'; electricity row 125 cols 5, 9",
+            "quoted_span": "GREET (US) 4.780 kg CO2e/kg; 2.36 kWh/kg re-based from US mix to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    }
+  ]
+}
