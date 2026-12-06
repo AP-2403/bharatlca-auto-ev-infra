@@ -1,0 +1,19 @@
+pathway,component,value_g_per_mj,low,high,source_id,locator,rel,comp,temp,geo,tech,note
+petrol,wtt,20,,,icct-global-lca-2021,Table A.17 (India fossil gasoline),2,3,3,4,2,Upstream as EU/US gasoline (ICCT assumption)
+petrol,ttw,73,,,icct-global-lca-2021,Table A.17,1,1,2,2,1,Combustion CO2e
+maize,wtt,56.3,48.5,67.8,eu-red-ii-2018-2001,Annex V Part A typical; lignite CHP (default 67.8; natural gas boiler 48.5),2,3,3,4,3,A-N2-01 coal-fired Indian grain distillery ~ RED lignite CHP pathway
+fci_rice,wtt,59.5,50.2,71.7,eu-red-ii-2018-2001,Annex V Part A other cereals excl. maize; lignite CHP (default 71.7; NG boiler 50.2),2,3,3,4,3,A-N2-01
+damaged_grain,wtt,59.5,50.2,71.7,eu-red-ii-2018-2001,Annex V Part A other cereals excl. maize; lignite CHP,2,3,3,4,3,A-N2-01
+cane_juice,wtt,28.1,,28.6,eu-red-ii-2018-2001,Annex V Part A sugar cane ethanol typical (default 28.6),2,3,3,4,3,Brazilian bagasse-fired mill as proxy for Indian cane-juice distillery
+b_heavy_molasses,wtt,9,,,icct-global-lca-2021,Table A.17 molasses WTT excl. ILUC (El Takriti et al. 2017),2,3,4,3,2,A-N2-03 B-heavy treated as molasses although it diverts some sugar
+c_heavy_molasses,wtt,9,,,icct-global-lca-2021,Table A.17 molasses WTT excl. ILUC,2,3,4,3,2,
+maize,iluc,12,8,16,eu-red-ii-2018-2001,Annex VIII cereals and other starch-rich crops,3,3,3,4,3,LUC toggle
+fci_rice,iluc,12,8,16,eu-red-ii-2018-2001,Annex VIII cereals and other starch-rich crops,3,3,3,4,3,LUC toggle; surplus FCI rice displaces food stocks
+damaged_grain,iluc,0,0,12,assumption,A-N2-02,4,4,3,4,3,Grain unfit for food treated as residue (no ILUC); high = cereals value
+cane_juice,iluc,13,4,17,eu-red-ii-2018-2001,Annex VIII sugars,3,3,3,4,3,LUC toggle
+b_heavy_molasses,iluc,32,26,44,icct-global-lca-2021,Table A.17 molasses ILUC (range from El Takriti 2017 total 35-53),3,3,4,3,2,Displacement of molasses from feed/potable alcohol
+c_heavy_molasses,iluc,32,26,44,icct-global-lca-2021,Table A.17 molasses ILUC,3,3,4,3,2,
+cng_domestic,wtt,15,,,icct-global-lca-2021,Table A.19 domestic natural gas (pipeline),2,3,3,4,2,Upstream incl. production leakage (EU factors)
+cng_lng,wtt,22,,,icct-global-lca-2021,Table A.19 imported natural gas (LNG ships),2,3,3,4,2,
+cng_cbg,wtt,22,,,icct-global-lca-2021,Table A.19 biomethane (sewage-based),3,3,3,4,3,CBG under SATAT is mostly agri-residue / press mud: proxy
+cng_fossil,ttw,60,,,icct-global-lca-2021,Table A.19 TTW,1,1,2,2,1,Combustion CO2e
