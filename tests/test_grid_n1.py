@@ -4,16 +4,17 @@ Needs the raw CEA files in data/raw/cea/ (git-ignored, versioned with DVC); skip
 """
 import pytest
 
-from ingestion.etl import cea_baseline, cea_monthly
+from ingestion.etl import cea_baseline, cea_general_review, cea_monthly
 
-HAVE_DATA = all(p.exists() for p in (cea_baseline.RAW, cea_monthly.RE_PDF, cea_monthly.PSP_PDF))
+HAVE_DATA = all(p.exists() for p in (cea_baseline.RAW, cea_monthly.RE_PDF, cea_monthly.PSP_PDF, cea_general_review.PDF))
 pytestmark = pytest.mark.skipif(not HAVE_DATA, reason="CEA raw files not in data/raw/cea/")
 
 
 @pytest.fixture(scope="module")
 def inputs():
     return {"stations": cea_baseline.read_stations(), "national": cea_baseline.read_national(),
-            "re_long": cea_monthly.read_re_report(), "psp": cea_monthly.read_psp()}
+            "re_long": cea_monthly.read_re_report(), "psp": cea_monthly.read_psp(),
+            "td": cea_general_review.read_td_losses()}
 
 
 @pytest.fixture(scope="module")
@@ -25,6 +26,7 @@ def res(inputs):
 def test_registered_files():
     assert cea_baseline.sha256(cea_monthly.RE_PDF) == cea_monthly.RE_SHA256
     assert cea_baseline.sha256(cea_monthly.PSP_PDF) == cea_monthly.PSP_SHA256
+    assert cea_baseline.sha256(cea_general_review.PDF) == cea_general_review.SHA256
 
 
 def test_re_excluding_large_hydro_matches_cea_national(inputs):
@@ -78,3 +80,12 @@ def test_dvc_split_assumption_only_moves_jh_and_wb(inputs):
     hi = build("2025-26", dvc_share_jharkhand=0.7, **inputs).states.set_index("state_code")["ef_consumption"]
     changed = set(lo.index[(lo - hi).abs() > 1e-12])
     assert changed <= {"IN-JH", "IN-WB"}
+
+
+def test_td_losses(inputs, res):
+    td = inputs["td"].set_index(["area", "fy"])["td_loss"]
+    assert td[("ALL", "2023-24")] == pytest.approx(0.1763)
+    assert td[("IN-MH", "2023-24")] == pytest.approx(0.1538)
+    s = res.states.set_index("state_code")
+    assert s["td_loss"].between(0.05, 0.6).all()
+    assert s.loc["IN-JK", "td_loss"] == s.loc["IN-LA", "td_loss"] == pytest.approx(0.4808)

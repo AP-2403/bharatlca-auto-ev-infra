@@ -4,6 +4,7 @@ Inputs (all CEA, see data/sources.csv):
   - CO2 Baseline Database v22: station net generation + CO2 by state, captive & import totals
   - Monthly Report of Renewable Generation, Mar 2026: state RE excl. large hydro
   - Power Supply Position - Energy, Mar 2026: state energy supplied (consumption)
+  - All India Electricity Statistics (General Review 2025), Table 6.4: state T&D losses FY 2023-24
 
 Method, for FY y and balancing area a (a state; J&K+Ladakh together; DVC on its own):
 
@@ -38,7 +39,9 @@ Limitations (assumptions register):
   A-N1-03  DVC load split between Jharkhand and West Bengal (default 50:50).
   A-N1-04  Captive injection and cross-border imports enter the national pool, not a state.
   A-N1-05  Factors are per kWh at the state periphery; distribution losses lambda_s,y are applied
-           separately in Eq. (1).
+           separately in Eq. (1) (column td_loss).
+  A-N1-06  td_loss is CEA's T&D loss incl. unaccounted energy (see ingestion/etl/cea_general_review.py).
+  A-N1-07  td_loss is FY 2023-24 (latest published), used with FY 2025-26 factors.
 
 Run:  python -m grid.state_factors        -> data/processed/grid_state_year.parquet
 """
@@ -49,7 +52,7 @@ from dataclasses import dataclass
 import numpy as np
 import pandas as pd
 
-from ingestion.etl import cea_baseline, cea_monthly
+from ingestion.etl import cea_baseline, cea_general_review, cea_monthly
 
 JKLA = "IN-JK+IN-LA"
 STANDALONE = {"IN-AN", "IN-LD"}
@@ -76,13 +79,16 @@ def _area_of(row) -> str:
 
 def build(fy: str = "2025-26", dvc_share_jharkhand: float = 0.5,
           stations: pd.DataFrame | None = None, national: pd.DataFrame | None = None,
-          re_long: pd.DataFrame | None = None, psp: pd.DataFrame | None = None) -> GridResult:
+          re_long: pd.DataFrame | None = None, psp: pd.DataFrame | None = None,
+          td: pd.DataFrame | None = None, td_fy: str = "2023-24") -> GridResult:
     if not 0.0 <= dvc_share_jharkhand <= 1.0:
         raise ValueError("dvc_share_jharkhand must be in [0, 1]")
     stations = cea_baseline.read_stations() if stations is None else stations
     national = cea_baseline.read_national() if national is None else national
     re_long = cea_monthly.read_re_report() if re_long is None else re_long
     psp = cea_monthly.read_psp() if psp is None else psp
+    td = cea_general_review.read_td_losses() if td is None else td
+    td_loss = td[td["fy"] == td_fy].set_index("area")["td_loss"]
 
     # --- generation and CO2 by balancing area
     st = stations[stations["fy"] == fy].copy()
@@ -136,10 +142,13 @@ def build(fy: str = "2025-26", dvc_share_jharkhand: float = 0.5,
             dw = share * d.cons_gwh
             ef_c = (w * ef_c + dw * d.ef_consumption) / (w + dw)
             ef_p = (r.co2_t + share * d.co2_t) / ((r.gen_gwh + share * d.gen_gwh) * 1000.0)
+        if a not in td_loss.index:
+            raise ValueError(f"no T&D loss for {a} in FY {td_fy}")
         for c in codes:
             recs.append({"state_code": c, "fy": fy, "year": cea_baseline.fy_start(fy), "scenario": "historical",
                          "ef_production": float(ef_p), "ef_consumption": float(ef_c),
-                         "td_loss": np.nan, "is_synthetic": False, "area": a})
+                         "td_loss": float(td_loss[a]), "td_loss_fy": td_fy,
+                         "is_synthetic": False, "area": a})
     states = pd.DataFrame(recs).sort_values("state_code").reset_index(drop=True)
     return GridResult(fy, areas, states, float(ef_pool), float(k), float(ef_nat), float(n.ef_official))
 
@@ -154,6 +163,9 @@ def main() -> int:
     cols = ["gen_gwh", "re_gwh", "cons_gwh", "export_gwh", "import_gwh", "ef_production", "ef_consumption"]
     with pd.option_context("display.width", 200, "display.float_format", "{:,.3f}".format):
         print(res.areas[cols].sort_values("cons_gwh", ascending=False).to_string())
+    s = res.states.assign(ef_delivered=res.states.ef_consumption / (1 - res.states.td_loss))
+    with pd.option_context("display.width", 200, "display.float_format", "{:,.3f}".format):
+        print(s[["state_code", "ef_production", "ef_consumption", "td_loss", "ef_delivered"]].to_string(index=False))
     print(f"-> {out.relative_to(cea_baseline.ROOT)} ({len(res.states)} states)")
     return 0
 

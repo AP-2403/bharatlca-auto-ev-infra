@@ -49,6 +49,9 @@ KEYWORDS: list[tuple[str, str]] = [
     ("odisha", "IN-OD"), ("puducherry", "IN-PY"), ("punjab", "IN-PB"), ("rajasthan", "IN-RJ"),
     ("sikkim", "IN-SK"), ("tamil", "IN-TN"), ("telangana", "IN-TG"), ("tripura", "IN-TR"),
     ("west bengal", "IN-WB"), ("andaman", "IN-AN"), ("dvc", "DVC"), ("others", "OTHERS"),
+    # spellings used in CEA All India Electricity Statistics (General Review) tables
+    ("chandigrah", "IN-CH"), ("chhattisgrah", "IN-CT"), ("chhatisgarh", "IN-CT"), ("maharastra", "IN-MH"),
+    ("orissa", "IN-OD"), ("tamilnadu", "IN-TN"), ("dnh", "IN-DH"), ("dadar", "IN-DH"), ("n islands", "IN-AN"),
 ]
 _SKIP = re.compile(r"\bsub\b|sub\s*total|region", re.IGNORECASE)
 _NUM = re.compile(r"^-?[\d,]+(?:\.\d+)?$")
