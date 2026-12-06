@@ -12,6 +12,11 @@ physical losses where unaccounted energy is high (e.g. J&K + Ladakh 48%).
 A-N1-07: the latest state losses are FY 2023-24 while grid factors are FY 2025-26 (losses fall
 ~0-1 pp a year); the year gap is recorded in the temporal pedigree score.
 
+Table 5.5 'Industry-wise/mode-wise All India Electricity Generation And Consumption By Captive Power
+Plants' (pp. 91-92, FY 2023-24): gross generation by mode (hydro, steam, diesel, gas, solar, wind,
+biomass), auxiliary use, net generation, export to utilities, self-consumed, import from utilities,
+total consumed.  Used by fuels/captive_power.py (N2 'captive coal in metals').
+
 Run:  python -m ingestion.etl.cea_general_review
 """
 from __future__ import annotations
@@ -54,6 +59,48 @@ def read_td_losses(path: Path = PDF) -> pd.DataFrame:
     wmean = (states["td_loss"] * states["availability_gwh"]).sum() / states["availability_gwh"].sum()
     if abs(wmean - cur.loc["ALL", "td_loss"]) > 0.001:
         raise ParseError(f"weighted state losses {wmean:.4f} != All India {cur.loc['ALL', 'td_loss']:.4f}")
+    return df
+
+
+CAPTIVE_MODES = ["hydro", "steam", "diesel", "gas", "solar", "wind", "biomass"]
+CAPTIVE_BAL = ["aux_gwh", "net_gwh", "export_gwh", "self_gwh", "import_gwh", "consumed_gwh"]
+CAPTIVE_INDUSTRIES = ("Aluminium", "Iron & Steel", "Non Ferrous", "Cement", "Total")
+
+
+def read_captive(path: Path = PDF) -> pd.DataFrame:
+    """Captive generation and consumption by industry (GWh), FY 2023-24. Index: industry."""
+    with pdfplumber.open(path) as pdf:
+        pages = [p.extract_text() or "" for p in pdf.pages]
+    hits = [t for t in pages if "Table 5.5" in t and "Captive" in t]
+    gen_pg = [t for t in hits if "Biomass" in t]
+    bal_pg = [t for t in hits if "Auxiliary" in t]
+    if len(gen_pg) != 1 or len(bal_pg) != 1:
+        raise ParseError(f"Table 5.5: expected 1+1 pages, found {len(gen_pg)}+{len(bal_pg)}")
+    num = r"(\d[\d.]*)"
+    recs: dict[str, dict[str, float]] = {}
+    for ind in CAPTIVE_INDUSTRIES:
+        pat = re.escape(ind) + r"\s+" + r"\s+".join([num] * 8) + r"\s*$"
+        m = next((re.match(pat, ln.strip()) for ln in gen_pg[0].splitlines() if re.match(pat, ln.strip())), None)
+        if m is None:
+            raise ParseError(f"Table 5.5: generation row {ind!r} not found")
+        v = [float(x) for x in m.groups()]
+        recs[ind] = dict(zip(CAPTIVE_MODES, v[:7], strict=True)) | {"gross_gwh": v[7]}
+        pat = re.escape(ind) + r"\s+" + r"\s+".join([num] * 6) + r"\s*$"
+        m = next((re.match(pat, ln.strip()) for ln in bal_pg[0].splitlines() if re.match(pat, ln.strip())), None)
+        if m is None:
+            raise ParseError(f"Table 5.5 (contd.): balance row {ind!r} not found")
+        recs[ind] |= dict(zip(CAPTIVE_BAL, [float(x) for x in m.groups()], strict=True))
+    df = pd.DataFrame.from_dict(recs, orient="index")
+    df.index.name = "industry"
+    df["fy"] = "2023-24"
+    # internal checks: modes add to gross; column relations stated in the table header
+    tol = 0.002 * df["gross_gwh"] + 1.0
+    if ((df[CAPTIVE_MODES].sum(axis=1) - df["gross_gwh"]).abs() > tol).any():
+        raise ParseError("Table 5.5: modes do not add up to total generation")
+    for lhs, rhs in (("net_gwh", df["gross_gwh"] - df["aux_gwh"]), ("self_gwh", df["net_gwh"] - df["export_gwh"]),
+                     ("consumed_gwh", df["self_gwh"] + df["import_gwh"])):
+        if ((df[lhs] - rhs).abs() > tol).any():
+            raise ParseError(f"Table 5.5: {lhs} inconsistent")
     return df
 
 
