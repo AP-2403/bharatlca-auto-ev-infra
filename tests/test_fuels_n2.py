@@ -22,9 +22,10 @@ def test_every_pathway_row_is_cited_and_scored():
 def test_single_feedstock_hand_calc():
     r = e20.blend(0.20, {"maize": 1.0}, luc=True)
     x = 4.2 / 29.8
-    assert r.ci_ethanol == pytest.approx(56.3 + 12)
-    assert r.ci_blend == pytest.approx((1 - x) * 93 + x * 68.3)
-    assert e20.blend(0.20, {"maize": 1.0}, luc=False).ci_ethanol == pytest.approx(56.3)
+    wtt = e20.pathways().set_index(["pathway", "component"]).loc[("maize", "wtt"), "value_g_per_mj"]
+    assert r.ci_ethanol == pytest.approx(wtt + 12)                      # re-run WTT + RED II Annex VIII ILUC
+    assert r.ci_blend == pytest.approx((1 - x) * 93 + x * (wtt + 12))
+    assert e20.blend(0.20, {"maize": 1.0}, luc=False).ci_ethanol == pytest.approx(wtt)
 
 
 def test_luc_toggle_and_bounds_ordering():

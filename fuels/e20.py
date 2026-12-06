@@ -12,8 +12,9 @@ LHV per volume from RED II Annex III: ethanol 21 MJ/L, petrol 32 MJ/L.
 Pathway values: fuels/pathways.csv (every row: source, table, pedigree).
 
 Assumptions register:
-  A-N2-01  Indian grain distilleries are coal-fired: RED II 'lignite as process fuel in CHP' pathway is
-           the central value; natural-gas-boiler value is the low end.
+  A-N2-01  Indian grain distilleries are coal-fired. Grain WTT rows are the GREET dry-mill pathway re-run
+           with Indian energy (ingestion/etl/greet_ethanol.py, A-N2-10..13): coal boiler central, residue
+           boiler low; RED II 'lignite CHP' (maize 56.3, other cereals 59.5) is kept as the cross-check.
   A-N2-02  Damaged food grain is a residue: ILUC 0 (sensitivity: cereals value).
   A-N2-03  B-heavy molasses uses the molasses value (ICCT), though it diverts part of the sugar.
   A-N2-04  Feedstock shares by volume of ethanol received are used as energy shares (same fuel).
