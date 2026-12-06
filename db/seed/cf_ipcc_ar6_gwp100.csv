@@ -1,0 +1,6 @@
+impact_category_id,flow_id,value,note
+gwp100,co2-fossil-air,1,IPCC AR6 WG1 Ch7 Table 7.15
+gwp100,ch4-fossil-air,29.8,IPCC AR6 WG1 Ch7 Table 7.15 (fossil CH4 incl. oxidation to CO2)
+gwp100,ch4-biogenic-air,27.0,IPCC AR6 WG1 Ch7 Table 7.15 (non-fossil CH4)
+gwp100,n2o-air,273,IPCC AR6 WG1 Ch7 Table 7.15
+gwp100,co2-luc-air,1,land-use change CO2 (reported separately as gwp100-luc split)

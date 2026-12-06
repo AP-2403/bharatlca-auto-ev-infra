@@ -1,0 +1,48 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bharatlca-auto/contracts/templates/bom.schema.json",
+  "title": "BharatLCA-Auto vehicle + BOM template",
+  "description": "FROZEN CONTRACT (Day 1). Vehicle definition and bill of materials with material origin (N6) and a battery ID compatible with the draft Battery Pack Aadhaar. Round 1 PDF §3.",
+  "type": "object",
+  "required": ["template_version", "submitter", "vehicle", "bom"],
+  "additionalProperties": false,
+  "properties": {
+    "template_version": { "const": "1.0" },
+    "submitter": { "type": "string", "minLength": 1 },
+    "vehicle": {
+      "type": "object",
+      "required": ["id", "name", "segment", "powertrain", "kerb_mass_kg", "lab_energy", "lab_energy_unit", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+        "name": { "type": "string" },
+        "segment": { "enum": ["compact-car", "L5-e3W", "L5-CNG-3W", "2W", "bus"] },
+        "powertrain": { "enum": ["petrol-E20", "diesel", "CNG", "strong-hybrid", "BEV"] },
+        "kerb_mass_kg": { "type": "number", "exclusiveMinimum": 0 },
+        "lab_energy": { "type": "number", "exclusiveMinimum": 0, "description": "BEV: wall-socket kWh/km (AIS-039). ICE/CNG/HEV: fuel per km on MIDC." },
+        "lab_energy_unit": { "enum": ["kWh/km", "L/km", "kg/km", "MJ/km"] },
+        "lab_cycle": { "enum": ["MIDC", "WLTP"], "default": "MIDC" },
+        "battery_kwh": { "type": "number", "minimum": 0 },
+        "is_synthetic": { "type": "boolean", "default": false },
+        "provenance": { "$ref": "process.schema.json#/$defs/provenance" }
+      }
+    },
+    "bom": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["component", "material_flow_id", "mass_kg", "origin", "provenance"],
+        "additionalProperties": false,
+        "properties": {
+          "component": { "enum": ["body", "chassis", "ice-powertrain", "e-drive", "battery-pack", "tyres", "electronics", "wiring", "interior", "glazing", "fluids", "other"] },
+          "material_flow_id": { "type": "string" },
+          "mass_kg": { "type": "number", "minimum": 0 },
+          "origin": { "enum": ["domestic", "imported", "unknown"] },
+          "battery_id": { "type": "string" },
+          "provenance": { "$ref": "process.schema.json#/$defs/provenance" }
+        }
+      }
+    }
+  }
+}

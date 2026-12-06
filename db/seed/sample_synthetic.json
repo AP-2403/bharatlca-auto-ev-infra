@@ -1,0 +1,71 @@
+{
+  "template_version": "1.0",
+  "submitter": "day1-e2e",
+  "sources": [
+    {
+      "id": "synthetic-day1",
+      "title": "Synthetic toy system for the Day 1 end-to-end pipeline test (NOT real data)",
+      "publisher": "BharatLCA-Auto team",
+      "year": 2026,
+      "tier": 3,
+      "licence": "CC-BY-4.0",
+      "notes": "Round numbers chosen so the result can be checked by hand. Never used in any case study."
+    }
+  ],
+  "flows": [
+    { "id": "electricity-low-voltage", "name": "Electricity, low voltage", "kind": "technosphere", "unit": "kWh" },
+    { "id": "steel-sheet", "name": "Steel sheet, stamped", "kind": "technosphere", "unit": "kg" },
+    { "id": "body-in-white", "name": "Body-in-white", "kind": "technosphere", "unit": "item" },
+    { "id": "co2-fossil-air", "name": "Carbon dioxide, fossil", "kind": "elementary", "unit": "kg", "category": "air/unspecified" },
+    { "id": "ch4-fossil-air", "name": "Methane, fossil", "kind": "elementary", "unit": "kg", "category": "air/unspecified" }
+  ],
+  "processes": [
+    {
+      "id": "toy-electricity-mh",
+      "name": "TOY electricity, low voltage, Maharashtra",
+      "reference_flow_id": "electricity-low-voltage",
+      "reference_amount": 1, "reference_unit": "kWh",
+      "state_code": "Maharashtra", "year": 2024, "is_synthetic": true, "gapfill_level": 1,
+      "exchanges": [
+        { "flow_id": "co2-fossil-air", "direction": "output", "amount": 800, "unit": "g",
+          "pedigree": { "reliability": 2, "completeness": 2, "temporal": 1, "geographic": 1, "technological": 1 },
+          "provenance": { "source_id": "synthetic-day1", "page": "n/a", "quoted_span": "toy value" } }
+      ]
+    },
+    {
+      "id": "toy-steel-sheet",
+      "name": "TOY steel sheet, BF-BOF, India",
+      "reference_flow_id": "steel-sheet",
+      "reference_amount": 1, "reference_unit": "t",
+      "state_code": "IN", "year": 2024, "tech_route": "BF-BOF", "is_synthetic": true, "gapfill_level": 4,
+      "exchanges": [
+        { "flow_id": "electricity-low-voltage", "direction": "input", "amount": 0.5, "unit": "MWh",
+          "provider_process_id": "toy-electricity-mh",
+          "pedigree": { "reliability": 3, "completeness": 2, "temporal": 2, "geographic": 3, "technological": 2 },
+          "provenance": { "source_id": "synthetic-day1", "quoted_span": "toy value" } },
+        { "flow_id": "co2-fossil-air", "direction": "output", "amount": 2000, "unit": "kg",
+          "pedigree": { "reliability": 3, "completeness": 2, "temporal": 2, "geographic": 3, "technological": 2 },
+          "provenance": { "source_id": "synthetic-day1", "quoted_span": "toy value" } },
+        { "flow_id": "ch4-fossil-air", "direction": "output", "amount": 1, "unit": "kg",
+          "pedigree": { "reliability": 4, "completeness": 3, "temporal": 2, "geographic": 3, "technological": 2 },
+          "provenance": { "source_id": "synthetic-day1", "quoted_span": "toy value" } }
+      ]
+    },
+    {
+      "id": "toy-body-in-white",
+      "name": "TOY body-in-white, compact car",
+      "reference_flow_id": "body-in-white",
+      "reference_amount": 1, "reference_unit": "item",
+      "state_code": "IN-MH", "year": 2024, "is_synthetic": true, "gapfill_level": 2,
+      "exchanges": [
+        { "flow_id": "steel-sheet", "direction": "input", "amount": 300, "unit": "kg",
+          "pedigree": { "reliability": 2, "completeness": 2, "temporal": 1, "geographic": 1, "technological": 2 },
+          "provenance": { "source_id": "synthetic-day1", "quoted_span": "toy value" } },
+        { "flow_id": "electricity-low-voltage", "direction": "input", "amount": 100, "unit": "kWh",
+          "provider_process_id": "toy-electricity-mh",
+          "pedigree": { "reliability": 2, "completeness": 2, "temporal": 1, "geographic": 1, "technological": 1 },
+          "provenance": { "source_id": "synthetic-day1", "quoted_span": "toy value" } }
+      ]
+    }
+  ]
+}

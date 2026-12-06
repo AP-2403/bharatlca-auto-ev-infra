@@ -1,0 +1,118 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bharatlca-auto/contracts/templates/process.schema.json",
+  "title": "BharatLCA-Auto process data template",
+  "description": "FROZEN CONTRACT (Day 1). One submission = one source document and one or more unit processes. Used by the template loader, the Contribute page and the N3 curation pipeline. Round 1 PDF §3 (data model) and §5 (integration).",
+  "type": "object",
+  "required": ["template_version", "submitter", "sources", "flows", "processes"],
+  "additionalProperties": false,
+  "properties": {
+    "template_version": { "const": "1.0" },
+    "submitter": { "type": "string", "minLength": 1 },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "flows": {
+      "description": "New flows introduced by this submission. Existing flows may be referenced by id without being redeclared.",
+      "type": "array",
+      "items": { "$ref": "#/$defs/flow" }
+    },
+    "processes": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/process" }
+    }
+  },
+  "$defs": {
+    "slug": { "type": "string", "pattern": "^[a-z0-9][a-z0-9._-]*$" },
+    "dqi": { "type": "integer", "minimum": 1, "maximum": 5 },
+    "source": {
+      "type": "object",
+      "required": ["id", "title", "publisher", "tier", "licence"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "title": { "type": "string" },
+        "publisher": { "type": "string" },
+        "url": { "type": "string" },
+        "year": { "type": "integer" },
+        "tier": { "enum": [1, 2, 3] },
+        "licence": { "type": "string" },
+        "sha256": { "type": "string", "pattern": "^[a-f0-9]{64}$" },
+        "notes": { "type": "string" }
+      }
+    },
+    "flow": {
+      "type": "object",
+      "required": ["id", "name", "kind", "unit"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" },
+        "kind": { "enum": ["technosphere", "elementary"] },
+        "unit": { "type": "string", "description": "Any unit pint understands; normalised to SI on load." },
+        "category": { "type": "string" },
+        "ef31_uuid": { "type": "string" }
+      }
+    },
+    "pedigree": {
+      "type": "object",
+      "required": ["reliability", "completeness", "temporal", "geographic", "technological"],
+      "additionalProperties": false,
+      "properties": {
+        "reliability": { "$ref": "#/$defs/dqi" },
+        "completeness": { "$ref": "#/$defs/dqi" },
+        "temporal": { "$ref": "#/$defs/dqi" },
+        "geographic": { "$ref": "#/$defs/dqi" },
+        "technological": { "$ref": "#/$defs/dqi" }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "required": ["source_id"],
+      "additionalProperties": false,
+      "properties": {
+        "source_id": { "$ref": "#/$defs/slug" },
+        "page": { "type": "string" },
+        "table_ref": { "type": "string" },
+        "quoted_span": { "type": "string" }
+      }
+    },
+    "exchange": {
+      "type": "object",
+      "required": ["flow_id", "direction", "amount", "unit", "pedigree", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "flow_id": { "$ref": "#/$defs/slug" },
+        "direction": { "enum": ["input", "output"] },
+        "amount": { "type": "number" },
+        "unit": { "type": "string" },
+        "provider_process_id": { "$ref": "#/$defs/slug" },
+        "basic_uncertainty": { "type": "number", "minimum": 1.0 },
+        "parameter": { "type": "string" },
+        "pedigree": { "$ref": "#/$defs/pedigree" },
+        "provenance": { "$ref": "#/$defs/provenance" }
+      }
+    },
+    "process": {
+      "type": "object",
+      "required": ["id", "name", "reference_flow_id", "reference_amount", "reference_unit", "state_code", "year", "exchanges"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "$ref": "#/$defs/slug" },
+        "name": { "type": "string" },
+        "reference_flow_id": { "$ref": "#/$defs/slug" },
+        "reference_amount": { "type": "number", "exclusiveMinimum": 0 },
+        "reference_unit": { "type": "string" },
+        "state_code": { "type": "string", "description": "ISO 3166-2:IN code (e.g. IN-MH), 'IN' for national, 'GLO' or 'RoW' for proxies." },
+        "year": { "type": "integer", "minimum": 1990, "maximum": 2060 },
+        "tech_route": { "type": "string" },
+        "is_synthetic": { "type": "boolean", "default": false },
+        "gapfill_level": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1 },
+        "exchanges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exchange" } }
+      }
+    }
+  }
+}

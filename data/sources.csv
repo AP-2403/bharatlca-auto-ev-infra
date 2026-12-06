@@ -1,0 +1,41 @@
+id,title,publisher,layer,tier,licence,url,status,owner,notes
+cea-co2-baseline-v22,CO2 Baseline Database for the Indian Power Sector v22.0,Central Electricity Authority,energy,1,public-gov-publication,https://cea.nic.in,to_download,WS-1,Latest release (2026). Station-wise data -> state factors (N1). If unreachable use newest obtainable and record it in limitations.
+cea-co2-baseline-v21,CO2 Baseline Database for the Indian Power Sector v21.0,Central Electricity Authority,energy,1,public-gov-publication,https://cea.nic.in/wp-content/uploads/baseline/2025/12/User_Guide_V_21.0.pdf,to_download,WS-1,Fallback for v22
+cea-co2-baseline-v20,CO2 Baseline Database for the Indian Power Sector v20.0,Central Electricity Authority,energy,1,public-gov-publication,https://cea.nic.in,to_download,WS-1,0.727 tCO2/MWh FY2023-24 as cited in Round 1
+cea-general-review,CEA General Review (state consumption; T&D losses; inter-state exchange),Central Electricity Authority,energy,1,public-gov-publication,https://cea.nic.in,to_download,WS-1,lambda_s;y and consumption-based mixing
+cea-nep,National Electricity Plan (generation trajectories),Central Electricity Authority,energy,1,public-gov-publication,https://cea.nic.in,to_download,WS-1,slow / planned / accelerated grid scenarios
+grid-india-hourly,All-India hourly generation by source,Grid Controller of India,energy,1,public-gov-publication,,to_download,WS-1,pi_h;y national time-of-day profile
+ppac-consumption,PPAC petroleum consumption and ethanol blending data,Petroleum Planning & Analysis Cell,energy,1,public-gov-publication,,to_download,WS-1,E20 share; fuel volumes
+mopng-satat,SATAT compressed biogas programme data,Ministry of Petroleum and Natural Gas,energy,1,public-gov-publication,,to_download,WS-1,CBG share for CNG pathway (N2)
+mopng-gas,Natural gas production and LNG import statistics,Ministry of Petroleum and Natural Gas,energy,1,public-gov-publication,,to_download,WS-1,CNG source mix (N2)
+mos-jpc,Steel production by route,Ministry of Steel / Joint Plant Committee,materials,1,public-gov-publication,,to_download,WS-1,BF-BOF / coal-DRI / EAF shares
+ibm-yearbook,Indian Minerals Yearbook,Indian Bureau of Mines,materials,1,public-gov-publication,,to_download,WS-1,aluminium; copper
+ccts-targets,CCTS greenhouse-gas emission intensity targets (aluminium notified; iron & steel draft),Bureau of Energy Efficiency / MoEFCC,materials,1,public-gov-publication,,to_download,WS-1,N6 switches; label steel as draft
+green-steel-taxonomy,Green Steel Taxonomy,Ministry of Steel,materials,1,public-gov-publication,,to_download,WS-1,Bands for CS-C (stretch)
+bee-pat,PAT scheme specific energy consumption norms,Bureau of Energy Efficiency,materials,1,public-gov-publication,,to_download,WS-1,
+brsr-core,BRSR Core disclosures (Principle 6) - ~20 steel; aluminium; component companies,SEBI-listed companies,manufacturing,2,public-disclosure,,to_download,WS-3,N3 AI curation input; one row per company added later
+acma,Auto component industry data,Automotive Component Manufacturers Association,components,2,citation-only,,to_download,WS-1,
+icat-arai-type-approval,Type-approval energy and fuel consumption (MIDC; AIS-039),ICAT / ARAI,use,1,public-gov-publication,,to_download,WS-1,e_lab and FC
+bee-fuel-norms,Fuel consumption norms (CAFE),Bureau of Energy Efficiency,use,1,public-gov-publication,,to_download,WS-1,CAFE III cross-check
+vahan,VAHAN registrations by state and fuel,MoRTH,use,1,public-gov-publication,https://vahan.parivahan.gov.in,to_download,WS-1,
+imd-climate-zones,Climate zones,India Meteorological Department,use,1,public-gov-publication,,to_download,WS-1,rho by climate zone
+indian-railways-freight,Freight statistics,Indian Railways,logistics,1,public-gov-publication,,to_download,WS-1,
+morth-road,Road transport yearbook,MoRTH,logistics,1,public-gov-publication,,to_download,WS-1,
+ipa-ports,Port traffic statistics,Indian Ports Association,logistics,2,public-gov-publication,,to_download,WS-1,coastal and import shipping
+rvsf-registry,Registered Vehicle Scrapping Facilities,MoRTH,eol,1,public-gov-publication,,to_download,WS-1,
+cpcb-epr-elv,EPR portal - End-of-Life Vehicles Rules 2025,CPCB,eol,1,public-gov-publication,,to_download,WS-1,N7 defaults
+cpcb-epr-battery,EPR portal - Battery Waste Management Rules 2022,CPCB,eol,1,public-gov-publication,,to_download,WS-1,N7 defaults
+mrai,Recycling industry data,Material Recycling Association of India,eol,2,citation-only,,to_download,WS-1,
+icct-india-lca-2025,Review of GHG life-cycle assessments of passenger cars in India,ICCT,benchmark,2,citation-only,https://theicct.org/publication/review-of-ghg-life-cycle-assessments-of-passenger-cars-in-india-jun25/,to_download,WS-1,rho; benchmark (PDF ref 1)
+icct-eol-india-2026,End-of-life vehicles in India (ID-424),ICCT,eol,2,citation-only,https://theicct.org/wp-content/uploads/2026/07/ID-424-%E2%80%93-End-of-life-vehicles_working-paper_final-v2.pdf,to_download,WS-1,EoL material split (PDF ref 5)
+icct-global-lca-2021,Global comparison of life-cycle GHG of combustion engine and electric cars,ICCT,benchmark,3,citation-only,https://theicct.org/wp-content/uploads/2021/12/Global-LCA-passenger-cars-jul2021_0.pdf,to_download,WS-1,benchmark (PDF ref 15)
+lse-aluminium-india,Decarbonising the aluminium sector in India,Grantham Research Institute (LSE),materials,2,citation-only,https://www.lse.ac.uk/granthaminstitute/wp-content/uploads/2026/08/Decarbonising-the-aluminium-sector-in-India.pdf,to_download,WS-1,captive coal (PDF ref 3)
+ieefa-acc-pli,ACC-PLI battery manufacturing capacity status,IEEFA,components,2,citation-only,https://ieefa.org/articles/only-28-target-capacity-delivered-yet-under-indias-battery-manufacturing-incentive-scheme,to_download,WS-1,cell origin (PDF ref 4)
+greet,GREET model (vehicle and battery BOMs; fuel pathways),Argonne National Laboratory,components,3,GREET-public,https://greet.anl.gov,to_download,WS-1,Tier-3 proxy: flagged
+ef31-cfs,EF 3.1 characterisation factors,European Commission JRC,indicators,3,EF-public,,to_download,WS-2,
+ipcc-ar6-gwp,IPCC AR6 WG1 Ch7 GWP100 values,IPCC,indicators,3,citation-only,,loaded,WS-2,db/seed/cf_ipcc_ar6_gwp100.csv
+exiobase3,EXIOBASE 3,EXIOBASE consortium,closure,3,CC-BY-SA-4.0,,to_download,WS-2,N5 (stretch)
+glec,GLEC framework freight emission factors,Smart Freight Centre,logistics,3,citation-only,,to_download,WS-1,fallback
+iea-balances,IEA world energy balances (India),IEA,energy,3,citation-only,,to_download,WS-1,fallback only
+india-state-geojson,India state boundaries GeoJSON (open),open source,gis,2,to-verify,,to_download,WS-3,MapLibre layer; confirm licence before use
+synthetic-day1,Synthetic toy system for Day 1 pipeline test,BharatLCA-Auto team,test,3,CC-BY-4.0,,loaded,WS-2,NOT real data

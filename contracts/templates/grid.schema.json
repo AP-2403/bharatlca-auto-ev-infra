@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://bharatlca-auto/contracts/templates/grid.schema.json",
+  "title": "BharatLCA-Auto grid layer template (N1)",
+  "description": "FROZEN CONTRACT (Day 1). Annual state grid factors per scenario and national time-of-day profiles. Loaded into Parquet/DuckDB, not Postgres (PDF §6.2). Symbols follow Eq. (1): EF_s,y, lambda_s,y, pi_h,y.",
+  "type": "object",
+  "required": ["template_version", "submitter", "source_id"],
+  "additionalProperties": false,
+  "properties": {
+    "template_version": { "const": "1.0" },
+    "submitter": { "type": "string" },
+    "source_id": { "type": "string" },
+    "state_year": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["state_code", "year", "scenario", "ef_production", "ef_consumption", "td_loss"],
+        "additionalProperties": false,
+        "properties": {
+          "state_code": { "type": "string" },
+          "year": { "type": "integer", "minimum": 2015, "maximum": 2060 },
+          "scenario": { "enum": ["historical", "slow", "planned", "accelerated"] },
+          "ef_production": { "type": "number", "minimum": 0, "description": "kg CO2e per kWh generated in-state (sensitivity case)" },
+          "ef_consumption": { "type": "number", "minimum": 0, "description": "kg CO2e per kWh consumed, incl. inter-state imports (default)" },
+          "td_loss": { "type": "number", "minimum": 0, "exclusiveMaximum": 1, "description": "lambda_s,y, fraction" },
+          "is_synthetic": { "type": "boolean", "default": false }
+        }
+      }
+    },
+    "tod_profile": {
+      "type": "array",
+      "description": "pi_h,y: multiplier on the annual factor for hour h (national). Generation-weighted mean over 24 h must equal 1.",
+      "items": {
+        "type": "object",
+        "required": ["year", "hour", "pi"],
+        "additionalProperties": false,
+        "properties": {
+          "year": { "type": "integer" },
+          "hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+          "pi": { "type": "number", "exclusiveMinimum": 0 }
+        }
+      }
+    },
+    "charging_profile": {
+      "type": "array",
+      "description": "w_h: share of charging energy in hour h for a named profile; must sum to 1 per profile.",
+      "items": {
+        "type": "object",
+        "required": ["profile", "hour", "w"],
+        "additionalProperties": false,
+        "properties": {
+          "profile": { "enum": ["home_night", "workplace_solar_noon", "depot"] },
+          "hour": { "type": "integer", "minimum": 0, "maximum": 23 },
+          "w": { "type": "number", "minimum": 0, "maximum": 1 }
+        }
+      }
+    }
+  }
+}

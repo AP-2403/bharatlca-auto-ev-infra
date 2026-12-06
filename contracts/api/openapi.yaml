@@ -1,0 +1,571 @@
+openapi: 3.1.0
+info:
+  title: BharatLCA-Auto API
+  version: "1.0.0"
+  description: |
+    FROZEN CONTRACT (Day 1). The dashboard (WS-3) and the engine/API (WS-2) both build
+    against this file. Change it only with all three workstreams agreeing.
+    Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
+
+    Conventions
+    - All GHG numbers are kg CO2e (IPCC AR6 GWP100) unless `unit` says otherwise.
+    - Every number shown in the UI comes as a `Distribution` (never a bare float),
+      so the UI can always draw an uncertainty band and a data-quality badge (PDF §3).
+servers:
+  - url: http://localhost:8000
+
+tags:
+  - { name: meta }
+  - { name: catalogue }
+  - { name: assess, description: Assess / Compare / Scenarios views }
+  - { name: map, description: State map view }
+  - { name: quality, description: Data quality view, N4 data-gap ranking }
+  - { name: provenance }
+  - { name: contribute, description: Contribute view, 5-step add-dataset flow }
+  - { name: review, description: N3 curation review queue }
+  - { name: insights }
+  - { name: export }
+
+paths:
+  /health:
+    get:
+      tags: [meta]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, properties: { status: { const: ok } } } } } }
+
+  /meta/release:
+    get:
+      tags: [meta]
+      summary: Current data release (version, hashes, DOI)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
+
+  /states:
+    get:
+      tags: [catalogue]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/State" } } } }
+
+  /vehicles:
+    get:
+      tags: [catalogue]
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/VehicleSummary" } } } }
+
+  /vehicles/{vehicle_id}:
+    get:
+      tags: [catalogue]
+      parameters: [{ name: vehicle_id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Vehicle" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /assess:
+    post:
+      tags: [assess]
+      summary: Life-cycle result for one vehicle under one scenario (Assess view)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/AssessRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AssessResult" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /compare:
+    post:
+      tags: [assess]
+      summary: 2-4 alternatives with common random numbers; P(A<B) and break-even km (Compare / Scenarios views)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CompareRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CompareResult" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+
+  /grid/factors:
+    get:
+      tags: [map]
+      summary: N1 annual state grid factors
+      parameters:
+        - { name: state, in: query, schema: { type: string }, description: ISO 3166-2:IN code; omit for all states }
+        - { name: year_from, in: query, schema: { type: integer } }
+        - { name: year_to, in: query, schema: { type: integer } }
+        - { name: scenario, in: query, schema: { $ref: "#/components/schemas/GridScenario" } }
+        - { name: basis, in: query, schema: { $ref: "#/components/schemas/GridBasis" } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/GridFactor" } } } }
+
+  /map:
+    post:
+      tags: [map]
+      summary: One value per state for the choropleth (state x year comparison maps)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MapRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MapResult" } } } }
+
+  /quality/summary:
+    get:
+      tags: [quality]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/QualitySummary" } } } }
+
+  /quality/gaps:
+    get:
+      tags: [quality]
+      summary: N4 data-gap ranking, Eq. (2)
+      parameters:
+        - { name: case_study, in: query, schema: { type: string, enum: [CS-A, CS-B] } }
+        - { name: top, in: query, schema: { type: integer, default: 10 } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DataGap" } } } }
+
+  /provenance/exchange/{exchange_id}:
+    get:
+      tags: [provenance]
+      summary: One-click trace from a value to its source page and approver
+      parameters: [{ name: exchange_id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Trace" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+
+  /contribute:
+    post:
+      tags: [contribute]
+      summary: Step 1-2 of adding a dataset - upload a filled template, run integration checks
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind, file]
+              properties:
+                kind: { type: string, enum: [process, bom, grid] }
+                submitter: { type: string }
+                file: { type: string, format: binary, description: .xlsx or .json filled template }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+  /contribute/{submission_id}:
+    get:
+      tags: [contribute]
+      parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+
+  /review/queue:
+    get:
+      tags: [review]
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, re_extract], default: pending } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ReviewItem" } } } }
+  /review/{item_id}/decision:
+    post:
+      tags: [review]
+      parameters: [{ name: item_id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, reviewer]
+              properties:
+                decision: { type: string, enum: [approve, reject, re_extract] }
+                reviewer: { type: string }
+                pedigree: { $ref: "#/components/schemas/Pedigree" }
+                note: { type: string }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewItem" } } } }
+
+  /insights:
+    post:
+      tags: [insights]
+      summary: Rule-template sentences (no LLM) for a compare request
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/CompareRequest" } } }
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Insight" } } } }
+
+  /export/openlca:
+    get:
+      tags: [export]
+      summary: openLCA JSON-LD zip of the current release
+      responses:
+        "200": { description: OK, content: { application/zip: { schema: { type: string, format: binary } } } }
+
+components:
+  responses:
+    NotFound: { description: Not found, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    Invalid: { description: Invalid request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  schemas:
+    Error:
+      type: object
+      required: [detail]
+      properties: { detail: { type: string } }
+
+    Release:
+      type: object
+      required: [version, git_sha, data_hash]
+      properties:
+        version: { type: string }
+        git_sha: { type: string }
+        data_hash: { type: string }
+        doi: { type: [string, "null"] }
+        created_at: { type: string, format: date-time }
+
+    State:
+      type: object
+      required: [code, name]
+      properties:
+        code: { type: string, examples: [IN-MH] }
+        name: { type: string }
+        climate_zone: { type: string }
+
+    GridScenario: { type: string, enum: [slow, planned, accelerated], default: planned }
+    GridBasis: { type: string, enum: [consumption, production], default: consumption }
+    ChargingProfile: { type: string, enum: [home_night, workplace_solar_noon, depot], default: home_night }
+    Powertrain: { type: string, enum: [petrol-E20, diesel, CNG, strong-hybrid, BEV] }
+
+    DQBadge:
+      description: Data-quality badge attached to every figure (PDF §3)
+      type: object
+      required: [mean_dqi, proxy_share, synthetic]
+      properties:
+        mean_dqi: { type: number, minimum: 1, maximum: 5, description: contribution-weighted mean pedigree score }
+        proxy_share: { type: number, minimum: 0, maximum: 1, description: share of result from tier-3 proxies }
+        synthetic: { type: boolean, description: true if any synthetic value contributes }
+        gapfill_max: { type: integer, minimum: 1, maximum: 5 }
+
+    Distribution:
+      description: Monte Carlo summary (PDF §4.4). Deterministic results use n = 1 and p5 = median = p95.
+      type: object
+      required: [median, p5, p95, unit, n]
+      properties:
+        median: { type: number }
+        mean: { type: number }
+        p5: { type: number }
+        p95: { type: number }
+        unit: { type: string, examples: [kg CO2e/km] }
+        n: { type: integer }
+        dq: { $ref: "#/components/schemas/DQBadge" }
+
+    Scenario:
+      description: All defaults follow PDF §4.3 "Key default assumptions"; every field is adjustable.
+      type: object
+      required: [state, purchase_year]
+      properties:
+        state: { type: string, description: ISO 3166-2:IN }
+        purchase_year: { type: integer, minimum: 2024, maximum: 2040 }
+        grid_scenario: { $ref: "#/components/schemas/GridScenario" }
+        grid_basis: { $ref: "#/components/schemas/GridBasis" }
+        charging_profile: { $ref: "#/components/schemas/ChargingProfile" }
+        lifetime_years: { type: integer, default: 15 }
+        lifetime_km: { type: number, default: 150000 }
+        real_world_factor: { type: [number, "null"], description: rho override; null = ICCT default for state climate zone }
+        e20_feedstock: { type: string, enum: [mix, maize, fci_rice, cane_juice, molasses], default: mix }
+        include_luc: { type: boolean, default: true }
+        cng_source: { type: string, enum: [domestic, lng, cbg, mix], default: mix }
+        eol_mode: { type: string, enum: [cutoff, cff], default: cutoff }
+        cell_origin: { type: string, enum: [imported_cells, domestic_assembly_imported_materials, domestic_2030], default: imported_cells }
+        recycled_content: { type: [number, "null"], minimum: 0, maximum: 1, description: null = regulatory minimum }
+        functional_unit: { type: string, enum: [vehicle_km, vehicle, battery_kwh], default: vehicle_km }
+
+    VehicleSummary:
+      type: object
+      required: [id, name, segment, powertrain]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        segment: { type: string }
+        powertrain: { $ref: "#/components/schemas/Powertrain" }
+        synthetic: { type: boolean }
+
+    Vehicle:
+      allOf:
+        - $ref: "#/components/schemas/VehicleSummary"
+        - type: object
+          properties:
+            kerb_mass_kg: { type: number }
+            lab_energy: { type: number }
+            lab_energy_unit: { type: string }
+            lab_cycle: { type: string }
+            battery_kwh: { type: [number, "null"] }
+            bom:
+              type: array
+              items:
+                type: object
+                properties:
+                  component: { type: string }
+                  material: { type: string }
+                  mass_kg: { type: number }
+                  origin: { type: string, enum: [domestic, imported, unknown] }
+                  battery_id: { type: [string, "null"] }
+
+    AssessRequest:
+      type: object
+      required: [vehicle_id, scenario]
+      properties:
+        vehicle_id: { type: string }
+        scenario: { $ref: "#/components/schemas/Scenario" }
+        bom_overrides:
+          type: array
+          description: Build-your-own vehicle in the Assess view
+          items:
+            type: object
+            properties: { component: { type: string }, material: { type: string }, mass_kg: { type: number } }
+        uncertainty: { type: boolean, default: true }
+        n_runs: { type: integer, default: 1000, minimum: 1, maximum: 10000 }
+
+    StageResult:
+      type: object
+      required: [stage, value]
+      properties:
+        stage: { type: string, enum: [materials, components_battery, assembly, distribution, use_energy, maintenance, end_of_life] }
+        value: { $ref: "#/components/schemas/Distribution" }
+
+    Sankey:
+      description: Hotspot Sankey (PDF §1.2). Node ids are process or stage ids.
+      type: object
+      properties:
+        nodes: { type: array, items: { type: object, properties: { id: { type: string }, label: { type: string } } } }
+        links: { type: array, items: { type: object, properties: { source: { type: string }, target: { type: string }, value: { type: number }, exchange_id: { type: integer } } } }
+
+    AssessResult:
+      type: object
+      required: [vehicle_id, scenario, total, stages]
+      properties:
+        vehicle_id: { type: string }
+        scenario: { $ref: "#/components/schemas/Scenario" }
+        indicator: { type: string, default: gwp100 }
+        total: { $ref: "#/components/schemas/Distribution" }
+        ghg_split:
+          type: object
+          description: fossil / biogenic / land-use GHGs reported separately (PDF §4.1)
+          properties:
+            fossil: { $ref: "#/components/schemas/Distribution" }
+            biogenic: { $ref: "#/components/schemas/Distribution" }
+            luc: { $ref: "#/components/schemas/Distribution" }
+        stages: { type: array, items: { $ref: "#/components/schemas/StageResult" } }
+        other_indicators:
+          type: object
+          description: EF 3.1 PM, acidification, mineral resources, water (representative)
+          additionalProperties: { $ref: "#/components/schemas/Distribution" }
+        sankey: { $ref: "#/components/schemas/Sankey" }
+
+    Alternative:
+      type: object
+      required: [label, vehicle_id, scenario]
+      properties:
+        label: { type: string }
+        vehicle_id: { type: string }
+        scenario: { $ref: "#/components/schemas/Scenario" }
+
+    CompareRequest:
+      type: object
+      required: [alternatives]
+      properties:
+        alternatives: { type: array, minItems: 2, maxItems: 4, items: { $ref: "#/components/schemas/Alternative" } }
+        n_runs: { type: integer, default: 1000 }
+        seed: { type: integer, default: 42, description: shared seed = common random numbers }
+        grid_scenarios:
+          type: array
+          description: Results reported per grid scenario, side by side (PDF §4.3-4.4)
+          items: { $ref: "#/components/schemas/GridScenario" }
+          default: [slow, planned, accelerated]
+
+    PairwiseResult:
+      type: object
+      required: [a, b, grid_scenario, p_a_lower]
+      properties:
+        a: { type: string }
+        b: { type: string }
+        grid_scenario: { $ref: "#/components/schemas/GridScenario" }
+        p_a_lower: { type: number, minimum: 0, maximum: 1 }
+        breakeven_km: { $ref: "#/components/schemas/Distribution" }
+        p_breakeven_within_lifetime: { type: number }
+
+    CompareResult:
+      type: object
+      required: [results, pairwise]
+      properties:
+        results:
+          type: array
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              grid_scenario: { $ref: "#/components/schemas/GridScenario" }
+              result: { $ref: "#/components/schemas/AssessResult" }
+        pairwise: { type: array, items: { $ref: "#/components/schemas/PairwiseResult" } }
+        cumulative_curves:
+          type: array
+          description: cumulative kg CO2e vs km for the break-even chart (median + band)
+          items:
+            type: object
+            properties:
+              label: { type: string }
+              grid_scenario: { $ref: "#/components/schemas/GridScenario" }
+              km: { type: array, items: { type: number } }
+              median: { type: array, items: { type: number } }
+              p5: { type: array, items: { type: number } }
+              p95: { type: array, items: { type: number } }
+
+    GridFactor:
+      type: object
+      required: [state, year, scenario, basis, ef, td_loss]
+      properties:
+        state: { type: string }
+        year: { type: integer }
+        scenario: { type: string }
+        basis: { $ref: "#/components/schemas/GridBasis" }
+        ef: { type: number, description: kg CO2e/kWh }
+        td_loss: { type: number }
+        synthetic: { type: boolean }
+
+    MapRequest:
+      type: object
+      required: [metric, year]
+      properties:
+        metric: { type: string, enum: [grid_ef, bev_minus_alt, p_bev_lower] }
+        year: { type: integer }
+        alt_vehicle_id: { type: string, description: required for bev_minus_alt and p_bev_lower }
+        bev_vehicle_id: { type: string }
+        scenario: { $ref: "#/components/schemas/Scenario" }
+
+    MapResult:
+      type: object
+      required: [metric, unit, values]
+      properties:
+        metric: { type: string }
+        unit: { type: string }
+        values:
+          type: array
+          items:
+            type: object
+            properties:
+              state: { type: string }
+              value: { type: number }
+              p5: { type: number }
+              p95: { type: number }
+
+    QualitySummary:
+      type: object
+      properties:
+        n_processes: { type: integer }
+        n_exchanges: { type: integer }
+        dqi_histogram: { type: object, additionalProperties: { type: integer }, description: "keys '1'..'5'" }
+        by_tier: { type: object, additionalProperties: { type: integer } }
+        by_gapfill_level: { type: object, additionalProperties: { type: integer } }
+        synthetic_count: { type: integer }
+
+    DataGap:
+      type: object
+      required: [parameter, sobol_total, dqi, cost_class, priority]
+      properties:
+        rank: { type: integer }
+        parameter: { type: string }
+        sobol_total: { type: number }
+        dqi: { type: number }
+        cost_class: { type: integer, minimum: 1, maximum: 5 }
+        priority: { type: number, description: "S_T * (DQI - 1)/4 / kappa (Eq. 2)" }
+        suggested_source: { type: string }
+
+    Pedigree:
+      type: object
+      required: [reliability, completeness, temporal, geographic, technological]
+      properties:
+        reliability: { type: integer, minimum: 1, maximum: 5 }
+        completeness: { type: integer, minimum: 1, maximum: 5 }
+        temporal: { type: integer, minimum: 1, maximum: 5 }
+        geographic: { type: integer, minimum: 1, maximum: 5 }
+        technological: { type: integer, minimum: 1, maximum: 5 }
+
+    Trace:
+      type: object
+      required: [exchange_id, process, flow, amount, unit, pedigree, provenance]
+      properties:
+        exchange_id: { type: integer }
+        process: { type: object, properties: { id: { type: string }, name: { type: string }, state_code: { type: string }, year: { type: integer }, synthetic: { type: boolean }, gapfill_level: { type: integer } } }
+        flow: { type: object, properties: { id: { type: string }, name: { type: string } } }
+        amount: { type: number }
+        unit: { type: string }
+        gsd: { type: number }
+        pedigree: { $ref: "#/components/schemas/Pedigree" }
+        provenance:
+          type: object
+          properties:
+            source: { type: object, properties: { id: { type: string }, title: { type: string }, publisher: { type: string }, url: { type: [string, "null"] }, tier: { type: integer } } }
+            doc_sha256: { type: [string, "null"] }
+            page: { type: [string, "null"] }
+            table_ref: { type: [string, "null"] }
+            quoted_span: { type: [string, "null"] }
+            extractor: { type: string }
+            extractor_version: { type: [string, "null"] }
+            approver: { type: [string, "null"] }
+            approved_at: { type: [string, "null"], format: date-time }
+        candidates:
+          type: array
+          description: conflicting sources kept side by side
+          items: { type: object, properties: { source_id: { type: string }, amount: { type: number }, dqi_mean: { type: number }, selected: { type: boolean } } }
+
+    CheckResult:
+      type: object
+      required: [check, passed]
+      properties:
+        check: { type: string, examples: [unit, range, balance, verbatim_span, triangulation, schema] }
+        passed: { type: boolean }
+        message: { type: string }
+
+    Submission:
+      type: object
+      required: [id, kind, status]
+      properties:
+        id: { type: integer }
+        kind: { type: string }
+        submitter: { type: string }
+        status: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] }
+        checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
+        release_version: { type: [string, "null"] }
+
+    ReviewItem:
+      type: object
+      required: [id, source_id, extracted, checks, status]
+      properties:
+        id: { type: integer }
+        source_id: { type: string }
+        doc_sha256: { type: string }
+        page: { type: [string, "null"] }
+        table_ref: { type: [string, "null"] }
+        extracted: { type: object, description: "value, unit, quantity name, quoted span" }
+        model_version: { type: [string, "null"] }
+        checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
+        status: { type: string, enum: [pending, approved, rejected, re_extract] }
+        reviewer: { type: [string, "null"] }
+
+    Insight:
+      type: object
+      required: [rule_id, text, inputs]
+      properties:
+        rule_id: { type: string }
+        text: { type: string }
+        inputs:
+          type: object
+          description: the exact numbers the sentence was filled from (traceability)
+          additionalProperties: true
