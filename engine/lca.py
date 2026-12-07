@@ -1,7 +1,7 @@
 """Matrix LCA (PDF §4.3): s = A^-1 f, g = B s, h = C g  [Heijungs & Suh 2002].
 
 This module is the reference implementation the CI tests check against hand calculations.
-`engine/bw.py` (Day 3) wraps the same matrices as Brightway 2.5 datapackages for bw2calc;
+`engine/bw.py` wraps the same matrices as Brightway 2.5 datapackages for bw2calc;
 both must give identical results (tested).
 
 Conventions
@@ -47,6 +47,8 @@ class Process:
     reference_amount: float = 1.0
     is_synthetic: bool = False
     state_code: str = "IN"
+    gapfill_level: int = 1
+    year: int | None = None
 
 
 @dataclass
@@ -81,6 +83,11 @@ class System:
                 continue
             if e.provider_process_id is None:
                 cands = producers.get(e.flow_id, [])
+                if len(cands) > 1:   # several suppliers: PDF §5 gap-filling order (integration/gapfill.py)
+                    from integration.gapfill import select_provider
+                    me = self.processes[self.p_index[e.process_id]]
+                    pick = select_provider([self.processes[self.p_index[c]] for c in cands], me.state_code, me.year)
+                    cands = [pick.id] if pick else []
                 if len(cands) != 1:
                     raise ModelError(
                         f"exchange {e.id}: {len(cands)} providers for {e.flow_id}; set provider_process_id")

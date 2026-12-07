@@ -1,0 +1,2295 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.catalogue",
+  "sources": [
+    {
+      "id": "greet-2025-rev1",
+      "title": "R&D GREET 2025 Rev1 (GREET1 and GREET2 Excel models)",
+      "publisher": "Argonne National Laboratory",
+      "year": 2025,
+      "tier": 3,
+      "licence": "GREET-public",
+      "url": "https://greet.anl.gov",
+      "sha256": "a584c6d74b07147195853576a62e49874f81cf80a69d45f3c7da01b3d723cebc",
+      "notes": "Tier-3 international proxy (gap-filling level 4)"
+    }
+  ],
+  "flows": [
+    {
+      "id": "adhesives",
+      "name": "Adhesives and sealants (as GREET average plastic",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-cast",
+      "name": "Aluminium",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-wrought",
+      "name": "Aluminium",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "battery-lead-acid",
+      "name": "12 V lead-acid battery (materials)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "brake-fluid",
+      "name": "Brake Fluid",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "cast-iron",
+      "name": "Cast iron",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "cathode-lfp",
+      "name": "LFP cathode active material (hydrothermal)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "cathode-nmc622",
+      "name": "NMC622 cathode active material",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "cathode-nmc811",
+      "name": "NMC811 cathode active material",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "cfrp",
+      "name": "Carbon-fibre reinforced plastic",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "coolant",
+      "name": "Powertrain Coolant",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "copper",
+      "name": "Copper / brass",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "electrolyte",
+      "name": "Electrolyte (LiPF6 in EC/DMC)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "electronics-board",
+      "name": "Battery electronics (BMS)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "engine-oil",
+      "name": "Engine Oil",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "gfrp",
+      "name": "Glass-fibre reinforced plastic",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "gold",
+      "name": "Gold",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "graphite",
+      "name": "Graphite",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "magnesium",
+      "name": "Magnesium (GREET average recycled share)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "ndfeb-magnet",
+      "name": "NdFeB permanent magnet",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "nickel",
+      "name": "Nickel (GREET average recycled share)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "pgm",
+      "name": "Platinum-group metals (as platinum)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "plastic-average",
+      "name": "Plastics",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "power-steering-fluid",
+      "name": "Power Steering Fluid",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "steel",
+      "name": "Steel",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "steel-stainless",
+      "name": "Stainless steel",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "transmission-fluid",
+      "name": "Transmission Fluid",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "washer-fluid",
+      "name": "Windshield Fluid",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "zinc",
+      "name": "Zinc",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-primary-ingot",
+      "name": "aluminium-primary-ingot",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "aluminium-secondary-ingot",
+      "name": "aluminium-secondary-ingot",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "copper-wire",
+      "name": "copper-wire",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "plastic-average",
+      "name": "plastic-average",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "steel-crude",
+      "name": "steel-crude",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "other",
+      "name": "Other materials (GREET 'Others'; cut off, A-M-18)",
+      "kind": "technosphere",
+      "unit": "kg"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "ch4-fossil-air",
+      "name": "Methane, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "n2o-air",
+      "name": "Dinitrogen monoxide",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "cf4-air",
+      "name": "Tetrafluoromethane (CF4)",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "c2f6-air",
+      "name": "Hexafluoroethane (C2F6)",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "sf6-air",
+      "name": "Sulphur hexafluoride (SF6)",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "steel-automotive-in-2023",
+      "name": "Steel, automotive stamped sheet (BF-BOF crude, India; GREET finishing re-run)",
+      "reference_flow_id": "steel",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "BF-BOF + hot/cold rolling, galvanizing, stamping",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "steel-crude",
+          "direction": "input",
+          "amount": 1.07819,
+          "unit": "kg",
+          "provider_process_id": "steel-crude-bf-bof-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Steel rows 5-10 (route shares, loss factors)",
+            "quoted_span": "A-M-12: 1.0782 t crude steel per t stamped steel (GREET loss factors, route mix HR 0.211 / CR 0.191 / galv 0.598)"
+          }
+        },
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.003585,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Steel summary 4.1 cols 3-7; electricity row 92",
+            "quoted_span": "finishing stages: GREET (US) 0.676 kg CO2e/kg; 1.00 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00012273,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Steel summary 4.1 cols 3-7; electricity row 92",
+            "quoted_span": "finishing stages: GREET (US) 0.676 kg CO2e/kg; 1.00 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 2.87e-06,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Steel summary 4.1 cols 3-7; electricity row 92",
+            "quoted_span": "finishing stages: GREET (US) 0.676 kg CO2e/kg; 1.00 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aluminium-wrought-in-2023",
+      "name": "Aluminium, wrought automotive (sheet + extrusion), Indian ingot + GREET stage re-run",
+      "reference_flow_id": "aluminium-wrought",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "ingot + forming incl. remelt (sheet/extrusion)",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "aluminium-primary-ingot",
+          "direction": "input",
+          "amount": 0.534544,
+          "unit": "kg",
+          "provider_process_id": "aluminium-primary-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al rows 12, 179-181 / C.Al row 13, Mat_Sum row 12",
+            "quoted_span": "A-M-13: extrusion: w 0.604, ingot 1.3919 t/t, primary 0.268, secondary 0.162; sheet: w 0.396, ingot 1.5482 t/t, primary 0.504, secondary 0.000"
+          }
+        },
+        {
+          "flow_id": "aluminium-secondary-ingot",
+          "direction": "input",
+          "amount": 0.13627,
+          "unit": "kg",
+          "provider_process_id": "aluminium-secondary-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al rows 12, 179-181 / C.Al row 13, Mat_Sum row 12",
+            "quoted_span": "A-M-13: extrusion: w 0.604, ingot 1.3919 t/t, primary 0.268, secondary 0.162; sheet: w 0.396, ingot 1.5482 t/t, primary 0.504, secondary 0.000"
+          }
+        },
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.315177,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al summary 4.2 'NA production: Scrap' cols 52-53; electricity row 218",
+            "quoted_span": "forming incl. remelt (sheet/extrusion): GREET (US) 1.092 kg CO2e/kg; 0.86 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00169794,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al summary 4.2 'NA production: Scrap' cols 52-53; electricity row 218",
+            "quoted_span": "forming incl. remelt (sheet/extrusion): GREET (US) 1.092 kg CO2e/kg; 0.86 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 2.1757e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al summary 4.2 'NA production: Scrap' cols 52-53; electricity row 218",
+            "quoted_span": "forming incl. remelt (sheet/extrusion): GREET (US) 1.092 kg CO2e/kg; 0.86 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "cf4-air",
+          "direction": "output",
+          "amount": 3.947e-07,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al summary 4.2 'NA production: Scrap' cols 52-53; electricity row 218",
+            "quoted_span": "forming incl. remelt (sheet/extrusion): GREET (US) 1.092 kg CO2e/kg; 0.86 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "c2f6-air",
+          "direction": "output",
+          "amount": 6.16e-08,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al summary 4.2 'NA production: Scrap' cols 52-53; electricity row 218",
+            "quoted_span": "forming incl. remelt (sheet/extrusion): GREET (US) 1.092 kg CO2e/kg; 0.86 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "aluminium-cast-in-2023",
+      "name": "Aluminium, cast, Indian ingot + GREET stage re-run",
+      "reference_flow_id": "aluminium-cast",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "ingot + die casting",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "aluminium-primary-ingot",
+          "direction": "input",
+          "amount": 0.209,
+          "unit": "kg",
+          "provider_process_id": "aluminium-primary-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al rows 12, 179-181 / C.Al row 13, Mat_Sum row 12",
+            "quoted_span": "A-M-13: cast: w 1.000, ingot 1.0450 t/t, primary 0.200, secondary 0.800"
+          }
+        },
+        {
+          "flow_id": "aluminium-secondary-ingot",
+          "direction": "input",
+          "amount": 0.836,
+          "unit": "kg",
+          "provider_process_id": "aluminium-secondary-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 W.Al rows 12, 179-181 / C.Al row 13, Mat_Sum row 12",
+            "quoted_span": "A-M-13: cast: w 1.000, ingot 1.0450 t/t, primary 0.200, secondary 0.800"
+          }
+        },
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.818744,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 C.Al summary 4.2 cols 37/13 (stage by difference); row 212",
+            "quoted_span": "die casting: GREET (US) 0.508 kg CO2e/kg; 0.97 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00029725,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 C.Al summary 4.2 cols 37/13 (stage by difference); row 212",
+            "quoted_span": "die casting: GREET (US) 0.508 kg CO2e/kg; 0.97 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 3.548e-06,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 C.Al summary 4.2 cols 37/13 (stage by difference); row 212",
+            "quoted_span": "die casting: GREET (US) 0.508 kg CO2e/kg; 0.97 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "plastic-average-greet-in-2023",
+      "name": "Plastics, automotive average (GREET 16-resin mix), GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "plastic-average",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, Indian electricity",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 3.367333,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final Average Plastic Product' col 69; resin shares row 6",
+            "quoted_span": "resin + converting: GREET (US) 3.317 kg CO2e/kg; 1.62 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.0142919,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final Average Plastic Product' col 69; resin shares row 6",
+            "quoted_span": "resin + converting: GREET (US) 3.317 kg CO2e/kg; 1.62 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000221556,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Plastics 'Final Average Plastic Product' col 69; resin shares row 6",
+            "quoted_span": "resin + converting: GREET (US) 3.317 kg CO2e/kg; 1.62 kWh/kg re-based to India 0.727 kg CO2/kWh (CEA v22 FY 2023-24)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "adhesives-in-2023",
+      "name": "Adhesives and sealants (as GREET average plastic, A-M-19)",
+      "reference_flow_id": "adhesives",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "link to average plastic",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "plastic-average",
+          "direction": "input",
+          "amount": 1.0,
+          "unit": "kg",
+          "provider_process_id": "plastic-average-greet-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary col 13; Mat_Sum 'Average Plastic'",
+            "quoted_span": "A-M-19: GREET 2025 Vehi_Fluids adhesives = Mat_Sum 'Average Plastic'"
+          }
+        }
+      ]
+    },
+    {
+      "id": "copper-automotive-in-2023",
+      "name": "Copper / brass, automotive (as copper wire, A-M-15)",
+      "reference_flow_id": "copper",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "link to copper wire",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "copper-wire",
+          "direction": "input",
+          "amount": 1.0,
+          "unit": "kg",
+          "provider_process_id": "copper-wire-greet-in-2023",
+          "pedigree": {
+            "reliability": 2,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 2,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Car material list; GREET2 Copper",
+            "quoted_span": "A-M-15: GREET 'copper/brass' = copper wire"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cathode-lfp-greet-us-2023",
+      "name": "LFP cathode active material (hydrothermal), GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "cathode-lfp",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 8.616662,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'LFP: Hydrothermal' (per lb)",
+            "quoted_span": "GREET 2025 9.140 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.01598489,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'LFP: Hydrothermal' (per lb)",
+            "quoted_span": "GREET 2025 9.140 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000172555,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'LFP: Hydrothermal' (per lb)",
+            "quoted_span": "GREET 2025 9.140 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cathode-nmc622-greet-us-2023",
+      "name": "NMC622 cathode active material, GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "cathode-nmc622",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 20.605796,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(622): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 21.845 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.0371925,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(622): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 21.845 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000478764,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(622): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 21.845 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cathode-nmc811-greet-us-2023",
+      "name": "NMC811 cathode active material, GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "cathode-nmc811",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 23.132674,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(811): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 24.548 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.04235119,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(811): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 24.548 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000561724,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'NMC(811): Coprecipitation' (per lb)",
+            "quoted_span": "GREET 2025 24.548 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "graphite-greet-us-2023",
+      "name": "Graphite, battery anode grade, GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "graphite",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 10.503943,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Graphite' (per lb)",
+            "quoted_span": "GREET 2025 11.208 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.02165222,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Graphite' (per lb)",
+            "quoted_span": "GREET 2025 11.208 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000216815,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Graphite' (per lb)",
+            "quoted_span": "GREET 2025 11.208 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "electronics-board-greet-us-2023",
+      "name": "Battery electronics (BMS), GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "electronics-board",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 20.38864,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'BMS' (per lb)",
+            "quoted_span": "GREET 2025 21.873 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.04545541,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'BMS' (per lb)",
+            "quoted_span": "GREET 2025 21.873 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000475697,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'BMS' (per lb)",
+            "quoted_span": "GREET 2025 21.873 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "steel-stainless-greet-us-2023",
+      "name": "Stainless steel, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "steel-stainless",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.743935,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Stainless Steel' (per lb)",
+            "quoted_span": "GREET 2025 0.794 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00154766,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Stainless Steel' (per lb)",
+            "quoted_span": "GREET 2025 0.794 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.6215e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Stainless Steel' (per lb)",
+            "quoted_span": "GREET 2025 0.794 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cast-iron-greet-us-2023",
+      "name": "Cast iron, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "cast-iron",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.764588,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Final Iron Product Mix' (per lb)",
+            "quoted_span": "GREET 2025 0.889 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00385721,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Final Iron Product Mix' (per lb)",
+            "quoted_span": "GREET 2025 0.889 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 3.4359e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Final Iron Product Mix' (per lb)",
+            "quoted_span": "GREET 2025 0.889 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "zinc-greet-us-2023",
+      "name": "Zinc, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "zinc",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 2.193654,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Zinc' (per lb)",
+            "quoted_span": "GREET 2025 2.343 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00450129,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Zinc' (per lb)",
+            "quoted_span": "GREET 2025 2.343 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 5.4045e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Zinc' (per lb)",
+            "quoted_span": "GREET 2025 2.343 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "magnesium-greet-us-2023",
+      "name": "Magnesium (GREET average recycled share), GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "magnesium",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 7.790825,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Magnesium' (per lb)",
+            "quoted_span": "GREET 2025 31.139 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.01613791,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Magnesium' (per lb)",
+            "quoted_span": "GREET 2025 31.139 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000177194,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Magnesium' (per lb)",
+            "quoted_span": "GREET 2025 31.139 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "sf6-air",
+          "direction": "output",
+          "amount": 0.0009054987,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Magnesium' (per lb)",
+            "quoted_span": "GREET 2025 31.139 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "nickel-greet-us-2023",
+      "name": "Nickel (GREET average recycled share), GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "nickel",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 11.741764,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Nickel' (per lb)",
+            "quoted_span": "GREET 2025 12.598 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.02423355,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Nickel' (per lb)",
+            "quoted_span": "GREET 2025 12.598 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000489667,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Average Nickel' (per lb)",
+            "quoted_span": "GREET 2025 12.598 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "pgm-greet-us-2023",
+      "name": "Platinum-group metals (as platinum), GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "pgm",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 119.962583,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Platinum' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.18977757,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Platinum' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.003349315,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Platinum' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gold-greet-us-2023",
+      "name": "Gold, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "gold",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 119.962583,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Gold' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.18977757,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Gold' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.003349315,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Gold' (per lb)",
+            "quoted_span": "GREET 2025 126.532 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "ndfeb-magnet-greet-us-2023",
+      "name": "NdFeB permanent magnet, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "ndfeb-magnet",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 24.530176,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Nd(Dy)FeB magnet' (per lb)",
+            "quoted_span": "GREET 2025 26.908 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.04593069,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Nd(Dy)FeB magnet' (per lb)",
+            "quoted_span": "GREET 2025 26.908 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.003697733,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Nd(Dy)FeB magnet' (per lb)",
+            "quoted_span": "GREET 2025 26.908 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "gfrp-greet-us-2023",
+      "name": "Glass-fibre reinforced plastic, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "gfrp",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 3.960415,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Glass Fiber Composite Plastic' (per lb)",
+            "quoted_span": "GREET 2025 4.321 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.01112771,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Glass Fiber Composite Plastic' (per lb)",
+            "quoted_span": "GREET 2025 4.321 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000106521,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Glass Fiber Composite Plastic' (per lb)",
+            "quoted_span": "GREET 2025 4.321 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "cfrp-greet-us-2023",
+      "name": "Carbon-fibre reinforced plastic, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "cfrp",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 10.372445,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Carbon Fiber Composite Plastic for General Use' (per lb)",
+            "quoted_span": "GREET 2025 11.326 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.02967063,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Carbon Fiber Composite Plastic for General Use' (per lb)",
+            "quoted_span": "GREET 2025 11.326 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000254839,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum column 'Carbon Fiber Composite Plastic for General Use' (per lb)",
+            "quoted_span": "GREET 2025 11.326 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "electrolyte-greet-us-2023",
+      "name": "Electrolyte (LiPF6 in EC/DMC), GREET 2025 as published (imported (A-V-09, A-M-16))",
+      "reference_flow_id": "electrolyte",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.985453,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum LiPF6 / Ethylene Carbonate / Dimethyl Carbonate, weighted by GREET2 Car LFP pack composition rows 316-335",
+            "quoted_span": "GREET 2025 2.149 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.0051449,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum LiPF6 / Ethylene Carbonate / Dimethyl Carbonate, weighted by GREET2 Car LFP pack composition rows 316-335",
+            "quoted_span": "GREET 2025 2.149 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 3.8447e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Mat_Sum LiPF6 / Ethylene Carbonate / Dimethyl Carbonate, weighted by GREET2 Car LFP pack composition rows 316-335",
+            "quoted_span": "GREET 2025 2.149 kg CO2e/kg, not re-run: imported (A-V-09, A-M-16)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "engine-oil-greet-us-2023",
+      "name": "Engine Oil, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "engine-oil",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.666648,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Engine Oil: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00449405,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Engine Oil: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.1926e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Engine Oil: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "power-steering-fluid-greet-us-2023",
+      "name": "Power Steering Fluid, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "power-steering-fluid",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.666648,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Power Steering Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00449405,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Power Steering Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.1926e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Power Steering Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "brake-fluid-greet-us-2023",
+      "name": "Brake Fluid, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "brake-fluid",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.666648,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Brake Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00449405,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Brake Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.1926e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Brake Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "transmission-fluid-greet-us-2023",
+      "name": "Transmission Fluid, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "transmission-fluid",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.666648,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Transmission Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00449405,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Transmission Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.1926e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Transmission Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.804 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "coolant-greet-us-2023",
+      "name": "Powertrain Coolant, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "coolant",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.473715,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Powertrain Coolant: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.557 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00269302,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Powertrain Coolant: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.557 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 1.265e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Powertrain Coolant: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.557 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "washer-fluid-greet-us-2023",
+      "name": "Windshield Fluid, production, GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "washer-fluid",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.148444,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Windshield Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.204 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.00184333,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Windshield Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.204 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 3.45e-06,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_Fluids summary 'Windshield Fluid: Production' (per lb)",
+            "quoted_span": "GREET 2025 0.204 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    },
+    {
+      "id": "battery-lead-acid-greet-us-2023",
+      "name": "12 V lead-acid battery (materials), GREET 2025 as published (minor material (A-M-17))",
+      "reference_flow_id": "battery-lead-acid",
+      "reference_amount": 1,
+      "reference_unit": "kg",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET proxy, US energy, not re-run",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 1.929082,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Sum 2.1 Lead-Acid, ICEV, per vehicle / 36.0 lb",
+            "quoted_span": "GREET 2025 2.068 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.004374,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Sum 2.1 Lead-Acid, ICEV, per vehicle / 36.0 lb",
+            "quoted_span": "GREET 2025 2.068 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 3.1697e-05,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 5,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Sum 2.1 Lead-Acid, ICEV, per vehicle / 36.0 lb",
+            "quoted_span": "GREET 2025 2.068 kg CO2e/kg, not re-run: minor material (A-M-17)"
+          }
+        }
+      ]
+    }
+  ]
+}

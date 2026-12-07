@@ -351,6 +351,46 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/battery": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** CS-B: battery pack per kWh, chemistry x cell origin x end of life (Monte Carlo, paired) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["BatteryRequest"];
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["BatteryResult"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/quality/summary": {
         parameters: {
             query?: never;
@@ -464,6 +504,287 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/provenance/processes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Search processes in the data store by id or name */
+        get: {
+            parameters: {
+                query?: {
+                    q?: string;
+                    /** @description only processes with values from this source */
+                    source?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProcessSummary"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provenance/process/{process_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One process with every exchange, its source and pedigree */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    process_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ProcessDetail"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/provenance/signoff": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per source, how many values a human reviewer has approved (PDF §3) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            source_id: string;
+                            title?: string;
+                            publisher?: string;
+                            tier?: number;
+                            n_values: number;
+                            n_approved: number;
+                            approvers?: string | null;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** A reviewer approves every not-yet-approved value of one source (logged) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        source_id: string;
+                        reviewer: string;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            source_id?: string;
+                            reviewer?: string;
+                            values_approved?: number;
+                        };
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/sources": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Source register (data/sources.csv, PDF Table 5) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            id: string;
+                            title: string;
+                            publisher?: string;
+                            layer?: string;
+                            tier: number;
+                            licence: string;
+                            url?: string;
+                            status: string;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/files/{name}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Methodology, validation report and assumptions register */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    name: "methodology.md" | "validation_report.md" | "assumptions_register.md" | "assumptions_register.csv";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/markdown": string;
+                        "text/csv": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/templates/{kind}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Step 1 - download the blank Excel template */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    kind: "process" | "bom" | "grid";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description xlsx file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contribute": {
         parameters: {
             query?: never;
@@ -471,7 +792,29 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
+        /** List submissions, newest first */
+        get: {
+            parameters: {
+                query?: {
+                    status?: "submitted" | "checks_failed" | "checks_passed" | "approved" | "rejected" | "released";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"][];
+                    };
+                };
+            };
+        };
         put?: never;
         /** Step 1-2 of adding a dataset - upload a filled template, run integration checks */
         post: {
@@ -504,6 +847,13 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["Submission"];
                     };
+                };
+                /** @description Template unreadable or invalid kind */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -540,10 +890,139 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                404: components["responses"]["NotFound"];
             };
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribute/{submission_id}/decision": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    submission_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        decision: "approve" | "reject";
+                        reviewer: string;
+                        /** @description Step 3 data-quality score; required for bom and grid templates */
+                        dq_score?: number | null;
+                        note?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"];
+                    };
+                };
+                /** @description Not decidable (status */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/releases": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Versioned releases, newest first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Release"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /** Step 5 - publish every approved submission in the next versioned release */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        actor: string;
+                        /** @description semver, e.g. v1.0.0; default next patch */
+                        version?: string | null;
+                        notes?: string | null;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Release"];
+                    };
+                };
+                /** @description Nothing approved */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -724,6 +1203,10 @@ export interface components {
             doi?: string | null;
             /** Format: date-time */
             created_at?: string;
+            notes?: string | null;
+            /** @description submissions published in this release */
+            submissions?: number[];
+            files?: string[];
         };
         State: {
             /** @example IN-MH */
@@ -964,6 +1447,64 @@ export interface components {
                 p95?: number;
             }[];
         };
+        BatteryRequest: {
+            /**
+             * @default [
+             *       "LFP",
+             *       "NMC811"
+             *     ]
+             */
+            chemistries: ("LFP" | "NMC811")[];
+            cell_origins?: ("imported_cells" | "domestic_assembly_imported_materials" | "domestic_2030")[];
+            eol_options?: ("cutoff" | "recycling" | "second_life")[];
+            /**
+             * @description cutoff scores every end-of-life option 0 (PDF default); cff applies the Circular Footprint Formula
+             * @default cff
+             * @enum {string}
+             */
+            eol_mode: "cutoff" | "cff";
+            grid_scenario?: components["schemas"]["GridScenario"];
+            /**
+             * @description kWh of new stationary cells displaced per kWh retired (A-B-12)
+             * @default 0.4
+             */
+            second_life_displacement: number;
+            /** @default 1000 */
+            n_runs: number;
+            /** @default 42 */
+            seed: number;
+        };
+        BatteryCase: {
+            chemistry: string;
+            cell_origin: string;
+            eol: string;
+            total: components["schemas"]["Distribution"];
+            production: components["schemas"]["Distribution"];
+            /** @description production by group, median, kg CO2e/kWh (origin change included) */
+            by_group?: {
+                [key: string]: number;
+            };
+            origin_change?: {
+                [key: string]: number;
+            };
+            /** @description burden, credit_materials, credit_second_life, net (medians) */
+            eol_terms?: {
+                [key: string]: number;
+            };
+        };
+        BatteryResult: {
+            unit: string;
+            eol_mode?: string;
+            pack_kg_per_kwh?: {
+                [key: string]: number;
+            };
+            cases: components["schemas"]["BatteryCase"][];
+            p_lfp_lower: {
+                cell_origin?: string;
+                eol?: string;
+                p?: number;
+            }[];
+        };
         QualitySummary: {
             n_processes?: number;
             n_exchanges?: number;
@@ -1040,6 +1581,45 @@ export interface components {
                 selected?: boolean;
             }[];
         };
+        ProcessSummary: {
+            id: string;
+            name: string;
+            state_code?: string;
+            year?: number;
+            synthetic?: boolean;
+            gapfill_level?: number;
+            status?: string;
+            n_exchanges?: number;
+            dqi_mean?: number | null;
+        };
+        ProcessDetail: {
+            id: string;
+            name: string;
+            state_code?: string;
+            year?: number;
+            tech_route?: string | null;
+            synthetic?: boolean;
+            gapfill_level?: number;
+            status?: string;
+            reference_flow?: string;
+            reference_amount?: number;
+            exchanges: {
+                exchange_id: number;
+                /** @enum {string} */
+                direction: "input" | "output";
+                flow_id: string;
+                flow_name?: string;
+                kind?: string;
+                amount: number;
+                unit: string;
+                provider_process_id?: string | null;
+                dqi_mean?: number;
+                gsd?: number;
+                source_id?: string;
+                page?: string | null;
+                approver?: string | null;
+            }[];
+        };
         CheckResult: {
             /**
              * @example unit
@@ -1061,6 +1641,20 @@ export interface components {
             status: "submitted" | "checks_failed" | "checks_passed" | "approved" | "rejected" | "released";
             checks?: components["schemas"]["CheckResult"][];
             release_version?: string | null;
+            reviewer?: string | null;
+            /** @description step 3: mean exchange pedigree (process templates) */
+            dq_proposed?: number | null;
+            /** @description step 3 score confirmed by the reviewer */
+            dq_score?: number | null;
+            note?: string | null;
+            created_at?: string;
+            /** @description audit log of the five steps */
+            steps?: {
+                action: string;
+                actor: string;
+                at: string;
+                detail?: Record<string, never> | null;
+            }[];
         };
         ReviewItem: {
             id: number;

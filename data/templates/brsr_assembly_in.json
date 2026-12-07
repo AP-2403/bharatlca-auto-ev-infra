@@ -1,0 +1,138 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.brsr",
+  "sources": [
+    {
+      "id": "msil-integrated-report-2025-26",
+      "title": "Maruti Suzuki India Ltd Integrated Annual Report FY 2025-26 (BRSR)",
+      "publisher": "Maruti Suzuki India Ltd",
+      "year": 2026,
+      "tier": 2,
+      "licence": "public-disclosure",
+      "sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+      "notes": "BRSR Principle 6, BRSR Core (assured)"
+    },
+    {
+      "id": "tata-motors-integrated-report-2024-25",
+      "title": "Tata Motors Ltd (passenger vehicles: TMPVL + TPEML) Integrated Annual Report FY 2024-25 (BRSR)",
+      "publisher": "Tata Motors Ltd (passenger vehicles: TMPVL + TPEML)",
+      "year": 2025,
+      "tier": 2,
+      "licence": "public-disclosure",
+      "sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+      "notes": "BRSR Principle 6, BRSR Core (assured)"
+    }
+  ],
+  "flows": [
+    {
+      "id": "vehicle-assembly",
+      "name": "Vehicle assembly (one car)",
+      "kind": "technosphere",
+      "unit": "item"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "vehicle-assembly-msil-in-2025",
+      "name": "Car manufacturing at the OEM plant gate, Maruti Suzuki India Ltd, FY 2025-26 (BRSR Scope 1 + 2)",
+      "reference_flow_id": "vehicle-assembly",
+      "reference_amount": 1,
+      "reference_unit": "item",
+      "state_code": "IN",
+      "year": 2025,
+      "tech_route": "OEM company average (A-M-23)",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.275825,
+          "unit": "t",
+          "pedigree": {
+            "reliability": 1,
+            "completeness": 2,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "msil-integrated-report-2025-26",
+            "page": "164, 131",
+            "table_ref": "BRSR Principle 6 Q7 (Scope 1, Scope 2); production volume",
+            "quoted_span": "Total Scope 1 emissions tCO e 297,556 250,608 | Total Scope 2 emissions tCO e 350,024 362,194 | high of 2,347,792 units for the year | emission intensity in terms of tCO e/ 0.28 0.29"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-assembly-tml-in-2024",
+      "name": "Car manufacturing at the OEM plant gate, Tata Motors Ltd (passenger vehicles: TMPVL + TPEML), FY 2024-25 (BRSR Scope 1 + 2)",
+      "reference_flow_id": "vehicle-assembly",
+      "reference_amount": 1,
+      "reference_unit": "item",
+      "state_code": "IN",
+      "year": 2024,
+      "tech_route": "OEM company average (A-M-23), PV by difference (A-M-26)",
+      "gapfill_level": 1,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.197355,
+          "unit": "t",
+          "pedigree": {
+            "reliability": 1,
+            "completeness": 3,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 2
+          },
+          "provenance": {
+            "source_id": "tata-motors-integrated-report-2024-25",
+            "page": "231, 231, 583",
+            "table_ref": "BRSR Principle 6 Q7 (Scope 1, Scope 2); production volume; ESG Databook (group) minus BRSR (A-M-26)",
+            "quoted_span": "Total Scope 1 emissions # tCOe 43,754 48,736 | Total Scope 2 emissions ## tCO 1,31,407 1,72,409 | derived: (43,754 + 131,407) t / 0.462 t | emission intensity in terms of tCO / 0.462 0.552 || group: Number of Vehicles produced Number 9,35,868 9,74,434 | Direct Scope 1 emissions* tCO e 70,746 71,341 | Total Scope 2 emissions Market Based# tCO 2,14,289 2,38,018"
+          }
+        }
+      ]
+    },
+    {
+      "id": "vehicle-assembly-in-avg-2025",
+      "name": "Car manufacturing at the OEM plant gate, Indian OEM production-weighted average (msil, tml)",
+      "reference_flow_id": "vehicle-assembly",
+      "reference_amount": 1,
+      "reference_unit": "item",
+      "state_code": "IN",
+      "year": 2025,
+      "tech_route": "Indian OEM average (gap-filling level 2)",
+      "gapfill_level": 2,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 0.260784,
+          "unit": "t",
+          "pedigree": {
+            "reliability": 1,
+            "completeness": 2,
+            "temporal": 1,
+            "geographic": 1,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "msil-integrated-report-2025-26",
+            "table_ref": "BRSR Principle 6 Q7",
+            "quoted_span": "production-weighted: msil 0.2758 t x 2,347,792; tml 0.1974 t x 556,732"
+          }
+        }
+      ]
+    }
+  ]
+}

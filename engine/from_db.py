@@ -11,9 +11,11 @@ from engine.lca import Exchange, Process, System
 def load_system(conn: psycopg.Connection, statuses: tuple[str, ...] = ("draft", "approved", "released")) -> System:
     cur = conn.cursor()
     cur.execute(
-        "SELECT id, reference_flow, reference_amount, is_synthetic, state_code FROM process WHERE status = ANY(%s)",
+        """SELECT id, reference_flow, reference_amount, is_synthetic, state_code, gapfill_level, year
+           FROM process WHERE status = ANY(%s)""",
         (list(statuses),))
-    processes = [Process(id=r[0], reference_flow=r[1], reference_amount=r[2], is_synthetic=r[3], state_code=r[4])
+    processes = [Process(id=r[0], reference_flow=r[1], reference_amount=r[2], is_synthetic=r[3], state_code=r[4],
+                         gapfill_level=r[5], year=r[6])
                  for r in cur.fetchall()]
     ids = [p.id for p in processes]
     cur.execute(

@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -16,8 +17,8 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 from db.connect import connect
-from integration import geo, units
-from integration.pedigree import DEFAULT_BASIC_UNCERTAINTY, Pedigree, gsd
+from integration import conflicts, geo, units
+from integration.pedigree import DEFAULT_BASIC_UNCERTAINTY, Pedigree
 from integration.validate import check_bom_payload, check_process_payload
 
 
@@ -26,6 +27,14 @@ class LoadError(RuntimeError):
         self.checks = checks
         failed = [c for c in checks if not c["passed"]]
         super().__init__("; ".join(c["message"] for c in failed) or "checks failed")
+
+
+def _doc_sha(prov: dict) -> str | None:
+    """Document hash of a provenance record: given in the template, else the source's primary document."""
+    if prov.get("doc_sha256"):
+        return prov["doc_sha256"]
+    from scripts.build_documents import primary
+    return primary().get(prov["source_id"])
 
 
 def _known(cur) -> tuple[dict[str, str], set[str], set[str]]:
@@ -52,7 +61,7 @@ def load_process_template(conn: psycopg.Connection, payload: dict, extractor: st
                 """INSERT INTO source (id, title, publisher, url, year, tier, licence, sha256, notes)
                    VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING""",
                 (s["id"], s["title"], s["publisher"], s.get("url"), s.get("year"), s["tier"],
-                 s["licence"], s.get("sha256"), s.get("notes")),
+                 s["licence"], s.get("sha256") or _doc_sha({"source_id": s["id"]}), s.get("notes")),
             )
         for f in payload["flows"]:
             cur.execute(
@@ -76,14 +85,19 @@ def load_process_template(conn: psycopg.Connection, payload: dict, extractor: st
         n_ex = 0
         for p in payload["processes"]:
             for ex in p["exchanges"]:
-                prov = ex["provenance"]
-                cur.execute(
-                    """INSERT INTO provenance (source_id, page, table_ref, quoted_span, extractor, extractor_version)
-                       VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
-                    (prov["source_id"], prov.get("page"), prov.get("table_ref"), prov.get("quoted_span"),
-                     extractor, f"template-{payload['template_version']}"),
-                )
-                prov_id = cur.fetchone()[0]
+                ex = conflicts.resolve(ex)   # conflicting sources kept side by side (PDF §5)
+
+                def new_prov(prov: dict) -> int:
+                    cur.execute(
+                        """INSERT INTO provenance (source_id, doc_sha256, page, table_ref, quoted_span, extractor,
+                                                  extractor_version)
+                           VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+                        (prov["source_id"], _doc_sha(prov), prov.get("page"), prov.get("table_ref"),
+                         prov.get("quoted_span"), prov.get("extractor", extractor),
+                         f"template-{payload['template_version']}"),
+                    )
+                    return cur.fetchone()[0]
+                prov_id = new_prov(ex["provenance"])
                 ped = Pedigree(**ex["pedigree"])
                 ub = ex.get("basic_uncertainty", DEFAULT_BASIC_UNCERTAINTY)
                 cur.execute(
@@ -95,9 +109,18 @@ def load_process_template(conn: psycopg.Connection, payload: dict, extractor: st
                      units.convert(ex["amount"], ex["unit"], flows[ex["flow_id"]]),
                      ex.get("provider_process_id"), prov_id,
                      ped.reliability, ped.completeness, ped.temporal, ped.geographic, ped.technological,
-                     ub, gsd(ped, ub), ex.get("parameter")),
+                     ub, math.exp(conflicts.exchange_sigma(ex)), ex.get("parameter")),
                 )
                 n_ex += 1
+                if ex.get("candidates"):
+                    cur.execute("SELECT currval(pg_get_serial_sequence('exchange', 'id'))")
+                    ex_id = cur.fetchone()[0]
+                    for c in ex["candidates"]:
+                        pid = prov_id if c["selected"] else new_prov(c["provenance"])
+                        cur.execute("""INSERT INTO exchange_candidate (exchange_id, provenance_id, amount, dqi_mean, selected)
+                                       VALUES (%s,%s,%s,%s,%s)""",
+                                    (ex_id, pid, units.convert(c["amount"], c["unit"], flows[ex["flow_id"]]),
+                                     c["dqi_mean"], c["selected"]))
 
         cur.execute(
             """INSERT INTO audit_log (actor, action, object_type, object_id, after)
@@ -112,9 +135,9 @@ def load_bom_template(conn: psycopg.Connection, payload: dict, extractor: str = 
     """Validate and insert a vehicle + BOM (contracts/templates/bom.schema.json). Replaces an existing vehicle."""
     def prov_id(cur, prov: dict) -> int:
         cur.execute(
-            """INSERT INTO provenance (source_id, page, table_ref, quoted_span, extractor, extractor_version)
-               VALUES (%s,%s,%s,%s,%s,%s) RETURNING id""",
-            (prov["source_id"], prov.get("page"), prov.get("table_ref"), prov.get("quoted_span"),
+            """INSERT INTO provenance (source_id, doc_sha256, page, table_ref, quoted_span, extractor, extractor_version)
+               VALUES (%s,%s,%s,%s,%s,%s,%s) RETURNING id""",
+            (prov["source_id"], _doc_sha(prov), prov.get("page"), prov.get("table_ref"), prov.get("quoted_span"),
              extractor, f"template-{payload['template_version']}"))
         return cur.fetchone()[0]
 

@@ -12,7 +12,7 @@ from typing import Any
 from jsonschema import Draft202012Validator
 from referencing import Registry, Resource
 
-from integration import geo, units
+from integration import conflicts, gapfill, geo, units
 
 CONTRACTS = Path(__file__).resolve().parent.parent / "contracts" / "templates"
 
@@ -66,6 +66,7 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
         except units.UnitError as e:
             results.append(_r("unit", False, f"flow {f['id']}: {e}"))
     sources = set(known_sources or set()) | {s["id"] for s in payload["sources"]}
+    tiers = conflicts._tiers() | {s["id"]: s["tier"] for s in payload["sources"]}
     processes = set(known_processes or set()) | {p["id"] for p in payload["processes"]}
 
     for p in payload["processes"]:
@@ -74,6 +75,8 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
             geo.normalise(p["state_code"])
         except geo.GeoError as e:
             results.append(_r("geography", False, f"process {pid}: {e}"))
+        if (msg := gapfill.check(p, tiers)):
+            results.append(_r("gapfill", False, msg))
         if p["reference_flow_id"] not in flows:
             results.append(_r("reference", False, f"process {pid}: unknown reference flow {p['reference_flow_id']}"))
             continue
@@ -90,6 +93,11 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
                 continue
             if ex["provenance"]["source_id"] not in sources:
                 results.append(_r("provenance", False, f"{where}: unknown source {ex['provenance']['source_id']}"))
+            for c in ex.get("candidates", []):
+                if c["provenance"]["source_id"] not in sources:
+                    results.append(_r("provenance", False, f"{where}: candidate from unknown source "
+                                                           f"{c['provenance']['source_id']}"))
+            results += [_r("conflict", False, f"{where}: {m}") for m in conflicts.check(ex)]
             prov_proc = ex.get("provider_process_id")
             if prov_proc and prov_proc not in processes:
                 results.append(_r("reference", False, f"{where}: unknown provider process {prov_proc}"))
@@ -106,7 +114,7 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
                 results.append(_r("range", ok, f"{where}: {per_ref:.4g} per unit, expected {lo}-{hi} ({why})"))
 
     if all(r["passed"] for r in results):
-        results.append(_r("semantic", True, "units, geography, references and ranges OK"))
+        results.append(_r("semantic", True, "units, geography, references, ranges, conflicting sources and gap-filling levels OK"))
     return results
 
 

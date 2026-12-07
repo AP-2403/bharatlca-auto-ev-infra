@@ -6,3 +6,5 @@ gwp100,n2o-air,273,IPCC AR6 WG1 Ch7 Table 7.15
 gwp100,co2-luc-air,1,land-use change CO2 (reported separately as gwp100-luc split)
 gwp100,cf4-air,7380,IPCC AR6 WG1 Ch7 Table 7.SM.7 (tetrafluoromethane PFC-14)
 gwp100,c2f6-air,12400,IPCC AR6 WG1 Ch7 Table 7.SM.7 (hexafluoroethane PFC-116)
+gwp100,sf6-air,25200,IPCC AR6 WG1 Ch7 Table 7.SM.7 (sulphur hexafluoride)
+gwp100,hfc134a-air,1530,IPCC AR6 WG1 Ch7 Table 7.SM.7 (HFC-134a)

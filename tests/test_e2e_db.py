@@ -61,3 +61,29 @@ def test_bad_template_rolls_back(conn):
     cur = conn.cursor()
     cur.execute("SELECT count(*) FROM process")
     assert cur.fetchone()[0] == 0
+
+
+def test_candidates_stored_side_by_side(conn):
+    """PDF §5: conflicting sources kept side by side; DB engine = template engine (selected value, widened GSD)."""
+    import copy
+    import math
+
+    from engine.from_templates import system_from_templates
+    p = copy.deepcopy(SAMPLE)
+    ex = p["processes"][0]["exchanges"][0]
+    alt = {"amount": ex["amount"] * 1.3, "unit": ex["unit"], "provenance": dict(ex["provenance"]),
+           "pedigree": {k: 1 for k in ex["pedigree"]}}
+    ex["candidates"] = [alt]
+    load_process_template(conn, p)
+    seed_reference(conn)
+    with conn.cursor() as cur:
+        cur.execute("SELECT amount, selected FROM exchange_candidate ORDER BY id")
+        rows = cur.fetchall()
+    assert len(rows) == 2 and [s for _, s in rows].count(True) == 1
+    db = {e.id: e for e in load_system(conn).exchanges}
+    tpl = system_from_templates([p], cfs={})
+    first_db = min(db.values(), key=lambda e: e.id)
+    first_tpl = tpl.exchanges[0]
+    assert first_db.amount == pytest.approx(first_tpl.amount) and first_db.sigma_ln == pytest.approx(first_tpl.sigma_ln)
+    assert math.isclose(first_db.amount, next(a for a, sel in rows if sel))
+    assert math.isclose(first_db.amount, max(a for a, _ in rows))   # the all-1 pedigree candidate (x1.3) wins

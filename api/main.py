@@ -1,15 +1,19 @@
 """FastAPI service implementing contracts/api/openapi.yaml.
 
 Day 1: health, release, states, provenance trace and quality summary read the real DB.
-Other contract endpoints return 501 until their workstream lands them (see
+Vehicles, assess, compare and grid factors run the engine (api/service.py; Monte Carlo summaries,
+n_runs = 1000 by default, PDF §4.4). Other contract endpoints return 501 until their workstream lands them (see
 IMPLEMENTATION_PLAN.md §7). WS-3 builds the dashboard against the contract, with mocks
 for 501 routes.
 """
 from __future__ import annotations
 
-from fastapi import FastAPI, HTTPException
+from typing import Annotated
+
+from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
+from api import service
 from db.connect import connect
 from integration.geo import STATES
 
@@ -30,6 +34,31 @@ def release():
     if not r:
         return {"version": "unreleased", "git_sha": "", "data_hash": "", "doi": None}
     return dict(zip(["version", "git_sha", "data_hash", "doi", "created_at"], r))
+
+
+DOCS = {"methodology.md": "text/markdown", "validation_report.md": "text/markdown",
+        "assumptions_register.md": "text/markdown", "assumptions_register.csv": "text/csv"}
+
+
+@app.get("/sources")
+def sources():
+    """The source register (data/sources.csv, PDF Table 5), attributed on the About page."""
+    import csv
+    from pathlib import Path
+    with (Path(__file__).resolve().parents[1] / "data" / "sources.csv").open() as f:
+        return [{k: r[k] for k in ("id", "title", "publisher", "layer", "tier", "licence", "url", "status")}
+                | {"tier": int(r["tier"])} for r in csv.DictReader(f)]
+
+
+@app.get("/files/{name}")
+def doc_file(name: str):
+    """Methodology, validation report and assumptions register (docs/)."""
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+    if name not in DOCS:
+        raise HTTPException(404, f"no document {name!r}")
+    return FileResponse(Path(__file__).resolve().parents[1] / "docs" / name, media_type=DOCS[name], filename=name)
 
 
 @app.get("/states")
@@ -75,6 +104,81 @@ def trace(exchange_id: int):
     }
 
 
+@app.get("/provenance/processes")
+def provenance_processes(q: str = "", source: str | None = None, limit: int = 50):
+    """Processes in the data store whose id or name contains q (case-insensitive), for the Provenance page."""
+    with connect() as c, c.cursor() as cur:
+        cur.execute("""SELECT p.id, p.name, p.state_code, p.year, p.is_synthetic, p.gapfill_level, p.status,
+                              count(e.id),
+                              avg((e.dqi_reliability + e.dqi_completeness + e.dqi_temporal + e.dqi_geographic
+                                   + e.dqi_technological) / 5.0)
+                       FROM process p LEFT JOIN exchange e ON e.process_id = p.id
+                       WHERE (p.id ILIKE %s OR p.name ILIKE %s)
+                         AND (%s::text IS NULL OR EXISTS (SELECT 1 FROM exchange e2 JOIN provenance pv2
+                              ON pv2.id = e2.provenance_id WHERE e2.process_id = p.id AND pv2.source_id = %s))
+                       GROUP BY p.id ORDER BY p.name LIMIT %s""",
+                    (f"%{q}%", f"%{q}%", source, source, max(1, min(limit, 500))))
+        rows = cur.fetchall()
+    return [{"id": r[0], "name": r[1], "state_code": r[2], "year": r[3], "synthetic": r[4], "gapfill_level": r[5],
+             "status": r[6], "n_exchanges": r[7], "dqi_mean": float(r[8]) if r[8] is not None else None} for r in rows]
+
+
+@app.get("/provenance/process/{process_id}")
+def provenance_process(process_id: str):
+    """One process with every exchange, its source and pedigree (one click further: /provenance/exchange/{id})."""
+    with connect() as c, c.cursor() as cur:
+        cur.execute("""SELECT id, name, state_code, year, tech_route, is_synthetic, gapfill_level, status,
+                              reference_flow, reference_amount FROM process WHERE id = %s""", (process_id,))
+        p = cur.fetchone()
+        if not p:
+            raise HTTPException(404, f"process {process_id!r} not found")
+        cur.execute("""SELECT e.id, e.direction, f.id, f.name, f.kind, e.amount, f.unit, e.provider_process_id,
+                              (e.dqi_reliability + e.dqi_completeness + e.dqi_temporal + e.dqi_geographic
+                               + e.dqi_technological) / 5.0, e.gsd, pv.source_id, pv.page, pv.approver
+                       FROM exchange e JOIN flow f ON f.id = e.flow_id JOIN provenance pv ON pv.id = e.provenance_id
+                       WHERE e.process_id = %s ORDER BY e.direction, f.kind DESC, f.name""", (process_id,))
+        ex = cur.fetchall()
+    keys = ["id", "name", "state_code", "year", "tech_route", "synthetic", "gapfill_level", "status",
+            "reference_flow", "reference_amount"]
+    return dict(zip(keys, p)) | {"exchanges": [
+        {"exchange_id": r[0], "direction": r[1], "flow_id": r[2], "flow_name": r[3], "kind": r[4], "amount": r[5],
+         "unit": r[6], "provider_process_id": r[7], "dqi_mean": float(r[8]), "gsd": r[9], "source_id": r[10],
+         "page": r[11], "approver": r[12]} for r in ex]}
+
+
+@app.get("/provenance/signoff")
+def signoff_status():
+    """Human approval of every value (PDF §3): per source, how many provenance records a reviewer has signed off."""
+    with connect() as c, c.cursor() as cur:
+        cur.execute("""SELECT s.id, s.title, s.publisher, s.tier, count(pv.id), count(pv.approver),
+                              string_agg(DISTINCT pv.approver, ', ')
+                       FROM source s JOIN provenance pv ON pv.source_id = s.id
+                       GROUP BY s.id ORDER BY count(pv.id) - count(pv.approver) DESC, s.id""")
+        rows = cur.fetchall()
+    return [{"source_id": r[0], "title": r[1], "publisher": r[2], "tier": r[3], "n_values": r[4], "n_approved": r[5],
+             "approvers": r[6]} for r in rows]
+
+
+@app.post("/provenance/signoff")
+def signoff(body: Annotated[dict, Body()]):
+    """Reviewer signs off every not-yet-approved value of one source after checking them on this page."""
+    from psycopg.types.json import Jsonb
+    sid, reviewer = body.get("source_id"), (body.get("reviewer") or "").strip()
+    if not sid or not reviewer:
+        raise HTTPException(422, "source_id and reviewer are required")
+    with connect() as c, c.transaction(), c.cursor() as cur:
+        cur.execute("SELECT 1 FROM source WHERE id = %s", (sid,))
+        if not cur.fetchone():
+            raise HTTPException(404, f"source {sid!r} not found")
+        cur.execute("""UPDATE provenance SET approver = %s, approved_at = now()
+                       WHERE source_id = %s AND approver IS NULL""", (reviewer, sid))
+        n = cur.rowcount
+        cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, after)
+                       VALUES (%s, 'signoff_source', 'source', %s, %s)""",
+                    (reviewer, sid, Jsonb({"values_approved": n, "note": body.get("note")})))
+    return {"source_id": sid, "reviewer": reviewer, "values_approved": n}
+
+
 @app.get("/quality/summary")
 def quality_summary():
     with connect() as c, c.cursor() as cur:
@@ -94,6 +198,162 @@ def quality_summary():
             "by_gapfill_level": gap, "synthetic_count": n_syn}
 
 
+def _call(fn, *a, **k):
+    """Engine errors -> contract responses: unknown id 404, invalid input 422, model not built yet 501."""
+    try:
+        return fn(*a, **k)
+    except service.NotFound as e:
+        raise HTTPException(404, str(e.args[0])) from e
+    except NotImplementedError as e:
+        raise HTTPException(501, str(e)) from e
+    except (KeyError, ValueError, TypeError) as e:
+        raise HTTPException(422, str(e.args[0]) if e.args else repr(e)) from e
+
+
+@app.get("/vehicles")
+def vehicles():
+    return _call(service.vehicles)
+
+
+@app.get("/vehicles/{vehicle_id}")
+def vehicle(vehicle_id: str):
+    return _call(service.vehicle, vehicle_id)
+
+
+@app.post("/assess")
+def assess(body: Annotated[dict, Body()]):
+    if body.get("bom_overrides"):
+        raise HTTPException(501, "bom_overrides: build-your-own vehicle is not implemented yet")
+    if "vehicle_id" not in body or not isinstance(body.get("scenario"), dict):
+        raise HTTPException(422, "vehicle_id and scenario are required")
+    return _call(service.assess, body["vehicle_id"], body["scenario"], None, body.get("uncertainty", True),
+                 body.get("n_runs", 1000))
+
+
+@app.post("/compare")
+def compare(body: Annotated[dict, Body()]):
+    alts = body.get("alternatives")
+    if not isinstance(alts, list) or not all(isinstance(a, dict) and {"label", "vehicle_id", "scenario"} <= a.keys()
+                                             for a in alts):
+        raise HTTPException(422, "alternatives: list of {label, vehicle_id, scenario} required")
+    return _call(service.compare, alts, body.get("grid_scenarios"), body.get("n_runs", 1000), body.get("seed", 42))
+
+
+@app.get("/grid/factors")
+def grid_factors(state: str | None = None, year_from: int | None = None, year_to: int | None = None,
+                 scenario: str = "planned", basis: str = "consumption"):
+    return _call(service.grid_factors, state, year_from, year_to, scenario, basis)
+
+
+@app.post("/map")
+def map_(body: Annotated[dict, Body()]):
+    if "metric" not in body or "year" not in body:
+        raise HTTPException(422, "metric and year are required")
+    return _call(service.map_values, body["metric"], int(body["year"]), body.get("alt_vehicle_id"),
+                 body.get("bev_vehicle_id"), body.get("scenario"), body.get("n_runs", 1000), body.get("seed", 42))
+
+
+@app.post("/insights")
+def insights(body: Annotated[dict, Body()]):
+    alts = body.get("alternatives")
+    if not isinstance(alts, list) or not all(isinstance(a, dict) and {"label", "vehicle_id", "scenario"} <= a.keys()
+                                             for a in alts):
+        raise HTTPException(422, "alternatives: list of {label, vehicle_id, scenario} required")
+    return _call(service.insights, alts, body.get("grid_scenarios"), body.get("n_runs", 1000), body.get("seed", 42))
+
+
+@app.post("/battery")
+def battery_(body: Annotated[dict, Body()]):
+    return _call(service.battery_cases, body.get("chemistries"), body.get("cell_origins"), body.get("eol_options"),
+                 body.get("eol_mode", "cff"), body.get("grid_scenario", "planned"), body.get("second_life_displacement"),
+                 body.get("n_runs", 1000), body.get("seed", 42))
+
+
+@app.get("/quality/gaps")
+def quality_gaps(case_study: str = "CS-A", top: int = 10):
+    return _call(service.gaps, case_study, top)
+
+
+# ---------------------------------------------------------------- Contribute: five steps (PDF §5)
+def _contrib(fn, *a, **k):
+    from ingestion import contribute as ct
+    try:
+        with connect() as c:
+            return fn(c, *a, **k)
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from e
+    except (ct.ContributeError, ValueError, KeyError) as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.get("/templates/{kind}")
+def template_file(kind: str):
+    """Step 1: the blank Excel template (contracts/templates/*.xlsx, generated from the frozen JSON Schemas)."""
+    from pathlib import Path
+
+    from fastapi.responses import FileResponse
+    if kind not in ("process", "bom", "grid"):
+        raise HTTPException(404, f"no template {kind!r}")
+    p = Path(__file__).resolve().parents[1] / "contracts" / "templates" / f"{kind}_template.xlsx"
+    return FileResponse(p, filename=p.name,
+                        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+
+
+@app.post("/contribute", status_code=201)
+async def contribute(kind: Annotated[str, Form()], file: Annotated[UploadFile, File()],
+                     submitter: Annotated[str, Form()] = ""):
+    from ingestion import contribute as ct
+    data = await file.read()
+    try:
+        payload = ct.read_template(kind, file.filename or "", data, submitter)
+    except (ct.ContributeError, ValueError, KeyError) as e:
+        raise HTTPException(422, f"could not read the template: {e}") from e
+    return _contrib(ct.submit, kind, payload, submitter)
+
+
+@app.get("/contribute")
+def contributions(status: str | None = None):
+    from ingestion import contribute as ct
+    return _contrib(ct.list_submissions, status)
+
+
+@app.get("/contribute/{submission_id}")
+def contribution(submission_id: int):
+    from ingestion import contribute as ct
+    return _contrib(ct.get, submission_id)
+
+
+@app.post("/contribute/{submission_id}/decision")
+def contribution_decision(submission_id: int, body: Annotated[dict, Body()]):
+    from ingestion import contribute as ct
+    if body.get("decision") not in ("approve", "reject"):
+        raise HTTPException(422, "decision must be 'approve' or 'reject'")
+    return _contrib(ct.decide, submission_id, body.get("reviewer", ""), body["decision"] == "approve",
+                    body.get("dq_score"), body.get("note"))
+
+
+@app.get("/releases")
+def releases():
+    from ingestion import contribute as ct
+    return _contrib(ct.list_releases)
+
+
+@app.post("/releases", status_code=201)
+def make_release(body: Annotated[dict, Body()]):
+    from ingestion import contribute as ct
+    return _contrib(ct.release, body.get("actor", ""), body.get("version"), body.get("notes"))
+
+
+@app.get("/export/openlca")
+def export_openlca():
+    """openLCA JSON-LD zip of the current release (exports/openlca.py)."""
+    from fastapi.responses import Response
+
+    from exports import openlca
+    return Response(openlca.export_zip(), media_type="application/zip",
+                    headers={"Content-Disposition": 'attachment; filename="bharatlca-auto-openlca.zip"'})
+
+
 def _todo(name: str):
     def handler():
         raise HTTPException(501, f"{name}: not implemented yet (see IMPLEMENTATION_PLAN.md §7)")
@@ -101,9 +361,6 @@ def _todo(name: str):
 
 
 for _path, _method in [
-    ("/vehicles", "get"), ("/vehicles/{vehicle_id}", "get"), ("/assess", "post"), ("/compare", "post"),
-    ("/grid/factors", "get"), ("/map", "post"), ("/quality/gaps", "get"), ("/contribute", "post"),
-    ("/contribute/{submission_id}", "get"), ("/review/queue", "get"), ("/review/{item_id}/decision", "post"),
-    ("/insights", "post"), ("/export/openlca", "get"),
+    ("/review/queue", "get"), ("/review/{item_id}/decision", "post"),
 ]:
     app.add_api_route(_path, _todo(_path), methods=[_method.upper()], include_in_schema=False)

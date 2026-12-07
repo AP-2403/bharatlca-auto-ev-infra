@@ -175,7 +175,19 @@ def main() -> int:
           f"RED II other cereals lignite CHP 59.5")
     update_pathways(r)
     print(f"-> {PATHWAYS.relative_to(greet.ROOT)}: maize / fci_rice / damaged_grain wtt rows re-run")
+    write_fuel_factors(f)
+    print(f"-> {FACTORS.relative_to(greet.ROOT)}: heat factors (read by engine/scenario.grid_lc, A-U-03)")
     return 0
+
+
+FACTORS = greet.ROOT / "data" / "processed" / "greet_fuel_factors.parquet"
+
+
+def write_fuel_factors(f: dict[str, float] | None = None) -> None:
+    """Persist fuel_factors() so the API does not parse the CEA guide PDF per process (~15 s)."""
+    import pandas as pd
+    FACTORS.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame([f or fuel_factors()]).to_parquet(FACTORS, index=False)
 
 
 if __name__ == "__main__":

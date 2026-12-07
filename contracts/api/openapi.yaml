@@ -111,6 +111,16 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MapResult" } } } }
 
+  /battery:
+    post:
+      tags: [battery]
+      summary: "CS-B: battery pack per kWh, chemistry x cell origin x end of life (Monte Carlo, paired)"
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/BatteryRequest" } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BatteryResult" } } } }
+
   /quality/summary:
     get:
       tags: [quality]
@@ -138,6 +148,106 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Trace" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /provenance/processes:
+    get:
+      tags: [provenance]
+      summary: Search processes in the data store by id or name
+      parameters:
+        - { name: q, in: query, schema: { type: string, default: "" } }
+        - { name: source, in: query, schema: { type: string }, description: only processes with values from this source }
+        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ProcessSummary" } } } } }
+  /provenance/process/{process_id}:
+    get:
+      tags: [provenance]
+      summary: One process with every exchange, its source and pedigree
+      parameters: [{ name: process_id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProcessDetail" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /provenance/signoff:
+    get:
+      tags: [provenance]
+      summary: Per source, how many values a human reviewer has approved (PDF §3)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [source_id, n_values, n_approved]
+                  properties:
+                    source_id: { type: string }
+                    title: { type: string }
+                    publisher: { type: string }
+                    tier: { type: integer }
+                    n_values: { type: integer }
+                    n_approved: { type: integer }
+                    approvers: { type: [string, "null"] }
+    post:
+      tags: [provenance]
+      summary: A reviewer approves every not-yet-approved value of one source (logged)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [source_id, reviewer]
+              properties:
+                source_id: { type: string }
+                reviewer: { type: string }
+                note: { type: [string, "null"] }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: object, properties: { source_id: { type: string }, reviewer: { type: string }, values_approved: { type: integer } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /sources:
+    get:
+      tags: [meta]
+      summary: Source register (data/sources.csv, PDF Table 5)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [id, title, tier, licence, status]
+                  properties:
+                    id: { type: string }
+                    title: { type: string }
+                    publisher: { type: string }
+                    layer: { type: string }
+                    tier: { type: integer }
+                    licence: { type: string }
+                    url: { type: string }
+                    status: { type: string }
+  /files/{name}:
+    get:
+      tags: [meta]
+      summary: Methodology, validation report and assumptions register
+      parameters: [{ name: name, in: path, required: true, schema: { type: string, enum: [methodology.md, validation_report.md, assumptions_register.md, assumptions_register.csv] } }]
+      responses:
+        "200": { description: The file, content: { text/markdown: { schema: { type: string } }, text/csv: { schema: { type: string } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /templates/{kind}:
+    get:
+      tags: [contribute]
+      summary: Step 1 - download the blank Excel template
+      parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [process, bom, grid] } }]
+      responses:
+        "200": { description: xlsx file, content: { application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /contribute:
     post:
       tags: [contribute]
@@ -155,12 +265,64 @@ paths:
                 file: { type: string, format: binary, description: .xlsx or .json filled template }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "422": { description: Template unreadable or invalid kind }
+    get:
+      tags: [contribute]
+      summary: List submissions, newest first
+      parameters:
+        - { name: status, in: query, schema: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Submission" } } } } }
   /contribute/{submission_id}:
     get:
       tags: [contribute]
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /contribute/{submission_id}/decision:
+    post:
+      tags: [contribute]
+      summary: Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store
+      parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [decision, reviewer]
+              properties:
+                decision: { type: string, enum: [approve, reject] }
+                reviewer: { type: string }
+                dq_score: { type: [number, "null"], minimum: 1, maximum: 5, description: "Step 3 data-quality score; required for bom and grid templates" }
+                note: { type: [string, "null"] }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "422": { description: Not decidable (status, four-eyes rule, missing score) }
+  /releases:
+    get:
+      tags: [contribute]
+      summary: Versioned releases, newest first
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Release" } } } } }
+    post:
+      tags: [contribute]
+      summary: Step 5 - publish every approved submission in the next versioned release
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [actor]
+              properties:
+                actor: { type: string }
+                version: { type: [string, "null"], description: "semver, e.g. v1.0.0; default next patch" }
+                notes: { type: [string, "null"] }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
+        "422": { description: Nothing approved, or version exists }
 
   /review/queue:
     get:
@@ -229,6 +391,9 @@ components:
         data_hash: { type: string }
         doi: { type: [string, "null"] }
         created_at: { type: string, format: date-time }
+        notes: { type: [string, "null"] }
+        submissions: { type: array, items: { type: integer }, description: "submissions published in this release" }
+        files: { type: array, items: { type: string } }
 
     State:
       type: object
@@ -465,6 +630,50 @@ components:
               p5: { type: number }
               p95: { type: number }
 
+    BatteryRequest:
+      type: object
+      properties:
+        chemistries: { type: array, items: { type: string, enum: [LFP, NMC811] }, default: [LFP, NMC811] }
+        cell_origins:
+          type: array
+          items: { type: string, enum: [imported_cells, domestic_assembly_imported_materials, domestic_2030] }
+        eol_options: { type: array, items: { type: string, enum: [cutoff, recycling, second_life] } }
+        eol_mode: { type: string, enum: [cutoff, cff], default: cff, description: "cutoff scores every end-of-life option 0 (PDF default); cff applies the Circular Footprint Formula" }
+        grid_scenario: { $ref: "#/components/schemas/GridScenario" }
+        second_life_displacement: { type: number, minimum: 0, maximum: 1, default: 0.4, description: "kWh of new stationary cells displaced per kWh retired (A-B-12)" }
+        n_runs: { type: integer, minimum: 1, maximum: 10000, default: 1000 }
+        seed: { type: integer, default: 42 }
+
+    BatteryCase:
+      type: object
+      required: [chemistry, cell_origin, eol, total, production]
+      properties:
+        chemistry: { type: string }
+        cell_origin: { type: string }
+        eol: { type: string }
+        total: { $ref: "#/components/schemas/Distribution" }
+        production: { $ref: "#/components/schemas/Distribution" }
+        by_group: { type: object, additionalProperties: { type: number }, description: "production by group, median, kg CO2e/kWh (origin change included)" }
+        origin_change: { type: object, additionalProperties: { type: number } }
+        eol_terms: { type: object, additionalProperties: { type: number }, description: "burden, credit_materials, credit_second_life, net (medians)" }
+
+    BatteryResult:
+      type: object
+      required: [unit, cases, p_lfp_lower]
+      properties:
+        unit: { type: string }
+        eol_mode: { type: string }
+        pack_kg_per_kwh: { type: object, additionalProperties: { type: number } }
+        cases: { type: array, items: { $ref: "#/components/schemas/BatteryCase" } }
+        p_lfp_lower:
+          type: array
+          items:
+            type: object
+            properties:
+              cell_origin: { type: string }
+              eol: { type: string }
+              p: { type: number }
+
     QualitySummary:
       type: object
       properties:
@@ -525,6 +734,54 @@ components:
           description: conflicting sources kept side by side
           items: { type: object, properties: { source_id: { type: string }, amount: { type: number }, dqi_mean: { type: number }, selected: { type: boolean } } }
 
+    ProcessSummary:
+      type: object
+      required: [id, name]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        state_code: { type: string }
+        year: { type: integer }
+        synthetic: { type: boolean }
+        gapfill_level: { type: integer }
+        status: { type: string }
+        n_exchanges: { type: integer }
+        dqi_mean: { type: [number, "null"] }
+
+    ProcessDetail:
+      type: object
+      required: [id, name, exchanges]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        state_code: { type: string }
+        year: { type: integer }
+        tech_route: { type: [string, "null"] }
+        synthetic: { type: boolean }
+        gapfill_level: { type: integer }
+        status: { type: string }
+        reference_flow: { type: string }
+        reference_amount: { type: number }
+        exchanges:
+          type: array
+          items:
+            type: object
+            required: [exchange_id, direction, flow_id, amount, unit]
+            properties:
+              exchange_id: { type: integer }
+              direction: { type: string, enum: [input, output] }
+              flow_id: { type: string }
+              flow_name: { type: string }
+              kind: { type: string }
+              amount: { type: number }
+              unit: { type: string }
+              provider_process_id: { type: [string, "null"] }
+              dqi_mean: { type: number }
+              gsd: { type: number }
+              source_id: { type: string }
+              page: { type: [string, "null"] }
+              approver: { type: [string, "null"] }
+
     CheckResult:
       type: object
       required: [check, passed]
@@ -543,6 +800,22 @@ components:
         status: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] }
         checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
         release_version: { type: [string, "null"] }
+        reviewer: { type: [string, "null"] }
+        dq_proposed: { type: [number, "null"], description: "step 3: mean exchange pedigree (process templates)" }
+        dq_score: { type: [number, "null"], description: "step 3 score confirmed by the reviewer" }
+        note: { type: [string, "null"] }
+        created_at: { type: string }
+        steps:
+          type: array
+          description: audit log of the five steps
+          items:
+            type: object
+            required: [action, actor, at]
+            properties:
+              action: { type: string }
+              actor: { type: string }
+              at: { type: string }
+              detail: { type: [object, "null"] }
 
     ReviewItem:
       type: object

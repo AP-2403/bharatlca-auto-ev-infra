@@ -77,7 +77,9 @@
         "source_id": { "$ref": "#/$defs/slug" },
         "page": { "type": "string" },
         "table_ref": { "type": "string" },
-        "quoted_span": { "type": "string" }
+        "quoted_span": { "type": "string" },
+        "doc_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 of the source document; default: its primary document in data/documents.csv" },
+        "extractor": { "type": "string", "description": "Who or what extracted the value; 'n3-*' marks AI-assisted curation (gap-filling level 3 or worse)" }
       }
     },
     "exchange": {
@@ -92,6 +94,23 @@
         "provider_process_id": { "$ref": "#/$defs/slug" },
         "basic_uncertainty": { "type": "number", "minimum": 1.0 },
         "parameter": { "type": "string" },
+        "pedigree": { "$ref": "#/$defs/pedigree" },
+        "provenance": { "$ref": "#/$defs/provenance" },
+        "candidates": {
+          "description": "Values of the same exchange from other sources, kept side by side; the best-quality one is used and the spread widens the uncertainty (integration/conflicts.py).",
+          "type": "array",
+          "items": { "$ref": "#/$defs/candidate" }
+        }
+      }
+    },
+    "candidate": {
+      "type": "object",
+      "required": ["amount", "unit", "pedigree", "provenance"],
+      "additionalProperties": false,
+      "properties": {
+        "amount": { "type": "number" },
+        "unit": { "type": "string" },
+        "basic_uncertainty": { "type": "number", "minimum": 1.0 },
         "pedigree": { "$ref": "#/$defs/pedigree" },
         "provenance": { "$ref": "#/$defs/provenance" }
       }
@@ -111,6 +130,7 @@
         "tech_route": { "type": "string" },
         "is_synthetic": { "type": "boolean", "default": false },
         "gapfill_level": { "type": "integer", "minimum": 1, "maximum": 5, "default": 1 },
+        "ml_estimate": { "type": "boolean", "default": false, "description": "Value estimated by a model (gap-filling level 5); never used in headline results" },
         "exchanges": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/exchange" } }
       }
     }

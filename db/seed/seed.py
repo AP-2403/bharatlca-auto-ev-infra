@@ -16,6 +16,7 @@ import psycopg
 from db.connect import connect, reset_schema
 
 HERE = Path(__file__).resolve().parent
+SOURCES_CSV = HERE.parents[1] / "data" / "sources.csv"
 
 IMPACT_CATEGORIES = [
     ("gwp100", "IPCC AR6 GWP100", "Climate change, GWP100 (total)", "kg CO2e"),
@@ -50,10 +51,28 @@ def seed_reference(conn: psycopg.Connection) -> int:
     return n
 
 
+def seed_sources(conn: psycopg.Connection, path: Path = SOURCES_CSV) -> int:
+    """Register every 'loaded' source of data/sources.csv (the controlled register checked by scripts/check_sources.py)."""
+    n = 0
+    with conn.transaction(), conn.cursor() as cur, path.open() as fh:
+        for r in csv.DictReader(fh):
+            if r["status"] != "loaded":
+                continue
+            from scripts.build_documents import primary
+            cur.execute(
+                """INSERT INTO source (id, title, publisher, url, tier, licence, sha256, notes)
+                   VALUES (%s,%s,%s,%s,%s,%s,%s,%s) ON CONFLICT (id) DO NOTHING""",
+                (r["id"], r["title"], r["publisher"], r["url"] or None, int(r["tier"]), r["licence"],
+                 primary().get(r["id"]), r["notes"]))
+            n += cur.rowcount
+    return n
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--reset", action="store_true")
     ap.add_argument("--sample", action="store_true")
+    ap.add_argument("--cs-a", action="store_true", help="load the CS-A process templates and vehicle BOMs (data/templates)")
     a = ap.parse_args()
     with connect() as conn:
         if a.reset:
@@ -62,7 +81,19 @@ def main() -> int:
             from ingestion.templates_loader import load_process_template
             out = load_process_template(conn, json.loads((HERE / "sample_synthetic.json").read_text()))
             print(f"sample: {len(out['processes'])} processes, {out['exchanges']} exchanges")
-        print(f"reference data: {seed_reference(conn)} characterisation factors")
+        if a.cs_a:                                   # same order as tests/test_catalogue.py
+            from ingestion.templates_loader import load_bom_template, load_process_template
+            from validation import cs_a_production as csp
+            n_p = n_e = 0
+            for t in csp.templates():
+                out = load_process_template(conn, t)
+                n_p, n_e = n_p + len(out["processes"]), n_e + out["exchanges"]
+            print(f"CS-A templates: {n_p} processes, {n_e} exchanges")
+        print(f"reference data: {seed_reference(conn)} characterisation factors, {seed_sources(conn)} sources")
+        if a.cs_a:
+            for v in csp.vehicles():
+                load_bom_template(conn, v)
+            print(f"CS-A vehicles: {len(csp.vehicles())} BOMs")
     return 0
 
 

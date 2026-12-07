@@ -94,6 +94,8 @@ def build_grid() -> Path:
     wb = Workbook()
     wb.active.title = "README"
     wb.active["A1"] = "BharatLCA-Auto grid layer template v1.0 (N1). Columns marked * are required."
+    wb.active["A2"] = "Enter the registered source id of all rows in B3."
+    wb.active["A3"] = "source_id"
     for sheet in ("state_year", "tod_profile", "charging_profile"):
         _sheet(wb, sheet, _cols(schema["properties"][sheet]["items"], None))
     out = T / "grid_template.xlsx"

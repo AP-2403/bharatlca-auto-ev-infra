@@ -1,0 +1,87 @@
+"""Gap-filling order (Round 1 PDF §5, Integration):
+
+  1 Indian value at matching state and year
+  2 Indian value adjusted in time or place
+  3 Indian disclosure via N3 (AI-assisted curation, human-approved)
+  4 international proxy re-run with Indian energy
+  5 flagged ML estimate (never used for headline results)
+
+Every process carries its level (`process.gapfill_level`). This module
+
+  * select_provider(): when several processes supply the same product and the exchange names none, picks one in this
+    order, then by same state, then by nearest year (A-INT-03); level 5 only when explicitly allowed;
+  * min_level() / check(): the integration check that a declared level is not better than its data allow (A-INT-04);
+  * headline_guard(): refuses a headline result whose supply chain uses a level-5 process.
+
+Assumptions register:
+  A-INT-03  Among equal levels the provider in the consumer's own state wins, then national ('IN') data, then other
+          places; then the nearest reference year, then the id (deterministic).
+  A-INT-04  A process using any Tier 3 (international proxy) source, or located outside India, is level 4 or worse; one
+          with a value extracted by N3 (extractor 'n3-*') is level 3 or worse; a process marked ML-estimated
+          (`ml_estimate`) is level 5 and must also be flagged synthetic or estimated in every view. Synthetic test
+          data (is_synthetic) is exempt from the tier rule: it is already flagged everywhere and never real data.
+"""
+from __future__ import annotations
+
+from collections.abc import Iterable
+
+LEVELS = {1: "Indian value, matching state and year", 2: "Indian value adjusted in time or place",
+          3: "Indian disclosure via N3", 4: "International proxy re-run with Indian energy",
+          5: "Flagged ML estimate (never in headline results)"}
+
+
+class HeadlineError(ValueError):
+    """A headline result would rest on a level-5 (ML-estimated) process."""
+
+
+def _indian(state: str | None) -> bool:
+    return bool(state) and (state == "IN" or state.startswith("IN-"))
+
+
+def _place_rank(provider: str | None, consumer: str | None) -> int:
+    return 0 if provider == consumer else 1 if provider == "IN" and _indian(consumer) else 2
+
+
+def select_provider(candidates: Iterable, state: str | None, year: int | None, allow_ml: bool = False):
+    """The provider to use, from objects with .id, .gapfill_level, .state_code and .year (None if none qualifies)."""
+    ok = [c for c in candidates if allow_ml or getattr(c, "gapfill_level", 1) < 5]
+    if not ok:
+        return None
+    return min(ok, key=lambda c: (getattr(c, "gapfill_level", 1), _place_rank(c.state_code, state),
+                                  abs((getattr(c, "year", None) or 0) - (year or 0)) if year else 0, c.id))
+
+
+def min_level(process: dict, tiers: dict[str, int]) -> int:
+    """Best level a template process can claim from its own data (A-INT-04)."""
+    if process.get("ml_estimate"):
+        return 5
+    lvl = 1
+    if process.get("is_synthetic"):
+        return lvl
+    for e in process["exchanges"]:
+        for c in [e, *e.get("candidates", [])]:
+            if tiers.get(c["provenance"]["source_id"], 3) >= 3:
+                lvl = max(lvl, 4)
+            if str(c["provenance"].get("extractor", "")).startswith("n3"):
+                lvl = max(lvl, 3)
+    if not _indian(process.get("state_code")):
+        lvl = max(lvl, 4)
+    return lvl
+
+
+def check(process: dict, tiers: dict[str, int]) -> str | None:
+    """Error message if the declared level is better than min_level, else None."""
+    declared, need = int(process.get("gapfill_level", 1)), min_level(process, tiers)
+    if declared < need:
+        return (f"{process['id']}: gap-filling level {declared} declared but its data allow level {need} at best "
+                f"({LEVELS[need]}; A-INT-04)")
+    if declared == 5 and not process.get("is_synthetic") and not process.get("ml_estimate"):
+        return f"{process['id']}: level 5 must be flagged ml_estimate (A-INT-04)"
+    return None
+
+
+def headline_guard(levels: dict[str, int], used: Iterable[str]) -> None:
+    """Raise HeadlineError if any process in `used` (supply chain with non-zero activity) is level 5."""
+    bad = sorted(p for p in used if levels.get(p, 1) >= 5)
+    if bad:
+        raise HeadlineError(f"ML-estimated processes {bad} cannot enter a headline result (PDF §5 gap-filling order)")

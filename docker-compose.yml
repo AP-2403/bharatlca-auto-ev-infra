@@ -1,6 +1,6 @@
 # Offline stack (PDF §6.2, §6.3): runs fully on a laptop, no internet needed after the first build.
 #   docker compose up -d db
-#   docker compose run --rm api python -m db.seed.seed --reset --sample
+#   docker compose run --rm api python -m db.seed.seed --reset --sample --cs-a
 #   docker compose run --rm api pytest
 #   docker compose up api        # http://localhost:8000/docs
 services:

@@ -1,0 +1,261 @@
+{
+  "template_version": "1.0",
+  "submitter": "etl:ingestion.etl.manufacturing",
+  "sources": [
+    {
+      "id": "greet-2025-rev1",
+      "title": "R&D GREET 2025 Rev1 (GREET1 and GREET2 Excel models)",
+      "publisher": "Argonne National Laboratory",
+      "year": 2025,
+      "tier": 3,
+      "licence": "GREET-public",
+      "url": "https://greet.anl.gov",
+      "sha256": "a584c6d74b07147195853576a62e49874f81cf80a69d45f3c7da01b3d723cebc",
+      "notes": "Tier-3 international proxy (gap-filling level 4)"
+    }
+  ],
+  "flows": [
+    {
+      "id": "vehicle-assembly",
+      "name": "Vehicle assembly (one car)",
+      "kind": "technosphere",
+      "unit": "item"
+    },
+    {
+      "id": "li-ion-cells-bev",
+      "name": "Li-ion cell manufacturing, BEV (per kWh)",
+      "kind": "technosphere",
+      "unit": "kWh"
+    },
+    {
+      "id": "li-ion-cells-hev",
+      "name": "Li-ion cell manufacturing, HEV (per kWh)",
+      "kind": "technosphere",
+      "unit": "kWh"
+    },
+    {
+      "id": "co2-fossil-air",
+      "name": "Carbon dioxide, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "ch4-fossil-air",
+      "name": "Methane, fossil",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    },
+    {
+      "id": "n2o-air",
+      "name": "Dinitrogen monoxide",
+      "kind": "elementary",
+      "unit": "kg",
+      "category": "air/unspecified"
+    }
+  ],
+  "processes": [
+    {
+      "id": "vehicle-assembly-greet-in-2023",
+      "name": "Car assembly (paint, painting, HVAC & lighting, heating, material handling, welding, compressed air), GREET 2025 re-run with Indian electricity",
+      "reference_flow_id": "vehicle-assembly",
+      "reference_amount": 1,
+      "reference_unit": "item",
+      "state_code": "IN",
+      "year": 2023,
+      "tech_route": "GREET unit-process fallback (A-M-21)",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 898.224858,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_ADR summary cols 1-7; electricity row 77",
+            "quoted_span": "GREET (US) 673 kg CO2e/vehicle; 768 kWh re-based to India 0.727 kg CO2/kWh"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.87256986,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_ADR summary cols 1-7; electricity row 77",
+            "quoted_span": "GREET (US) 673 kg CO2e/vehicle; 768 kWh re-based to India 0.727 kg CO2/kWh"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.010416413,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Vehi_ADR summary cols 1-7; electricity row 77",
+            "quoted_span": "GREET (US) 673 kg CO2e/vehicle; 768 kWh re-based to India 0.727 kg CO2/kWh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "li-ion-cells-bev-greet-cn-2023",
+      "name": "Li-ion cell production and pack assembly, BEV, China grid (GREET 2025 Battery_Assembly)",
+      "reference_flow_id": "li-ion-cells-bev",
+      "reference_amount": 1,
+      "reference_unit": "kWh",
+      "state_code": "RoW",
+      "year": 2023,
+      "tech_route": "GREET proxy, China electricity (A-M-20)",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 23.218906,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV BEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 14.58 kg CO2e/kWh; 33.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.0392525,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV BEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 14.58 kg CO2e/kWh; 33.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000584813,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV BEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 14.58 kg CO2e/kWh; 33.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        }
+      ]
+    },
+    {
+      "id": "li-ion-cells-hev-greet-cn-2023",
+      "name": "Li-ion cell production and pack assembly, HEV, China grid (GREET 2025 Battery_Assembly)",
+      "reference_flow_id": "li-ion-cells-hev",
+      "reference_amount": 1,
+      "reference_unit": "kWh",
+      "state_code": "RoW",
+      "year": 2023,
+      "tech_route": "GREET proxy, China electricity (A-M-20)",
+      "gapfill_level": 4,
+      "exchanges": [
+        {
+          "flow_id": "co2-fossil-air",
+          "direction": "output",
+          "amount": 38.658255,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV HEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 24.27 kg CO2e/kWh; 55.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        },
+        {
+          "flow_id": "ch4-fossil-air",
+          "direction": "output",
+          "amount": 0.06535334,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV HEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 24.27 kg CO2e/kWh; 55.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        },
+        {
+          "flow_id": "n2o-air",
+          "direction": "output",
+          "amount": 0.000973683,
+          "unit": "kg",
+          "pedigree": {
+            "reliability": 3,
+            "completeness": 2,
+            "temporal": 2,
+            "geographic": 4,
+            "technological": 3
+          },
+          "provenance": {
+            "source_id": "greet-2025-rev1",
+            "table_ref": "GREET2 Battery_Assembly 'Lithium Ion LDV HEV per kWh'; China grid rows 17-35 col 3",
+            "quoted_span": "GREET (US grid) 24.27 kg CO2e/kWh; 55.0 kWh electricity per kWh re-based to GREET China grid 0.699 kg CO2e/kWh"
+          }
+        }
+      ]
+    }
+  ]
+}

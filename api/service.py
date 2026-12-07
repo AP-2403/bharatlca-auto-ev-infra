@@ -1,0 +1,376 @@
+"""Computation behind the Assess / Compare / grid endpoints (contracts/api/openapi.yaml).
+
+The engine runs on the released templates in memory (engine/from_templates.py); the Postgres path gives identical
+results (tests/test_vehicle_production.py, test_catalogue.py). Every number is a contract `Distribution`: by default the
+summary of n_runs = 1000 Monte Carlo runs (PDF §4.4, engine/uncertainty.py) with a shared seed, so alternatives
+use common random numbers; with uncertainty off it is the deterministic value with n = 1 and p5 = median = p95.
+Hotspot (Sankey) links stay deterministic: they rank processes, they are not results with intervals.
+
+Data-quality badge (contract DQBadge): contribution-weighted mean pedigree over the processes of the LCI
+(production, maintenance, battery replacement) and the fuel pathway rows (fuels/pathways.csv); proxy_share = share
+from gap-filling level >= 4 (international proxy). The BEV use stage carries the grid pedigree (A-N1-15,
+engine/scenario.grid_dq).
+"""
+from __future__ import annotations
+
+from functools import cache
+
+import numpy as np
+
+from engine import battery, eol
+from engine import scenario as scn
+from engine import uncertainty as unc
+from engine.from_templates import system_from_templates
+from engine.lca import summarise
+from engine.lifecycle import PT_CLASS, annual_use, battery_demand
+from engine.vehicle import demand_by_component, producers
+from ingestion.etl import greet_car
+from integration import conflicts, gapfill
+from validation import cs_a_production as csp
+
+GREET_PT = {"ICE": "ICEV", "HEV": "HEV", "BEV": "EV"}
+BATTERY = {"battery-pack", "cells"}
+
+
+class NotFound(KeyError):
+    pass
+
+
+@cache
+def _model():
+    payloads = csp.templates()
+    system = system_from_templates(payloads)
+    meta = {}
+    for t in payloads:
+        for p in t["processes"]:
+            peds = [conflicts.dqi_mean(conflicts.resolve(e)["pedigree"]) for e in p["exchanges"] if e.get("pedigree")]
+            meta[p["id"]] = {"dqi": float(np.mean(peds)) if peds else None, "gapfill": int(p.get("gapfill_level", 1)),
+                             "synthetic": bool(p.get("is_synthetic", False))}
+    vehicles = {v["vehicle"]["id"]: v for v in csp.vehicles()}
+    return system, meta, vehicles
+
+
+def _vehicle(vehicle_id: str) -> dict:
+    v = _model()[2].get(vehicle_id)
+    if v is None:
+        raise NotFound(f"vehicle {vehicle_id!r} not found")
+    return v
+
+
+def vehicles() -> list[dict]:
+    return [{"id": k, "name": v["vehicle"]["name"], "segment": v["vehicle"]["segment"],
+             "powertrain": v["vehicle"]["powertrain"], "synthetic": False} for k, v in sorted(_model()[2].items())]
+
+
+def vehicle(vehicle_id: str) -> dict:
+    v = _vehicle(vehicle_id)
+    veh = v["vehicle"]
+    return {"id": veh["id"], "name": veh["name"], "segment": veh["segment"], "powertrain": veh["powertrain"],
+            "synthetic": False, "kerb_mass_kg": veh["kerb_mass_kg"], "lab_energy": veh["lab_energy"],
+            "lab_energy_unit": veh["lab_energy_unit"], "lab_cycle": veh["lab_cycle"],
+            "battery_kwh": veh.get("battery_kwh"),
+            "bom": [{"component": b["component"], "material": b["material_flow_id"], "mass_kg": b["mass_kg"],
+                     "origin": b.get("origin", "unknown"), "battery_id": b.get("battery_id")} for b in v["bom"]]}
+
+
+def _dq(contrib: dict[str, float]) -> dict | None:
+    """DQBadge from {process id: kg CO2e}."""
+    meta = _model()[1]
+    # PDF §5: a flagged ML estimate (gap-filling level 5) never enters a headline result -> 422
+    gapfill.headline_guard({p: m["gapfill"] for p, m in meta.items()}, (p for p, x in contrib.items() if x))
+    w = {p: abs(x) for p, x in contrib.items() if x and meta.get(p, {}).get("dqi") is not None}
+    tot = sum(w.values())
+    if not tot:
+        return None
+    return {"mean_dqi": sum(meta[p]["dqi"] * x for p, x in w.items()) / tot,
+            "proxy_share": sum(x for p, x in w.items() if meta[p]["gapfill"] >= 4) / tot,
+            "synthetic": any(meta[p]["synthetic"] for p in w),
+            "gapfill_max": max(meta[p]["gapfill"] for p in w)}
+
+
+@cache
+def _fuel_dq(powertrain: str) -> dict | None:
+    from fuels.e20 import pathways
+    df = pathways()
+    rows = {"petrol-E20": ["petrol"], "strong-hybrid": ["petrol"], "CNG": ["cng_domestic", "cng_lng", "cng_fossil"]}
+    sel = df[df["pathway"].isin(rows.get(powertrain, []))]
+    if sel.empty:
+        return None
+    return {"mean_dqi": float(sel[["rel", "comp", "temp", "geo", "tech"]].to_numpy(float).mean()),
+            "proxy_share": 1.0, "synthetic": False, "gapfill_max": 4}       # ICCT (2021) EU/US-based factors
+
+
+def _merge(badges: list[tuple[dict | None, float]]) -> dict | None:
+    b = [(d, abs(x)) for d, x in badges if d and x]
+    tot = sum(x for _, x in b)
+    if not tot:
+        return None
+    return {"mean_dqi": sum(d["mean_dqi"] * x for d, x in b) / tot,
+            "proxy_share": sum(d["proxy_share"] * x for d, x in b) / tot,
+            "synthetic": any(d["synthetic"] for d, _ in b), "gapfill_max": max(d["gapfill_max"] for d, _ in b)}
+
+
+def _dist(samples, unit: str, dq: dict | None = None) -> dict:
+    x = np.atleast_1d(np.asarray(samples, dtype=float))
+    d = summarise(x, unit)
+    if x.size == 1:                       # deterministic: exact, no percentile round-off
+        d.update(median=float(x[0]), mean=float(x[0]), p5=float(x[0]), p95=float(x[0]))
+    if dq:
+        d["dq"] = dq
+    return d
+
+
+def _contrib(demand: dict[str, float]) -> dict[str, float]:
+    system = _model()[0]
+    if not demand:
+        return {}
+    r = system.solve(demand)
+    row = r.contributions[system.categories.index("gwp100")]
+    return {p.id: float(row[j]) for j, p in enumerate(system.processes) if row[j]}
+
+
+def eol_year(scenario: dict) -> int:
+    """N7: the vehicle reaches end of life after its lifetime (purchase year + lifetime years)."""
+    return int(scenario["purchase_year"]) + int(scenario["lifetime_years"])
+
+
+def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> dict:
+    """Life cycle as arrays of n runs (n = 1: deterministic). `scenario` must be resolved."""
+    system = _model()[0]
+    v = _vehicle(vehicle_id)
+    veh, bom = v["vehicle"], v["bom"]
+    asm, _ = csp.assembly_process(veh["id"], system.p_index)
+    cls = PT_CLASS[veh["powertrain"]]
+    u = scn.use_inputs(veh, scenario)
+    repl = greet_car.replacements(GREET_PT[cls])
+    shift = battery.vehicle_origin_shift(system, battery_demand(system, veh, bom, asm), scenario["cell_origin"],
+                                         scenario["grid_scenario"], int(scenario["purchase_year"]))
+    eol_t = eol.terms(system, veh, bom, scenario["eol_mode"], eol_year(scenario))
+    Q = unc.deterministic_intensities(system)[None, :] if n == 1 else unc.intensities(system, "gwp100", n, seed)
+    eol_v = eol.evaluate(system, eol_t, Q)
+    lc = unc.life_cycle_mc(system, veh, bom, u, repl, rho_mode=u.rho, rho_fixed=scenario["real_world_factor"] is not None,
+                           fuel_ci=scn.fuel_ci_fn(veh, scenario), cls=cls, n=n, seed=seed, assembly_process=asm,
+                           battery_shift=shift, eol=eol_v["net"],
+                           refrigerant=eol.refrigerant_use(int(scenario["lifetime_years"])))
+    lc["eol_terms"] = eol_v
+    parts = demand_by_component(veh, bom, producers(system), asm)
+    total_demand: dict[str, float] = {}
+    for d in parts.values():
+        for p, a in d.items():
+            total_demand[p] = total_demand.get(p, 0.0) + a
+    use_dq = (scn.grid_dq(scenario["state"], scenario["grid_scenario"], int(scenario["purchase_year"]),
+                          annual_use(veh, u)) if veh["powertrain"] == "BEV" else _fuel_dq(veh["powertrain"]))
+    return {"veh": veh, "lc": lc, "parts": parts, "demand": total_demand, "use_dq": use_dq}
+
+
+def _n(uncertainty: bool, n_runs: int) -> int:
+    if not 1 <= int(n_runs) <= 10_000:
+        raise ValueError("n_runs must be in 1..10000")
+    return int(n_runs) if uncertainty else 1
+
+
+def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty: bool = True,
+           n_runs: int = unc.N_RUNS, seed: int = unc.SEED) -> dict:
+    s = scn.resolve(scenario)
+    r = run or _run(vehicle_id, s, _n(uncertainty, n_runs), seed)
+    veh, lc, parts = r["veh"], r["lc"], r["parts"]
+    fu = s["functional_unit"]
+    if fu == "vehicle_km":
+        div, unit = float(s["lifetime_km"]), "kg CO2e/km"
+    elif fu == "vehicle":
+        div, unit = 1.0, "kg CO2e"
+    else:
+        if not veh.get("battery_kwh"):
+            raise ValueError("functional_unit 'battery_kwh' needs a vehicle with a traction battery")
+        div, unit = float(veh["battery_kwh"]), "kg CO2e/kWh"
+    bc = lc["by_component"]
+    mat_d: dict[str, float] = {}
+    bat_d: dict[str, float] = {}
+    for comp, d in parts.items():
+        tgt = bat_d if comp in BATTERY else None if comp == "assembly" else mat_d
+        if tgt is not None:
+            for p, a in d.items():
+                tgt[p] = tgt.get(p, 0.0) + a
+    st = lc["stages"]
+    zero = np.zeros_like(lc["total"])
+    values = {
+        "materials": (sum((x for c, x in bc.items() if c not in BATTERY | {"assembly"}), zero), _dq(_contrib(mat_d))),
+        "components_battery": (sum((x for c, x in bc.items() if c in BATTERY), zero), _dq(_contrib(bat_d))),
+        "assembly": (bc.get("assembly", zero), _dq(_contrib(parts["assembly"]))),
+        "use_energy": (st["use"], r["use_dq"]),
+        "maintenance": (st["maintenance"] + st["battery_replacement"], None),
+        "end_of_life": (st["end_of_life"], None),
+    }
+    stages = [{"stage": k, "value": _dist(x / div, unit, dq)} for k, (x, dq) in values.items()
+              if veh["powertrain"] in ("BEV", "strong-hybrid") or k != "components_battery" or x.any()]
+    total_dq = _merge([(dq, float(np.median(x))) for x, dq in values.values()])
+    # Sankey: deterministic contributions (hotspot ranking)
+    contrib = _contrib(r["demand"])
+    prod_det = sum(contrib.values())
+    hot = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))[:8]
+    nodes = [{"id": p, "label": p} for p, _ in hot] + [{"id": k, "label": k} for k in ("production", *list(values)[3:], "total")]
+    links = [{"source": p, "target": "production", "value": x / div} for p, x in hot]
+    rest = prod_det - sum(x for _, x in hot)
+    if abs(rest) > 1e-9:
+        nodes.append({"id": "production-other", "label": "other production processes"})
+        links.append({"source": "production-other", "target": "production", "value": rest / div})
+    links.append({"source": "production", "target": "total", "value": prod_det / div})
+    det = {k: float(np.median(x)) if x.size == 1 else None for k, (x, _) in values.items()}
+    if lc["total"].size > 1:                                   # Sankey values are the deterministic run
+        d1 = _run(vehicle_id, s, 1)["lc"]["stages"]
+        det.update(use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
+                   end_of_life=float(d1["end_of_life"][0]))
+    links += [{"source": k, "target": "total", "value": det[k] / div} for k in list(values)[3:]
+              if det[k] and det[k] > 0]                     # a CFF end-of-life credit is not a flow into the total
+    return {"vehicle_id": vehicle_id, "scenario": s, "indicator": "gwp100",
+            "total": _dist(lc["total"] / div, unit, total_dq), "stages": stages,
+            "sankey": {"nodes": nodes, "links": links}}
+
+
+def compare(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,
+            seed: int = unc.SEED, uncertainty: bool = True) -> dict:
+    """Per grid scenario: each alternative's result, every pair's P(A < B) and break-even km over paired runs
+    (common random numbers: one seed for all alternatives), and cumulative curves with a 90 % band."""
+    if not 2 <= len(alternatives) <= 4:
+        raise ValueError("2-4 alternatives required")
+    labels = [a["label"] for a in alternatives]
+    if len(set(labels)) != len(labels):
+        raise ValueError("alternative labels must be unique")
+    n = _n(uncertainty, n_runs)
+    results, pairwise, curves = [], [], []
+    for gs in grid_scenarios or ["slow", "planned", "accelerated"]:
+        runs = {}
+        for a in alternatives:
+            sc = scn.resolve(dict(a["scenario"]) | {"grid_scenario": gs})
+            run = _run(a["vehicle_id"], sc, n, seed)
+            runs[a["label"]] = run
+            results.append({"label": a["label"], "grid_scenario": gs, "result": assess(a["vehicle_id"], sc, run)})
+            cum = run["lc"]["cumulative"]
+            curves.append({"label": a["label"], "grid_scenario": gs, "km": run["lc"]["km"].tolist(),
+                           "median": np.median(cum, axis=0).tolist(), "p5": np.percentile(cum, 5, axis=0).tolist(),
+                           "p95": np.percentile(cum, 95, axis=0).tolist()})
+        for i, la in enumerate(labels):
+            for lb in labels[i + 1:]:
+                a, b = runs[la]["lc"], runs[lb]["lc"]
+                pr = {"a": la, "b": lb, "grid_scenario": gs, "p_a_lower": float(np.mean(a["total"] < b["total"]))}
+                if len(a["km"]) == len(b["km"]) and np.allclose(a["km"], b["km"]):
+                    be = unc.breakeven_runs(a["km"], a["cumulative"], b["cumulative"])
+                    ok = ~np.isnan(be)
+                    pr["p_breakeven_within_lifetime"] = float(ok.mean())
+                    if ok.any():                                # A-U-18: over runs that cross within the lifetime
+                        pr["breakeven_km"] = _dist(be[ok], "km")
+                pairwise.append(pr)
+    return {"results": results, "pairwise": pairwise, "cumulative_curves": curves}
+
+
+def insights(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,
+             seed: int = unc.SEED) -> list[dict]:
+    """Rule-template sentences for a compare request (insights/rules.py, no LLM)."""
+    from insights.rules import generate
+    pts = {a["label"]: _vehicle(a["vehicle_id"])["vehicle"]["powertrain"] for a in alternatives}
+    return generate(compare(alternatives, grid_scenarios, n_runs, seed), alternatives, pts)
+
+
+def map_values(metric: str, year: int, alt_vehicle_id: str | None = None, bev_vehicle_id: str | None = None,
+               scenario: dict | None = None, n_runs: int = unc.N_RUNS, seed: int = unc.SEED) -> dict:
+    """One value per state for the State map (contract MapRequest / MapResult). States without grid factors (e.g.
+    Andaman & Nicobar, Ladakh: not in the CEA database) are omitted, never filled."""
+    sc = dict(scenario or {})
+    states = sorted(scn.grid_table()["state_code"].unique())
+    if metric == "grid_ef":
+        gs, basis = sc.get("grid_scenario", "planned"), sc.get("grid_basis", "consumption")
+        rows = grid_factors(None, year, year, gs, basis)
+        if not rows:
+            raise ValueError(f"no grid factors for {year}")
+        return {"metric": metric, "unit": "kg CO2/kWh (station CO2, state periphery)",
+                "values": [{"state": r["state"], "value": r["ef"], "p5": r["ef"], "p95": r["ef"]} for r in rows]}
+    if metric not in ("bev_minus_alt", "p_bev_lower"):
+        raise ValueError(f"unknown metric {metric!r}")
+    if not alt_vehicle_id:
+        raise ValueError(f"alt_vehicle_id is required for {metric}")
+    bev_id = bev_vehicle_id or next(v["id"] for v in vehicles() if v["powertrain"] == "BEV")
+    if _vehicle(bev_id)["vehicle"]["powertrain"] != "BEV":
+        raise ValueError(f"{bev_id} is not a BEV")
+    n = _n(True, n_runs)
+    out = []
+    for st in states:
+        s = scn.resolve(sc | {"state": st, "purchase_year": year})
+        a, b = _run(bev_id, s, n, seed)["lc"], _run(alt_vehicle_id, s, n, seed)["lc"]
+        if metric == "p_bev_lower":
+            p = float(np.mean(a["total"] < b["total"]))
+            out.append({"state": st, "value": p, "p5": p, "p95": p})
+        else:
+            d = (a["total"] - b["total"]) / float(s["lifetime_km"]) * 1000.0           # paired runs, g CO2e/km
+            out.append({"state": st, "value": float(np.median(d)), "p5": float(np.percentile(d, 5)),
+                        "p95": float(np.percentile(d, 95))})
+    unit = "probability" if metric == "p_bev_lower" else "g CO2e/km (BEV minus alternative)"
+    return {"metric": metric, "unit": unit, "values": out}
+
+
+def battery_cases(chemistries=None, cell_origins=None, eol_options=None, eol_mode: str = "cff",
+                  grid_scenario: str = "planned", d: float | None = None, n_runs: int = 1000,
+                  seed: int = unc.SEED) -> dict:
+    """CS-B per kWh (engine/battery.py): every case on the same draws; P(LFP < NMC-811) per origin and EoL."""
+    chems = list(chemistries or battery.CHEMS)
+    origins = list(cell_origins or battery.ORIGINS)
+    eols = list(eol_options or battery.EOL)
+    for xs, allowed, name in ((chems, battery.CHEMS, "chemistries"), (origins, battery.ORIGINS, "cell_origins"),
+                              (eols, battery.EOL, "eol_options")):
+        bad = [x for x in xs if x not in allowed]
+        if bad or not xs:
+            raise ValueError(f"{name}: {bad or 'empty'}; allowed {list(allowed)}")
+    if grid_scenario not in ("slow", "planned", "accelerated"):
+        raise ValueError(f"unknown grid_scenario {grid_scenario!r}")
+    d = battery.SOH_RETIRE * battery.LIFE_RATIO if d is None else float(d)
+    if not 0 <= d <= 1:
+        raise ValueError("second_life_displacement must be in [0, 1]")
+    n = _n(True, n_runs)
+    system = _model()[0]
+    unit = "kg CO2e/kWh"
+    runs, cases = {}, []
+    for c in chems:
+        for o in origins:
+            for e in eols:
+                x = battery.pack_per_kwh(system, c, o, e, method=eol_mode, n=n, seed=seed, grid_scenario=grid_scenario,
+                                         d=d)
+                runs[(c, o, e)] = x["total"]
+                cases.append({"chemistry": c, "cell_origin": o, "eol": e, "total": _dist(x["total"], unit),
+                              "production": _dist(x["production"], unit),
+                              "by_group": {g: float(np.median(v)) for g, v in x["by_group"].items()},
+                              "origin_change": {g: float(v) for g, v in x["delta"].items()},
+                              "eol_terms": {k: float(np.median(v)) for k, v in x["eol"].items()}})
+    p = [{"cell_origin": o, "eol": e, "p": float(np.mean(runs[("LFP", o, e)] < runs[("NMC811", o, e)]))}
+         for o in origins for e in eols if "LFP" in chems and "NMC811" in chems]
+    return {"unit": unit, "eol_mode": eol_mode, "cases": cases, "p_lfp_lower": p,
+            "pack_kg_per_kwh": {c: float(sum(battery.pack_kg_per_kwh(c).values())) for c in chems}}
+
+
+def gaps(case_study: str = "CS-A", top: int = 10) -> list[dict]:
+    """N4 data-gap ranking, Eq. (2) (engine/sensitivity.py). Cached per process: ~15 s on first call."""
+    if case_study not in ("CS-A", "CS-B"):
+        raise ValueError(f"unknown case study {case_study!r}")
+    if top < 1:
+        raise ValueError("top must be >= 1")
+    from engine import sensitivity
+    return (sensitivity.cs_a_gaps() if case_study == "CS-A" else sensitivity.cs_b_gaps())["ranking"][:top]
+
+
+def grid_factors(state: str | None = None, year_from: int | None = None, year_to: int | None = None,
+                 scenario: str = "planned", basis: str = "consumption") -> list[dict]:
+    if scenario not in ("slow", "planned", "accelerated", "historical"):
+        raise ValueError(f"unknown scenario {scenario!r}")
+    if basis not in ("consumption", "production"):
+        raise ValueError(f"unknown basis {basis!r}")
+    g = scn.grid_table()
+    g = g[g["scenario"] == scenario]
+    if state:
+        g = g[g["state_code"] == state]
+        if g.empty:
+            raise NotFound(f"no grid factors for state {state!r}")
+    if year_from is not None:
+        g = g[g["year"] >= year_from]
+    if year_to is not None:
+        g = g[g["year"] <= year_to]
+    return [{"state": r.state_code, "year": int(r.year), "scenario": r.scenario, "basis": basis,
+             "ef": float(getattr(r, f"ef_{basis}")), "td_loss": float(r.td_loss), "synthetic": bool(r.is_synthetic)}
+            for r in g.sort_values(["state_code", "year"]).itertuples()]

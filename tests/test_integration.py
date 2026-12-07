@@ -67,7 +67,7 @@ def test_aluminium_range_check():
           "pedigree": {"reliability": 2, "completeness": 2, "temporal": 2, "geographic": 2, "technological": 2},
           "provenance": {"source_id": "synthetic-day1"}}
     p["processes"].append({"id": "smelter", "name": "smelter", "reference_flow_id": "aluminium-primary-ingot",
-                           "reference_amount": 1, "reference_unit": "kg", "state_code": "IN-OD", "year": 2024,
+                           "reference_amount": 1, "reference_unit": "kg", "state_code": "IN-OD", "year": 2024, "is_synthetic": True,
                            "exchanges": [ex]})
     checks = check_process_payload(p)
     assert any(c["check"] == "range" and not c["passed"] for c in checks)   # 9 kWh/kg < 12.5

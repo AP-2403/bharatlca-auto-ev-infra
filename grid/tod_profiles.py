@@ -17,6 +17,10 @@ w_h (charging profiles, design assumptions A-N1-13; each sums to 1):
   workplace_solar_noon  10:00-16:00 uniform
   depot                 70% overnight 22:00-06:00, 30% midday 12:00-16:00 (shift top-ups)
 
+A-N1-12  Storage (pumped hydro, batteries) discharge is charged at the day's generation-weighted mean factor:
+         storage shifts energy in time, and the charging source is not metered per slot.
+A-N1-13  Charging profiles are design assumptions (no Indian metered charging data loaded): home_night
+         22:00-06:00 uniform, workplace_solar_noon 10:00-16:00 uniform, depot 70 % overnight / 30 % midday.
 A-N1-11  The base-year shape is used for every future year (pi_h,y = pi_h). More solar would deepen
          the noon dip, so this is conservative for solar-noon charging.
 

@@ -6,6 +6,15 @@ export type Schemas = components['schemas']
 export type Distribution = Schemas['Distribution']
 export type DQBadge = Schemas['DQBadge']
 export type Scenario = Schemas['Scenario']
+// Request-side scenario: the contract gives every field but state and purchase_year a server default.
+export type ScenarioIn = Pick<Scenario, 'state' | 'purchase_year'> & Partial<Scenario>
+export type AssessIn = { vehicle_id: string; scenario: ScenarioIn; uncertainty?: boolean; n_runs?: number }
+export type CompareIn = {
+  alternatives: { label: string; vehicle_id: string; scenario: ScenarioIn }[]
+  grid_scenarios?: Schemas['GridScenario'][]
+  n_runs?: number
+  seed?: number
+}
 export type QualitySummary = Schemas['QualitySummary']
 export type Trace = Schemas['Trace']
 
@@ -34,10 +43,55 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => request<{ status: string }>('/health'),
   states: () => request<Schemas['State'][]>('/states'),
+  vehicles: () => request<Schemas['VehicleSummary'][]>('/vehicles'),
+  vehicle: (id: string) => request<Schemas['Vehicle']>(`/vehicles/${encodeURIComponent(id)}`),
+  gridFactors: (q: { state?: string; year_from?: number; year_to?: number; scenario?: string; basis?: string }) =>
+    request<Schemas['GridFactor'][]>(
+      `/grid/factors?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))}`,
+    ),
   qualitySummary: () => request<QualitySummary>('/quality/summary'),
+  qualityGaps: (q: { case_study?: 'CS-A' | 'CS-B'; top?: number } = {}) =>
+    request<Schemas['DataGap'][]>(`/quality/gaps?${new URLSearchParams(Object.entries(q).map(([k, v]) => [k, String(v)]))}`),
+  processes: (q: string, source?: string) =>
+    request<Schemas['ProcessSummary'][]>(`/provenance/processes?q=${encodeURIComponent(q)}${source ? `&source=${encodeURIComponent(source)}` : ''}&limit=200`),
+  process: (id: string) => request<Schemas['ProcessDetail']>(`/provenance/process/${encodeURIComponent(id)}`),
+  signoffStatus: () => request<{ source_id: string; title?: string; publisher?: string; tier?: number; n_values: number; n_approved: number; approvers?: string | null }[]>('/provenance/signoff'),
+  signoff: (body: { source_id: string; reviewer: string; note?: string | null }) =>
+    request<{ values_approved: number }>('/provenance/signoff', { method: 'POST', body: JSON.stringify(body) }),
   trace: (exchangeId: number) => request<Trace>(`/provenance/exchange/${exchangeId}`),
-  assess: (body: Schemas['AssessRequest']) =>
+  assess: (body: AssessIn) =>
     request<Schemas['AssessResult']>('/assess', { method: 'POST', body: JSON.stringify(body) }),
-  compare: (body: Schemas['CompareRequest']) =>
+  compare: (body: CompareIn) =>
     request<Schemas['CompareResult']>('/compare', { method: 'POST', body: JSON.stringify(body) }),
+  map: (body: { metric: 'grid_ef' | 'bev_minus_alt' | 'p_bev_lower'; year: number; alt_vehicle_id?: string;
+    bev_vehicle_id?: string; scenario?: ScenarioIn }) =>
+    request<Schemas['MapResult']>('/map', { method: 'POST', body: JSON.stringify(body) }),
+  battery: (body: Partial<Schemas['BatteryRequest']>) =>
+    request<Schemas['BatteryResult']>('/battery', { method: 'POST', body: JSON.stringify(body) }),
+  submissions: (status?: string) =>
+    request<Schemas['Submission'][]>(`/contribute${status ? `?status=${status}` : ''}`),
+  submission: (id: number) => request<Schemas['Submission']>(`/contribute/${id}`),
+  contribute: async (kind: 'process' | 'bom' | 'grid', submitter: string, file: File) => {
+    const fd = new FormData()
+    fd.append('kind', kind)
+    fd.append('submitter', submitter)
+    fd.append('file', file)
+    const res = await fetch(`${API_BASE}/contribute`, { method: 'POST', body: fd })
+    if (!res.ok) {
+      const body = await res.json().catch(() => ({ detail: res.statusText }))
+      throw new ApiError(res.status, body.detail ?? res.statusText)
+    }
+    return res.json() as Promise<Schemas['Submission']>
+  },
+  decide: (id: number, body: { decision: 'approve' | 'reject'; reviewer: string; dq_score?: number | null; note?: string | null }) =>
+    request<Schemas['Submission']>(`/contribute/${id}/decision`, { method: 'POST', body: JSON.stringify(body) }),
+  releases: () => request<Schemas['Release'][]>('/releases'),
+  release: (body: { actor: string; version?: string | null; notes?: string | null }) =>
+    request<Schemas['Release']>('/releases', { method: 'POST', body: JSON.stringify(body) }),
+  templateUrl: (kind: string) => `${API_BASE}/templates/${kind}`,
+  release_: () => request<Schemas['Release']>('/meta/release'),
+  sources: () => request<{ id: string; title: string; publisher?: string; layer?: string; tier: number; licence: string; url?: string; status: string }[]>('/sources'),
+  url: (path: string) => `${API_BASE}${path}`,
+  insights: (body: CompareIn) =>
+    request<Schemas['Insight'][]>('/insights', { method: 'POST', body: JSON.stringify(body) }),
 }

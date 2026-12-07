@@ -1,0 +1,91 @@
+/* Chart tokens (dataviz reference palette; slots 1-4 validated light + dark, adjacent pairs).
+   Light slots 2-4 sit below 3:1 on white: lines carry direct end labels and every chart has a table view. */
+.viz-root {
+  color-scheme: light;
+  --surface-1: #ffffff;
+  --page: #f9f9f9;
+  --text-primary: #191919;
+  --text-secondary: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --status-warning: #fbb315;
+}
+@media (prefers-color-scheme: dark) {
+  :root:where(:not([data-theme="light"])) .viz-root {
+    color-scheme: dark;
+    --surface-1: #191919;
+    --page: #0b0b0b;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+  }
+}
+:root[data-theme="dark"] .viz-root {
+  color-scheme: dark;
+  --surface-1: #191919;
+  --page: #0b0b0b;
+  --text-primary: #efefef;
+  --text-secondary: #9c9c9c;
+  --grid: #303030;
+  --axis: #474747;
+  --border: rgba(255, 255, 255, 0.10);
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+}
+
+.viz-root { background: var(--page); color: var(--text-primary); padding: 1rem 1.25rem; border-radius: 8px; }
+.filters { display: flex; flex-wrap: wrap; gap: 0.75rem 1rem; align-items: end; margin-bottom: 1rem; }
+.filters label { display: flex; flex-direction: column; font-size: 0.8rem; color: var(--text-secondary); gap: 0.2rem; }
+.filters select, .filters input { font: inherit; font-size: 0.9rem; padding: 0.3rem 0.4rem; color: var(--text-primary);
+  background: var(--surface-1); border: 1px solid var(--axis); border-radius: 4px; }
+.filters fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 0.6rem; font-size: 0.9rem; }
+.filters fieldset label { flex-direction: row; align-items: center; color: var(--text-primary); font-size: 0.9rem; }
+.card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px; padding: 1rem; margin-bottom: 1rem; }
+.card h2 { font-size: 1rem; margin: 0 0 0.25rem; }
+.card .sub { color: var(--text-secondary); font-size: 0.85rem; margin: 0 0 0.75rem; }
+.hero { display: flex; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
+.hero .value { font-size: 52px; font-weight: 600; line-height: 1.1; }
+.hero .unit { color: var(--text-secondary); }
+.band { color: var(--text-secondary); margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+.dq { display: inline-flex; gap: 0.5rem; font-size: 0.8rem; color: var(--text-secondary); border: 1px solid var(--border);
+  border-radius: 4px; padding: 0.15rem 0.5rem; }
+.dq .warn::before { content: "⚠ "; color: var(--status-warning); }
+.loading { opacity: 0.5; transition: opacity 0.2s; }
+.err { color: #dc3c3d; }
+table.data { border-collapse: collapse; width: 100%; font-size: 0.875rem; font-variant-numeric: tabular-nums; }
+table.data th, table.data td { padding: 0.35rem 0.5rem; border-bottom: 1px solid var(--grid); text-align: right; }
+table.data th:first-child, table.data td:first-child { text-align: left; }
+table.data th { color: var(--text-secondary); font-weight: 500; }
+details.table-view summary { cursor: pointer; color: var(--text-secondary); font-size: 0.85rem; margin-top: 0.5rem; }
+.key { display: inline-block; width: 14px; height: 2px; vertical-align: middle; margin-right: 6px; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1rem; }
+.tile { display: flex; flex-direction: column; gap: 0.25rem; margin-bottom: 0; }
+.tile .value { font-size: 32px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.tile .label { color: var(--text-secondary); font-size: 0.85rem; }
+table.data td.src { color: var(--text-secondary); font-size: 0.85rem; max-width: 380px; }
+table.data th.txt, table.data td.txt { text-align: left; }
+.filters button.reset { font: inherit; font-size: 0.85rem; padding: 0.35rem 0.7rem; color: var(--text-primary); background: var(--surface-1); border: 1px solid var(--axis); border-radius: 4px; cursor: pointer; }
+ul.insights { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 0.5rem; }
+ul.insights summary { cursor: pointer; line-height: 1.45; }
+ul.insights summary::marker { color: var(--text-secondary); }
+ul.insights .trace { margin: 0.4rem 0 0.2rem 1.2rem; color: var(--text-secondary); font-size: 0.8rem; }
+ul.insights pre { margin: 0.3rem 0 0; white-space: pre-wrap; }
+.attrib { color: var(--text-secondary); font-size: 0.75rem; margin: 0.25rem 0 0; }
+ol.steps { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.3rem; font-size: 0.9rem; }
+ol.steps li { color: var(--text-secondary); }
+ol.steps li.done, ol.steps li.failed { color: var(--text-primary); }
+.filters button.reset:disabled { opacity: 0.5; cursor: default; }
+table.data button, .filters button { white-space: nowrap; }

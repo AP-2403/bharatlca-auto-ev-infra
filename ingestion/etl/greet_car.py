@@ -11,6 +11,7 @@ GREET2 'Car' (selected passenger car, conventional materials):
   rows 130-235  material composition of each component
   rows 17, 19   lead-acid (12 V) and Li-ion battery weights (lb)
   rows 35-39    fluids (lb)
+  rows 88-125   lifetime replacements (tyre sets, 12 V / traction batteries, fluid changes) and lifetime VMT
   rows 314-335  Li-ion pack composition by vehicle class and chemistry (EV: 150 miles = 34.9 kWh)
   row 346       Li-ion specific energy (Wh/kg pack)
 
@@ -94,8 +95,10 @@ def _car() -> list[list]:
     return c
 
 
-def compositions() -> dict[str, dict[str, dict[str, float]]]:
-    """{GREET component: {powertrain: {material_flow_id: mass fraction}}} from rows 130-235."""
+def compositions(by_label: bool = False) -> dict[str, dict[str, dict[str, float]]]:
+    """{GREET component: {powertrain: {material_flow_id: mass fraction}}} from rows 130-235.
+
+    by_label=True keys the materials by GREET label (lower case) instead of material_flow_id."""
     c, out, comp = _car(), {}, None
     for r in range(130, 236):
         lab = _label(c, r)
@@ -108,9 +111,10 @@ def compositions() -> dict[str, dict[str, dict[str, float]]]:
         key = lab.strip().lower()
         if key not in MATERIALS:
             raise GreetFormatError(f"Car row {r}: unmapped material {lab.strip()!r}")
+        mat = key if by_label else MATERIALS[key]
         for p, col in COLS.items():
             m = out[comp][p]
-            m[MATERIALS[key]] = m.get(MATERIALS[key], 0.0) + _v(c, r, col)
+            m[mat] = m.get(mat, 0.0) + _v(c, r, col)
     return out
 
 
@@ -141,11 +145,28 @@ def _component(greet_comp: str, powertrain: str) -> str:
     raise GreetFormatError(f"no contract component for {greet_comp!r}")
 
 
-def bom(powertrain: str) -> list[dict]:
-    """GREET (US) BOM lines {component, material_flow_id, mass_kg, greet_component} without battery packs/fluids."""
-    g, comps, lines = glider(powertrain), compositions(), []
+def _glider_components(powertrain: str, by_label: bool = False) -> tuple[dict, dict, dict]:
+    g, comps = glider(powertrain), compositions(by_label)
     comp_rows = {k: v for k, v in comps.items() if not k.startswith("Fuel Cell")}
     share_key = {k: next(s for s in g if s != "mass_kg" and _w(s) == _w(k)) for k in comp_rows}
+    return g, comp_rows, share_key
+
+
+def label_masses(powertrain: str) -> dict[str, float]:
+    """Glider mass (kg) per GREET material label, e.g. 'aluminum sheet (automotive)'."""
+    g, comp_rows, share_key = _glider_components(powertrain, by_label=True)
+    out: dict[str, float] = {}
+    for gc, by_pt in comp_rows.items():
+        mass = g["mass_kg"] * g[share_key[gc]]
+        for lab, f in by_pt[powertrain].items():
+            out[lab] = out.get(lab, 0.0) + mass * f
+    return out
+
+
+def bom(powertrain: str) -> list[dict]:
+    """GREET (US) BOM lines {component, material_flow_id, mass_kg, greet_component} without battery packs/fluids."""
+    g, comp_rows, share_key = _glider_components(powertrain)
+    lines = []
     for gc, by_pt in comp_rows.items():
         mass = g["mass_kg"] * g[share_key[gc]]
         if mass == 0:
@@ -175,8 +196,29 @@ def fluids(powertrain: str) -> dict[str, float]:
     return {f: _v(c, r, 2 + i) * LB_KG for i, f in enumerate(FLUIDS)}
 
 
-def pack(chem: str = "LFP", group: str = "EV") -> dict:
-    """Li-ion pack, EV (150-mile) or HEV group: {'wh_per_kg' (EV only), 'composition': {material_flow_id: fraction}}."""
+REPL_ROWS = {"ICEV": 113, "HEV": 114, "EV": 116}     # 4.3) battery replacements: Lead-Acid col 2, Li-Ion col 4
+KM_PER_MILE = 1.609344
+
+
+def replacements(powertrain: str) -> dict:
+    """GREET2 'Car' lifetime replacements: {'lifetime_km', 'tyre_sets', 'lead_acid', 'li_ion', 'fluids': {fluid: n}}."""
+    c = _car()
+    for r, lab in ((87, "Tire Replacements"), (111, "Battery Replacements"), (119, "Fluids Replacements"),
+                   (123, "Lifetime VMT")):
+        if lab.lower() not in str(c[r - 1][0]).lower():
+            raise GreetFormatError(f"Car row {r}: expected {lab!r}")
+    row = REPL_ROWS[powertrain]
+    if _label(c, row) != powertrain or str(c[111][4]) != "Li-Ion" or _label(c, 120) != "Engine Oil":
+        raise GreetFormatError("Car: replacement table layout moved")
+    return {"lifetime_km": _v(c, 125, COLS[powertrain]) * KM_PER_MILE, "tyre_sets": _v(c, 88, 1),
+            "lead_acid": _v(c, row, 2), "li_ion": _v(c, row, 4),
+            "fluids": {f: _v(c, 121, 1 + i) for i, f in enumerate(FLUIDS)}}
+
+
+def pack(chem: str = "LFP", group: str = "EV", by_label: bool = False) -> dict:
+    """Li-ion pack, EV (150-mile) or HEV group: {'wh_per_kg' (EV only), 'composition': {material_flow_id: fraction}}.
+
+    by_label=True keys the composition by GREET label (lower case) instead of material_flow_id."""
     c = _car()
     i = CHEMS.index(chem)
     start = {"EV": EV_PACK_GROUP, "HEV": 2}[group]
@@ -189,7 +231,7 @@ def pack(chem: str = "LFP", group: str = "EV") -> dict:
             continue
         if key not in PACK:
             raise GreetFormatError(f"Car row {r}: unmapped pack material {key!r}")
-        mat = PACK[key].format(chem=chem.lower())
+        mat = key if by_label else PACK[key].format(chem=chem.lower())
         comp[mat] = comp.get(mat, 0.0) + _v(c, r, start + i)
     if abs(sum(comp.values()) - 1) > 0.01:
         raise GreetFormatError(f"{chem} pack composition sums to {sum(comp.values()):.3f}")

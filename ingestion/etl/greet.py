@@ -115,6 +115,63 @@ def india_electricity() -> dict[str, float]:
     return {"co2": ef * 1000 * KWH_PER_MMBTU, "ch4": 0.0, "n2o": 0.0, "ef_kg_kwh": ef}
 
 
+RESINS = {   # GREET2 Vehi_Plastics resin -> (GREET1 Plastics resin-stage column, header token, converting-share row)
+    "ABS": (1, "(ABS)", 25), "EPDM": (3, "EPDM", 26), "Liquid Epoxy": (None, None, None),
+    "GPPS": (5, "(GPPS)", None), "HIPS": (7, "(HIPS)", None), "HDPE": (9, "(HDPE)", 27), "LDPE": (11, "(LDPE)", 28),
+    "LLDPE": (13, "(LLDPE)", 29), "Nylon 6": (15, "Nylon 6 Resin", 30), "Nylon 66": (17, "Nylon 66", 31),
+    "PC": (19, "(PC)", 32), "PET": (21, "(PET)", 33), "PP": (25, "(PP)", 34),
+    "PUR Flexible Foam": (27, "Flexible", None), "PUR Rigid Foam": (29, "Rigid", None), "PVC": (31, "(PVC)", 35),
+}
+
+
+@cache
+def _converting_cols() -> dict[int, int]:
+    """GREET2 Vehi_Plastics converting column (row 22) -> GREET1 Plastics converting column (row 80), by label."""
+    vp, p1 = _sheet(G2, "Vehi_Plastics"), _sheet(G1, "Plastics")
+    g1 = {str(p1[79][c]).strip().lower(): c for c in range(1, 15) if p1[79][c]}
+    out = {}
+    for c in range(3, 12):
+        lab = str(vp[21][c]).strip().lower()
+        if lab not in g1:
+            raise GreetFormatError(f"Vehi_Plastics converting {lab!r} not in GREET1 Plastics row 80")
+        out[c] = g1[lab]
+    return out
+
+
+def plastic_elec(resin: str) -> float:
+    """mmBtu electricity per short ton of final part: resin (polymerisation) stage x resin ratio + converting.
+
+    Converting mix from GREET2 Vehi_Plastics rows 25-35; resin and converting electricity from GREET1 Plastics
+    rows 101 and 195, resin ratio row 81 (A-M-09). Resins without a converting row (GPPS, HIPS, PUR foams,
+    liquid epoxy) are used as produced; this is checked against the GREET2 summary (final = resin)."""
+    col, token, conv_row = RESINS[resin]
+    vp, p1 = _sheet(G2, "Vehi_Plastics"), _sheet(G1, "Plastics")
+    if col is None:                                            # liquid epoxy: GREET2 Vehi_Plastics section 3
+        if "Liquid Epoxy" not in str(vp[50][1]):
+            raise GreetFormatError("Vehi_Plastics: liquid epoxy stage column moved")
+        resin_e = _cell(vp, 70, 1, "Electricity")
+    else:
+        if token not in str(p1[85][col]):
+            raise GreetFormatError(f"GREET1 Plastics row 86 col {col}: expected {token!r}, found {p1[85][col]!r}")
+        resin_e = _cell(p1, 101, col, "Electricity")
+    if conv_row is None:
+        i = list(RESINS).index(resin)
+        ghg_row = _find_row(vp, "GHGs", 102)
+        if abs(_cell(vp, ghg_row, 37 + 2 * i) / _cell(vp, ghg_row, 1 + i) - 1) > 1e-6:
+            raise GreetFormatError(f"Vehi_Plastics: {resin} final product is not the resin as produced")
+        return resin_e
+    if resin.lower() not in str(vp[conv_row - 1][0]).lower().replace("hpde", "hdpe"):
+        raise GreetFormatError(f"Vehi_Plastics row {conv_row}: expected {resin}, found {vp[conv_row - 1][0]!r}")
+    if abs(sum(_cell(vp, conv_row, c) for c in range(1, 12)) - 1) > 1e-6:
+        raise GreetFormatError(f"Vehi_Plastics: {resin} converting shares do not sum to 1")
+    e = 0.0
+    for c2, c1 in _converting_cols().items():
+        share = _cell(vp, conv_row, c2)
+        if share:
+            e += share * (_cell(p1, 81, c1) * resin_e + _cell(p1, 195, c1, "Electricity"))
+    return e
+
+
 def materials() -> dict[str, dict]:
     """{material: {'greet': emissions g/ton, 'elec_in_mmbtu': E_m, 'locator': str}}."""
     out = {}
@@ -136,22 +193,12 @@ def materials() -> dict[str, dict]:
     out["rubber"] = {"greet": _emissions(rb, 62, 8), "elec_in_mmbtu": e_rub, "name": "Rubber (SBR), moulded, average",
                      "locator": "GREET2 Rubber: summary col 'Final Average Rubber Product'; rows 6, 10, 33"}
 
-    vp, p1 = _sheet(G2, "Vehi_Plastics"), _sheet(G1, "Plastics")
-    conv_cols_g2 = {"compression": 5, "blow_hdpe": 3, "extrusion_hdpe": 6, "extrusion_pp": 8, "injection_pp": 11}
-    conv_cols_g1 = {"compression": 1, "blow_hdpe": 5, "extrusion_hdpe": 6, "extrusion_pp": 8, "injection_pp": 9}
-    for key, row_g2, resin_col_g1, final_col, label in (
-            ("pp", 34, 25, 61, "Final PP Product"), ("abs", 25, 1, 37, "Final ABS Product")):
+    vp = _sheet(G2, "Vehi_Plastics")
+    for key, resin, row_g2, final_col, label in (
+            ("pp", "PP", 34, 61, "Final PP Product"), ("abs", "ABS", 25, 37, "Final ABS Product")):
         if label not in str(vp[102][final_col]):
             raise GreetFormatError(f"Vehi_Plastics: {label} column moved")
-        resin_e = _cell(p1, 101, resin_col_g1, "Electricity")
-        e = 0.0
-        for proc, cg2 in conv_cols_g2.items():
-            share = _cell(vp, row_g2, cg2)
-            if share:
-                c1 = conv_cols_g1[proc]
-                e += share * (_cell(p1, 81, c1) * resin_e + _cell(p1, 195, c1, "Electricity"))
-        if abs(sum(_cell(vp, row_g2, c) for c in range(1, 12)) - 1) > 1e-6:
-            raise GreetFormatError(f"Vehi_Plastics: {key} converting shares do not sum to 1")
+        e = plastic_elec(resin)
         out[f"plastic-{key}"] = {"greet": _emissions(vp, 101, final_col), "elec_in_mmbtu": e,
                                  "name": f"{key.upper()} part, moulded/extruded (GREET converting mix)",
                                  "locator": f"GREET2 Vehi_Plastics '{label}: Combined'; shares row {row_g2}; "

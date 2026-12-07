@@ -24,4 +24,6 @@ jobs:
       - run: pip install -e ".[dev]"
       - run: ruff check .
       - run: python scripts/check_sources.py      # licence + tier check (PDF §5 "Licensing")
+      - run: python -m scripts.build_documents --check   # document hashes on record (PDF §3 provenance)
+      - run: python scripts/build_assumptions.py --check # assumptions register up to date
       - run: pytest -q

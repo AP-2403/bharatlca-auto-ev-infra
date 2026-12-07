@@ -26,6 +26,9 @@ dependencies = [
     "pypardiso>=0.4; platform_machine == 'x86_64'",
 ]
 
+[project.scripts]
+bharatlca = "ingestion.contribute:cli"      # PDF §5: add a dataset in five steps
+
 [project.optional-dependencies]
 curation = ["camelot-py>=0.11", "google-genai>=1.0"]
 dev = ["pytest>=8", "httpx>=0.27", "ruff>=0.6"]

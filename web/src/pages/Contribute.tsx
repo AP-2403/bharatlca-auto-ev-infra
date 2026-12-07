@@ -1,0 +1,193 @@
+import { useCallback, useEffect, useState } from 'react'
+import { api, type Schemas } from '../api/client'
+
+type Sub = Schemas['Submission']
+type Kind = 'process' | 'bom' | 'grid'
+
+// Round 1 PDF §5: adding a new dataset follows five steps; every step is logged.
+const STEPS: { action: string; label: string }[] = [
+  { action: '1_template_submitted', label: '1 Fill the template' },
+  { action: '2_checks_run', label: '2 Automatic integration checks' },
+  { action: '3_dq_scored', label: '3 Data-quality score' },
+  { action: '4_approved', label: '4 Reviewer approval' },
+  { action: '5_released', label: '5 Published in a versioned release' },
+]
+const KIND_LABEL: Record<Kind, string> = { process: 'Process data (LCI)', bom: 'Vehicle + bill of materials', grid: 'Grid layer (N1)' }
+const STATUS_LABEL: Record<string, string> = {
+  submitted: 'Submitted', checks_failed: '✗ Checks failed', checks_passed: '✓ Checks passed, awaiting review',
+  approved: '✓ Approved, awaiting release', rejected: '✗ Rejected', released: '✓ Released',
+}
+
+function Checks({ s }: { s: Sub }) {
+  const checks = s.checks ?? []
+  const failed = checks.filter((c) => !c.passed)
+  return (
+    <table className="data">
+      <thead><tr><th className="txt">Check</th><th className="txt">Result</th><th className="txt">Detail</th></tr></thead>
+      <tbody>
+        {(failed.length ? failed : checks).map((c, i) => (
+          <tr key={i}><td>{c.check}</td><td className="txt">{c.passed ? '✓ passed' : '✗ failed'}</td><td className="txt src">{c.message}</td></tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+function Timeline({ s }: { s: Sub }) {
+  const done = new Map((s.steps ?? []).map((x) => [x.action, x]))
+  const rejected = done.get('4_rejected')
+  return (
+    <ol className="steps">
+      {STEPS.map((st) => {
+        const d = done.get(st.action) ?? (st.action === '4_approved' ? rejected : undefined)
+        const failed = (st.action === '2_checks_run' && s.status === 'checks_failed') || (st.action === '4_approved' && !!rejected)
+        return (
+          <li key={st.action} className={d ? (failed ? 'failed' : 'done') : ''}>
+            <strong>{d ? (failed ? '✗ ' : '✓ ') : '○ '}{st.label}</strong>
+            {d && <span className="muted"> · {d.actor} · {new Date(d.at).toLocaleString('en-IN')}</span>}
+          </li>
+        )
+      })}
+    </ol>
+  )
+}
+
+function Review({ s, onDone }: { s: Sub; onDone: () => void }) {
+  const [reviewer, setReviewer] = useState('')
+  const [dq, setDq] = useState(s.dq_proposed != null ? String(s.dq_proposed) : '')
+  const [note, setNote] = useState('')
+  const [err, setErr] = useState<string | null>(null)
+  const go = (decision: 'approve' | 'reject') => {
+    setErr(null)
+    api.decide(s.id, { decision, reviewer, dq_score: dq ? Number(dq) : null, note: note || null })
+      .then(onDone).catch((e: Error) => setErr(e.message))
+  }
+  return (
+    <div className="filters">
+      <label>Reviewer (not the submitter)<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
+      <label>Data-quality score, 1 best – 5 worst{s.dq_proposed != null ? ` (proposed ${s.dq_proposed})` : ' (assign)'}
+        <input type="number" min={1} max={5} step={0.1} value={dq} onChange={(e) => setDq(e.target.value)} style={{ width: '6rem' }} /></label>
+      <label>Note<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
+      <button className="reset" disabled={!reviewer} onClick={() => go('approve')}>Approve</button>
+      <button className="reset" disabled={!reviewer} onClick={() => go('reject')}>Reject</button>
+      {err && <span className="err">{err}</span>}
+    </div>
+  )
+}
+
+export default function Contribute() {
+  const [kind, setKind] = useState<Kind>('process')
+  const [submitter, setSubmitter] = useState('')
+  const [file, setFile] = useState<File | null>(null)
+  const [subs, setSubs] = useState<Sub[] | null>(null)
+  const [rels, setRels] = useState<Schemas['Release'][]>([])
+  const [open, setOpen] = useState<Sub | null>(null)
+  const [err, setErr] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [actor, setActor] = useState('')
+  const [version, setVersion] = useState('')
+  const [notes, setNotes] = useState('')
+
+  const reload = useCallback((focus?: number) => {
+    api.submissions().then((x) => {
+      setSubs(x)
+      if (focus != null) api.submission(focus).then(setOpen)
+    }).catch((e: Error) => setErr(e.message))
+    api.releases().then(setRels).catch(() => setRels([]))
+  }, [])
+  useEffect(() => {
+    const id = new URLSearchParams(window.location.search).get('open')
+    reload(id ? Number(id) : undefined)
+  }, [reload])
+
+  const upload = () => {
+    if (!file) return
+    setBusy(true)
+    setErr(null)
+    api.contribute(kind, submitter, file).then((s) => reload(s.id)).catch((e: Error) => setErr(e.message)).finally(() => setBusy(false))
+  }
+  const publish = () => {
+    setErr(null)
+    api.release({ actor, version: version || null, notes: notes || null }).then(() => reload(open?.id)).catch((e: Error) => setErr(e.message))
+  }
+  const approved = (subs ?? []).filter((s) => s.status === 'approved').length
+
+  return (
+    <section className="viz-root">
+      <h1>Contribute</h1>
+      <p className="muted">Add a dataset in five steps (PDF §5). Every step is logged, and released data is used by the engine without a code change.</p>
+      {err && <p className="err">{err}</p>}
+
+      <div className="card">
+        <h2>1 Fill a template and upload it</h2>
+        <p className="sub">Download a blank template:{' '}
+          {(Object.keys(KIND_LABEL) as Kind[]).map((k, i) => (
+            <span key={k}>{i ? ' · ' : ''}<a href={api.templateUrl(k)}>{KIND_LABEL[k]}</a></span>
+          ))}. Columns marked * are required; every value needs a registered source.
+        </p>
+        <div className="filters">
+          <label>Template<select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
+            {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+          </select></label>
+          <label>Your name<input value={submitter} onChange={(e) => setSubmitter(e.target.value)} /></label>
+          <label>Filled template (.xlsx or .json)<input type="file" accept=".xlsx,.json" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
+          <button className="reset" disabled={!file || !submitter || busy} onClick={upload}>{busy ? 'Checking…' : 'Upload and check'}</button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="card">
+          <h2>Submission {open.id}: {KIND_LABEL[open.kind as Kind] ?? open.kind}</h2>
+          <p className="sub">{STATUS_LABEL[open.status]} · submitted by {open.submitter}
+            {open.dq_score != null && <> · data quality {open.dq_score} (1 best, 5 worst)</>}
+            {open.release_version && <> · in release {open.release_version}</>}</p>
+          <Timeline s={open} />
+          <Checks s={open} />
+          {open.status === 'checks_passed' && <Review s={open} onDone={() => reload(open.id)} />}
+        </div>
+      )}
+
+      <div className="card">
+        <h2>Submissions</h2>
+        {!subs ? <p className="muted">Loading…</p> : subs.length === 0 ? <p className="muted">No submissions yet.</p> : (
+          <table className="data">
+            <thead><tr><th>#</th><th className="txt">Template</th><th className="txt">Submitter</th><th className="txt">Status</th>
+              <th>Data quality</th><th className="txt">Reviewer</th><th className="txt">Release</th><th /></tr></thead>
+            <tbody>
+              {subs.map((s) => (
+                <tr key={s.id}>
+                  <td>{s.id}</td><td className="txt">{KIND_LABEL[s.kind as Kind] ?? s.kind}</td><td className="txt">{s.submitter}</td>
+                  <td className="txt">{STATUS_LABEL[s.status]}</td><td>{s.dq_score ?? '–'}</td><td className="txt">{s.reviewer ?? '–'}</td>
+                  <td className="txt">{s.release_version ?? '–'}</td>
+                  <td><button className="reset" onClick={() => api.submission(s.id).then(setOpen)}>Open</button></td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+
+      <div className="card">
+        <h2>5 Publish a release</h2>
+        <p className="sub">{approved} approved submission{approved === 1 ? '' : 's'} waiting. A release writes them to the catalogue the engine reads and records a data hash.</p>
+        <div className="filters">
+          <label>Released by<input value={actor} onChange={(e) => setActor(e.target.value)} /></label>
+          <label>Version (default: next)<input value={version} placeholder="v1.0.0" onChange={(e) => setVersion(e.target.value)} style={{ width: '7rem' }} /></label>
+          <label>Notes<input value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
+          <button className="reset" disabled={!actor || approved === 0} onClick={publish}>Publish release</button>
+        </div>
+        {rels.length > 0 && (
+          <table className="data">
+            <thead><tr><th className="txt">Version</th><th className="txt">Date</th><th className="txt">Submissions</th><th className="txt">Data hash</th><th className="txt">Notes</th></tr></thead>
+            <tbody>
+              {rels.map((r) => (
+                <tr key={r.version}><td>{r.version}</td><td className="txt">{r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : ''}</td>
+                  <td className="txt">{(r.submissions ?? []).join(', ')}</td><td className="txt src">{r.data_hash.slice(0, 12)}…</td><td className="txt">{r.notes ?? ''}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        )}
+      </div>
+    </section>
+  )
+}
