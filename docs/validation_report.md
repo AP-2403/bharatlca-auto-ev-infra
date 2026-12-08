@@ -8,7 +8,7 @@ Round 1 PDF §4.5 sets four checks. Status:
 |---|---|
 | 1 Consistency: units, mass, energy and carbon balance in CI | passed (below) |
 | 2 Benchmarks: ICCT and GREET, explain deviations above ±15 % | all within, or reconciled (below) |
-| 3 AI extraction: gold set ≥ 300 values, precision / recall / abstention with 95 % CI | **not run**: the N3 curation pipeline is not built yet |
+| 3 AI extraction: gold set ≥ 300 values, precision / recall / abstention with 95 % CI | **not run**: pipeline built; gold set and Gemini runs pending |
 | 4 Method sensitivity: allocation, end-of-life formula, grid basis | reported (below) |
 
 Base case unless stated: Maharashtra, purchase 2026, planned grid, consumption-based factors, home-night charging, 15 years / 1.5 lakh km, end of life cut-off. Values are deterministic (median inputs).
@@ -104,7 +104,18 @@ Both differences are deliberate: Indian imported cells come from China (A-M-20),
 
 ## 3 AI extraction
 
-Not run. The PDF requires a held-out gold set of ≥ 300 values from ≥ 20 documents, double-labelled, with precision, recall and abstention before human review and 95 % confidence intervals. The N3 curation pipeline (extraction, checks, review queue) is not built yet, so no AI-extracted value is in the database: every value in this release was entered by an ETL connector that checks the source file's SHA-256 and the quoted text. This section will be filled when N3 is built (`curation/gold/` is reserved for the gold set).
+The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared with the rule-based parser, triangulated, and queued for human approval (`/review`). Nothing reaches the engine without approval and the five Contribute steps (A-N3-01..09).
+
+### 3.1 Recorded runs
+
+| Run | Document | Extractor | Tables | Values | Clean | Flagged | Failed | Abstained |
+|---|---|---|---|---|---|---|---|---|
+| `20261208T071552-tata-motors-integrated-report-2024-25-rule` | Tata Motors Ltd (standalone BRSR: commercial vehicles) FY 2024-25 | rule:brsr-p6-v1 | 3 | 10 | 10 | 0 | 0 | 0 |
+| `20261208T071406-msil-integrated-report-2025-26-rule` | Maruti Suzuki India Ltd FY 2025-26 | rule:brsr-p6-v1 | 2 | 10 | 10 | 0 | 0 | 0 |
+
+### 3.2 Accuracy before human review
+
+**Not run yet.** The gold set (`curation/gold/gold.csv`: ≥ 300 values from ≥ 20 documents, double-labelled; procedure in `curation/gold/README.md`) and the Gemini runs on the BRSR reports are still to be done. The runs above are the rule-based parser on the two OEM reports already used for vehicle assembly; they show the checks working, not the LLM's accuracy.
 
 ## 4 Method sensitivity
 

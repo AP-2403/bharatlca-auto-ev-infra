@@ -106,31 +106,55 @@ These are the rules in PDF §5, implemented in `integration/` and run in step 2 
 
 ## 5. AI curation (N3)
 
-N3 is planned and not built yet. It needs a Gemini API key and the BRSR reports. The pipeline (PDF Fig. 2) is:
+N3 is built in `curation/`. Running it on new reports needs a Gemini API key (in the git-ignored `.env`) and the
+BRSR PDFs. The pipeline (PDF Fig. 2) is:
 
-1. **Ingest.** pdfplumber selects only the relevant pages and tables, for example the BRSR Principle 6 energy and
-   emissions tables.
-2. **Extract.** Gemini (free tier) is sent one call per table with a fixed JSON schema and returns each value with
-   the quoted span and page. Results are cached by document hash, and the model version is logged with every value.
-3. **Check.** Units, plausibility ranges (for example, aluminium smelting must be 12.5–16 kWh/kg) and that the
-   quoted span appears verbatim on the cited page.
-4. **Triangulate.** A value needs at least two sources, or it is flagged. The rule-based BRSR parser
-   (`ingestion/etl/brsr.py`, already used for vehicle assembly) is one of the two, and it checks a value against
-   the report's own intensity figures.
-5. **Approve.** A person signs off each value and sets its data quality. The review queue page and API are not
-   built yet.
-6. **Release.** As step 5 in §3.
+1. **Ingest.** pdfplumber selects only the BRSR Principle 6 pages that carry the energy table (Q1) and the emissions
+   table (Q7). For the Maruti Suzuki report this is 2 pages of 257.
+2. **Extract.** Gemini (free tier) gets one call per table, with a fixed JSON schema. It returns each value with the
+   unit as printed and the quoted span. Results are cached by document hash, and the model version is logged with
+   every value.
+3. **Check.** Every value is checked for:
+   - unit (converted with pint);
+   - plausibility range per physical output (for example 0.05–1.5 t CO2e per vehicle);
+   - that the quoted span appears verbatim on the page;
+   - that the value is a number inside the span;
+   - the report's own balance: total energy ÷ energy intensity and (Scope 1 + 2) ÷ GHG intensity must give the same
+     production volume.
+4. **Triangulate.** The rule-based parser reads the same pages, and any disagreement is flagged. A value must be
+   corroborated by the in-report balance or by a second document; otherwise it is flagged "single source".
+5. **Approve.** On the Review queue page (`/review`) a person approves each value and sets its pedigree.
+   - A failed check cannot be approved; the reviewer can only reject it or send it back for re-extraction.
+   - A flagged value needs a written note.
+   - Every decision is in `audit_log`.
+6. **Release.** The approved values of one company-year become a process template (vehicle makers: plant-gate
+   Scope 1 + 2 per vehicle, A-N3-08). The template goes through the five steps of §3, so a second reviewer approves
+   it before it is released.
 
 No output from the language model enters the database without passing the checks and a human approver.
 
-Free-tier limits are handled by four measures:
+Commands:
+
+```bash
+python -m curation.pipeline run data/raw/brsr/X.pdf --source-id ID --entity "Company" --fy 2024-25 \
+    --output vehicle --load              # --extractor rule for the parser only
+python -m curation.pipeline replay curation/runs/RUN.json      # same outputs, checks re-run, no model call
+python -m curation.gold score            # accuracy on the gold set (curation/gold/README.md)
+```
+
+Free-tier limits are handled by five measures:
 - page pre-filtering;
 - one call per table;
-- a throttled queue with backoff;
-- the rule-based parser, or a local open-weight model, as fallback.
+- a throttled queue (8 calls a minute, 200 a day by default), with backoff on 429 and 5xx;
+- a cache, so nothing is extracted twice;
+- the rule-based parser as fallback when there is no key or the daily cap is reached.
 
-Accuracy will be reported on a double-labelled gold set of at least 300 values from at least 20 documents. The
-report gives precision, recall and abstention before review, with 95% confidence intervals.
+Every run is recorded in `curation/runs/`: the page text sent, the raw output, every check and the values the model
+abstained on. A run can be replayed from the dashboard for the demo.
+
+Accuracy is reported on a double-labelled gold set of at least 300 values from at least 20 documents. The report
+gives precision, recall and abstention before review, with 95% confidence intervals from a document-level
+bootstrap, plus precision after the checks to show what the verification layer adds (validation report section 3).
 
 ## 6. Confidential supplier data (N8)
 

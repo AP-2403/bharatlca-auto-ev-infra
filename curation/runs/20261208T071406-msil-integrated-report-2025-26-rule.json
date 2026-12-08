@@ -1,0 +1,742 @@
+{
+ "run_id": "20261208T071406-msil-integrated-report-2025-26-rule",
+ "at": "2026-12-08T07:14:06.650711+00:00",
+ "extractor": "rule:brsr-p6-v1",
+ "second_extractor": null,
+ "model_version": null,
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/manufacturing/MSIL_IR_2025-26_HR_updated_1.pdf",
+  "sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+  "source_id": "msil-integrated-report-2025-26",
+  "entity": "Maruti Suzuki India Ltd",
+  "fy": "2025-26",
+  "output": "vehicle",
+  "pages": 257
+ },
+ "units": [
+  {
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Company Overview Value Creation Approach ESG Performance Statutory Reports Financial Statements\n2. Details of the scope and coverage of any Human rights due-diligence conducted. N ote: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency.\nT he Company’s human rights assessment framework covers its own operations as well as key value-chain partners, including\nsuppliers, logistics service providers and dealers. The approach is aligned with the principles of the United Nations Global\nYes, an independent assurance of the reported data has been conducted by Bureau Veritas (India) Private Limited.\nCompact and reflects the Company’s commitment to ethical conduct, respect for human dignity and responsible business\npractices. Within the supplier ecosystem, human rights performance is assessed through the Supplier Excellence Programme.\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the Performance,\nThe assessment covers compliance with requirements relating to child labour, forced labour, minimum wages, safety and\nAchieve and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under\nworking conditions, prevention of harassment including sexual harassment, freedom of association and collective bargaining.\nthe PAT scheme have been achieved. In case targets have not been achieved, provide the remedial action\ntaken, if any.\n3. I s the premise/office of the entity accessible to differently abled visitors, as per the requirements of the Rights\nof Persons with Disabilities Act, 2016? N o, the entity does not have any sites or facilities identified as Designated Consumers (DCs) under the Performance, Achieve\nand Trade (PAT) Scheme of the Government of India.\nT he Company is constantly taking initiatives to enhance accessibility in both existing and new infrastructures to support\ndifferently-abled employees and workers. New plants and renovated buildings have lifts and/or ramps for ease of movement\n3. Provide details of the following disclosures related to water, in the following format:\nof differently abled employees and visitors. Few trainings initiatives and awareness sessions have been conducted like Sign\nlanguage classes, sensitisation sessions on topics like stereotyping, managing micro aggression, allyship to foster inclusivity\nParameter FY 2025-26 FY 2024-25\nand adaptability.\nWater withdrawal by source (in kilolitres)\n4. Details on assessment of value chain partners:\n(i) Surface water 0 0\n(ii) Groundwater 51,663 35,364\nPercentage of value chain partners (by value of business done with such partners)\nthat were assessed (iii) Third party water 3,467,841 3,265,238\nSexual Harassment (iv) Seawater/desalinated water 0 0\nDiscrimination at workplace (v) Others 0 0\nChild Labour Total volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 3,519,504 3,300,602\n84% of Tier-1 Components Suppliers assessed (by value) cumulatively\nForced Labour/Involuntary Labour Total volume of water consumption (in kilolitres) 3,519,504 3,300,602\nWages Water intensity per rupee of turnover (KL/H crore) 19.20 21.59\nOthers-please specify Water intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 39.06 43.92\n(KL/USD Million)\n5. Provide details of any corrective actions taken or underway to address significant risks/concerns arising from\nWater intensity in terms of physical output (KL/Vehicle Manufactured) 1.50 1.57\nthe assessments at Question 4 above.\nT he Company is actively driving continuous improvements across its value chain partners by implementing corrective actions In FY 2025-26, the reporting boundary of water consumption has been expanded to include all operating locations across the\nbased on recommendations provided by assessors. country. For office locations, where watered metered data is not available, CGWB Guidelines have been used to compute the\nwater consumption. The consumption from such office locations contribute to 0.57% of total water withdrawal in FY 2025-26.\nPRINCIPLE 6 Consequently, the data for FY2024-25 has been restated for comparison purposes.\nBusinesses should respect and make efforts to protect and restore the environment.\nThe groundwater consumption is not at any of the manufacturing facilities and R&D center at Rohtak.\nEssential Indicators\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\n(Y/N) If yes, name of the external agency.\nParameter FY 2025-26 FY 2024-25\nFrom renewable sources (in GJ) Yes, an independent assurance of the reported data has been conducted by Bureau Veritas (India) Private Limited.\nTotal electricity consumption (A) 807,833 677,991\nTotal fuel consumption (B) 9,389 2,096 4. Provide the following details related to water discharged:\nEnergy consumption through other sources (C) 0 0\nTotal energy consumed from renewable sources (A+B +C) 817,222 680,087 Parameter FY 2025-26 FY 2024-25\nFrom non-renewable sources (in GJ) Water discharge by destination and level of treatment (in kilolitres)\nTotal electricity consumption (D) 1,775,090 1,811,266 (i) To Surface water\nTotal fuel consumption (E) 5,145,231 4,426,981 - No treatment 0 0\nEnergy consumption through other sources (F) 0 0 - With treatment – please specify level of treatment 0 0\nTotal energy consumed from non-renewable sources (D+E+F) 6,920,321 6,238,247 (ii) To Groundwater\nTotal energy consumed (A+B+C+D+E+F)* 7,737,543 6,918,333\n- No treatment 0 0\nPercentage of energy consumed from renewable sources (%) 10.56% 9.83%\n- With treatment – please specify level of treatment 0 0\nEnergy intensity per rupee of turnover (GJ/INR crore) 42.22 45.26\n(iii) To Seawater\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) GJ/ 85.88 92.05\n- No treatment 0 0\nUSD Million\n- With treatment – please specify level of treatment 0 0\nEnergy intensity in terms of physical output (GJ/Vehicle Manufactured) 3.30 3.29\n*The increase in absolute energy consumption during FY 2025–26 is primarily attributable to increase in volume and gradual ramp-up of\noperations at the Company’s greenfield manufacturing facility in Kharkhoda, Haryana.\n322 Maruti Suzuki India Limited | Annual Integrated Report 2025-26 Maruti Suzuki India Limited | Annual Integrated Report 2025-26 323"
+  },
+  {
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Company Overview Value Creation Approach ESG Performance Statutory Reports Financial Statements\n7. P rovide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format:\nParameter FY 2025-26 FY 2024-25\n(iv) Sent to third parties\nParameter Please specify unit FY 2025-26 FY 2024-25\n- No treatment 0 0\nTotal Scope 1 emissions tCO e 297,556 250,608\n- With treatment – please specify level of treatment 0 0 (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , 2\n2 4 2 6\n(v) Others NF , if available)\n3\n- No treatment 0 0 Total Scope 2 emissions tCO e 350,024 362,194\n2\n- With treatment – please specify level of treatment 0 0 (Break-up of the GHG into CO 2 , CH 4 , N 2 O, HFCs, PFCs, SF 6 ,\nNF , if available)\nTotal water discharged (in kilolitres) 0 0 3\nTotal Scope 1 and Scope 2 emission intensity per rupee tCO e/H crore 3.53 4.01\n2\nof turnover\nThe data disclosed in the above table is limited to all manufacturing locations and R&D centre, Rohtak, which constitutes nearly 95% of total\nwater consumption in FY 2025-26. No wastewater is being discharged from these manufacturing facilities outside premises, and the treated Total Scope 1 and Scope 2 emission intensity per rupee of tCO e/USD Million 7.19 8.15\n2\nwater is being used for internal landscaping i.e. horticulture purposes. turnover adjusted Purchasing Power Parity (PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms of tCO e/ 0.28 0.29\n2\nN ote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? physical output Vehicle Manufactured\n(Y/N) If yes, name of the external agency.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\nYes, an independent assurance of the reported data has been conducted by Bureau Veritas (India) Private Limited. (Y/N) If yes, name of the external agency.\n5. Has the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and Yes, an independent assurance of the reported data has been conducted by Bureau Veritas (India) Private Limited.\nimplementation.\n8. Does the entity have any project related to reducing Green House Gas emission? If Yes, then provide details.\nY es. The Company has implemented advanced Zero Liquid Discharge (ZLD) systems at its Gurugram and Manesar\nmanufacturing facilities, both of which are located in water-stressed regions. The Kharkhoda and Hansalpur manufacturing Y es. The Company has undertaken several initiatives to reduce greenhouse gas emissions and increase the use of renewable\nfacilities, which are not located in water-stressed regions, currently operate on a Zero Discharge basis, with no wastewater and low-carbon energy. During FY 2025–26, 22.8% of the Company’s total electricity consumption was met through renewable\ndischarged outside the plant premises. The Company also plans to implement ZLD systems at these facilities in due course. sources, comprising both on-site solar generation and the procurement of renewable electricity through green power\narrangements. In addition, the Company continued to substitute fossil fuels with compressed biogas, further reducing its\n6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format: dependence on conventional fuels and lowering greenhouse gas emissions. Going forward, the Company plans to significantly\nexpand its renewable energy portfolio and has set a target to increase the share of renewable energy in its overall electricity\nParameter Please specify unit FY 2025-26 FY 2024-25 consumption to 85% by FY 2030–31, reinforcing its commitment to decarbonisation and the transition towards cleaner energy.\nNOx Metric tonnes 482 545 For further details, refer to the Energy and Emissions Management section of the Annual Integrated Report FY 2025–26\n(Page 269).\nSOx Metric tonnes 3 2\nSuspended Particulate matter (PM) Metric tonnes 331 297 9. Provide details related to waste management by the entity, in the following format:\nPersistent organic pollutants (POP)\nVolatile organic compounds (VOC) Parameter FY 2025-26 FY 2024-25\nHazardous air pollutants (HAP) Total Waste Generated (in metric tonnes)*\nOthers - please specify Plastic waste (A) 4,599 3,940\nDuring FY 2025–26, the Company revised its methodology for air emissions calculation to include emissions only from associated stacks E-waste (B) 231 103\nand to use concentration values from stack emission monitoring reports for NOx and PM emissions. For SOx emissions, the Company Bio-medical waste (C) 0.32 0.31\nadopted a mass balance approach based on fuel consumption. Consequently, the FY 2024–25 data has been restated including corrections Construction and Demolition waste (D) 15,036 18,377\nfor comparison purposes.\nBattery waste (E) 210 148\nThe increase in air emissions during FY 2025–26 is primarily attributable to the commencement of operations at the Company’s greenfield Radioactive waste (F) NA NA\nmanufacturing facility in Kharkhoda, Haryana.\nOther Hazardous waste (G) 35,714 31,499\nN ote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? Other Non-hazardous waste (H) 292,064 239,867\n(Y/N) If yes, name of the external agency. Total (A+B + C + D + E + F + G + H) 347,854 293,934\nWaste intensity per rupee of turnover (Metric tonnes/ H crore) 1.90 1.92\nYes, an independent assurance of the reported data has been conducted by Bureau Veritas (India) Private Limited. Waste intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 3.86 3.91\n(Metric tonnes/ USD Million)\nWaste intensity in terms of physical output (Metric tonnes/ vehicle manufactured) 0.15 0.14\n324 Maruti Suzuki India Limited | Annual Integrated Report 2025-26 Maruti Suzuki India Limited | Annual Integrated Report 2025-26 325"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "2025-26",
+     "value": 7737543.0,
+     "unit": "GJ",
+     "output": null,
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F)* 7,737,543 6,918,333"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "2024-25",
+     "value": 6918333.0,
+     "unit": "GJ",
+     "output": null,
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F)* 7,737,543 6,918,333"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2025-26",
+     "value": 3.3,
+     "unit": "GJ/Vehicle Manufactured",
+     "output": "Vehicle Manufactured",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/Vehicle Manufactured) 3.30 3.29"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2024-25",
+     "value": 3.29,
+     "unit": "GJ/Vehicle Manufactured",
+     "output": "Vehicle Manufactured",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/Vehicle Manufactured) 3.30 3.29"
+    }
+   ],
+   "model_version": null,
+   "cached": false
+  },
+  {
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "2025-26",
+     "value": 297556.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 1 emissions tCO e 297,556 250,608"
+    },
+    {
+     "quantity": "scope1",
+     "period": "2024-25",
+     "value": 250608.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 1 emissions tCO e 297,556 250,608"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2025-26",
+     "value": 350024.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 2 emissions tCO e 350,024 362,194"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2024-25",
+     "value": 362194.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 2 emissions tCO e 350,024 362,194"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2025-26",
+     "value": 0.28,
+     "unit": "tCO2e/vehicle",
+     "output": "vehicle",
+     "quoted_span": "emission intensity in terms of tCO e/ 0.28 0.29"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2024-25",
+     "value": 0.29,
+     "unit": "tCO2e/vehicle",
+     "output": "vehicle",
+     "quoted_span": "emission intensity in terms of tCO e/ 0.28 0.29"
+    }
+   ],
+   "model_version": null,
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 7737543.0,
+   "unit": "GJ",
+   "output": null,
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F)* 7,737,543 6,918,333",
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 7737543.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.73754e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,344,710, from GHG 2,312,786 (1.36%, tolerance 2.24%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 6918333.0,
+   "unit": "GJ",
+   "output": null,
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F)* 7,737,543 6,918,333",
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 6918333.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.91833e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,102,837, from GHG 2,113,110 (0.49%, tolerance 2.18%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 3.3,
+   "unit": "GJ/Vehicle Manufactured",
+   "output": "Vehicle Manufactured",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/Vehicle Manufactured) 3.30 3.29",
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 3.3,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/Vehicle Manufactured -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.3 per vehicle, range 0.5-30",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,344,710, from GHG 2,312,786 (1.36%, tolerance 2.24%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 3.29,
+   "unit": "GJ/Vehicle Manufactured",
+   "output": "Vehicle Manufactured",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/Vehicle Manufactured) 3.30 3.29",
+   "page": 163,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 3.29,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/Vehicle Manufactured -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.29 per vehicle, range 0.5-30",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,102,837, from GHG 2,113,110 (0.49%, tolerance 2.18%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 297556.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 1 emissions tCO e 297,556 250,608",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 297556.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "297556 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,344,710, from GHG 2,312,786 (1.36%, tolerance 2.24%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 250608.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 1 emissions tCO e 297,556 250,608",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 250608.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "250608 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,102,837, from GHG 2,113,110 (0.49%, tolerance 2.18%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 350024.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 2 emissions tCO e 350,024 362,194",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 350024.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "350024 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,344,710, from GHG 2,312,786 (1.36%, tolerance 2.24%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 362194.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 2 emissions tCO e 350,024 362,194",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 362194.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "362194 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,102,837, from GHG 2,113,110 (0.49%, tolerance 2.18%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 0.28,
+   "unit": "tCO2e/vehicle",
+   "output": "vehicle",
+   "quoted_span": "emission intensity in terms of tCO e/ 0.28 0.29",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 0.28,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e/vehicle -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0.28 per vehicle, range 0.05-1.5",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,344,710, from GHG 2,312,786 (1.36%, tolerance 2.24%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 0.29,
+   "unit": "tCO2e/vehicle",
+   "output": "vehicle",
+   "quoted_span": "emission intensity in terms of tCO e/ 0.28 0.29",
+   "page": 164,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "msil-integrated-report-2025-26",
+   "entity": "Maruti Suzuki India Ltd",
+   "doc_sha256": "b4319a11bf00c1649ad26e40f6d19374a014f29ef6c464eeb747087140299ced",
+   "value_canonical": 0.29,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e/vehicle -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0.29 per vehicle, range 0.05-1.5",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 2,102,837, from GHG 2,113,110 (0.49%, tolerance 2.18%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 0,
+  "flagged": 0,
+  "clean": 10,
+  "abstained": 0
+ }
+}

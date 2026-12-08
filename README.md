@@ -73,7 +73,7 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (151 entries)
+- [Assumptions register](docs/assumptions_register.md) (160 entries)
 
 Built:
 - Database and engine, with a Brightway 2.5 cross-check.
@@ -81,11 +81,12 @@ Built:
 - Case studies A (compact car, 4 powertrains) and B (battery pack).
 - Monte Carlo and Sobol.
 - Insight generator.
-- Five-step Contribute flow.
+- Five-step Contribute flow, confidential supplier vault (N8).
+- N3 verified AI curation: BRSR page selection, Gemini extraction, checks, triangulation, review queue, recorded runs.
 - Provenance with document hashes and per-source sign-off.
 - Conflicting-sources and gap-filling rules.
 - openLCA JSON-LD export.
-- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, About.
+- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, Review queue, About.
 
 ## Data
 
@@ -110,4 +111,4 @@ Built:
 
 ## Disclosures
 
-All tools are free or open-source (PDF §8). AI tools: the Google Gemini API (free tier) is planned for N3 extraction; Anthropic's Claude is used for coding assistance. Every change is reviewed by a second team member.
+All tools are free or open-source (PDF §8). AI tools: the Google Gemini API (free tier) is used for N3 extraction (`curation/`; key in the git-ignored `.env`); Anthropic's Claude is used for coding assistance. Every change is reviewed by a second team member.

@@ -1,0 +1,754 @@
+{
+ "run_id": "20261208T071552-tata-motors-integrated-report-2024-25-rule",
+ "at": "2026-12-08T07:15:52.106251+00:00",
+ "extractor": "rule:brsr-p6-v1",
+ "second_extractor": null,
+ "model_version": null,
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/manufacturing/tata-motor-IAR-2024-25.pdf",
+  "sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+  "source_id": "tata-motors-integrated-report-2024-25",
+  "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+  "fy": "2024-25",
+  "output": "vehicle",
+  "pages": 590
+ },
+ "units": [
+  {
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Principle 6: Businesses should respect and make efforts to protect and restore the environment\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity:\nParameter FY 25 FY 24\nFrom renewable sources\nTotal electricity consumption (A) (in GJ) 5,32,976 3,72,058*\nTotal fuel consumption (B) 0 0\nEnergy consumption through other sources (C) 0 0\nTotal energy consumed from renewable source (A+B+C) 5,32,976 3,72,058*\nFrom non-renewable sources\nTotal electricity consumption (D) (in GJ) 6,50,710 8,66,904*\nTotal fuel consumption (E) (in GJ) 6,03,551 6,81,508*\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non-renewable sources (D+E+F) (in GJ) 12,54,262 15,48,412*\nTotal energy consumed (A+B+C+D+E+F) (in GJ) 17,87,238 19,20,470*\nEnergy intensity per rupee of turnover (GJ/ ₹) 0.000002627 0.00000267*\n(Total energy consumption/ Revenue from operations)\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)** (GJ/ $) 0.00005428 0.00005459*\n(Total energy consumed / Revenue from operations adjusted for PPP)\nEnergy intensity in terms of physical output (GJ/vehicle produced) 4.72 4.80*\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an Yes, KPMG Assurance and Consulting\nexternal agency? If yes, name of the external agency. Services LLP has provided reasonable\nassurance on data reported under\nthis indicator.\n*The numbers for FY 24 have been restated due to reclassification of green attribute ownership for renewable electricity and enhanced coverage\nof fuel consumption points.\n**The intensity adjusted for PPP has been restated following the guidelines set forth in SEBI’s circular dated December 20, 2024, which outlines\nIndustry Standards Forum guidance for BRSR Core. The PPP factor has been sourced from IMF database. https://www.imf.org/external/\ndatamapper/PPPEX@WEO/OEMDC.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve and\nTrade (PAT) Scheme of the Government of India? If Yes, disclose whether targets set under the PAT scheme have been\nachieved. In case targets have not been achieved, provide the remedial action taken.\nNot Applicable\n3. Provide details of the following disclosures related to water:\nParameter FY 25 FY 24\nWater withdrawal by source (in kilolitres)\n(i) Surface water 1,57,280 1,69,577\n(ii) Groundwater 6,67,560 5,71,963\n(iii) Third party water 20,22,267 23,42,418\n(iv) Seawater / desalinated water 0 0\n(v) Others 0 0\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 28,47,107 30,83,958\nTotal volume of water consumption (in kilolitres) 26,61,542 29,79,832\nWater intensity per rupee of turnover (Kilolitres/ ₹) 0.00000391 0.00000415\n(Water consumed / Revenue from operations)\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)* (Kilolitres/ $) 0.00008084 0.00008470\n(Total water consumption / Revenue from operations adjusted for PPP)\nWater intensity in terms of physical output (Kilolitres/ Vehicles Produced) 7.03 7.44\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an Yes, KPMG Assurance and\nexternal agency?) If yes, name of the external agency. Consulting Services LLP has\nprovided reasonable assurance on\ndata reported under this indicator.\n* The intensity adjusted for PPP has been restated following the guidelines set forth in SEBI’s circular dated December 20, 2024, which outlines\nIndustry Standards Forum guidance for BRSR Core. The PPP factor has been sourced from IMF database. https://www.imf.org/external/\ndatamapper/PPPEX@WEO/OEMDC.\nINTEGRATED STATUTORY CONSOLIDATED STANDALONE\n225 4 150 294 419\nREPORT REPORTS FINANCIALS FINANCIALS"
+  },
+  {
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "text": "6. Please provide details of air emissions (other than GHG emissions) by the entity:\nParameter Unit FY 25 FY 24\nNOx MT 192 160*\nSox MT 0.17 0.19*\nParticulate matter (PM) MT 519 679*\nOthers – Ozone Depleting Substances (ODS) kg as CFC- 87 95\n11 Equivalent\nIndicate if any independent assessment/ evaluation/assurance Yes, KPMG Assurance and Consulting Services LLP has\nhas been carried out by an external agency? If yes, name of the provided limted assurance on data reported under\nexternal agency this indicator.\n* The numbers for FY 24 have been restated due to a change in methodology to include only the air emissions from associated stacks and using\nfuel based approach for SOx emissions, and using maximum concentration levels for NOx and TPM emissions from stack monitoring reports.\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity:\nParameter Unit FY 25 FY 24\nTotal Scope 1 emissions # tCOe 43,754 48,736*\n2\nTotal Scope 2 emissions ## tCO 1,31,407 1,72,409*\n2\nTotal Scope 1 and Scope 2 emissions per rupee of turnover tCO / ₹ 0.000000258 0.000000308*\n2\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from operations)\nTotal Scope 1 and Scope 2 emission intensity per rupee of turnover tCO / $ 0.000005320 0.000006286*\n2\nadjusted for Purchasing Power Parity (PPP)**\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from operations\nadjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms of tCO / 0.462 0.552*\n2\nphysical output Vehicles Produced\nIndicate if any independent assessment/ evaluation/assurance Yes, KPMG Assurance and Consulting Services LLP has provided\nhas been carried out by an external agency? If yes, name of the reasonable assurance on data reported under this indicator.\nexternal agency.\n* The numbers for FY 24 have been restated due to reclassification of green attribute ownership for renewable electricity, enhanced coverage\nof fuel consumption points and extended coverage of fugitive emissions from refrigerants.\n**The intensity adjusted for PPP has been restated following the guidelines set forth in SEBI’s circular dated December 20, 2024, which outlines\nIndustry Standards Forum guidance for BRSR Core. The PPP factor has been sourced from IMF database. https://www.imf.org/external/\ndatamapper/PPPEX@WEO/OEMDC.\n# The emission factors for calculation of Scope 1 emissions are based on 2024 UK Government GHG Conversion Factors for Company Reporting\nVersion 1.1 from DEFRA\n## Scope 2 GHG emissions reported are calculated based on market-based approach. The above Scope 2 numbers are after adjustments for\nInternational Renewable Energy Certificates(iRECs) purchased. For grid electricity the latest applicable CEA published grid emission factor has\nbeen used.\n8. Does the entity have any project related to reducing Green House Gas emission? If Yes, then provide details.\nWe are driving decarbonization in our operations by minimizing greenhouse gas (Scope-1 and Scope-2) emissions through\noptimizing fossil fuel use in our manufacturing processes, switching from fossil fuel to electrical heating, continued energy\nconservation measures and transitioning to renewable electricity. We are a signatory to Climate Group RE100 for achieving\n100% renewable electricity use in operations by 2030. The total installed capacity of Rooftop Solar amounts to 55.5 MW\naugmented by short term Green Power Purchase agreements and Renewable Energy Certificates.\nThe Company continued to add on-site Renewable Energy (solar) generation capacity in FY 2024-25:\nINTEGRATED STATUTORY CONSOLIDATED STANDALONE\n227 4 150 294 419\nREPORT REPORTS FINANCIALS FINANCIALS"
+  },
+  {
+   "page": 236,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Business Responsibility & Sustainability Report (BRSR)\n2. Please provide details of total Scope 3 emissions and its intensity:\nParameter Unit FY 25 FY 24\nCategory 1 : Purchased goods and services1 tCOe 52,28,249 61,09,148*\n2\nCategory 3 : Fuel- and energy-related activities tCO 40,853 50,134\n2\nCategory 5 : Waste generated in operations tCOe 5,201 4,669\n2\nCategory 6 : Business travel tCO 6,755 7,006\n2\nCategory 7 : Employee commuting2 tCOe 8,777 8,950\n2\nCategory 8 : Upstream leased assets3 tCO 1,074 1,490\n2\nCategory 11 : Use of sold products tCO 13,95,71,557 15,86,21,101\n2\nCategory 14 : Franchises4 tCO 82,335 82,854\n2\nTotal Scope 3 emissions tCO 14,49,44,801 16,48,85,353*\n2\nTotal Scope 3 emissions per rupee of turnover tCO /₹ 0.00021 0.00023\n2\nIndicate if any independent assessment/ evaluation/assurance has Yes, KPMG Assurance and Consulting Services LLP has\nbeen carried out by an external agency? If yes, name of the external provided limited assurance on data reported under this\nagency. indicator.\n1 Spend based method\n2 This includes coverage of only the employee commute though company buses contracted by third parties at each plant location.\n3 The leased assets are shared offices by TML CV business, TMPV and TPEM. The utility expenses are shared between the entities.\n4 The calculation methodology involves data collected on Scope 1 and Scope 2 data from 342 dealer partners and extrapolation of the average\nemissions for each outlet category across total Commercial vehicle network.\n* Category 1 numbers for FY24 have been restated due to change in methodology to apply the latest available emission factor database and\nadjustment of spent on products and services for PPP and inflation.\n3. With respect to the ecologically sensitive areas reported at Question 10 of Essential Indicators above, provide\ndetails of significant direct and indirect impact of the entity on biodiversity in such areas along-with prevention and\nremediation activities.\nNot Applicable\n4. If the entity has undertaken any specific initiatives or used innovative technology or solutions to improve resource\nefficiency, or reduce impact due to emissions / effluent discharge / waste generated, please provide details of the same\nas well as outcome of such initiatives:\nDetails of the initiative (Web-link, if any, may be provided along-\nInitiative undertaken Outcome of the initiative\nwith summary)\nBiodegradable Waste Management Installation of automated organic waste composter at The generated bio-compost is being\nJamshedpur plant to convert food waste to compost. used for green belt development.\nFoundry Waste Sand Management Recycling of Used Sand for manufacturing of cores in Maval Reduction in Virgin Sand\nPlant. Consumption.\nTertiary Treatment of Wastewater At the Pune-Pimpri Plant, wastewater generated from the At both the Pune and Jamshedpur\nat Pune and Jamshedpur Township process, along with treated sewage from PCMC, is treated plants, approximately 1 MLD of\ntogether using membrane-based technology for tertiary freshwater at each facility will be\ntreatment. The treated wastewater from this process is replaced with treated sewage.\nthen utilized to meet both the plant’s total process and This initiative will help both plants\nnon-potable water requirements. progress toward achieving water\nneutrality.\nAt the Jamshedpur Plant, the township’s sewage,\namounting to approximately 1.6 MLD, is treated by a newly\nconstructed decentralized STP employing Sequencing\nBatch Reactors (SBR) technology, followed by membrane-\nbased tertiary treatment.\n80th Integrated Annual Report\n232\n2024-25"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "2024-25",
+     "value": 1787238.0,
+     "unit": "GJ",
+     "output": null,
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) (in GJ) 17,87,238 19,20,470"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "2023-24",
+     "value": 1920470.0,
+     "unit": "GJ",
+     "output": null,
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) (in GJ) 17,87,238 19,20,470"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2024-25",
+     "value": 4.72,
+     "unit": "GJ/vehicle produced",
+     "output": "vehicle produced",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/vehicle produced) 4.72 4.80"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2023-24",
+     "value": 4.8,
+     "unit": "GJ/vehicle produced",
+     "output": "vehicle produced",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/vehicle produced) 4.72 4.80"
+    }
+   ],
+   "model_version": null,
+   "cached": false
+  },
+  {
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "2024-25",
+     "value": 43754.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 1 emissions # tCOe 43,754 48,736"
+    },
+    {
+     "quantity": "scope1",
+     "period": "2023-24",
+     "value": 48736.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 1 emissions # tCOe 43,754 48,736"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2024-25",
+     "value": 131407.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 2 emissions ## tCO 1,31,407 1,72,409"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2023-24",
+     "value": 172409.0,
+     "unit": "tCO2e",
+     "output": null,
+     "quoted_span": "Total Scope 2 emissions ## tCO 1,31,407 1,72,409"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2024-25",
+     "value": 0.462,
+     "unit": "tCO2e/vehicle",
+     "output": "vehicle",
+     "quoted_span": "emission intensity in terms of tCO / 0.462 0.552"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2023-24",
+     "value": 0.552,
+     "unit": "tCO2e/vehicle",
+     "output": "vehicle",
+     "quoted_span": "emission intensity in terms of tCO / 0.462 0.552"
+    }
+   ],
+   "model_version": null,
+   "cached": false
+  },
+  {
+   "page": 236,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": null,
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1787238.0,
+   "unit": "GJ",
+   "output": null,
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) (in GJ) 17,87,238 19,20,470",
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 1787238.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.78724e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 378,652, from GHG 379,136 (0.13%, tolerance 0.51%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2023-24",
+   "value": 1920470.0,
+   "unit": "GJ",
+   "output": null,
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) (in GJ) 17,87,238 19,20,470",
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 1920470.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.92047e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 400,098, from GHG 400,625 (0.13%, tolerance 0.49%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 4.72,
+   "unit": "GJ/vehicle produced",
+   "output": "vehicle produced",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/vehicle produced) 4.72 4.80",
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 4.72,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/vehicle produced -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "4.72 per vehicle, range 0.5-30",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 378,652, from GHG 379,136 (0.13%, tolerance 0.51%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2023-24",
+   "value": 4.8,
+   "unit": "GJ/vehicle produced",
+   "output": "vehicle produced",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/vehicle produced) 4.72 4.80",
+   "page": 229,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 4.8,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/vehicle produced -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "4.8 per vehicle, range 0.5-30",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 400,098, from GHG 400,625 (0.13%, tolerance 0.49%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 43754.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 1 emissions # tCOe 43,754 48,736",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 43754.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "43754 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 378,652, from GHG 379,136 (0.13%, tolerance 0.51%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2023-24",
+   "value": 48736.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 1 emissions # tCOe 43,754 48,736",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 48736.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "48736 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 400,098, from GHG 400,625 (0.13%, tolerance 0.49%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 131407.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 2 emissions ## tCO 1,31,407 1,72,409",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 131407.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "131407 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 378,652, from GHG 379,136 (0.13%, tolerance 0.51%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2023-24",
+   "value": 172409.0,
+   "unit": "tCO2e",
+   "output": null,
+   "quoted_span": "Total Scope 2 emissions ## tCO 1,31,407 1,72,409",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 172409.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "172409 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 400,098, from GHG 400,625 (0.13%, tolerance 0.49%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 0.462,
+   "unit": "tCO2e/vehicle",
+   "output": "vehicle",
+   "quoted_span": "emission intensity in terms of tCO / 0.462 0.552",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 0.462,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e/vehicle -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0.462 per vehicle, range 0.05-1.5",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 378,652, from GHG 379,136 (0.13%, tolerance 0.51%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2023-24",
+   "value": 0.552,
+   "unit": "tCO2e/vehicle",
+   "output": "vehicle",
+   "quoted_span": "emission intensity in terms of tCO / 0.462 0.552",
+   "page": 231,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "rule:brsr-p6-v1",
+   "model_version": null,
+   "source_id": "tata-motors-integrated-report-2024-25",
+   "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
+   "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "value_canonical": 0.552,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2e/vehicle -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0.552 per vehicle, range 0.05-1.5",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 400,098, from GHG 400,625 (0.13%, tolerance 0.49%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 3,
+  "calls": 3,
+  "values": 10,
+  "hard_failed": 0,
+  "flagged": 0,
+  "clean": 10,
+  "abstained": 0
+ }
+}

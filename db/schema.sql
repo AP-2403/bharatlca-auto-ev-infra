@@ -195,6 +195,9 @@ CREATE TABLE review_item (                        -- N3 curation queue (PDF Fig.
                     CHECK (status IN ('pending', 'approved', 'rejected', 're_extract')),
     reviewer        TEXT,
     decided_at      TIMESTAMPTZ,
+    pedigree        JSONB,                         -- DQI set by the reviewer on approval
+    note            TEXT,
+    run_id          TEXT,                          -- curation/runs/<run_id>.json
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 

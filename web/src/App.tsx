@@ -10,10 +10,11 @@ import Compare from './pages/Compare'
 import Contribute from './pages/Contribute'
 import Provenance from './pages/Provenance'
 import Quality from './pages/Quality'
+import Review from './pages/Review'
 import Scenarios from './pages/Scenarios'
 import StateMap from './pages/StateMap'
 
-const BUILT: Record<string, () => React.JSX.Element> = { '/': Assess, '/compare': Compare, '/quality': Quality, '/scenarios': Scenarios, '/map': StateMap, '/battery': Battery, '/contribute': Contribute, '/provenance': Provenance, '/about': About }
+const BUILT: Record<string, () => React.JSX.Element> = { '/': Assess, '/compare': Compare, '/quality': Quality, '/scenarios': Scenarios, '/map': StateMap, '/battery': Battery, '/contribute': Contribute, '/provenance': Provenance, '/review': Review, '/about': About }
 
 // The six views named in Round 1 PDF §3, plus the supporting pages (IMPLEMENTATION_PLAN.md §6).
 const VIEWS = [

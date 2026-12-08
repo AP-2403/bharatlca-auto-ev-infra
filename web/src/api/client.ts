@@ -95,6 +95,17 @@ export const api = {
   components: (vehicleId: string) => request<Schemas['ComponentFootprint'][]>(`/vehicles/${vehicleId}/components`),
   pcfUrl: (vehicleId: string, component?: string) =>
     `${API_BASE}/export/pcf/${vehicleId}${component ? `?component=${encodeURIComponent(component)}` : ''}`,
+  reviewQueue: (status: 'pending' | 'approved' | 'rejected' | 're_extract' | 'all' = 'pending') =>
+    request<Schemas['ReviewItem'][]>(`/review/queue?status=${status}`),
+  reviewDecide: (id: number, body: { decision: 'approve' | 'reject' | 're_extract'; reviewer: string; pedigree?: Schemas['Pedigree']; note?: string }) =>
+    request<Schemas['ReviewItem']>(`/review/${id}/decision`, { method: 'POST', body: JSON.stringify(body) }),
+  reviewRuns: () => request<Schemas['ExtractionRun'][]>('/review/runs'),
+  reviewReplay: (runId: string) =>
+    request<{ run_id: string; log: string[]; summary: Schemas['ExtractionSummary'] }>(`/review/runs/${encodeURIComponent(runId)}/replay`),
+  reviewReady: () =>
+    request<{ entity: string; period: string; source_id: string; quantities: string[]; ready: boolean }[]>('/review/ready'),
+  reviewContribute: (entity: string, period: string, submitter: string) =>
+    request<Schemas['Submission']>('/review/contribute', { method: 'POST', body: JSON.stringify({ entity, period, submitter }) }),
   vaultAggregates: () => request<Schemas['VaultAggregate'][]>('/vault/aggregates'),
   vaultSubmit: (body: { contributor: string; product: string; product_unit: string; metric: string; value: number; year: number }) =>
     request<{ receipt: number; received_at: string }>('/vault/entries', { method: 'POST', body: JSON.stringify(body) }),

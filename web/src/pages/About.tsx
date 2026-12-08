@@ -67,7 +67,7 @@ export default function About() {
         <ul>
           <li>All tools are free or open-source: {TOOLS}.</li>
           <li>Public datasets are listed below, each attributed.</li>
-          <li>AI tools: the Google Gemini API (free tier) is planned for the extraction module (N3). Anthropic's Claude was used to assist in drafting the documents and code; all AI-produced content is reviewed by the team.</li>
+          <li>AI tools: the Google Gemini API (free tier) is used by the extraction module (N3); every value it returns is checked and approved by a person before use. Anthropic's Claude was used to assist in drafting the documents and code; all AI-produced content is reviewed by the team.</li>
           <li>Synthetic data is labelled <span className="badge synthetic">synthetic</span> wherever it appears.</li>
         </ul>
       </div>

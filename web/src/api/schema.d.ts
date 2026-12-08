@@ -1315,7 +1315,7 @@ export interface paths {
         get: {
             parameters: {
                 query?: {
-                    status?: "pending" | "approved" | "rejected" | "re_extract";
+                    status?: "pending" | "approved" | "rejected" | "re_extract" | "all";
                 };
                 header?: never;
                 path?: never;
@@ -1380,6 +1380,185 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["ReviewItem"];
                     };
+                };
+                /** @description Approval refused: a failed check, a flag without a note, or no pedigree */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/runs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Recorded extraction runs (curation/runs) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ExtractionRun"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/runs/{run_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Replay a recorded run (same model outputs, checks re-run; no model call) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    run_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            run_id: string;
+                            log: string[];
+                            summary: components["schemas"]["ExtractionSummary"];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Company-years whose approved values are enough for a process template */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            entity: string;
+                            period: string;
+                            source_id: string;
+                            quantities: string[];
+                            ready: boolean;
+                        }[];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/contribute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Approved values of one company-year -> process template -> Contribute step 2 */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        entity: string;
+                        /** @example 2025-26 */
+                        period: string;
+                        submitter: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"];
+                    };
+                };
+                /** @description Not enough approved values */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -1934,6 +2113,11 @@ export interface components {
             check: string;
             passed: boolean;
             message?: string;
+            /**
+             * @description N3: hard blocks approval; flag needs a note
+             * @enum {string}
+             */
+            severity?: "hard" | "flag";
         };
         Submission: {
             id: number;
@@ -1971,6 +2155,54 @@ export interface components {
             /** @enum {string} */
             status: "pending" | "approved" | "rejected" | "re_extract";
             reviewer?: string | null;
+            decided_at?: string | null;
+            pedigree?: components["schemas"]["Pedigree"] | null;
+            note?: string | null;
+            run_id?: string | null;
+            /** @description a hard check failed: cannot be approved */
+            hard_failed?: boolean;
+            /** @description a flag (triangulation, extractor agreement): approval needs a note */
+            flagged?: boolean;
+        };
+        ExtractionSummary: {
+            units: number;
+            calls: number;
+            values: number;
+            clean: number;
+            flagged: number;
+            hard_failed: number;
+            abstained: number;
+        };
+        ExtractionRun: {
+            run_id: string;
+            at: string;
+            extractor: string;
+            second_extractor?: string | null;
+            model_version?: string | null;
+            prompt_version?: string | null;
+            status?: string | null;
+            notes?: string[];
+            source_id: string;
+            entity: string;
+            fy: string;
+            doc_sha256: string;
+            summary: components["schemas"]["ExtractionSummary"];
+            abstained?: {
+                quantity?: string;
+                period?: string;
+            }[];
+            items: {
+                quantity?: string;
+                period?: string;
+                value?: number;
+                unit?: string | null;
+                output?: string | null;
+                page?: number;
+                table_ref?: string;
+                quoted_span?: string;
+                second_value?: number | null;
+                checks?: components["schemas"]["CheckResult"][];
+            }[];
         };
         Insight: {
             rule_id: string;

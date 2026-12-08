@@ -89,3 +89,9 @@ ol.steps li { color: var(--text-secondary); }
 ol.steps li.done, ol.steps li.failed { color: var(--text-primary); }
 .filters button.reset:disabled { opacity: 0.5; cursor: default; }
 table.data button, .filters button { white-space: nowrap; }
+
+/* Review queue (N3) */
+pre.log { background: rgba(127, 127, 127, 0.08); padding: 0.6rem 0.8rem; border-radius: 6px; font-size: 0.78rem;
+  line-height: 1.4; overflow-x: auto; white-space: pre; }
+blockquote.src { margin: 0.4rem 0 0.8rem; padding: 0.4rem 0.8rem; border-left: 3px solid var(--border, #ccc);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.82rem; }

@@ -17,7 +17,8 @@ Deadlines from PDF §6.1:
 - [ ] **Review the assumptions register.** Get an external read of docs/assumptions_register.md from faculty or
       ICAT (PDF §6.3 risk mitigation).
 - [ ] **Double-label the N3 gold set.** Two people independently label at least 300 values from at least 20
-      documents (PDF §4.5 check 3). Template to follow with the N3 build.
+      documents (PDF §4.5 check 3). Procedure and blank rows: `curation/gold/README.md`,
+      `python -m curation.gold template <run>`; then `python -m curation.gold score`.
 - [ ] **Record the demo.** Record the demo video and a backup, then do three timed rehearsals of the 8-minute demo
       (Week 7).
 
@@ -27,8 +28,9 @@ Deadlines from PDF §6.1:
       readout (super-credits, E20/CNG neutrality factors).
 - [ ] **EF 3.1 package.** EF 3.1 characterisation factors and elementary-flow list (JRC EPLCA, free). Needed for PM,
       acidification, mineral resources and water, and for EF 3.1 flow UUIDs in the openLCA export.
-- [ ] **Gemini API key.** Free tier, for N3 extraction.
-- [ ] **BRSR reports.** About 20 company BRSR reports (steel, aluminium, component makers), as PDFs, for N3.
+- [ ] **Gemini API key.** Free tier, for N3 extraction. Put `GEMINI_API_KEY=...` in `bharatlca-auto/.env` (git-ignored).
+- [ ] **BRSR reports.** About 20 company BRSR reports (steel, aluminium, component makers), as PDFs, for N3, in
+      `data/raw/brsr/`.
 - [ ] **EXIOBASE.** EXIOBASE 3 (free, Zenodo), India row, for N5 input–output closure.
 - [ ] **Zenodo account.** Link a Zenodo account to the GitHub repository, for the v1.0 DOI.
 - [x] **DVC remote.** Google Drive folder set up; 50 source files (407 MB) pushed on 8 Dec (see README "Data").
@@ -38,14 +40,21 @@ Deadlines from PDF §6.1:
 
 ## C. Build: should-have (Week 6)
 
-- [ ] **N3 AI curation.**
-  - Pipeline: pdfplumber page selection → Gemini JSON extraction → checks (units, ranges, verbatim span) →
-    triangulation (≥2 sources or flag) → human approval → release.
-  - Free-tier handling: cache by document hash, throttled queue with backoff, rule-based BRSR parser fallback.
-- [ ] **Review queue page** (`/review`), plus API `/review/queue` and `/review/{id}/decision` (currently 501).
-- [ ] **AI-extraction validation.** Precision, recall and abstention before review, with 95% CIs, written into the
-      validation report section 3.
-- [ ] **Recorded AI extraction run.** A replayable run that shows its failed checks (demo item).
+- [x] **N3 AI curation pipeline** (`curation/`, A-N3-01..09).
+  - pdfplumber page selection → Gemini JSON extraction → checks (unit, range, verbatim span, value in span,
+    in-report balance) → rule-parser comparison → triangulation (≥2 sources or flag) → review queue → Contribute.
+  - Free-tier handling: cache by document hash, throttled queue with backoff and daily cap, rule-parser fallback.
+  - Tested with a stand-in model (14 tests). Baseline rule-parser runs on the MSIL and Tata reports: 20 values, all
+    checks pass.
+  - [ ] **First Gemini run.** Needs the key and the BRSR PDFs, one command per report:
+        `python -m curation.pipeline run data/raw/brsr/X.pdf --source-id ID --entity "Company" --fy 2024-25
+        --output "t crude steel" --load` (register the source in `data/sources.csv` first).
+- [x] **Review queue page** (`/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
+      `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
+- [ ] **AI-extraction validation.** Scorer built (`curation/gold.py`: precision, recall, abstention, 95% CIs by
+      document bootstrap) and wired into validation report section 3. Needs the gold set and the Gemini runs.
+- [ ] **Recorded AI extraction run.** Recording and replay built (`curation/runs/`, Replay button on `/review`). The
+      runs recorded so far are the rule parser; record the Gemini run once it has been made.
 - [x] **Recycled-content override.** Scenarios slider "at least r recycled": battery from the BWMR minimum, steel and
       aluminium from the as-built share (engine/recycled.py, A-N7-15..19).
 - [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
@@ -77,7 +86,7 @@ Deadlines from PDF §6.1:
 ## E. Release and delivery
 
 - [x] **Data-collection framework document.** docs/data_collection_framework.md (templates, AI curation, the five
-      steps). Update section 5 once N3 is built.
+      steps). Section 5 describes the built N3 pipeline.
 - [x] **Scalability roadmap document.** docs/scalability_roadmap.md (PDF §7, phases P0–P3).
 - [x] **Raw data under DVC.** Done (`data/raw.dvc`).
 - [x] **DuckDB.** The engine reads the grid Parquet through DuckDB (grid/store.py; SQL over every processed table).

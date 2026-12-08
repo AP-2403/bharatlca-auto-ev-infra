@@ -424,7 +424,7 @@ paths:
     get:
       tags: [review]
       parameters:
-        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, re_extract], default: pending } }
+        - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, re_extract, all], default: pending } }
       responses:
         "200":
           description: OK
@@ -447,6 +447,70 @@ paths:
                 note: { type: string }
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewItem" } } } }
+        "422": { description: "Approval refused: a failed check, a flag without a note, or no pedigree" }
+  /review/runs:
+    get:
+      tags: [review]
+      summary: Recorded extraction runs (curation/runs)
+      responses:
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ExtractionRun" } } } }
+  /review/runs/{run_id}/replay:
+    get:
+      tags: [review]
+      summary: Replay a recorded run (same model outputs, checks re-run; no model call)
+      parameters: [{ name: run_id, in: path, required: true, schema: { type: string } }]
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [run_id, log, summary]
+                properties:
+                  run_id: { type: string }
+                  log: { type: array, items: { type: string } }
+                  summary: { $ref: "#/components/schemas/ExtractionSummary" }
+  /review/ready:
+    get:
+      tags: [review]
+      summary: Company-years whose approved values are enough for a process template
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  type: object
+                  required: [entity, period, source_id, quantities, ready]
+                  properties:
+                    entity: { type: string }
+                    period: { type: string }
+                    source_id: { type: string }
+                    quantities: { type: array, items: { type: string } }
+                    ready: { type: boolean }
+  /review/contribute:
+    post:
+      tags: [review]
+      summary: Approved values of one company-year -> process template -> Contribute step 2
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [entity, period, submitter]
+              properties:
+                entity: { type: string }
+                period: { type: string, examples: ["2025-26"] }
+                submitter: { type: string }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "422": { description: Not enough approved values, or not a vehicle maker }
 
   /insights:
     post:
@@ -917,6 +981,7 @@ components:
         check: { type: string, examples: [unit, range, balance, verbatim_span, triangulation, schema] }
         passed: { type: boolean }
         message: { type: string }
+        severity: { type: string, enum: [hard, flag], description: "N3: hard blocks approval; flag needs a note" }
 
     Submission:
       type: object
@@ -959,6 +1024,58 @@ components:
         checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
         status: { type: string, enum: [pending, approved, rejected, re_extract] }
         reviewer: { type: [string, "null"] }
+        decided_at: { type: [string, "null"] }
+        pedigree: { oneOf: [{ $ref: "#/components/schemas/Pedigree" }, { type: "null" }] }
+        note: { type: [string, "null"] }
+        run_id: { type: [string, "null"] }
+        hard_failed: { type: boolean, description: "a hard check failed: cannot be approved" }
+        flagged: { type: boolean, description: "a flag (triangulation, extractor agreement): approval needs a note" }
+
+    ExtractionSummary:
+      type: object
+      required: [units, calls, values, clean, flagged, hard_failed, abstained]
+      properties:
+        units: { type: integer }
+        calls: { type: integer }
+        values: { type: integer }
+        clean: { type: integer }
+        flagged: { type: integer }
+        hard_failed: { type: integer }
+        abstained: { type: integer }
+
+    ExtractionRun:
+      type: object
+      required: [run_id, at, extractor, source_id, entity, fy, doc_sha256, summary, items]
+      properties:
+        run_id: { type: string }
+        at: { type: string }
+        extractor: { type: string }
+        second_extractor: { type: [string, "null"] }
+        model_version: { type: [string, "null"] }
+        prompt_version: { type: [string, "null"] }
+        status: { type: [string, "null"] }
+        notes: { type: array, items: { type: string } }
+        source_id: { type: string }
+        entity: { type: string }
+        fy: { type: string }
+        doc_sha256: { type: string }
+        summary: { $ref: "#/components/schemas/ExtractionSummary" }
+        abstained: { type: array, items: { type: object, properties: { quantity: { type: string }, period: { type: string } } } }
+        items:
+          type: array
+          items:
+            type: object
+            properties:
+              quantity: { type: string }
+              period: { type: string }
+              value: { type: number }
+              unit: { type: [string, "null"] }
+              output: { type: [string, "null"] }
+              page: { type: integer }
+              table_ref: { type: string }
+              quoted_span: { type: string }
+              second_value: { type: [number, "null"] }
+              checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
 
     Insight:
       type: object

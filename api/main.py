@@ -2,9 +2,8 @@
 
 Day 1: health, release, states, provenance trace and quality summary read the real DB.
 Vehicles, assess, compare and grid factors run the engine (api/service.py; Monte Carlo summaries,
-n_runs = 1000 by default, PDF §4.4). Other contract endpoints return 501 until their workstream lands them (see
-IMPLEMENTATION_PLAN.md §7). WS-3 builds the dashboard against the contract, with mocks
-for 501 routes.
+n_runs = 1000 by default, PDF §4.4). Contribute, the supplier vault, the N3 review queue and the exports write
+through ingestion/ and curation/. Every contract endpoint is implemented.
 """
 from __future__ import annotations
 
@@ -421,6 +420,74 @@ def vault_to_contribute(body: dict):
     return _contrib(ct.submit, "process", payload, body["submitter"])
 
 
+# ---------------------------------------------------------------- N3 review queue (PDF Fig. 2 "Approve")
+def _review(fn, *a):
+    from curation import queue
+    try:
+        with connect() as c:
+            return fn(c, *a)
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from e
+    except queue.ReviewError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.get("/review/queue")
+def review_queue(status: str = "pending"):
+    """AI-extracted values with their checks; status pending / approved / rejected / re_extract / all."""
+    from curation import queue
+    if status != "all" and status not in ("pending", *queue.STATUS.values()):
+        raise HTTPException(422, f"unknown status {status!r}")
+    return _review(queue.queue, None if status == "all" else status)
+
+
+@app.post("/review/{item_id}/decision")
+def review_decision(item_id: int, body: dict):
+    """Human sign-off: approve (pedigree required; not on a failed check; a flag needs a note), reject, re_extract."""
+    from curation import queue
+    if not body.get("decision") or not body.get("reviewer"):
+        raise HTTPException(422, "decision and reviewer are required")
+    return _review(queue.decide, item_id, body["reviewer"], body["decision"], body.get("pedigree"), body.get("note"))
+
+
+@app.get("/review/runs")
+def review_runs():
+    """Recorded extraction runs (curation/runs): what was sent, every check, the values abstained on."""
+    from curation import pipeline
+    return pipeline.runs()
+
+
+@app.get("/review/runs/{run_id}/replay")
+def review_replay(run_id: str):
+    """Replay a recorded run: the same recorded outputs, checks re-run now (no PDF, no API key, no model call)."""
+    import json
+
+    from curation import pipeline
+    path = pipeline.RUNS / f"{run_id}.json"
+    if "/" in run_id or ".." in run_id or not path.exists():
+        raise HTTPException(404, f"no recorded run {run_id!r}")
+    rec = pipeline.replay(json.loads(path.read_text()))
+    return {"run_id": run_id, "log": pipeline.log_lines(rec), "summary": rec["summary"]}
+
+
+@app.get("/review/ready")
+def review_ready():
+    """Company-years whose approved values are enough for a process template (A-N3-08)."""
+    from curation import queue
+    return _review(queue.ready)
+
+
+@app.post("/review/contribute", status_code=201)
+def review_to_contribute(body: dict):
+    """Approved values of one company-year -> process template -> the five Contribute steps."""
+    from curation import queue
+    from ingestion import contribute as ct
+    if not body.get("entity") or not body.get("period") or not body.get("submitter"):
+        raise HTTPException(422, "entity, period and submitter are required")
+    payload = _review(queue.to_template, body["entity"], body["period"])
+    return _contrib(ct.submit, "process", payload, body["submitter"])
+
+
 @app.get("/export/openlca")
 def export_openlca():
     """openLCA JSON-LD zip of the current release (exports/openlca.py)."""
@@ -429,15 +496,3 @@ def export_openlca():
     from exports import openlca
     return Response(openlca.export_zip(), media_type="application/zip",
                     headers={"Content-Disposition": 'attachment; filename="bharatlca-auto-openlca.zip"'})
-
-
-def _todo(name: str):
-    def handler():
-        raise HTTPException(501, f"{name}: not implemented yet (see IMPLEMENTATION_PLAN.md §7)")
-    return handler
-
-
-for _path, _method in [
-    ("/review/queue", "get"), ("/review/{item_id}/decision", "post"),
-]:
-    app.add_api_route(_path, _todo(_path), methods=[_method.upper()], include_in_schema=False)
