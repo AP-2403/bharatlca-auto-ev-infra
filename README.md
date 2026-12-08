@@ -4,8 +4,7 @@ An open, verifiable Life Cycle Assessment database for India's automotive sector
 Team D4C (TM-3B66757FA4B), Techfest 2026-27, Challenge 2: Green Auto India.
 
 This repo builds exactly the solution in our Round 1 submission
-(`../GreenAutoIndia_D4C_TM-3B66757FA4B_ROUND1.pdf`). The build plan, the checklist of
-commitments (C1–C49) and the day-by-day schedule are in `../IMPLEMENTATION_PLAN.md`.
+(`GreenAutoIndia_D4C_TM-3B66757FA4B_ROUND1.pdf`, kept outside the repo).
 
 ## Quick start (everything runs offline in Docker)
 
@@ -53,30 +52,37 @@ After editing a contract:
 | `validation/` | ICCT / GREET benchmarks |
 | `docs/` | Methodology, data-collection framework, validation report, scalability roadmap |
 
-## Status: Day 1 (5 Dec) checkpoint met
+## Status (8 Dec 2026)
 
-"Sample data loads end to end through the schema."
+**What is left to the Grand Finale: [docs/remaining_work.md](docs/remaining_work.md)** (checklist: team actions,
+inputs needed, builds, release).
 
-- [x] Schema (`db/schema.sql`): flows, processes, exchanges with state/year/tech route; provenance and pedigree on every exchange; BOM with origin and battery ID; submissions, review queue, audit log, releases
-- [x] Templates frozen (JSON Schema + Excel), API contract frozen (OpenAPI 3.1, types generated)
-- [x] Integration: unit normalisation, state-code normalisation, pedigree → lognormal GSD, schema/reference/unit/range checks (incl. aluminium 12.5–16 kWh/kg from PDF Fig. 2)
-- [x] Loader: template → checks → Postgres in one transaction (rolls back on any failed check)
-- [x] Engine: s = A⁻¹f, h = CBs, process hotspots, Monte Carlo with common random numbers; matches hand calculation
-- [x] Eq. (1) BEV use phase, ICE/CNG/HEV use phase, break-even km, Eq. (2) gap ranking, all with hand-calculated tests
-- [x] API: health, states, provenance trace, quality summary live; other contract routes return 501
-- [x] Dashboard shell with the six views, typed client, live status bar
-- [x] CI workflow (ruff, source-licence check, pytest with Postgres)
-- [x] 23 tests passing
+Documents:
+- [Methodology](docs/methodology.md)
+- [Validation report](docs/validation_report.md)
+- [Assumptions register](docs/assumptions_register.md) (135 entries)
 
-**Only synthetic toy data is loaded so far.** It is tagged `is_synthetic` and comes from source `synthetic-day1`.
+Built:
+- Database and engine, with a Brightway 2.5 cross-check.
+- N1 grid layer, N2 fuel pathways, N4 data-gap ranking, N6 supply-chain switches, N7 end of life.
+- Case studies A (compact car, 4 powertrains) and B (battery pack).
+- Monte Carlo and Sobol.
+- Insight generator.
+- Five-step Contribute flow.
+- Provenance with document hashes and per-source sign-off.
+- Conflicting-sources and gap-filling rules.
+- openLCA JSON-LD export.
+- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, About.
 
-### Open items carried from Day 1
+## Data
 
-- WS-1: verify `integration/pedigree.py` factors against Ciroth et al. 2016, and the ISO codes in `integration/geo.py` against ISO OBP; record both in the assumptions register
-- WS-1: extend `data/sources.csv` to 50+ rows and download tier-1 files into `data/raw/` with SHA-256
-- WS-2: `dvc init` and set up a remote (needs `pip install dvc`); add `engine/bw.py` (Brightway 2.5 datapackages) and a test that it matches `engine/lca.py`
-- WS-2: mass/energy/carbon balance check in `integration/validate.py`
-- WS-3: push to GitHub so Actions CI runs; mock 501 routes in the dashboard until they land
+- `data/templates/`: extracted values, each with its source, page, quoted span and pedigree (in git).
+- `data/processed/`: derived grid tables and snapshots of the run-time ETL readers (in git), so a clean clone runs
+  without the source documents (`ingestion/snapshot.py`).
+- `data/raw/`: the source documents (388 MB). Not in git: some are citation-only and may not be redistributed.
+  - Every file is listed with its SHA-256 in `data/documents.csv`, and every source with its URL in
+    `data/sources.csv`.
+  - Shared with the team through DVC (Google Drive remote), being set up.
 
 ## Disclosures
 
