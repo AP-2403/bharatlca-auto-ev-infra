@@ -97,8 +97,8 @@ Deadlines from PDF §6.1:
 - [x] **Scalability roadmap document.** docs/scalability_roadmap.md (PDF §7, phases P0–P3).
 - [x] **Raw data under DVC.** Done (`data/raw.dvc`).
 - [x] **DuckDB.** The engine reads the grid Parquet through DuckDB (grid/store.py; SQL over every processed table).
-- [ ] **v1.0 release.** `data/release.json` and CITATION.cff ready; git tag, GitHub release, Zenodo DOI shown on the
-      About page. Needs the Zenodo switch for this repository turned on.
+- [x] **v1.0 release.** Tag v1.0.0, GitHub release, Zenodo DOI 10.5281/zenodo.24971625 (concept DOI
+      10.5281/zenodo.24971624), shown on the About page from `data/release.json`.
 - [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, warms every demo view in about
       20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Bundle built on 8 Dec
       (`dist/`, git-ignored). Left: the clean-laptop test with Wi-Fi off (team).

@@ -3,6 +3,11 @@ message: "If you use BharatLCA-Auto, please cite it as below."
 title: "BharatLCA-Auto: an open, verifiable life cycle assessment database for India's automotive sector"
 type: software
 version: 1.0.0
+doi: "10.5281/zenodo.24971625"
+identifiers:
+  - type: doi
+    value: "10.5281/zenodo.24971624"
+    description: "Concept DOI (all versions)"
 date-released: "2026-12-08"
 license: Apache-2.0
 repository-code: "https://github.com/AP-2403/bharatlca-auto-ev-infra"
