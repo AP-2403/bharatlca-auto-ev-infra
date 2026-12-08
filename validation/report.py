@@ -59,6 +59,8 @@ def consistency() -> dict:
     from validation import cutoff
     out["bw"] = bw.cs_a_check()
     out["cutoff"] = cutoff.check()
+    from validation import insights_check
+    out["insights"] = insights_check.run()
     return out
 
 
@@ -169,6 +171,12 @@ def render(c: dict, b: dict, m: dict) -> str:
     for r in c.get("cutoff", []):
         L.append(f"| Cut-off rule (< 1 % per flow, < 5 % summed), {LABEL[r['vehicle']]} | {len(r['lines'])} lines: mass "
                  f"{r['mass_sum']:.2%}, GWP ~{r['gwp_sum']:.2%}, energy 0 → {'pass' if r['passed'] else '**fail**'} |")
+    if ins := c.get("insights"):
+        n = sum(ins["fired"].values())
+        L.append(f"| Insight sentences re-derived from live Compare results ({ins['cases']} runs: 6 car pairs × 3 "
+                 f"states × 2 purchase years, {ins['scenarios']} grid scenarios each; numbers, subjects, rule "
+                 f"coverage, wording; validation/insights_check.py) | {n} sentences, "
+                 f"{len(ins['failures'])} failures → {'pass' if not ins['failures'] else '**fail**'} |")
     for r in c.get("bw", []):
         L.append(f"| Independent solver: bw2calc (Brightway 2.5) = engine, production of {LABEL[r['vehicle']]} | "
                  f"{r['engine']:,.1f} vs {r['brightway']:,.1f} kg CO2e (rel. {r['rel_diff']:.0e}) |")

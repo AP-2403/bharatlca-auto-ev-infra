@@ -60,7 +60,9 @@ Deadlines from PDF §6.1:
       (validation/cutoff.py, in the validation report).
 - [x] **Supplier footprint summary.** Cradle-to-gate per component, on the Assess page (exports/pcf.py, A-X-04).
 - [x] **ICAT ranked list.** CSV download on the Data quality page (`/quality/gaps.csv`), with what to collect and where.
-- [ ] **Insight generator check.** Check every sentence template against live results.
+- [x] **Insight generator check.** 209 live sentences re-derived, 0 failures (validation/insights_check.py, in the
+      validation report). Fixed: 'a'/'an' before names, likelihood word now matches the rounded percent.
+      IN-SYN-01 never fires on live data (no synthetic values in CS-A); it is covered by the unit test.
 
 ## D. Build: stretch (the team has asked for all of it)
 

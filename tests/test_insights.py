@@ -36,6 +36,7 @@ def test_scales_and_formats():
     assert [rules.likelihood(p) for p in (1.0, 0.95, 0.7, 0.5, 0.2, 0.05, 0.001)] == [
         "virtually certain", "very likely", "likely", "about as likely as not", "unlikely", "very unlikely",
         "exceptionally unlikely"]
+    assert rules.likelihood(0.656) == "likely" and rules.likelihood(0.897) == "very likely" and rules.likelihood(0.894) == "likely"
     assert rules.pct(1.0) == "more than 99%" and rules.pct(0.0) == "less than 1%" and rules.pct(0.663) == "66%"
     assert rules.about_km(131141) == 130000 and rules.about_km(12480) == 12000
     assert rules.inr(150000) == "1,50,000" and rules.inr(1234567) == "12,34,567" and rules.inr(950) == "950"
@@ -85,3 +86,11 @@ def test_api_insights():
     pair = next(i for i in r.json() if i["rule_id"] == "IN-PAIR-01")
     assert pair["text"].startswith("In Karnataka, a BEV bought in 2026 has lower life-cycle emissions than a CNG car after about")
     assert "more than 99% probability" in pair["text"]
+
+
+def test_article():
+    assert [rules.article(w) for w in ("EV", "e-3W", "Honda", "BEV", "Ampere")] == ["an", "an", "a", "a", "an"]
+    out = rules.generate(CMP, ALTS)
+    from validation.insights_check import _article_ok, check_case
+    assert not any(_article_ok(i["text"]) for i in out)
+    assert check_case(CMP, ALTS, {}) == []

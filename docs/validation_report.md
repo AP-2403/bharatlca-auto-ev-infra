@@ -26,6 +26,7 @@ Live residuals (this run):
 | Cut-off rule (< 1 % per flow, < 5 % summed), Dzire CNG | 3 lines: mass 0.21%, GWP ~0.19%, energy 0 → pass |
 | Cut-off rule (< 1 % per flow, < 5 % summed), Dzire petrol-E20 | 3 lines: mass 0.23%, GWP ~0.21%, energy 0 → pass |
 | Cut-off rule (< 1 % per flow, < 5 % summed), Tigor EV (BEV) | 4 lines: mass 0.18%, GWP ~0.20%, energy 0 → pass |
+| Insight sentences re-derived from live Compare results (36 runs: 6 car pairs × 3 states × 2 purchase years, 3 grid scenarios each; numbers, subjects, rule coverage, wording; validation/insights_check.py) | 209 sentences, 0 failures → pass |
 | Independent solver: bw2calc (Brightway 2.5) = engine, production of City e:HEV (strong hybrid) | 5,503.1 vs 5,503.1 kg CO2e (rel. 2e-16) |
 | Independent solver: bw2calc (Brightway 2.5) = engine, production of Dzire CNG | 4,311.5 vs 4,311.5 kg CO2e (rel. 2e-16) |
 | Independent solver: bw2calc (Brightway 2.5) = engine, production of Dzire petrol-E20 | 3,987.9 vs 3,987.9 kg CO2e (rel. 5e-16) |
