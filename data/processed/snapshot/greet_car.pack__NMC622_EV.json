@@ -1,0 +1,19 @@
+{
+ "composition": {
+  "aluminium-cast": 0.0,
+  "aluminium-wrought": 0.12619999999999998,
+  "cathode-nmc622": 0.2258,
+  "coolant": 0.0461,
+  "copper": 0.0821,
+  "electrolyte": 0.061099999999999995,
+  "electronics-board": 0.019899999999999696,
+  "graphite": 0.1422,
+  "other": 0.0041,
+  "plastic-average": 0.0246,
+  "plastic-pp": 0.0008,
+  "rubber": 0.0006000000000000001,
+  "steel": 0.19549999999999998,
+  "steel-stainless": 0.07100000000000001
+ },
+ "wh_per_kg": 160.54999999999998
+}

@@ -1,0 +1,26 @@
+{
+ "cathode-lfp": {
+  "grid": "US",
+  "kwh_per_unit": 0.0,
+  "locator": "GREET2 Other_Cathodes row 88 'Electricity' (mmBtu/ton), 'Lithium Iron Phosphate Production via hydrothermal'",
+  "unit": "kg"
+ },
+ "cathode-nmc811": {
+  "grid": "US",
+  "kwh_per_unit": 8.000558099563904,
+  "locator": "GREET2 Other_Cathodes row 88 'Electricity' (mmBtu/ton), 'Production of LiNi0.8Co0.1Mn0.1O2'",
+  "unit": "kg"
+ },
+ "cells": {
+  "grid": "China",
+  "kwh_per_unit": 33.025726660631285,
+  "locator": "GREET2 Battery_Assembly 'Lithium Ion LDV BEV per kWh' electricity (manufacturing.py)",
+  "unit": "kWh"
+ },
+ "graphite": {
+  "grid": "China",
+  "kwh_per_unit": 11.949869992977698,
+  "locator": "GREET2 Anode row 110 'Electricity', Synthetic graphite (Wang et al.) stages + crucible 0.27 t/t (row 65)",
+  "unit": "kg"
+ }
+}

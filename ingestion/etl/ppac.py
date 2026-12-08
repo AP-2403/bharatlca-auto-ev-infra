@@ -21,6 +21,8 @@ from pathlib import Path
 
 import pandas as pd
 
+from ingestion.snapshot import snapshot
+
 ROOT = Path(__file__).resolve().parents[2]
 PDF = ROOT / "data" / "raw" / "ppac" / "PPAC_Ready_Reckoner_FY2025-26.pdf"
 SHA256 = "8ea5494bf514ac79aace7e967ab4486976bc987da7368b6fd55389251512c78c"
@@ -62,6 +64,7 @@ def _nums(s: str) -> list[float]:
     return [float(x.replace(",", "")) for x in re.findall(_NUM, s)]
 
 
+@snapshot
 def read_feedstock_shares(pages: tuple[str, ...] | None = None) -> pd.DataFrame:
     """Long table: esy, feedstock, share (fraction). Table 6.10 (A)."""
     t = _find("Feedstock wise Ethanol Receipt", pages or _pages())
@@ -84,6 +87,7 @@ def read_feedstock_shares(pages: tuple[str, ...] | None = None) -> pd.DataFrame:
     return df
 
 
+@snapshot
 def read_blend(pages: tuple[str, ...] | None = None) -> dict[str, float]:
     """National ethanol blending % (fraction) by ESY, Table 6.10 'Grand Total'."""
     t = _find("Ethanol Blending Programme", pages or _pages())
@@ -108,6 +112,7 @@ def _fy_row(t: str, label: str, n: int = 6) -> list[float]:
     raise PPACFormatError(f"row '{label}' not found")
 
 
+@snapshot
 def read_gas_balance(pages: tuple[str, ...] | None = None) -> pd.DataFrame:
     """fy, gross_mmscm, net_domestic_mmscm, lng_import_mmscm, lng_share. Table 3.4."""
     t = _find("Natural Gas at a glance", pages or _pages())

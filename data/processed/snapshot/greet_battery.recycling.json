@@ -1,0 +1,30 @@
+{
+ "LFP": {
+  "burden_kg_per_kg_cells": 0.7889086454608256,
+  "locator": "GREET2 Battery Recycling rows 107-126 / 42-47, hydrometallurgical, LFP",
+  "yield": {
+   "CoSO4": 0.0,
+   "Li2CO3": 0.09076034340737624,
+   "MnSO4": 0.0,
+   "NiSO4": 0.0,
+   "graphite": 0.19273459687448738
+  }
+ },
+ "NMC811": {
+  "burden_kg_per_kg_cells": 2.3687420758773503,
+  "locator": "GREET2 Battery Recycling rows 107-126 / 42-47, hydrometallurgical, NMC811",
+  "yield": {
+   "CoSO4": 0.024193105920846288,
+   "Li2CO3": 0.1382969701502561,
+   "MnSO4": 0.022553083214488547,
+   "NiSO4": 0.19275665122253832,
+   "graphite": 0.24878276923274004
+  }
+ },
+ "virgin": {
+  "CoSO4": 5.92405258213756,
+  "Li2CO3": 12.289236455581301,
+  "MnSO4": 0.8032526495470157,
+  "NiSO4": 7.8244859846706625
+ }
+}

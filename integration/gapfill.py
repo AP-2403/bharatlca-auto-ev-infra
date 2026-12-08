@@ -15,7 +15,8 @@ Every process carries its level (`process.gapfill_level`). This module
 
 Assumptions register:
   A-INT-03  Among equal levels the provider in the consumer's own state wins, then national ('IN') data, then other
-          places; then the nearest reference year, then the id (deterministic).
+          places; then the nearest reference year. A tie on all
+          three is not broken arbitrarily: the exchange must name its provider.
   A-INT-04  A process using any Tier 3 (international proxy) source, or located outside India, is level 4 or worse; one
           with a value extracted by N3 (extractor 'n3-*') is level 3 or worse; a process marked ML-estimated
           (`ml_estimate`) is level 5 and must also be flagged synthetic or estimated in every view. Synthetic test
@@ -45,10 +46,14 @@ def _place_rank(provider: str | None, consumer: str | None) -> int:
 def select_provider(candidates: Iterable, state: str | None, year: int | None, allow_ml: bool = False):
     """The provider to use, from objects with .id, .gapfill_level, .state_code and .year (None if none qualifies)."""
     ok = [c for c in candidates if allow_ml or getattr(c, "gapfill_level", 1) < 5]
-    if not ok:
-        return None
-    return min(ok, key=lambda c: (getattr(c, "gapfill_level", 1), _place_rank(c.state_code, state),
-                                  abs((getattr(c, "year", None) or 0) - (year or 0)) if year else 0, c.id))
+
+    def rank(c):
+        return (getattr(c, "gapfill_level", 1), _place_rank(c.state_code, state),
+                abs((getattr(c, "year", None) or 0) - (year or 0)) if year else 0)
+    ok.sort(key=rank)
+    if not ok or (len(ok) > 1 and rank(ok[0]) == rank(ok[1])):
+        return None                       # nothing qualifies, or a genuine tie: the template must name the provider
+    return ok[0]
 
 
 def min_level(process: dict, tiers: dict[str, int]) -> int:

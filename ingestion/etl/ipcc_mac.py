@@ -31,6 +31,8 @@ import re
 from functools import cache
 from pathlib import Path
 
+from ingestion.snapshot import snapshot
+
 PDF = Path(__file__).resolve().parents[2] / "data" / "raw" / "eol" / "V3_7_Ch7_ODS_Substitutes.pdf"
 SHA256 = "8bb3a9c3a1ce26774e1042987bcbdebebf2fbfd3eb4da7a8b4b24fbbe58cd7f0"
 SOURCE_ID = "ipcc-2006-v3-ch7"
@@ -67,6 +69,7 @@ class MacFormatError(RuntimeError):
     pass
 
 
+@snapshot
 @cache
 def check() -> dict:
     """Verify the file and the quoted spans the MAC defaults rest on."""

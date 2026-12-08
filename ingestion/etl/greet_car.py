@@ -30,6 +30,7 @@ import re
 from functools import cache
 
 from ingestion.etl.greet import G2, GreetFormatError, _sheet
+from ingestion.snapshot import snapshot
 
 LB_KG = 0.45359237
 COLS = {"ICEV": 2, "HEV": 4, "EV": 8}             # selected passenger car, conventional material
@@ -200,6 +201,7 @@ REPL_ROWS = {"ICEV": 113, "HEV": 114, "EV": 116}     # 4.3) battery replacements
 KM_PER_MILE = 1.609344
 
 
+@snapshot
 def replacements(powertrain: str) -> dict:
     """GREET2 'Car' lifetime replacements: {'lifetime_km', 'tyre_sets', 'lead_acid', 'li_ion', 'fluids': {fluid: n}}."""
     c = _car()
@@ -215,6 +217,7 @@ def replacements(powertrain: str) -> dict:
             "fluids": {f: _v(c, 121, 1 + i) for i, f in enumerate(FLUIDS)}}
 
 
+@snapshot
 def pack(chem: str = "LFP", group: str = "EV", by_label: bool = False) -> dict:
     """Li-ion pack, EV (150-mile) or HEV group: {'wh_per_kg' (EV only), 'composition': {material_flow_id: fraction}}.
 

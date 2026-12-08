@@ -1,0 +1,38 @@
+{
+ "charge": {
+  "quoted_span": "we assume a constant over time at an average m = 0.7 kg, which is typical of small to medium-sized passenger cars.",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "depollution": {
+  "quoted_span": "Certified de-polluting equipment to ensure zero leakage of pollutants during draining of fuels or fluids or gases and liquids",
+  "source_id": "morth-rvsf-rules-2021"
+ },
+ "developing_high": {
+  "quoted_span": "2, 3 Lower value for developed countries and higher value for developing countries",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "drain_gases": {
+  "quoted_span": "Vehicles shall not be scrapped until the fuel, oil, antifreeze, and other gases, fluids etc. are drained and collected in certified standard containers.",
+  "source_id": "morth-rvsf-rules-2021"
+ },
+ "eta_zero": {
+  "quoted_span": "from MACs disposed, then likely very little will occur. So, for this example, we assume that nrec = 0.",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "first_fill": {
+  "quoted_span": "The loss rate is often small, on the order of k = 0.5% or smaller.",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "no_recovery": {
+  "quoted_span": "4 The lower threshold (0%) highlights that there is no recovery in some countries.",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "residual": {
+  "quoted_span": "Assuming that the MAC is serviced the year before it is disposed, and that the annual emission rate is estimated, this is easily calculated as p = 1 \u2013 x.",
+  "source_id": "ipcc-2006-v3-ch7"
+ },
+ "table_7_9_mac": {
+  "quoted_span": "0.5 \u2264 M \u2264 0.2 \u2264 k \u2264 0 < \u03b7 < Mobile A/C 9 \u2264 d \u2264 16 10 \u2264 x \u2264 205 rec,d 0 < p < 50 1.5 0.5 50",
+  "source_id": "ipcc-2006-v3-ch7"
+ }
+}

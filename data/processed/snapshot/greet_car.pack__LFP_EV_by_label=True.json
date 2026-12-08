@@ -1,0 +1,25 @@
+{
+ "composition": {
+  "active material": 0.24409999999999998,
+  "aluminum sheet (automotive)": 0.1291,
+  "binder": 0.0076,
+  "cast aluminum": 0.0,
+  "coolant: glycol": 0.043500000000000004,
+  "copper": 0.0947,
+  "electrolyte: dimethyl carbonate": 0.030699999999999998,
+  "electrolyte: ethylene carbonate": 0.030699999999999998,
+  "electrolyte: lipf6": 0.011,
+  "electronic parts": 0.015500000000000291,
+  "graphite/carbon": 0.12619999999999998,
+  "plastic: polyethylene": 0.0084,
+  "plastic: polyethylene terephthalate": 0.0017000000000000001,
+  "plastic: polymer": 0.0092,
+  "plastic: polypropylene": 0.0008,
+  "rubber": 0.0005,
+  "silicon": 0.0,
+  "stainless steel": 0.0669,
+  "steel": 0.1757,
+  "thermal insulation": 0.0036999999999999997
+ },
+ "wh_per_kg": 126.34
+}

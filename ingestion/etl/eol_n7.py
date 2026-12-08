@@ -60,6 +60,7 @@ from pathlib import Path
 
 from ingestion.etl import greet
 from ingestion.etl.greet import G2, GreetFormatError, _sheet
+from ingestion.snapshot import snapshot
 
 EPR_STEEL = ((2025, 0.08), (2030, 0.13), (2035, 0.18))            # (first FY start year, minimum), ICCT p. 14
 SOURCE_ID = "icct-eol-india-2026"
@@ -88,6 +89,7 @@ def _icct_text() -> str:
         return " ".join((p.extract_text() or "") for p in pdf.pages[11:15])     # pp. 12-15
 
 
+@snapshot
 @cache
 def check_icct() -> dict:
     """Verify the quoted spans of ICCT ID-424 that the defaults rest on."""
@@ -103,6 +105,7 @@ def check_icct() -> dict:
     return {k: {"source_id": SOURCE_ID, "quoted_span": s} for k, s in spans.items()}
 
 
+@snapshot
 @cache
 def check_bwmr() -> dict:
     """Verify the Battery Waste Management Rules 2022 (S.O. 3984(E), 22.08.2022) spans the N7 battery defaults use."""
@@ -176,6 +179,7 @@ def recyclability() -> float:
     return 0.95
 
 
+@snapshot
 @cache
 def disposal_kwh() -> float:
     adr = _sheet(G2, "Vehi_ADR")

@@ -42,6 +42,7 @@ from functools import cache
 from ingestion.etl import greet
 from ingestion.etl.greet import G2, GreetFormatError, _cell, _sheet
 from ingestion.etl.manufacturing import cells as greet_cells
+from ingestion.snapshot import snapshot
 
 SHORT_TON_KG = 907.18474
 KWH_PER_MMBTU = greet.KWH_PER_MMBTU
@@ -60,6 +61,7 @@ def _grid(rows: list[list], header_row: int, share_row: int) -> str:
     return loc[0]
 
 
+@snapshot
 @cache
 def electricity() -> dict[str, dict]:
     oc = _sheet(G2, "Other_Cathodes")
@@ -107,6 +109,7 @@ def _ghg(rows: list[list], col: int, voc: int, co: int, co2: int, ch4: int, n2o:
     return co2v + greet.GWP_CH4 * v(ch4) + greet.GWP_N2O * v(n2o)
 
 
+@snapshot
 @cache
 def recycling() -> dict[str, dict]:
     """{chem: {'burden_kg_per_kg_cells', 'yield': {product: kg/kg cells}}} plus 'virgin': {product: kg CO2e/kg}."""
@@ -144,6 +147,7 @@ def recycling() -> dict[str, dict]:
     return out
 
 
+@snapshot
 @cache
 def greet_grid_kg_per_kwh() -> dict[str, float]:
     """Life-cycle GHG of GREET's US and China electricity, kg CO2e/kWh."""

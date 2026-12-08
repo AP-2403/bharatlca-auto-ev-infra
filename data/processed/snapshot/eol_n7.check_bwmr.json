@@ -1,0 +1,30 @@
+{
+ "collection": {
+  "quoted_span": "(v) 2033-2034 Minimum 70% of the quantity of Battery placed in the market in 2025-26.",
+  "source_id": "moefcc-bwmr-2022"
+ },
+ "four_wheeler": {
+  "quoted_span": "(xii) For Electric Vehicles (EV) Battery comprising of four wheelers:",
+  "source_id": "moefcc-bwmr-2022"
+ },
+ "recovery": {
+  "quoted_span": "4. Electric Vehicle 70 80 90",
+  "source_id": "moefcc-bwmr-2022"
+ },
+ "recycled_content": {
+  "quoted_span": "2. Electric Vehicle 5 10 15 20",
+  "source_id": "moefcc-bwmr-2022"
+ },
+ "recycled_content_2024": {
+  "quoted_span": "2. Electric Vehicle 5 10 15 20",
+  "source_id": "moefcc-bwmr-amend-2024-2"
+ },
+ "recycling": {
+  "quoted_span": "100% recycling and/or refurbishment target of Extended Producer Responsibility collection target",
+  "source_id": "moefcc-bwmr-2022"
+ },
+ "row_xi_80_to_70": {
+  "quoted_span": "(c) in clause (xii), in the table, against Sl.No. (xi), in column (4), in the entries, for the figures \u201c80%\u201d, the figures \u201c70%\u201d shall be substituted.",
+  "source_id": "moefcc-bwmr-amend-2023"
+ }
+}

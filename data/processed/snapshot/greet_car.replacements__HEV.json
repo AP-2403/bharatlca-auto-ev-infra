@@ -1,0 +1,15 @@
+{
+ "fluids": {
+  "adhesives": 0.0,
+  "brake-fluid": 3.0,
+  "coolant": 3.0,
+  "engine-oil": 39.0,
+  "power-steering-fluid": 0.0,
+  "transmission-fluid": 1.0,
+  "washer-fluid": 19.0
+ },
+ "lead_acid": 2.0,
+ "li_ion": 0.0,
+ "lifetime_km": 278659.522944,
+ "tyre_sets": 3.0
+}

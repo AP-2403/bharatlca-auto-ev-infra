@@ -1,0 +1,103 @@
+# BharatLCA-Auto: remaining work to the Grand Finale
+
+Checked against the Round 1 PDF on 8 December 2026 (repo commit 61ff2af).
+Deadlines from PDF §6.1:
+- Week 6 ends 12 Dec: v1.0 with DOI, and the offline image runs on a clean laptop.
+- Week 7 is 13–15 Dec: demo video and three rehearsals.
+- Grand Finale: 16–18 Dec.
+
+"Team" means a person has to do it. "Input" means a file or account we don't have yet.
+
+## A. Team actions (no code)
+
+- [ ] **Sign off every source.** Provenance page, 12 sources (359 values); 0 approved so far (PDF §3, approver on
+      every value).
+- [ ] **Test the openLCA import.** Open openLCA 2.x, go to File → Import → Linked Data, and load the zip from
+      About → "Database for openLCA 2.x". Report any error (PDF §7 demo: "export an openLCA package").
+- [ ] **Review the assumptions register.** Get an external read of docs/assumptions_register.md from faculty or
+      ICAT (PDF §6.3 risk mitigation).
+- [ ] **Double-label the N3 gold set.** Two people independently label at least 300 values from at least 20
+      documents (PDF §4.5 check 3). Template to follow with the N3 build.
+- [ ] **Record the demo.** Record the demo video and a backup, then do three timed rehearsals of the 8-minute demo
+      (Week 7).
+
+## B. Inputs to download or provide
+
+- [ ] **CAFE III draft.** BEE draft CAFE III norms PDF, saved to `data/raw/vehicles/`. Needed for the CS-A policy
+      readout (super-credits, E20/CNG neutrality factors).
+- [ ] **EF 3.1 package.** EF 3.1 characterisation factors and elementary-flow list (JRC EPLCA, free). Needed for PM,
+      acidification, mineral resources and water, and for EF 3.1 flow UUIDs in the openLCA export.
+- [ ] **Gemini API key.** Free tier, for N3 extraction.
+- [ ] **BRSR reports.** About 20 company BRSR reports (steel, aluminium, component makers), as PDFs, for N3.
+- [ ] **EXIOBASE.** EXIOBASE 3 (free, Zenodo), India row, for N5 input–output closure.
+- [ ] **Zenodo account.** Link a Zenodo account to the GitHub repository, for the v1.0 DOI.
+- [ ] **DVC remote.** A Google Drive folder or GitHub remote for DVC (versioned raw data).
+- [ ] **Logistics data.** Indian Railways and MoRTH freight factors for road and rail (Table 4: logistics "Full").
+      GLEC as fallback.
+- [ ] **Diesel pathway data.** PPAC diesel data is loaded; diesel still needs its WTW pathway (Table 4 energy
+      "Full" lists diesel).
+
+## C. Build: should-have (Week 6)
+
+- [ ] **N3 AI curation.**
+  - Pipeline: pdfplumber page selection → Gemini JSON extraction → checks (units, ranges, verbatim span) →
+    triangulation (≥2 sources or flag) → human approval → release.
+  - Free-tier handling: cache by document hash, throttled queue with backoff, rule-based BRSR parser fallback.
+- [ ] **Review queue page** (`/review`), plus API `/review/queue` and `/review/{id}/decision` (currently 501).
+- [ ] **AI-extraction validation.** Precision, recall and abstention before review, with 95% CIs, written into the
+      validation report section 3.
+- [ ] **Recorded AI extraction run.** A replayable run that shows its failed checks (demo item).
+- [ ] **Recycled-content override.** The Scenarios slider currently raises NotImplementedError (A-N7-08).
+- [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
+      representative.
+- [ ] **Diesel powertrain fuel pathway.**
+- [ ] **Separate gas reporting.** Report fossil, biogenic and land-use GHGs separately (PDF §4.1).
+- [ ] **Other EF 3.1 indicators.** PM, acidification, mineral resources and water. Needs the EF 3.1 input.
+- [ ] **CAFE III cross-check.** Life-cycle evidence vs super-credits and neutrality factors in the CS-A readout.
+      Needs the CAFE III input.
+- [ ] **Cut-off rule check.** Flows below 1% of mass, energy and GWP, summing to under 5% (PDF §4.1).
+- [ ] **Supplier footprint summary.** Cradle-to-gate per component (OEM/supplier user group).
+- [ ] **ICAT ranked list.** Top-10 data gaps published as a downloadable ranked data-collection list (Week 5 "done
+      when").
+- [ ] **Insight generator check.** Check every sentence template against live results.
+
+## D. Build: stretch (the team has asked for all of it)
+
+- [ ] **CS-C body materials.** Body-in-white of equal stiffness and crash performance: steel by route with Green
+      Steel Taxonomy bands, primary vs recycled aluminium, GFRP; mass effect on use-phase energy.
+- [ ] **e-3W case.** L5 e-3W vs CNG auto.
+- [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE).
+- [ ] **N8.** Confidential supplier vault: publish only aggregates of at least 5 contributors.
+- [ ] **N9.** PCF summary export.
+
+## E. Release and delivery
+
+- [ ] **Data-collection framework document.** Templates, AI curation, the five steps for adding a dataset.
+- [ ] **Scalability roadmap document** (PDF §7, phases P0–P3).
+- [ ] **Data versioning.** Raw data under DVC; Parquet/DuckDB for grid data, as the stack table says.
+- [ ] **v1.0 release.** Contribute → release, git tag, GitHub release, Zenodo DOI shown on the About page.
+- [ ] **Offline Docker image.** Includes cached results; test on a clean laptop with no network.
+- [ ] **Final checks.** Full test suite, web build, validation report and register regenerated on the release
+      commit.
+- [ ] **Demo script.** It must cover:
+  - switch states live;
+  - move the purchase year and charging time and watch the break-even update;
+  - trace a value to its page and approver;
+  - replay the AI run;
+  - show ICAT's top-3 data gaps;
+  - export openLCA.
+
+## Done (for reference)
+
+- Database and engine.
+- N1 grid layer, N2 fuel pathways, N4 data-gap ranking, N6 supply-chain switches, N7 end of life.
+- CS-A and CS-B.
+- Monte Carlo and Sobol.
+- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, About.
+- Insight generator.
+- Five-step Contribute flow.
+- Document hashes.
+- Conflicting-sources and gap-filling rules.
+- Brightway 2.5 cross-check.
+- openLCA export.
+- Methodology, validation report and assumptions register.

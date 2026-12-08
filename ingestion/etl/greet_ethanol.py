@@ -44,6 +44,7 @@ import pandas as pd
 
 from ingestion.etl import greet
 from ingestion.etl.greet import G1, KWH_PER_MMBTU, GreetFormatError, _cell, _sheet
+from ingestion.snapshot import snapshot
 
 MJ_PER_MMBTU = 1055.05585
 GWP_CH4, GWP_N2O = greet.GWP_CH4, greet.GWP_N2O
@@ -77,6 +78,7 @@ def indian_coal_co2() -> float:
     return float(ncv.group(1)) * float(ox.group(1)) * MJ_PER_MMBTU
 
 
+@snapshot
 @cache
 def fuel_factors() -> dict[str, float]:
     ef, ng, coal = _sheet(G1, "EF"), _sheet(G1, "NG"), _sheet(G1, "Coal")
