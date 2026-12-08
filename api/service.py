@@ -177,6 +177,22 @@ def _n(uncertainty: bool, n_runs: int) -> int:
     return int(n_runs) if uncertainty else 1
 
 
+def _ghg_split(r: dict, s: dict, div: float, unit: str) -> dict:
+    """PDF §4.1: fossil, biogenic and land-use GHGs reported separately (A-U-20); they sum to the total in every run."""
+    system, lc = r.get("system") or _model()[0], r["lc"]
+    inv = system.solve(r["demand"]).inventory if r["demand"] else None
+    cf = system.cfs["gwp100"]
+
+    def lci(flow: str) -> float:
+        return float(inv[system.e_index[flow]] * cf.get(flow, 0.0)) if inv is not None and flow in system.e_index else 0.0
+    sh = scn.use_gas_shares(r["veh"], s)
+    use = lc["stages"]["use"]
+    luc = use * sh["land_use"] + lci("co2-luc-air")
+    bio = use * sh["biogenic"] + lci("ch4-biogenic-air")
+    return {"fossil": _dist((lc["total"] - luc - bio) / div, unit), "biogenic": _dist(bio / div, unit),
+            "luc": _dist(luc / div, unit)}
+
+
 def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty: bool = True,
            n_runs: int = unc.N_RUNS, seed: int = unc.SEED) -> dict:
     s = scn.resolve(scenario)
@@ -232,6 +248,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
               if det[k] and det[k] > 0]                     # a CFF end-of-life credit is not a flow into the total
     return {"vehicle_id": vehicle_id, "scenario": s, "indicator": "gwp100",
             "total": _dist(lc["total"] / div, unit, total_dq), "stages": stages,
+            "ghg_split": _ghg_split(r, s, div, unit),
             "sankey": {"nodes": nodes, "links": links}}
 
 

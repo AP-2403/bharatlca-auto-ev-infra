@@ -69,6 +69,11 @@ under the CFF (A-N7-15, A-N7-17). The Scenarios slider sets a floor, "at least r
 steel (scrap EAF) and aluminium (secondary ingot); r = 0 is the default, as India has no minimum for vehicle metals
 (A-N7-16, A-N7-18, A-N7-19).
 
+**GHG split** (PDF §4.1). Every result reports fossil, biogenic and land-use GHGs separately; they sum to the
+total in every Monte Carlo run. Land use is the ethanol ILUC term (and any LCI land-use CO2), biogenic is biogenic
+methane (CBG slip at the non-fossil CH4 GWP of 27.0), and fossil is the rest, N2O and F-gases included (A-U-20,
+A-N2-14).
+
 **Time.** Only the use-phase grid is time-explicit; fuels and all background processes stay at the base year
 (A-U-09).
 
@@ -77,7 +82,7 @@ steel (scrap EAF) and aluminium (secondary ingot); r = 0 is the default, as Indi
 **Monte Carlo** (engine/uncertainty.py). Each exchange's pedigree scores are converted to a log-normal geometric
 standard deviation; n = 1,000 runs with common random numbers, so every alternative in a comparison sees the same
 draws. Real-world factor ρ is triangular (A-U-15); fuel pathway rows are log-normal (A-U-16). The grid is a
-scenario, not sampled (A-U-17). BOM masses, lab energy, lifetime and km are declared inputs (A-U-19), and so is the
+scenario, not sampled (A-U-17). BOM masses, lab energy, lifetime and km are declared inputs (A-U-20), and so is the
 A/C refrigerant (A-N7-14). Results are the median, the 90 % interval and P(A < B).
 
 **Data-gap ranking**, Eq. (2) (engine/sensitivity.py). Morris screening on all parameters, then Sobol total

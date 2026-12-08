@@ -12,6 +12,8 @@ A-N2-05  'slip' is the EXTRA methane lost downstream of the city-gate (compressi
          vehicle crankcase / unburnt tailpipe CH4), as a fraction of gas delivered. Default 0.5%,
          range 0-2%: no Indian measurement found -> flagged for the N4 gap list.
 A-N2-06  CBG combustion CO2 is biogenic (TTW 0); sewage-biomethane WTT used as proxy.
+A-N2-14  Slip from the CBG share is biogenic methane (IPCC AR6 non-fossil CH4, GWP100 27.0); slip from the fossil
+         share keeps 29.8. Reported in the biogenic part of the GHG split (PDF §4.1).
 """
 from __future__ import annotations
 
@@ -19,13 +21,19 @@ from fuels.e20 import _val, pathways
 
 LHV_CH4_MJ_PER_KG = 50.0
 GWP100_CH4_FOSSIL = 29.8         # IPCC AR6, as in db/seed/cf_ipcc_ar6_gwp100.csv
+GWP100_CH4_BIO = 27.0            # IPCC AR6 non-fossil CH4 (A-N2-14)
 DEFAULT_SLIP = 0.005
 
 
-def slip_g_per_mj(slip: float) -> float:
+def slip_g_per_mj(slip: float, cbg_share: float = 0.0) -> float:
     if not 0.0 <= slip < 0.2:
         raise ValueError("slip must be a fraction in [0, 0.2)")
-    return slip * 1000.0 / LHV_CH4_MJ_PER_KG * GWP100_CH4_FOSSIL
+    return slip * 1000.0 / LHV_CH4_MJ_PER_KG * ((1 - cbg_share) * GWP100_CH4_FOSSIL + cbg_share * GWP100_CH4_BIO)
+
+
+def biogenic_slip_g_per_mj(cbg_share: float, slip: float = DEFAULT_SLIP) -> float:
+    """The biogenic-methane part of the slip term (A-N2-14)."""
+    return slip * 1000.0 / LHV_CH4_MJ_PER_KG * cbg_share * GWP100_CH4_BIO
 
 
 def cng_ci(lng_share: float, cbg_share: float = 0.0, slip: float = DEFAULT_SLIP, df=None) -> float:
@@ -35,7 +43,7 @@ def cng_ci(lng_share: float, cbg_share: float = 0.0, slip: float = DEFAULT_SLIP,
     fossil = 1.0 - cbg_share
     wtt = (fossil * ((1 - lng_share) * _val(df, "cng_domestic", "wtt") + lng_share * _val(df, "cng_lng", "wtt"))
            + cbg_share * _val(df, "cng_cbg", "wtt"))
-    return wtt + fossil * _val(df, "cng_fossil", "ttw") + slip_g_per_mj(slip)
+    return wtt + fossil * _val(df, "cng_fossil", "ttw") + slip_g_per_mj(slip, cbg_share)
 
 
 def main() -> int:

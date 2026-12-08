@@ -130,6 +130,13 @@ export default function Assess() {
             <div className="band">
               90% interval {fmt(res.total.p5 * scale, perKm ? 0 : 1)}–{fmt(res.total.p95 * scale, perKm ? 0 : 1)} {unit}
             </div>
+            {res.ghg_split && (
+              <p className="muted" title="PDF §4.1: fossil, biogenic and land-use GHGs reported separately (A-U-20)">
+                of which fossil {fmt((res.ghg_split.fossil?.median ?? 0) * scale, perKm ? 0 : 1)} · biogenic methane{' '}
+                {fmt((res.ghg_split.biogenic?.median ?? 0) * scale, perKm ? 1 : 1)} · land-use change{' '}
+                {fmt((res.ghg_split.luc?.median ?? 0) * scale, perKm ? 1 : 1)} {unit}
+              </p>
+            )}
           </div>
           <div className="card">
             <h2>By life-cycle stage</h2>

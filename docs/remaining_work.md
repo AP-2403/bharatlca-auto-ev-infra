@@ -52,7 +52,7 @@ Deadlines from PDF §6.1:
 - [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
       representative.
 - [ ] **Diesel powertrain fuel pathway.**
-- [ ] **Separate gas reporting.** Report fossil, biogenic and land-use GHGs separately (PDF §4.1).
+- [x] **Separate gas reporting.** Fossil, biogenic and land-use GHGs in every Assess result (`ghg_split`, A-U-20).
 - [ ] **Other EF 3.1 indicators.** PM, acidification, mineral resources and water. Needs the EF 3.1 input.
 - [ ] **CAFE III cross-check.** Life-cycle evidence vs super-credits and neutrality factors in the CS-A readout.
       Needs the CAFE III input.

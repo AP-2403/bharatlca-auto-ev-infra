@@ -13,6 +13,11 @@ A-N1-15 Grid pedigree (BEV use-stage data-quality badge): reliability 2 (CEA ver
         Ciroth et al. (2016) bands on the distance from the FY 2025-26 base year (< 3 y: 1, < 6: 2, < 10: 3,
         < 15: 4, else 5), weighted by each year's use-phase emissions. Proxy share = the GREET coal-upstream part
         of the life-cycle multiplier (A-U-03), (m - 1) / m.
+A-U-20  GHG split (PDF §4.1 "fossil, biogenic and land-use GHGs separately"): land use = ethanol ILUC and LCI
+        co2-luc-air; biogenic = biogenic CH4 (CBG slip, LCI ch4-biogenic-air); fossil = the rest, including N2O and
+        F-gases (PEF 'climate change - fossil' convention) and all grid electricity (the CEA factors count the CO2
+        of fossil-fuel stations; renewables, biomass included, enter at zero). Biogenic CO2 uptake and release net
+        to 0.
 A-U-14  e20_feedstock 'molasses' = C-heavy molasses (= B-heavy value, A-N2-03); a single feedstock replaces the
         PPAC mix for the whole ethanol share.
 """
@@ -202,6 +207,21 @@ def fuel_ci_fn(vehicle: dict, scenario: dict) -> Callable[[pd.DataFrame], float]
     if vehicle["powertrain"] == "CNG":
         return _cng_ci_fn(s["cng_source"])
     return None
+
+
+def use_gas_shares(vehicle: dict, scenario: dict) -> dict[str, float]:
+    """Shares of the use-phase fuel intensity that are land-use change (ethanol ILUC, A-N2-01) and biogenic methane
+    (CBG slip, A-N2-14); the rest is fossil. BEV electricity: all fossil (A-U-20)."""
+    s = resolve(scenario)
+    if vehicle["powertrain"] in ("petrol-E20", "strong-hybrid"):
+        ci = e20_pathway(s["e20_feedstock"], bool(s["include_luc"]))[1]
+        luc = ci - e20_pathway(s["e20_feedstock"], False)[1] if s["include_luc"] else 0.0
+        return {"land_use": luc / ci, "biogenic": 0.0}
+    if vehicle["powertrain"] == "CNG":
+        from fuels import cng
+        _, cbg = _CNG_SOURCE[s["cng_source"]]()
+        return {"land_use": 0.0, "biogenic": cng.biogenic_slip_g_per_mj(cbg) / cng_pathway(s["cng_source"])[1]}
+    return {"land_use": 0.0, "biogenic": 0.0}
 
 
 def use_inputs(vehicle: dict, scenario: dict) -> UseInputs:
