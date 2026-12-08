@@ -8,8 +8,6 @@ node_modules/
 web/dist/
 .env
 .env.*
-# raw data is versioned with DVC, not git
-data/raw/*
-!data/raw/.gitkeep
+# data/raw is versioned with DVC (data/raw.dvc), not git; DVC writes data/.gitignore
 # data/processed is small, derived from public sources and read at run time: committed so a clean clone runs
 curation/cache/

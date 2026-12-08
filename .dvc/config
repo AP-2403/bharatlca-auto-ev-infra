@@ -1,0 +1,6 @@
+[core]
+    autostage = true
+    remote = gdrive
+['remote "gdrive"']
+    url = gdrive://18MXX_HsOKd8BesdfjjY_BhRwUuXFlS38
+    gdrive_acknowledge_abuse = true

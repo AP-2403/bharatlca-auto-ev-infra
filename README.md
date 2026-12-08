@@ -82,7 +82,18 @@ Built:
 - `data/raw/`: the source documents (388 MB). Not in git: some are citation-only and may not be redistributed.
   - Every file is listed with its SHA-256 in `data/documents.csv`, and every source with its URL in
     `data/sources.csv`.
-  - Shared with the team through DVC (Google Drive remote), being set up.
+  - Shared with the team through DVC (Google Drive remote). To get them:
+
+    ```bash
+    python3.13 -m venv .venv && .venv/bin/pip install "dvc[gdrive]" "pyopenssl==24.2.1" "cryptography==43.0.3"
+    .venv/bin/dvc remote modify --local gdrive gdrive_client_id '<ask the team>'
+    .venv/bin/dvc remote modify --local gdrive gdrive_client_secret '<ask the team>'
+    .venv/bin/dvc pull        # browser sign-in once; your Gmail must be on the app's test-user list
+    ```
+
+    - Python 3.14 cannot build DVC's dependencies yet; pydrive2 needs pyOpenSSL ≤ 24.2.1.
+    - The client ID and secret stay in `.dvc/config.local`, which git ignores.
+    - After changing a document, run `dvc add data/raw && dvc push`, then commit `data/raw.dvc`.
 
 ## Disclosures
 
