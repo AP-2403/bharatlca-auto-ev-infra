@@ -47,7 +47,8 @@ Deadlines from PDF §6.1:
 - [ ] **AI-extraction validation.** Precision, recall and abstention before review, with 95% CIs, written into the
       validation report section 3.
 - [ ] **Recorded AI extraction run.** A replayable run that shows its failed checks (demo item).
-- [ ] **Recycled-content override.** The Scenarios slider currently raises NotImplementedError (A-N7-08).
+- [x] **Recycled-content override.** Scenarios slider "at least r recycled": battery from the BWMR minimum, steel and
+      aluminium from the as-built share (engine/recycled.py, A-N7-15..19).
 - [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
       representative.
 - [ ] **Diesel powertrain fuel pathway.**

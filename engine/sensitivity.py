@@ -103,11 +103,12 @@ class CaseModel:
                 prod_maint[p] = prod_maint.get(p, 0.0) + a
             ci = scn.fuel_ci_fn(veh, s)
             base, terms = unc.fuel_terms(ci) if ci else (None, [])
-            from engine import eol
+            from engine import eol, recycled
             ec, ev = eol.linear(sys_, eol.terms(sys_, veh, v["bom"], s["eol_mode"], service.eol_year(s)))
             self.cars.append(Car(vid, sys_.demand_vector(prod_maint) + ev, float(lc["stages"]["use"][0]), u.rho,
                                  service.PT_CLASS[veh["powertrain"]], base, terms,
-                                 ec + eol.refrigerant_use(u.lifetime_years)))   # constants: N7 + A/C (A-N7-12)
+                                 ec + eol.refrigerant_use(u.lifetime_years)        # constants: N7 + A/C (A-N7-12)
+                                 + recycled.battery_delta(sys_, v["bom"], recycled.battery_share(s), s["eol_mode"])))
         ps = self._init_lci()
         ps.append(Param("use:rho", "use:rho", "rho"))
         seen = set()

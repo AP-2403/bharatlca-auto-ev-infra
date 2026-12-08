@@ -17,7 +17,7 @@ from functools import cache
 
 import numpy as np
 
-from engine import battery, eol
+from engine import battery, eol, recycled
 from engine import scenario as scn
 from engine import uncertainty as unc
 from engine.from_templates import system_from_templates
@@ -120,8 +120,15 @@ def _dist(samples, unit: str, dq: dict | None = None) -> dict:
     return d
 
 
-def _contrib(demand: dict[str, float]) -> dict[str, float]:
-    system = _model()[0]
+@cache
+def _system(recycled_content: float | None):
+    """The LCI system for a scenario: metal recycled shares only when the scenario sets them (engine/recycled.py)."""
+    base = _model()[0]
+    return base if recycled_content is None else recycled.with_metals(base, recycled_content)
+
+
+def _contrib(demand: dict[str, float], system=None) -> dict[str, float]:
+    system = system or _model()[0]
     if not demand:
         return {}
     r = system.solve(demand)
@@ -136,7 +143,7 @@ def eol_year(scenario: dict) -> int:
 
 def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> dict:
     """Life cycle as arrays of n runs (n = 1: deterministic). `scenario` must be resolved."""
-    system = _model()[0]
+    system = _system(scenario.get("recycled_content"))
     v = _vehicle(vehicle_id)
     veh, bom = v["vehicle"], v["bom"]
     asm, _ = csp.assembly_process(veh["id"], system.p_index)
@@ -145,6 +152,7 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> d
     repl = greet_car.replacements(GREET_PT[cls])
     shift = battery.vehicle_origin_shift(system, battery_demand(system, veh, bom, asm), scenario["cell_origin"],
                                          scenario["grid_scenario"], int(scenario["purchase_year"]))
+    shift += recycled.battery_delta(system, bom, recycled.battery_share(scenario), scenario["eol_mode"])
     eol_t = eol.terms(system, veh, bom, scenario["eol_mode"], eol_year(scenario))
     Q = unc.deterministic_intensities(system)[None, :] if n == 1 else unc.intensities(system, "gwp100", n, seed)
     eol_v = eol.evaluate(system, eol_t, Q)
@@ -160,7 +168,7 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> d
             total_demand[p] = total_demand.get(p, 0.0) + a
     use_dq = (scn.grid_dq(scenario["state"], scenario["grid_scenario"], int(scenario["purchase_year"]),
                           annual_use(veh, u)) if veh["powertrain"] == "BEV" else _fuel_dq(veh["powertrain"]))
-    return {"veh": veh, "lc": lc, "parts": parts, "demand": total_demand, "use_dq": use_dq}
+    return {"veh": veh, "lc": lc, "parts": parts, "demand": total_demand, "use_dq": use_dq, "system": system}
 
 
 def _n(uncertainty: bool, n_runs: int) -> int:
@@ -194,9 +202,9 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
     st = lc["stages"]
     zero = np.zeros_like(lc["total"])
     values = {
-        "materials": (sum((x for c, x in bc.items() if c not in BATTERY | {"assembly"}), zero), _dq(_contrib(mat_d))),
-        "components_battery": (sum((x for c, x in bc.items() if c in BATTERY), zero), _dq(_contrib(bat_d))),
-        "assembly": (bc.get("assembly", zero), _dq(_contrib(parts["assembly"]))),
+        "materials": (sum((x for c, x in bc.items() if c not in BATTERY | {"assembly"}), zero), _dq(_contrib(mat_d, r.get("system")))),
+        "components_battery": (sum((x for c, x in bc.items() if c in BATTERY), zero), _dq(_contrib(bat_d, r.get("system")))),
+        "assembly": (bc.get("assembly", zero), _dq(_contrib(parts["assembly"], r.get("system")))),
         "use_energy": (st["use"], r["use_dq"]),
         "maintenance": (st["maintenance"] + st["battery_replacement"], None),
         "end_of_life": (st["end_of_life"], None),
@@ -205,7 +213,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
               if veh["powertrain"] in ("BEV", "strong-hybrid") or k != "components_battery" or x.any()]
     total_dq = _merge([(dq, float(np.median(x))) for x, dq in values.values()])
     # Sankey: deterministic contributions (hotspot ranking)
-    contrib = _contrib(r["demand"])
+    contrib = _contrib(r["demand"], r.get("system"))
     prod_det = sum(contrib.values())
     hot = sorted(contrib.items(), key=lambda kv: -abs(kv[1]))[:8]
     nodes = [{"id": p, "label": p} for p, _ in hot] + [{"id": k, "label": k} for k in ("production", *list(values)[3:], "total")]

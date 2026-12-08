@@ -46,7 +46,7 @@ Assumptions register (N7):
            2026-27) count every material incl. casings; GREET's hydrometallurgical yields cover the cell active
            materials only, so they are not compared directly (pack casing metals are credited with the car).
   A-N7-08  Rule 4(14) recycled-content minimums for EV batteries (5 % 2027-28 rising to 20 % from 2030-31, of dry
-           weight) are reported, not yet applied to production (recycled_content override: next step).
+           weight) are the default battery recycled share in production (engine/recycled.py, A-N7-15..19).
   A-N7-06  CFF credits (option): steel and cast iron recovered displace BF-BOF crude steel and are remelted by scrap
            EAF; aluminium displaces primary and is remelted as secondary ingot; A = 0.2 and Qs/Qp = 1 (as A-B-11).
            Copper and stainless steel have no Indian secondary route in the catalogue: not credited (a data gap).

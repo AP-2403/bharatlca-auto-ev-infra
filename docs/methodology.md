@@ -62,6 +62,13 @@ primary aluminium with A = 0.2 (A-N7-03, A-N7-06), and BEV traction batteries ar
 minimum of 70 % and recycled hydrometallurgically (A-N7-05, A-N7-07). Informal metal recovery is provisional at
 95 % (A-N7-04).
 
+**Recycled content** (engine/recycled.py). Traction batteries contain at least the BWMR rule 4(14) minimum for the
+purchase year (5 % from FY 2027-28, rising to 20 % from 2030-31), counted on cell mass. The recycled share carries the
+hydrometallurgical recycling burden instead of virgin production: the full difference under cut-off, A = 0.2 of it
+under the CFF (A-N7-15, A-N7-17). The Scenarios slider sets a floor, "at least r recycled", for the battery and for
+steel (scrap EAF) and aluminium (secondary ingot); r = 0 is the default, as India has no minimum for vehicle metals
+(A-N7-16, A-N7-18, A-N7-19).
+
 **Time.** Only the use-phase grid is time-explicit; fuels and all background processes stay at the base year
 (A-U-09).
 

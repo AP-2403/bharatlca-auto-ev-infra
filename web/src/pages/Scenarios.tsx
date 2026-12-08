@@ -9,7 +9,7 @@ type Lever = { label: string; patch: Partial<ScenarioIn>; only?: string[] }
 // PDF §4.3 "Key default assumptions (all adjustable)"; the API fills the rest.
 const DEFAULTS: ScenarioIn = { state: 'IN-MH', purchase_year: 2026, grid_scenario: 'planned', grid_basis: 'consumption',
   charging_profile: 'home_night', lifetime_km: 150000, lifetime_years: 15, e20_feedstock: 'mix', include_luc: true,
-  cng_source: 'mix', real_world_factor: null, cell_origin: 'imported_cells', eol_mode: 'cutoff' }
+  cng_source: 'mix', real_world_factor: null, cell_origin: 'imported_cells', eol_mode: 'cutoff', recycled_content: null }
 const YEARS = [2025, 2026, 2027, 2028, 2029, 2030, 2031]          // 15-year life inside the grid horizon (FY 2045-46)
 const GRID = ['slow', 'planned', 'accelerated'] as const
 const DASH: Record<string, string> = { slow: 'dashed', planned: 'solid', accelerated: 'dotted' }
@@ -33,6 +33,7 @@ const LEVERS: Lever[] = [
   { label: 'End of life: Circular Footprint Formula', patch: { eol_mode: 'cff' } },
   { label: 'Cells assembled in India', patch: { cell_origin: 'domestic_assembly_imported_materials' }, only: ['BEV'] },
   { label: 'Domestic cell chain (2030 grid)', patch: { cell_origin: 'domestic_2030' }, only: ['BEV'] },
+  { label: 'Recycled content at least 50 %', patch: { recycled_content: 0.5 } },
 ]
 
 const det = (vehicle_id: string, scenario: ScenarioIn) =>
@@ -193,8 +194,9 @@ export default function Scenarios() {
             <option value="cutoff">Cut-off (default)</option><option value="cff">Circular Footprint Formula</option>
           </select>
         </label>
-        <label title="Recycled-content override is not built yet (production uses the catalogue's material routes)">Recycled content
-          <select disabled value="reg"><option value="reg">Catalogue routes (override coming)</option></select>
+        <label title="At least this share recycled: battery (default: BWMR minimum, 5 % from 2027 to 20 % from 2030) and steel / aluminium (default: as built). A-N7-15..19">Recycled content: {sc.recycled_content ? `at least ${Math.round(sc.recycled_content * 100)} %` : 'regulatory minimum'}
+          <input type="range" min={0} max={1} step={0.05} value={sc.recycled_content ?? 0}
+            onChange={(e) => set('recycled_content', Number(e.target.value) === 0 ? null : Number(e.target.value))} />
         </label>
         <button type="button" className="reset" onClick={() => setSc({ ...DEFAULTS, state: sc.state })}>Reset to defaults</button>
       </div>

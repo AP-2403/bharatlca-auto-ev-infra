@@ -3,8 +3,8 @@ adjustable)"). Reads the N1 grid layer (data/processed, Parquet) and the N2 fuel
 assumptions are in engine/lifecycle.py (A-U-01..09) and validation/cs_a_lifecycle.py (A-U-10..12).
 
 Scenario fields used here: state, purchase_year, grid_scenario, grid_basis, charging_profile, lifetime_years,
-lifetime_km, real_world_factor, e20_feedstock, include_luc, cng_source. Fields whose model is not built yet
-(recycled_content) raises NotImplementedError; eol_mode is applied by engine/eol.py (N7); cell_origin is applied by engine/battery.py (CS-B).
+lifetime_km, real_world_factor, e20_feedstock, include_luc, cng_source. eol_mode is applied by engine/eol.py (N7),
+cell_origin by engine/battery.py (CS-B), recycled_content by engine/recycled.py (null = BWMR battery minimum).
 
 A-U-13  cng_source 'cbg' = 100 % CBG; 'mix' = PPAC FY 2025-26 domestic/LNG split with CBG 0 (A-U-05).
 A-N1-15 Grid pedigree (BEV use-stage data-quality badge): reliability 2 (CEA verified station data; the consumption
@@ -49,8 +49,8 @@ def resolve(scenario: dict) -> dict:
     from engine.battery import ORIGINS
     if s["cell_origin"] not in ORIGINS:
         raise ValueError(f"cell_origin must be one of {ORIGINS}")
-    if s["recycled_content"] is not None:
-        raise NotImplementedError("recycled_content override arrives with N7")
+    if s["recycled_content"] is not None and not 0.0 <= float(s["recycled_content"]) <= 1.0:
+        raise ValueError("recycled_content must be between 0 and 1")
     return s
 
 

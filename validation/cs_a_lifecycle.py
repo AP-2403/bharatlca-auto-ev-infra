@@ -15,13 +15,13 @@ Run:  python -m validation.cs_a_lifecycle   (ends with the >= 90 % probability p
 """
 from __future__ import annotations
 
-from engine import eol
+from engine import eol, recycled
 from engine import scenario as scn
 from engine.from_templates import system_from_templates
 from engine.lifecycle import LIFETIME_KM, LIFETIME_YEARS, PT_CLASS, life_cycle
 from engine.uncertainty import deterministic_intensities
 from engine.usephase import breakeven_km
-from ingestion.etl import greet_car
+from ingestion.etl import eol_n7, greet_car
 from validation import cs_a_production as csp
 
 STATES = {"IN-KA": "Karnataka", "IN-MH": "Maharashtra", "IN-UP": "Uttar Pradesh"}       # A-U-10
@@ -54,7 +54,8 @@ def run(states=tuple(STATES), years=PURCHASE_YEARS, scenarios=SCENARIOS, n_batte
                 for sc in scenarios:
                     u = use_inputs(veh, st, y0, sc)
                     e = eol.evaluate(sysm, eol.terms(sysm, veh, bom, "cutoff", y0 + u.lifetime_years), q)["net"][0]
-                    r = life_cycle(sysm, veh, bom, p["total"], u, repl, n_battery_replacements, p["assembly_process"],
+                    rc = recycled.battery_delta(sysm, bom, eol_n7.ev_recycled_content(y0))   # BWMR minimum, cut-off
+                    r = life_cycle(sysm, veh, bom, p["total"] + rc, u, repl, n_battery_replacements, p["assembly_process"],
                                    eol=float(e), refrigerant=eol.refrigerant_use(u.lifetime_years))                     # N7 cut-off default (engine/eol.py)
                     out.append({"id": veh["id"], "powertrain": veh["powertrain"], "state": st, "year": y0,
                                 "scenario": sc, **r})
