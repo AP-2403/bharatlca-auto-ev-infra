@@ -21,5 +21,5 @@ def connect(autocommit: bool = True) -> psycopg.Connection:
 def reset_schema(conn: psycopg.Connection) -> None:
     """Drop everything and apply db/schema.sql. Development and tests only."""
     with conn.cursor() as cur:
-        cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public;")
+        cur.execute("DROP SCHEMA public CASCADE; CREATE SCHEMA public; DROP SCHEMA IF EXISTS vault CASCADE;")
         cur.execute(SCHEMA.read_text())

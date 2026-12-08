@@ -95,6 +95,11 @@ export const api = {
   components: (vehicleId: string) => request<Schemas['ComponentFootprint'][]>(`/vehicles/${vehicleId}/components`),
   pcfUrl: (vehicleId: string, component?: string) =>
     `${API_BASE}/export/pcf/${vehicleId}${component ? `?component=${encodeURIComponent(component)}` : ''}`,
+  vaultAggregates: () => request<Schemas['VaultAggregate'][]>('/vault/aggregates'),
+  vaultSubmit: (body: { contributor: string; product: string; product_unit: string; metric: string; value: number; year: number }) =>
+    request<{ receipt: number; received_at: string }>('/vault/entries', { method: 'POST', body: JSON.stringify(body) }),
+  vaultContribute: (key: string, submitter: string) =>
+    request<Schemas['Submission']>('/vault/aggregates/contribute', { method: 'POST', body: JSON.stringify({ key, submitter }) }),
   insights: (body: CompareIn) =>
     request<Schemas['Insight'][]>('/insights', { method: 'POST', body: JSON.stringify(body) }),
 }

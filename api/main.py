@@ -380,6 +380,46 @@ def make_release(body: Annotated[dict, Body()]):
     return _contrib(ct.release, body.get("actor", ""), body.get("version"), body.get("notes"))
 
 
+# ---------------------------------------------------------------- N8 confidential supplier vault
+def _vault(fn, *a):
+    from ingestion import vault
+    try:
+        with connect() as c:
+            return fn(c, *a)
+    except LookupError as e:
+        raise HTTPException(404, str(e)) from e
+    except vault.VaultError as e:
+        raise HTTPException(422, str(e)) from e
+
+
+@app.post("/vault/entries", status_code=201)
+def vault_submit(body: dict):
+    """Store one confidential supplier value; only a receipt comes back. No route returns individual entries."""
+    from ingestion import vault
+    keys = ("contributor", "product", "product_unit", "metric", "value", "year")
+    if missing := [k for k in keys if k not in body]:
+        raise HTTPException(422, f"missing {missing}")
+    return _vault(vault.submit, *(body[k] for k in keys))
+
+
+@app.get("/vault/aggregates")
+def vault_aggregates():
+    """Aggregates per product, metric and year; values only where >= 5 contributors and no dominant one."""
+    from ingestion import vault
+    return _vault(vault.aggregates)
+
+
+@app.post("/vault/aggregates/contribute", status_code=201)
+def vault_to_contribute(body: dict):
+    """Send one publishable aggregate into the five-step Contribute flow as a process template."""
+    from ingestion import contribute as ct
+    from ingestion import vault
+    if not body.get("key") or not body.get("submitter"):
+        raise HTTPException(422, "key and submitter are required")
+    payload = _vault(vault.to_template, body["key"])
+    return _contrib(ct.submit, "process", payload, body["submitter"])
+
+
 @app.get("/export/openlca")
 def export_openlca():
     """openLCA JSON-LD zip of the current release (exports/openlca.py)."""

@@ -25,6 +25,7 @@ tags:
   - { name: review, description: N3 curation review queue }
   - { name: insights }
   - { name: export }
+  - { name: vault, description: N8 confidential supplier vault (aggregates of >= 5 contributors only) }
 
 paths:
   /health:
@@ -276,6 +277,65 @@ paths:
       responses:
         "200": { description: PCF summary, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /vault/entries:
+    post:
+      tags: [vault]
+      summary: Store one confidential supplier value; only a receipt comes back
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [contributor, product, product_unit, metric, value, year]
+              properties:
+                contributor: { type: string, description: company name; stored only as a salted hash }
+                product: { type: string, description: catalogue flow id, e.g. steel }
+                product_unit: { type: string, enum: [kg, t, item, kWh] }
+                metric: { type: string, enum: [gwp100_kg_co2e, electricity_kwh] }
+                value: { type: number, exclusiveMinimum: 0 }
+                year: { type: integer, minimum: 2010, maximum: 2060 }
+      responses:
+        "201":
+          description: Receipt
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [receipt, received_at]
+                properties:
+                  receipt: { type: integer }
+                  received_at: { type: string, format: date-time }
+                  product: { type: string }
+                  metric: { type: string }
+                  year: { type: integer }
+        "422": { description: Invalid entry }
+  /vault/aggregates:
+    get:
+      tags: [vault]
+      summary: Aggregates per product, metric, unit and year; mean and CV only when publishable
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { type: array, items: { $ref: "#/components/schemas/VaultAggregate" } }
+  /vault/aggregates/contribute:
+    post:
+      tags: [vault]
+      summary: Send one publishable aggregate into the Contribute flow as a process template
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [key, submitter]
+              properties: { key: { type: string }, submitter: { type: string } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { description: Aggregate withheld or invalid }
   /templates/{kind}:
     get:
       tags: [contribute]
@@ -785,6 +845,22 @@ components:
           items:
             type: object
             properties: { process_id: { type: string }, kg_co2e: { type: number }, share: { type: number } }
+
+    VaultAggregate:
+      type: object
+      required: [key, product, metric, product_unit, year, n_contributors, publishable]
+      properties:
+        key: { type: string }
+        product: { type: string }
+        metric: { type: string }
+        product_unit: { type: string }
+        year: { type: integer }
+        n_contributors: { type: integer }
+        publishable: { type: boolean }
+        mean: { type: number }
+        cv: { type: number }
+        value_unit: { type: string }
+        withheld: { type: string }
 
     ProcessSummary:
       type: object

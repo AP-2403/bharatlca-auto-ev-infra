@@ -68,7 +68,8 @@ Deadlines from PDF §6.1:
       Steel Taxonomy bands, primary vs recycled aluminium, GFRP; mass effect on use-phase energy.
 - [ ] **e-3W case.** L5 e-3W vs CNG auto.
 - [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE).
-- [ ] **N8.** Confidential supplier vault: publish only aggregates of at least 5 contributors.
+- [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the
+      Contribute checks (ingestion/vault.py, Contribute page, A-N8-01..04).
 - [x] **N9.** PCF summary export (PACT-style fields) per vehicle and per component (`/export/pcf/{vehicle}`, A-X-05).
 
 ## E. Release and delivery

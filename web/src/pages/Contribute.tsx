@@ -75,6 +75,63 @@ function Review({ s, onDone }: { s: Sub; onDone: () => void }) {
   )
 }
 
+const METRIC_LABEL: Record<string, string> = { gwp100_kg_co2e: 'kg CO₂e', electricity_kwh: 'kWh electricity' }
+
+function Vault({ onSent }: { onSent: (id: number) => void }) {
+  const [aggs, setAggs] = useState<Schemas['VaultAggregate'][] | null>(null)
+  const [f, setF] = useState({ contributor: '', product: 'steel', product_unit: 'kg', metric: 'gwp100_kg_co2e', value: '', year: '2025' })
+  const [who, setWho] = useState('')
+  const [msg, setMsg] = useState<string | null>(null)
+  const load = useCallback(() => { api.vaultAggregates().then(setAggs).catch(() => setAggs([])) }, [])
+  useEffect(load, [load])
+  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
+  const submit = () => {
+    setMsg(null)
+    api.vaultSubmit({ ...f, value: Number(f.value), year: Number(f.year) })
+      .then((r) => { setMsg(`Stored (receipt ${r.receipt}). Your value is not shown anywhere.`); setF({ ...f, value: '' }); load() })
+      .catch((e: Error) => setMsg(e.message))
+  }
+  return (
+    <div className="card">
+      <h2>Confidential supplier vault</h2>
+      <p className="sub">Suppliers enter one number per product. Company names are stored only as a salted hash and no single
+        value is ever shown. An average is published only when at least 5 companies reported it and none makes up more than
+        60% of the total (N8, A-N8-01..04). A published average can be sent into step 2 like any other template.</p>
+      <div className="filters">
+        <label>Company<input value={f.contributor} onChange={set('contributor')} /></label>
+        <label>Product (flow id)<input value={f.product} onChange={set('product')} style={{ width: '9rem' }} /></label>
+        <label>Per<select value={f.product_unit} onChange={set('product_unit')}>{['kg', 't', 'item', 'kWh'].map((u) => <option key={u}>{u}</option>)}</select></label>
+        <label>Metric<select value={f.metric} onChange={set('metric')}>
+          {Object.entries(METRIC_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
+        <label>Value<input type="number" min="0" step="any" value={f.value} onChange={set('value')} style={{ width: '6rem' }} /></label>
+        <label>Year<input type="number" value={f.year} onChange={set('year')} style={{ width: '5rem' }} /></label>
+        <button className="reset" disabled={!f.contributor || !(Number(f.value) > 0)} onClick={submit}>Store in vault</button>
+      </div>
+      {msg && <p className="muted">{msg}</p>}
+      {aggs && aggs.length > 0 && (
+        <>
+          <div className="filters"><label>Send as (your name)<input value={who} onChange={(e) => setWho(e.target.value)} /></label></div>
+          <table className="data">
+            <thead><tr><th className="txt">Product</th><th className="txt">Metric</th><th>Year</th><th>Companies</th><th>Mean</th><th>CV</th><th className="txt">Status</th><th /></tr></thead>
+            <tbody>
+              {aggs.map((a) => (
+                <tr key={a.key}>
+                  <td className="txt">{a.product} (per {a.product_unit})</td><td className="txt">{METRIC_LABEL[a.metric] ?? a.metric}</td>
+                  <td>{a.year}</td><td>{a.n_contributors}</td>
+                  <td>{a.mean != null ? a.mean.toPrecision(3) : '–'}</td><td>{a.cv != null ? `${(100 * a.cv).toFixed(0)}%` : '–'}</td>
+                  <td className="txt">{a.publishable ? 'Publishable' : `Withheld: ${a.withheld}`}</td>
+                  <td>{a.publishable && <button className="reset" disabled={!who}
+                    onClick={() => api.vaultContribute(a.key, who).then((s) => onSent(s.id)).catch((e: Error) => setMsg(e.message))}>Send to checks</button>}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </>
+      )}
+    </div>
+  )
+}
+
 export default function Contribute() {
   const [kind, setKind] = useState<Kind>('process')
   const [submitter, setSubmitter] = useState('')
@@ -146,6 +203,8 @@ export default function Contribute() {
           {open.status === 'checks_passed' && <Review s={open} onDone={() => reload(open.id)} />}
         </div>
       )}
+
+      <Vault onSent={(id) => reload(id)} />
 
       <div className="card">
         <h2>Submissions</h2>

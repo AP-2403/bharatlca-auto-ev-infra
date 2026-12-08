@@ -870,6 +870,158 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/vault/entries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Store one confidential supplier value; only a receipt comes back */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description company name; stored only as a salted hash */
+                        contributor: string;
+                        /** @description catalogue flow id */
+                        product: string;
+                        /** @enum {string} */
+                        product_unit: "kg" | "t" | "item" | "kWh";
+                        /** @enum {string} */
+                        metric: "gwp100_kg_co2e" | "electricity_kwh";
+                        value: number;
+                        year: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description Receipt */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            receipt: number;
+                            /** Format: date-time */
+                            received_at: string;
+                            product?: string;
+                            metric?: string;
+                            year?: number;
+                        };
+                    };
+                };
+                /** @description Invalid entry */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vault/aggregates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Aggregates per product, metric, unit and year; mean and CV only when publishable */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VaultAggregate"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vault/aggregates/contribute": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Send one publishable aggregate into the Contribute flow as a process template */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        key: string;
+                        submitter: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+                /** @description Aggregate withheld or invalid */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/templates/{kind}": {
         parameters: {
             query?: never;
@@ -1717,6 +1869,19 @@ export interface components {
                 kg_co2e?: number;
                 share?: number;
             }[];
+        };
+        VaultAggregate: {
+            key: string;
+            product: string;
+            metric: string;
+            product_unit: string;
+            year: number;
+            n_contributors: number;
+            publishable: boolean;
+            mean?: number;
+            cv?: number;
+            value_unit?: string;
+            withheld?: string;
         };
         ProcessSummary: {
             id: string;
