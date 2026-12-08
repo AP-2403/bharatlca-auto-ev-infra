@@ -32,6 +32,7 @@ import pandas as pd
 
 from engine.lifecycle import LIFETIME_KM, LIFETIME_YEARS, PT_CLASS, RHO, UseInputs
 from engine.usephase import FuelPathway
+from grid import store
 
 PROCESSED = Path(__file__).resolve().parents[1] / "data" / "processed"
 E20_VOL = 0.20
@@ -71,7 +72,7 @@ def _released_grid(table: str) -> pd.DataFrame:
 
 @cache
 def grid_table() -> pd.DataFrame:
-    g = pd.read_parquet(PROCESSED / "grid_state_year.parquet")
+    g = store.table("grid_state_year", PROCESSED)
     add = _released_grid("state_year")
     if add.empty:
         return g
@@ -87,12 +88,12 @@ def tod_pi() -> np.ndarray:
     if not add.empty:
         latest = add[add["year"] == add["year"].max()].drop_duplicates("hour", keep="last")
         return latest.sort_values("hour")["pi"].to_numpy(float)
-    return pd.read_parquet(PROCESSED / "tod_profile.parquet").sort_values("hour")["pi"].to_numpy(float)
+    return store.query("SELECT pi FROM tod_profile ORDER BY hour", root=PROCESSED)["pi"].to_numpy(float)
 
 
 @cache
 def charging(profile: str) -> np.ndarray:
-    w = pd.read_parquet(PROCESSED / "charging_profile.parquet")
+    w = store.table("charging_profile", PROCESSED)
     add = _released_grid("charging_profile")
     if not add.empty:
         w = pd.concat([w[~w["profile"].isin(set(add["profile"]))], add[["profile", "hour", "w"]]], ignore_index=True)
