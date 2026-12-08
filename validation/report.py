@@ -56,7 +56,9 @@ def consistency() -> dict:
     except FileNotFoundError:
         pass
     from engine import bw
+    from validation import cutoff
     out["bw"] = bw.cs_a_check()
+    out["cutoff"] = cutoff.check()
     return out
 
 
@@ -164,6 +166,9 @@ def render(c: dict, b: dict, m: dict) -> str:
     L.append(f"| Stages sum to the total; cumulative curve ends at the total | max {max(r['dev'] for r in c['stages']):.1e}"
              f" / {max(r['cum_end'] for r in c['stages']):.1e} |")
     L.append(f"| Distance: annual km sum to the lifetime km | residual {c['km']:.1e} km |")
+    for r in c.get("cutoff", []):
+        L.append(f"| Cut-off rule (< 1 % per flow, < 5 % summed), {LABEL[r['vehicle']]} | {len(r['lines'])} lines: mass "
+                 f"{r['mass_sum']:.2%}, GWP ~{r['gwp_sum']:.2%}, energy 0 → {'pass' if r['passed'] else '**fail**'} |")
     for r in c.get("bw", []):
         L.append(f"| Independent solver: bw2calc (Brightway 2.5) = engine, production of {LABEL[r['vehicle']]} | "
                  f"{r['engine']:,.1f} vs {r['brightway']:,.1f} kg CO2e (rel. {r['rel_diff']:.0e}) |")

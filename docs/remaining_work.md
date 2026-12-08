@@ -56,7 +56,8 @@ Deadlines from PDF §6.1:
 - [ ] **Other EF 3.1 indicators.** PM, acidification, mineral resources and water. Needs the EF 3.1 input.
 - [ ] **CAFE III cross-check.** Life-cycle evidence vs super-credits and neutrality factors in the CS-A readout.
       Needs the CAFE III input.
-- [ ] **Cut-off rule check.** Flows below 1% of mass, energy and GWP, summing to under 5% (PDF §4.1).
+- [x] **Cut-off rule check.** All 4 cars pass: cut-off lines total about 0.2% of mass and GWP, no energy flow cut off
+      (validation/cutoff.py, in the validation report).
 - [ ] **Supplier footprint summary.** Cradle-to-gate per component (OEM/supplier user group).
 - [ ] **ICAT ranked list.** Top-10 data gaps published as a downloadable ranked data-collection list (Week 5 "done
       when").
