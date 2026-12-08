@@ -240,6 +240,42 @@ paths:
       responses:
         "200": { description: The file, content: { text/markdown: { schema: { type: string } }, text/csv: { schema: { type: string } } } }
         "404": { $ref: "#/components/responses/NotFound" }
+  /quality/gaps.csv:
+    get:
+      tags: [quality]
+      summary: N4 ranked data-collection list as CSV (for ICAT)
+      parameters:
+        - { name: case_study, in: query, schema: { type: string, enum: [CS-A, CS-B], default: CS-A } }
+        - { name: top, in: query, schema: { type: integer, minimum: 1, default: 10 } }
+      responses:
+        "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
+  /vehicles/{vehicle_id}/components:
+    get:
+      tags: [catalogue]
+      summary: Supplier footprint summaries, cradle-to-gate per component
+      parameters:
+        - { name: vehicle_id, in: path, required: true, schema: { type: string } }
+        - { name: reference_year, in: query, schema: { type: integer, default: 2026 } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: "#/components/schemas/ComponentFootprint" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /export/pcf/{vehicle_id}:
+    get:
+      tags: [export]
+      summary: N9 PCF summary (PACT-style fields) of a vehicle or one component
+      parameters:
+        - { name: vehicle_id, in: path, required: true, schema: { type: string } }
+        - { name: component, in: query, schema: { type: string } }
+        - { name: reference_year, in: query, schema: { type: integer, default: 2026 } }
+      responses:
+        "200": { description: PCF summary, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
   /templates/{kind}:
     get:
       tags: [contribute]
@@ -733,6 +769,22 @@ components:
           type: array
           description: conflicting sources kept side by side
           items: { type: object, properties: { source_id: { type: string }, amount: { type: number }, dqi_mean: { type: number }, selected: { type: boolean } } }
+
+    ComponentFootprint:
+      type: object
+      required: [component, mass_kg, kg_co2e]
+      properties:
+        component: { type: string }
+        mass_kg: { type: number }
+        kg_co2e: { type: number }
+        kg_co2e_per_kg: { type: [number, "null"] }
+        indian_data_share: { type: number }
+        dq: { anyOf: [{ $ref: "#/components/schemas/DQBadge" }, { type: "null" }] }
+        contributors:
+          type: array
+          items:
+            type: object
+            properties: { process_id: { type: string }, kg_co2e: { type: number }, share: { type: number } }
 
     ProcessSummary:
       type: object

@@ -274,6 +274,42 @@ def quality_gaps(case_study: str = "CS-A", top: int = 10):
     return _call(service.gaps, case_study, top)
 
 
+@app.get("/quality/gaps.csv")
+def quality_gaps_csv(case_study: str = "CS-A", top: int = 10):
+    """N4 for ICAT: the ranked data-collection list as a spreadsheet (Eq. 2 with what to collect and where)."""
+    import csv
+    import io
+
+    from fastapi.responses import Response
+    rows = _call(service.gaps, case_study, top)
+    buf = io.StringIO()
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(["rank", "parameter", "priority", "sobol_total", "mean_pedigree", "cost_class", "what_to_collect"])
+    for r in rows:
+        w.writerow([r["rank"], r["parameter"], f"{r['priority']:.4f}", f"{r['sobol_total']:.4f}", f"{r['dqi']:.2f}",
+                    r["cost_class"], r.get("suggested_source", "")])
+    return Response(buf.getvalue(), media_type="text/csv",
+                    headers={"Content-Disposition": f'attachment; filename="data_gaps_{case_study}.csv"'})
+
+
+@app.get("/vehicles/{vehicle_id}/components")
+def vehicle_components(vehicle_id: str, reference_year: int = 2026):
+    """Supplier footprint summaries: cradle-to-gate kg CO2e per component (exports/pcf.py)."""
+    from exports import pcf
+    return _call(pcf.components, vehicle_id, reference_year)
+
+
+@app.get("/export/pcf/{vehicle_id}")
+def export_pcf(vehicle_id: str, component: str | None = None, reference_year: int = 2026):
+    """N9: PCF summary of a vehicle (cradle to factory gate) or one component (cradle to gate)."""
+    from fastapi.responses import JSONResponse
+
+    from exports import pcf
+    out = _call(pcf.pcf, vehicle_id, component, reference_year)
+    name = f"pcf_{vehicle_id}{'_' + component if component else ''}.json"
+    return JSONResponse(out, headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
 # ---------------------------------------------------------------- Contribute: five steps (PDF §5)
 def _contrib(fn, *a, **k):
     from ingestion import contribute as ct

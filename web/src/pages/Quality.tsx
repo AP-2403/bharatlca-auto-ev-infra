@@ -96,6 +96,7 @@ export default function Quality() {
             </fieldset>
           </label>
         </div>
+        <p className="sub"><a href={api.url(`/quality/gaps.csv?case_study=${cs}&top=20`)}>Download the ranked list (CSV, top 20)</a> for the data-collection plan.</p>
         <p className="sub">Priority = S<sub>T</sub> × (DQI − 1)/4 ÷ κ (Eq. 2): total Sobol index after Morris screening, times the data-quality gap, divided by the collection-cost class. A screening heuristic, not a value-of-information estimate.</p>
         {!gaps && !err && <p className="muted">Running Morris screening and Sobol analysis (about 15 s on first load)…</p>}
         {gaps && (

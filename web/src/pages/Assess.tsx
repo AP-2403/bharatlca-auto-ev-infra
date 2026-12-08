@@ -5,6 +5,35 @@ import { cssVar, DQ, fmt, PT_LABEL, STAGE_LABEL, useCatalogue, useScheme } from 
 
 type Result = Schemas['AssessResult']
 
+const COMP_LABEL: Record<string, string> = { 'battery-pack': 'Traction battery (pack + cells)' }
+
+function SupplierFootprints({ vehicleId }: { vehicleId: string }) {
+  const [rows, setRows] = useState<Schemas['ComponentFootprint'][] | null>(null)
+  useEffect(() => { setRows(null); api.components(vehicleId).then(setRows).catch(() => setRows([])) }, [vehicleId])
+  return (
+    <div className="card">
+      <h2>Supplier footprints, cradle to gate</h2>
+      <p className="sub">Each component's materials and their processing (PDF §4.1), reference year 2026 · PCF summary downloads use
+        PACT-style fields; they are summaries from open reference data, not verified PCFs ·{' '}
+        <a href={api.pcfUrl(vehicleId)}>whole vehicle at the factory gate (JSON)</a></p>
+      {!rows ? <p className="muted">Loading…</p> : (
+        <table className="data">
+          <thead><tr><th className="txt">Component</th><th>Mass, kg</th><th>kg CO2e</th><th>kg CO2e per kg</th>
+            <th>Indian data</th><th className="txt">Data quality</th><th /></tr></thead>
+          <tbody>{rows.map((r) => (
+            <tr key={r.component}>
+              <td>{COMP_LABEL[r.component] ?? (r.component[0].toUpperCase() + r.component.slice(1)).replace('-', ' ')}</td><td>{fmt(r.mass_kg, 1)}</td>
+              <td>{fmt(r.kg_co2e, 0)}</td><td>{r.kg_co2e_per_kg != null ? fmt(r.kg_co2e_per_kg, 2) : '–'}</td>
+              <td>{fmt((r.indian_data_share ?? 0) * 100, 0)}%</td><td className="txt"><DQ dq={r.dq} /></td>
+              <td><a href={api.pcfUrl(vehicleId, r.component)}>PCF</a></td>
+            </tr>
+          ))}</tbody>
+        </table>
+      )}
+    </div>
+  )
+}
+
 export default function Assess() {
   const { vehicles, states, err: catErr } = useCatalogue()
   const scheme = useScheme()
@@ -174,6 +203,7 @@ export default function Assess() {
           </div>
         </div>
       )}
+      <SupplierFootprints vehicleId={vehicleId} />
     </section>
   )
 }

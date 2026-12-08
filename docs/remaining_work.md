@@ -58,9 +58,8 @@ Deadlines from PDF §6.1:
       Needs the CAFE III input.
 - [x] **Cut-off rule check.** All 4 cars pass: cut-off lines total about 0.2% of mass and GWP, no energy flow cut off
       (validation/cutoff.py, in the validation report).
-- [ ] **Supplier footprint summary.** Cradle-to-gate per component (OEM/supplier user group).
-- [ ] **ICAT ranked list.** Top-10 data gaps published as a downloadable ranked data-collection list (Week 5 "done
-      when").
+- [x] **Supplier footprint summary.** Cradle-to-gate per component, on the Assess page (exports/pcf.py, A-X-04).
+- [x] **ICAT ranked list.** CSV download on the Data quality page (`/quality/gaps.csv`), with what to collect and where.
 - [ ] **Insight generator check.** Check every sentence template against live results.
 
 ## D. Build: stretch (the team has asked for all of it)
@@ -70,7 +69,7 @@ Deadlines from PDF §6.1:
 - [ ] **e-3W case.** L5 e-3W vs CNG auto.
 - [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE).
 - [ ] **N8.** Confidential supplier vault: publish only aggregates of at least 5 contributors.
-- [ ] **N9.** PCF summary export.
+- [x] **N9.** PCF summary export (PACT-style fields) per vehicle and per component (`/export/pcf/{vehicle}`, A-X-05).
 
 ## E. Release and delivery
 

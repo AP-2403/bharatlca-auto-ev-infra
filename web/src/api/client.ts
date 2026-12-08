@@ -92,6 +92,9 @@ export const api = {
   release_: () => request<Schemas['Release']>('/meta/release'),
   sources: () => request<{ id: string; title: string; publisher?: string; layer?: string; tier: number; licence: string; url?: string; status: string }[]>('/sources'),
   url: (path: string) => `${API_BASE}${path}`,
+  components: (vehicleId: string) => request<Schemas['ComponentFootprint'][]>(`/vehicles/${vehicleId}/components`),
+  pcfUrl: (vehicleId: string, component?: string) =>
+    `${API_BASE}/export/pcf/${vehicleId}${component ? `?component=${encodeURIComponent(component)}` : ''}`,
   insights: (body: CompareIn) =>
     request<Schemas['Insight'][]>('/insights', { method: 'POST', body: JSON.stringify(body) }),
 }

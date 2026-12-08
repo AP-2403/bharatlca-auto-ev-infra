@@ -746,6 +746,130 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/quality/gaps.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** N4 ranked data-collection list as CSV (for ICAT) */
+        get: {
+            parameters: {
+                query?: {
+                    case_study?: "CS-A" | "CS-B";
+                    top?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description CSV */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/vehicles/{vehicle_id}/components": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Supplier footprint summaries, cradle-to-gate per component */
+        get: {
+            parameters: {
+                query?: {
+                    reference_year?: number;
+                };
+                header?: never;
+                path: {
+                    vehicle_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ComponentFootprint"][];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/export/pcf/{vehicle_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** N9 PCF summary (PACT-style fields) of a vehicle or one component */
+        get: {
+            parameters: {
+                query?: {
+                    component?: string;
+                    reference_year?: number;
+                };
+                header?: never;
+                path: {
+                    vehicle_id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description PCF summary */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            [key: string]: unknown;
+                        };
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/templates/{kind}": {
         parameters: {
             query?: never;
@@ -1579,6 +1703,19 @@ export interface components {
                 amount?: number;
                 dqi_mean?: number;
                 selected?: boolean;
+            }[];
+        };
+        ComponentFootprint: {
+            component: string;
+            mass_kg: number;
+            kg_co2e: number;
+            kg_co2e_per_kg?: number | null;
+            indian_data_share?: number;
+            dq?: components["schemas"]["DQBadge"] | null;
+            contributors?: {
+                process_id?: string;
+                kg_co2e?: number;
+                share?: number;
             }[];
         };
         ProcessSummary: {
