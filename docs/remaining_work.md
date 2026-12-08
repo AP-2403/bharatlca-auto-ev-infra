@@ -24,17 +24,16 @@ Deadlines from PDF §6.1:
 
 ## B. Inputs to download or provide
 
-- [x] **CAFE III draft.** BEE draft (25 Sep 2025) and the PIB release on the notified norms (30 Sep 2026) are in
-      `data/raw/vehicles/`. Still wanted: the notified gazette text (S.O. 5346(E)) to replace the draft's factors.
+- [x] **CAFE III.** BEE draft (25 Sep 2025), Ministry of Power revised draft (16 Jul 2026, whose targets are the
+      notified ones) and the PIB release (30 Sep 2026). Optional: the gazette text (S.O. 5346(E)).
 - [x] **EF 3.1 package.** In `data/raw/ef31/`; flow UUIDs used in the openLCA export.
 - [x] **Gemini API key.** Free tier, for N3 extraction. Put `GEMINI_API_KEY=...` in `bharatlca-auto/.env` (git-ignored).
 - [x] **BRSR reports.** 21 FY2025-26 reports (steel, aluminium, component makers) in `data/raw/brsr/`.
 - [x] **EXIOBASE.** EXIOBASE 3 IOT 2024 in `data/raw/exiobase/`. N5 also needs prices (see D).
 - [x] **Zenodo account.** Link a Zenodo account to the GitHub repository, for the v1.0 DOI.
 - [x] **DVC remote.** Google Drive folder set up; 50 source files (407 MB) pushed on 8 Dec (see README "Data").
-- [ ] **Logistics data.** Rail: India GHG Program factor in `data/raw/logistics/` (0.00996 kg CO2/t-km, 2014-15).
-      Road truck factors still needed: India GHG Program road transport paper or the Smart Freight Centre India
-      default values; plus plant-to-dealer distances.
+- [x] **Logistics data.** India GHG Program rail and road papers, TERI non-urban road baseline (2024), Maruti's
+      Scope 3 Category 4 and rail dispatch figures. No Indian survey of distances: assumed (A-L-03).
 - [x] **Diesel pathway data.** Not needed from outside: ICCT (2021) Table A.18, already registered, gives India diesel.
 
 ## C. Build: should-have (Week 6)
@@ -58,8 +57,9 @@ Deadlines from PDF §6.1:
 - [x] **Recorded AI extraction run.** 23 Gemini runs recorded in `curation/runs/`, replayable on `/review`.
 - [x] **Recycled-content override.** Scenarios slider "at least r recycled": battery from the BWMR minimum, steel and
       aluminium from the as-built share (engine/recycled.py, A-N7-15..19).
-- [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
-      representative.
+- [x] **Logistics stage.** 'distribution' stage in every result (engine/logistics.py, A-L-01..06): Maruti's own
+      Scope 3 Category 4 per car (225 kg CO2e, level 1); otherwise inbound road, car carrier and rail to the dealer,
+      imported cells by sea (about 125 kg CO2e per car). Coastal shipping is not modelled separately (no data).
 - [x] **Diesel powertrain fuel pathway.** 95 g CO2e/MJ WTW, B0, 36 MJ/L (fuels/diesel.py, A-N2-15/16); any diesel
       BOM uploaded through Contribute now runs. No diesel car in CS-A (the PDF's four powertrains).
 - [x] **Separate gas reporting.** Fossil, biogenic and land-use GHGs in every Assess result (`ghg_split`, A-U-20).
@@ -78,10 +78,12 @@ Deadlines from PDF §6.1:
 
 ## D. Build: stretch (the team has asked for all of it)
 
-- [ ] **CS-C body materials.** Body-in-white of equal stiffness and crash performance: steel by route with Green
-      Steel Taxonomy bands, primary vs recycled aluminium, GFRP; mass effect on use-phase energy. Needs
-      substitution ratios for equal stiffness (Kim & Wallington 2013).
-- [ ] **e-3W case.** L5 e-3W vs CNG auto. Needs an e-3W bill of materials (none found yet).
+- [x] **CS-C body materials.** docs/cs_c_body_materials.md (validation/cs_c_body.py, A-CSC-01..07): steel by
+      route with Green Steel Taxonomy bands, AHSS, primary vs recycled aluminium, GFRP; Kelly et al. (2015)
+      substitution ratios; GREET 2025 mass-to-energy elasticity. Recycled aluminium is lowest for every car.
+- [x] **e-3W case.** docs/cs_e3w.md (validation/cs_e3w.py, A-E3W-01..08): Mahindra Treo-class e-3W vs CNG auto,
+      ITF and WRI inputs; 82 vs 147 g CO2e/km in Maharashtra (ITF: 75 vs 128). Bills of materials scaled from the
+      CS-A cars (no 3W BOM published). Not on the Compare page yet.
 - [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE loaded). Needs component prices or
       vehicle cost shares to turn truncated mass into spend.
 - [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the

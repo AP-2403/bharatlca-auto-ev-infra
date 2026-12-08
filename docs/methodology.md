@@ -14,7 +14,7 @@ Sources are listed in [data/sources.csv](../data/sources.csv) (68 entries, tier 
 |---|---|
 | Standards | ISO 14040/14044; carbon footprint per ISO 14067. Attributional; marginal views only as labelled sensitivities. |
 | Functional unit | 1 vehicle-km of a defined compact car over 15 years and 1.5 lakh km (adjustable); also per vehicle and per kWh of battery (A-U-01). |
-| Boundary | Cradle to grave: materials, components and battery, assembly, use (energy, fuel, maintenance), end of life. |
+| Boundary | Cradle to grave: materials, components and battery, assembly, logistics (inbound, distribution to the dealer, import shipping), use (energy, fuel, maintenance), end of life. |
 | Cut-off | Flows below 1 % of mass, energy and GWP, summing to under 5 %. Unidentified 'other' mass must stay below 1 % per vehicle (A-M-18). |
 | Allocation | System expansion where defensible, otherwise physical. End of life: cut-off by default, Circular Footprint Formula (CFF) as an option (A-U-08, A-N7-06). |
 | Impact method | GWP100, IPCC AR6 (CH4 29.8, N2O 273, HFC-134a 1,530, CF4 7,380, SF6 25,200), headline indicator. |
@@ -24,7 +24,7 @@ Sources are listed in [data/sources.csv](../data/sources.csv) (68 entries, tier 
 Results use the matrix formulation s = A⁻¹f, h = CBs (engine/lca.py). Processes carry a state and a year; a
 scenario rebuilds only the affected columns. The life cycle of one vehicle (engine/lifecycle.py) is
 
-    GHG_life = production + use + maintenance + n_rep x traction battery + end of life
+    GHG_life = production + distribution + use + maintenance + n_rep x traction battery + end of life
 
 **Production** (engine/vehicle.py). Bill of materials × catalogue material routes, plus OEM plant energy and
 traction-battery cells and pack. Indian material routes: crude steel by route from the Ministry of Steel
@@ -32,6 +32,15 @@ traction-battery cells and pack. Indian material routes: crude steel by route fr
 2025 automotive steel, aluminium, plastics and copper processing chains with their final electricity re-based
 to India (A-M-09..15). Imported battery materials and cells keep GREET values on the exporting country's grid
 (A-M-16, A-M-20). OEM plant energy comes from company BRSR Scope 1 and 2 per vehicle (A-M-23..26).
+
+**Distribution (logistics)** (engine/logistics.py). The OEM's own Scope 3 Category 4 disclosure per vehicle where
+there is one: Maruti Suzuki FY 2025-26, 522,056 t CO2e (GLEC) over 2.32 million vehicles dispatched = 225 kg CO2e
+per car (gap-filling level 1, A-L-01). Otherwise bottom-up: inbound parts by road at TERI's payload-adjusted truck
+factors (30-39 g CO2/t-km, x 1.225 well-to-wheel), plant to dealer by car carrier (India GHG Program HDV
+0.7375 kg CO2/km shared by 7.06 cars per trip) and by rail (India GHG Program 0.00996 kg CO2/t-km) at the OEM's
+rail share, and imported cells by sea (GREET bulk carrier 2.0 g CO2e/t-km, up to 5x for container freight)
+(A-L-02..06). About 125 kg CO2e per car bottom-up; the gap to Maruti's 225 kg is the method difference between a
+disclosed company total and a modelled single car.
 
 **Use phase, BEV**, Eq. (1):
 

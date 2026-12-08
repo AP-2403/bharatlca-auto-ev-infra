@@ -73,13 +73,16 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (166 entries)
+- [Assumptions register](docs/assumptions_register.md) (188 entries)
 - [CAFE III cross-check](docs/cafe_cross_check.md)
+- [CS-C body materials](docs/cs_c_body_materials.md)
+- [e-3W vs CNG auto](docs/cs_e3w.md)
 
 Built:
 - Database and engine, with a Brightway 2.5 cross-check.
 - N1 grid layer, N2 fuel pathways, N4 data-gap ranking, N6 supply-chain switches, N7 end of life.
-- Case studies A (compact car, 4 powertrains) and B (battery pack).
+- Case studies A (compact car, 4 powertrains), B (battery pack), C (body materials) and the e-3W vs CNG auto.
+- Logistics stage: inbound parts, distribution to the dealer (road and rail), import shipping.
 - Monte Carlo and Sobol.
 - Insight generator.
 - Five-step Contribute flow, confidential supplier vault (N8).

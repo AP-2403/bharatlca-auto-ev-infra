@@ -20,7 +20,7 @@ Live residuals (this run):
 | Check | Result |
 |---|---|
 | Mass: bill of materials = kerb mass, 4 CS-A cars (A-V-07) | max deviation +0.0003% (compact-dzire-petrol) |
-| Stages sum to the total; cumulative curve ends at the total | max 0.0e+00 / 2.6e-16 |
+| Stages sum to the total; cumulative curve ends at the total | max 0.0e+00 / 1.5e-16 |
 | Distance: annual km sum to the lifetime km | residual 0.0e+00 km |
 | Cut-off rule (< 1 % per flow, < 5 % summed), City e:HEV (strong hybrid) | 4 lines: mass 0.16%, GWP ~0.20%, energy 0 → pass |
 | Cut-off rule (< 1 % per flow, < 5 % summed), Dzire CNG | 3 lines: mass 0.21%, GWP ~0.19%, energy 0 → pass |
@@ -58,24 +58,24 @@ Enforced in CI on every release (`pytest`, `.github/workflows`):
 
 | Car | Ours | ICCT range (mean) | Within range | vs ICCT mean | Ours excl. A/C refrigerant | Ours, all states, years, grids |
 |---|---|---|---|---|---|---|
-| Dzire petrol-E20 | 186 | 122–285 (208) | yes | -10.6% | 159 | 186–186 |
-| Dzire CNG | 199 | 122–285 (208) | yes | -4.0% | 173 | 199–199 |
-| City e:HEV (strong hybrid) | 188 | 92–242 (158) | yes | +19.6% | 162 | 188–188 |
-| Tigor EV (BEV) | 162 | 90–325 (211) | yes | -23.4% | 135 | 95–217 |
+| Dzire petrol-E20 | 187 | 122–285 (208) | yes | -9.9% | 161 | 187–187 |
+| Dzire CNG | 201 | 122–285 (208) | yes | -3.3% | 174 | 201–201 |
+| City e:HEV (strong hybrid) | 189 | 92–242 (158) | yes | +20.1% | 163 | 189–189 |
+| Tigor EV (BEV) | 163 | 90–325 (211) | yes | -23.0% | 136 | 96–217 |
 
 All four cars are inside ICCT's ranges, the acceptance test. Two differ from the ICCT mean by more than ±15 %, explained:
 
 - **A/C refrigerant.** Our results include 27 g/km of HFC-134a leakage and venting (IPCC 2006 developing-country defaults, A-N7-10..13). GREET, the basis of most reviewed studies, does not model it. Without it every car moves down by the same amount.
-- **City e:HEV (+19.6%).** Without refrigerant it is 162 g/km (+2.7% vs the mean). The City is a 1,294 kg mid-size sedan, against the sub-4 m Dzire and Tigor (A-V-06).
-- **Tigor EV (-23.4%).** The BEV result is set by the state grid: across our three states, two purchase years and three grid scenarios it spans 95–217 g/km, which contains ICCT's mean of 211. Maharashtra 2026 on the planned grid is one point in that span.
+- **City e:HEV (+20.1%).** Without refrigerant it is 163 g/km (+3.2% vs the mean). The City is a 1,294 kg mid-size sedan, against the sub-4 m Dzire and Tigor (A-V-06).
+- **Tigor EV (-23.0%).** The BEV result is set by the state grid: across our three states, two purchase years and three grid scenarios it spans 96–217 g/km, which contains ICCT's mean of 211. Maharashtra 2026 on the planned grid is one point in that span.
 
 BEV against petrol-E20 over the life (2026, planned grid). ICCT reports -26% to +14% for sedans and up to -38% for hatchbacks ("BEVs up to 38 % lower", PDF §4.5):
 
 | State | Ours |
 |---|---|
 | Karnataka | -37.9% |
-| Maharashtra | -12.8% |
-| Uttar Pradesh | -1.4% |
+| Maharashtra | -13.0% |
+| Uttar Pradesh | -1.7% |
 
 Our range (Karnataka to Uttar Pradesh) spans ICCT's sedan range and reaches its hatchback value: the state grid is the main driver, as ICCT finds.
 
@@ -146,10 +146,10 @@ The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR 
 
 | Car | Cut-off, t CO2e | CFF, t CO2e | Change |
 |---|---|---|---|
-| Dzire petrol-E20 | 27.85 | 25.72 | -7.6% |
-| Dzire CNG | 29.90 | 27.65 | -7.5% |
-| City e:HEV (strong hybrid) | 28.27 | 25.19 | -10.9% |
-| Tigor EV (BEV) | 24.29 | 21.44 | -11.7% |
+| Dzire petrol-E20 | 28.07 | 25.94 | -7.6% |
+| Dzire CNG | 30.13 | 27.87 | -7.5% |
+| City e:HEV (strong hybrid) | 28.39 | 25.32 | -10.8% |
+| Tigor EV (BEV) | 24.41 | 21.56 | -11.7% |
 
 CFF credits recovered steel and aluminium (A = 0.2, A-N7-06) and, for the BEV, the recycled traction battery (A-N7-05). End of life in 2041 (purchase 2026 + 15 y): formal share 18 % (A-N7-01). The ranking of the four cars does not change.
 
@@ -164,8 +164,8 @@ Default: GREET 2025 displacement credit for distillers' grains, re-run with Indi
 | damaged_grain ethanol WTT, g CO2e/MJ | 63.3 | 59.5 |
 | Ethanol mix incl. ILUC, g CO2e/MJ | 62.2 | 59.7 |
 | E20 blend, g CO2e/MJ | 88.66 | 88.30 |
-| Dzire petrol-E20, life cycle t CO2e | 27.85 | 27.77 (-0.3%) |
-| City e:HEV (strong hybrid), life cycle t CO2e | 28.27 | 28.20 (-0.3%) |
+| Dzire petrol-E20, life cycle t CO2e | 28.07 | 28.00 (-0.3%) |
+| City e:HEV (strong hybrid), life cycle t CO2e | 28.39 | 28.32 (-0.3%) |
 
 Allocation of the ethanol co-product moves the petrol-E20 and hybrid results by well under 1 %, because grain is about 69 % of a 14 % energy share. Elsewhere the model has one reference product per process (engine/lca.py); company-level plant energy is shared per vehicle (A-M-23).
 
@@ -173,8 +173,8 @@ Allocation of the ethanol co-product moves the petrol-E20 and hybrid results by 
 
 | State | EF consumption / production 2026, kg CO2/kWh | Consumption-based, t CO2e | Production-based, t CO2e | Change |
 |---|---|---|---|---|
-| Karnataka | 0.347 / 0.347 | 17.30 | 17.30 | +0.0% |
-| Maharashtra | 0.721 / 0.724 | 24.29 | 24.34 | +0.2% |
-| Uttar Pradesh | 0.849 / 0.852 | 27.47 | 27.53 | +0.2% |
+| Karnataka | 0.347 / 0.347 | 17.43 | 17.43 | +0.0% |
+| Maharashtra | 0.721 / 0.724 | 24.41 | 24.47 | +0.2% |
+| Uttar Pradesh | 0.849 / 0.852 | 27.60 | 27.66 | +0.2% |
 
 Production-based factors charge each state its own stations only, ignoring imports at the national pool mix (A-N1-02). They favour states that import much of their electricity and penalise coal-exporting states, which is why the consumption basis is the default (PDF Table 3: "consumption-based factor").

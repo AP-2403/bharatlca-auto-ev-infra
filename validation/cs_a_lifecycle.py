@@ -15,7 +15,7 @@ Run:  python -m validation.cs_a_lifecycle   (ends with the >= 90 % probability p
 """
 from __future__ import annotations
 
-from engine import eol, recycled
+from engine import eol, logistics, recycled
 from engine import scenario as scn
 from engine.from_templates import system_from_templates
 from engine.lifecycle import LIFETIME_KM, LIFETIME_YEARS, PT_CLASS, life_cycle
@@ -49,6 +49,7 @@ def run(states=tuple(STATES), years=PURCHASE_YEARS, scenarios=SCENARIOS, n_batte
         veh, bom = v["vehicle"], v["bom"]
         p = prod[veh["id"]]
         repl = greet_car.replacements(GREET_PT[PT_CLASS[veh["powertrain"]]])
+        dist = float(logistics.distribution(csp.OEM.get(veh["id"]), bom)["total"][0])        # imported cells (default)
         for st in states:
             for y0 in years:
                 for sc in scenarios:
@@ -56,7 +57,7 @@ def run(states=tuple(STATES), years=PURCHASE_YEARS, scenarios=SCENARIOS, n_batte
                     e = eol.evaluate(sysm, eol.terms(sysm, veh, bom, "cutoff", y0 + u.lifetime_years), q)["net"][0]
                     rc = recycled.battery_delta(sysm, bom, eol_n7.ev_recycled_content(y0))   # BWMR minimum, cut-off
                     r = life_cycle(sysm, veh, bom, p["total"] + rc, u, repl, n_battery_replacements, p["assembly_process"],
-                                   eol=float(e), refrigerant=eol.refrigerant_use(u.lifetime_years))                     # N7 cut-off default (engine/eol.py)
+                                   eol=float(e), refrigerant=eol.refrigerant_use(u.lifetime_years), distribution=dist)                     # N7 cut-off default (engine/eol.py)
                     out.append({"id": veh["id"], "powertrain": veh["powertrain"], "state": st, "year": y0,
                                 "scenario": sc, **r})
     return out

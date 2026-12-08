@@ -77,7 +77,7 @@ class Car:
     cls: str
     fuel_base: float | None
     fuel_terms: list
-    eol_c: float = 0.0        # constants: end of life (N7) + A/C refrigerant use; q-linear end of life is in f
+    eol_c: float = 0.0        # constants: end of life (N7), A/C refrigerant use, logistics; q-linear EoL is in f
 
 
 class CaseModel:
@@ -108,6 +108,7 @@ class CaseModel:
             self.cars.append(Car(vid, sys_.demand_vector(prod_maint) + ev, float(lc["stages"]["use"][0]), u.rho,
                                  service.PT_CLASS[veh["powertrain"]], base, terms,
                                  ec + eol.refrigerant_use(u.lifetime_years)        # constants: N7 + A/C (A-N7-12)
+                                 + float(lc["stages"]["distribution"][0])          # logistics at its modes (A-L-07)
                                  + recycled.battery_delta(sys_, v["bom"], recycled.battery_share(s), s["eol_mode"])))
         ps = self._init_lci()
         ps.append(Param("use:rho", "use:rho", "rho"))

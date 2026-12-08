@@ -1,0 +1,804 @@
+{
+  "template_version": "1.0",
+  "submitter": "validation.cs_e3w",
+  "vehicle": {
+    "id": "e3w-treo-bev",
+    "name": "Mahindra Treo (L5M e-3W, 7.37 kWh)",
+    "segment": "L5M-3W",
+    "powertrain": "BEV",
+    "kerb_mass_kg": 387.0,
+    "lab_energy": 0.08,
+    "lab_energy_unit": "kWh/km",
+    "lab_cycle": "on-road (ITF)",
+    "battery_kwh": 7.37,
+    "provenance": {
+      "source_id": "wri-e-auto-guidebook",
+      "page": "86",
+      "table_ref": "Annexure A: Mahindra Treo",
+      "quoted_span": "Kerb Weight 387 kg ... Battery Type Lithium ion 48V Battery Size 7.37 kW | ITF p.19: EV energy efficiency 0.08 kWh/km"
+    }
+  },
+  "bom": [
+    {
+      "component": "other",
+      "material_flow_id": "battery-lead-acid",
+      "mass_kg": 3.3819,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "brake-fluid",
+      "mass_kg": 0.3061,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "transmission-fluid",
+      "mass_kg": 0.283,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "coolant",
+      "mass_kg": 2.4134,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "washer-fluid",
+      "mass_kg": 0.9182,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "adhesives",
+      "mass_kg": 4.5908,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "steel",
+      "mass_kg": 109.8991,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 8.0384,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.0979,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "copper",
+      "mass_kg": 2.6508,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0329,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "glazing",
+      "material_flow_id": "glass-automotive",
+      "mass_kg": 8.4485,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "cfrp",
+      "mass_kg": 0.0746,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 60.6672,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "rubber",
+      "mass_kg": 1.5648,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "other",
+      "mass_kg": 0.0374,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 2.7054,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.2096,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.3144,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 1.3473,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 2.677,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0396,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 2.4655,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 0.0622,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.1518,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.2377,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "steel",
+      "mass_kg": 64.0374,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 4.3596,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 18.5888,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "copper",
+      "mass_kg": 0.2773,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "magnesium",
+      "mass_kg": 0.5624,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.9979,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "tyres",
+      "material_flow_id": "rubber",
+      "mass_kg": 5.5623,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel",
+      "mass_kg": 6.8072,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "steel-stainless",
+      "mass_kg": 0.1498,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 4.3001,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "copper",
+      "mass_kg": 1.3826,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "ndfeb-magnet",
+      "mass_kg": 0.3784,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.226,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "other",
+      "mass_kg": 0.1203,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "nickel",
+      "mass_kg": 0.004,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "e-drive",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0027,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "steel",
+      "mass_kg": 0.1998,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 3.8567,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "copper",
+      "mass_kg": 1.9787,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0795,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 0.4631,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "other",
+      "mass_kg": 0.3136,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "nickel",
+      "mass_kg": 0.0117,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "plastic-pp",
+      "mass_kg": 0.3107,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "electronics",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0795,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A BEV glider (Tigor EV) scaled (A-E3W-01)",
+        "quoted_span": "Tigor EV non-pack BOM x 0.3374 = 328.7 kg (387 kg kerb - 58.3 kg pack)"
+      }
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "cathode-lfp",
+      "mass_kg": 14.2395,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "graphite",
+      "mass_kg": 7.3618,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "other",
+      "mass_kg": 0.2158,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 1.5692,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "copper",
+      "mass_kg": 5.5243,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 7.531,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electrolyte",
+      "mass_kg": 4.2234,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "plastic-pp",
+      "mass_kg": 0.0467,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "steel",
+      "mass_kg": 10.2494,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "steel-stainless",
+      "mass_kg": 3.9026,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0292,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "coolant",
+      "mass_kg": 2.5376,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electronics-board",
+      "mass_kg": 0.9042,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    }
+  ]
+}

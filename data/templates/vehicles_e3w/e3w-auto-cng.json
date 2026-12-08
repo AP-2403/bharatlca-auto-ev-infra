@@ -1,0 +1,526 @@
+{
+  "template_version": "1.0",
+  "submitter": "validation.cs_e3w",
+  "vehicle": {
+    "id": "e3w-auto-cng",
+    "name": "CNG auto-rickshaw (L5M, 460 kg)",
+    "segment": "L5M-3W",
+    "powertrain": "CNG",
+    "kerb_mass_kg": 460.0,
+    "lab_energy": 0.033898,
+    "lab_energy_unit": "kg/km",
+    "lab_cycle": "on-road (ITF)",
+    "provenance": {
+      "source_id": "itf-passenger-lca-india",
+      "page": "19",
+      "table_ref": "Modelling assumptions, three-wheeler",
+      "quoted_span": "Three-wheeler Shared Diesel/EV 8 35 000 7.5 1 Diesel: 20.2 kmpl 0.08 CNG: 29.5 kg/km | WRI Table 1 p.28: Vehicle curb weight 460 kg"
+    }
+  },
+  "bom": [
+    {
+      "component": "other",
+      "material_flow_id": "battery-lead-acid",
+      "mass_kg": 7.2927,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "engine-oil",
+      "mass_kg": 1.7219,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "brake-fluid",
+      "mass_kg": 0.4052,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "transmission-fluid",
+      "mass_kg": 4.8698,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "coolant",
+      "mass_kg": 4.6592,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "washer-fluid",
+      "mass_kg": 1.2155,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "fluids",
+      "material_flow_id": "adhesives",
+      "mass_kg": 6.0773,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "other",
+      "material_flow_id": "steel",
+      "mass_kg": 40.1941,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "steel",
+      "mass_kg": 141.5182,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 4.1395,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 0.179,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "copper",
+      "mass_kg": 3.192,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0084,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "glazing",
+      "material_flow_id": "glass-automotive",
+      "mass_kg": 8.6755,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "cfrp",
+      "mass_kg": 0.1416,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 53.8326,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "rubber",
+      "mass_kg": 1.7688,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "body",
+      "material_flow_id": "other",
+      "mass_kg": 0.9514,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "steel",
+      "mass_kg": 20.2235,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "cast-iron",
+      "mass_kg": 0.128,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 2.9616,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 10.0057,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "copper",
+      "mass_kg": 3.2891,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 10.6685,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.8984,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "pgm",
+      "mass_kg": 0.0011,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "steel",
+      "mass_kg": 18.6915,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "copper",
+      "mass_kg": 0.4402,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 0.3779,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 7.195,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 1.3058,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0205,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "ice-powertrain",
+      "material_flow_id": "other",
+      "mass_kg": 0.0029,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "steel",
+      "mass_kg": 65.6449,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 4.7991,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "aluminium-cast",
+      "mass_kg": 18.3352,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "copper",
+      "mass_kg": 1.3327,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "zinc",
+      "mass_kg": 0.0122,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "magnesium",
+      "mass_kg": 0.2575,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "plastic-average",
+      "mass_kg": 2.6112,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "tyres",
+      "material_flow_id": "rubber",
+      "mass_kg": 9.9527,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    },
+    {
+      "component": "chassis",
+      "material_flow_id": "other",
+      "mass_kg": 0.0024,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car'",
+        "table_ref": "CS-A CNG car (Dzire CNG) BOM scaled (A-E3W-01)",
+        "quoted_span": "Dzire CNG BOM x 0.4466 = 460 kg (WRI Table 1, ICE auto-rickshaw kerb)"
+      }
+    }
+  ]
+}

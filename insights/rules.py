@@ -33,7 +33,7 @@ from __future__ import annotations
 from integration.geo import STATES
 
 STAGE_WORDS = {"materials": "materials", "components_battery": "the traction battery", "assembly": "vehicle assembly",
-               "use_energy": "fuel or electricity in use", "maintenance": "maintenance", "end_of_life": "end of life"}
+               "distribution": "logistics", "use_energy": "fuel or electricity in use", "maintenance": "maintenance", "end_of_life": "end of life"}
 
 
 def _stage(stage: str, powertrain: str | None) -> str:

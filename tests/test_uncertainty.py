@@ -58,7 +58,10 @@ def test_n1_equals_deterministic(svc, vid):
     e = eol.evaluate(system, eol.terms(system, veh, bom, s["eol_mode"], svc.eol_year(s)),
                      svc.unc.deterministic_intensities(system)[None, :])["net"][0]
     det = life_cycle(system, veh, bom, production(system, veh, bom, assembly_process=asm)["total"], u, repl,
-                     assembly_process=asm, eol=float(e), refrigerant=eol.refrigerant_use(u.lifetime_years))
+                     assembly_process=asm, eol=float(e), refrigerant=eol.refrigerant_use(u.lifetime_years),
+                     distribution=float(svc.logistics.distribution(
+                         csp.OEM.get(vid), bom, s["cell_origin"] if veh["powertrain"] == "BEV" else "imported_cells")
+                         ["total"][0]))
     mc = svc._run(vid, s, 1)["lc"]
     for k, x in det["stages"].items():
         assert mc["stages"][k][0] == pytest.approx(x, rel=1e-9, abs=1e-9), k

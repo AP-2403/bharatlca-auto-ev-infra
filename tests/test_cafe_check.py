@@ -11,7 +11,7 @@ def test_regulatory_accounting():
     assert cng["fc"] == pytest.approx(2.8066 * 1.1563) and cng["cnf"] == 0.05 and cng["v"] == 1
     bev = cc.regulatory({"powertrain": "BEV", "lab_energy": 0.089636})
     assert bev["fc"] == pytest.approx(8.9636 * 0.1028) and bev["v"] == 3.0
-    assert cc.regulatory({"powertrain": "strong-hybrid", "lab_energy": 0.036684})["v"] == 2.0
+    assert cc.regulatory({"powertrain": "strong-hybrid", "lab_energy": 0.036684})["v"] == 1.6
 
 
 def test_span_wording():

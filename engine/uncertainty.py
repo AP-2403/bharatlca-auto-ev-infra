@@ -138,7 +138,8 @@ def life_cycle_mc(system: System, vehicle: dict, bom: list[dict], u: UseInputs, 
                   rho_mode: float, rho_fixed: bool, fuel_ci: Callable[[pd.DataFrame], float] | None,
                   cls: str, n: int = N_RUNS, seed: int = SEED, n_battery_replacements: float = 0.0,
                   assembly_process: str | None = None, eol: float | np.ndarray = 0.0, category: str = "gwp100",
-                  battery_shift: float = 0.0, refrigerant: float = 0.0) -> dict:
+                  battery_shift: float = 0.0, refrigerant: float = 0.0,
+                  distribution: float | np.ndarray = 0.0) -> dict:
     """Same stages as engine.lifecycle.life_cycle, as arrays of n runs, plus production by component and the
     cumulative curve per run. n = 1 reproduces the deterministic result exactly (tested)."""
     Q = deterministic_intensities(system, category)[None, :] if n == 1 else intensities(system, category, n, seed)
@@ -163,10 +164,12 @@ def life_cycle_mc(system: System, vehicle: dict, bom: list[dict], u: UseInputs, 
     d = annual_km(u.lifetime_km, u.lifetime_years)
     per_km_extra = (maint + batt) / u.lifetime_km
     km = np.concatenate([[0.0], np.cumsum(d)])
-    cum = np.concatenate([production[:, None], production[:, None] + np.cumsum(use_y + per_km_extra[:, None] * d, axis=1)],
+    dist = np.broadcast_to(np.asarray(distribution, dtype=float), (n,)).copy()     # engine/logistics.py
+    upfront = production + dist
+    cum = np.concatenate([upfront[:, None], upfront[:, None] + np.cumsum(use_y + per_km_extra[:, None] * d, axis=1)],
                          axis=1)
     cum[:, -1] += eol
-    stages = {"production": production, "use": use_y.sum(axis=1), "maintenance": maint,
+    stages = {"production": production, "distribution": dist, "use": use_y.sum(axis=1), "maintenance": maint,
               "battery_replacement": batt, "end_of_life": np.broadcast_to(np.asarray(eol, dtype=float), (n,)).copy()}
     return {"stages": stages, "by_component": by_comp, "total": sum(stages.values()), "km": km, "cumulative": cum}
 

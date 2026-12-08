@@ -65,7 +65,7 @@ def test_grid_drives_bev_only(rows):
 def test_stages_add_up_and_curve_ends_at_total(rows):
     for r in rows:
         assert sum(r["stages"].values()) == pytest.approx(r["total"])
-        assert r["cumulative"][0] == pytest.approx(r["stages"]["production"])
+        assert r["cumulative"][0] == pytest.approx(r["stages"]["production"] + r["stages"]["distribution"])
         assert r["cumulative"][-1] == pytest.approx(r["total"])
         assert r["km"][-1] == pytest.approx(LIFETIME_KM)
 

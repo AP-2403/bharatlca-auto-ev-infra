@@ -17,7 +17,7 @@ from functools import cache
 
 import numpy as np
 
-from engine import battery, eol, recycled
+from engine import battery, eol, logistics, recycled
 from engine import scenario as scn
 from engine import uncertainty as unc
 from engine.from_templates import system_from_templates
@@ -157,11 +157,14 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> d
     eol_t = eol.terms(system, veh, bom, scenario["eol_mode"], eol_year(scenario))
     Q = unc.deterministic_intensities(system)[None, :] if n == 1 else unc.intensities(system, "gwp100", n, seed)
     eol_v = eol.evaluate(system, eol_t, Q)
+    origin = scenario["cell_origin"] if veh["powertrain"] == "BEV" else "imported_cells"            # A-B-10
+    dist = logistics.distribution(csp.OEM.get(veh["id"]), bom, origin, n, seed)                     # A-L-01..07
     lc = unc.life_cycle_mc(system, veh, bom, u, repl, rho_mode=u.rho, rho_fixed=scenario["real_world_factor"] is not None,
                            fuel_ci=scn.fuel_ci_fn(veh, scenario), cls=cls, n=n, seed=seed, assembly_process=asm,
                            battery_shift=shift, eol=eol_v["net"],
-                           refrigerant=eol.refrigerant_use(int(scenario["lifetime_years"])))
+                           refrigerant=eol.refrigerant_use(int(scenario["lifetime_years"])), distribution=dist["total"])
     lc["eol_terms"] = eol_v
+    lc["distribution_level"] = dist["level"]
     parts = demand_by_component(veh, bom, producers(system), asm)
     total_demand: dict[str, float] = {}
     for d in parts.values():
@@ -222,6 +225,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         "materials": (sum((x for c, x in bc.items() if c not in BATTERY | {"assembly"}), zero), _dq(_contrib(mat_d, r.get("system")))),
         "components_battery": (sum((x for c, x in bc.items() if c in BATTERY), zero), _dq(_contrib(bat_d, r.get("system")))),
         "assembly": (bc.get("assembly", zero), _dq(_contrib(parts["assembly"], r.get("system")))),
+        "distribution": (st["distribution"], None),
         "use_energy": (st["use"], r["use_dq"]),
         "maintenance": (st["maintenance"] + st["battery_replacement"], None),
         "end_of_life": (st["end_of_life"], None),
@@ -243,7 +247,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
     det = {k: float(np.median(x)) if x.size == 1 else None for k, (x, _) in values.items()}
     if lc["total"].size > 1:                                   # Sankey values are the deterministic run
         d1 = _run(vehicle_id, s, 1)["lc"]["stages"]
-        det.update(use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
+        det.update(distribution=float(d1["distribution"][0]), use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
                    end_of_life=float(d1["end_of_life"][0]))
     links += [{"source": k, "target": "total", "value": det[k] / div} for k in list(values)[3:]
               if det[k] and det[k] > 0]                     # a CFF end-of-life credit is not a flow into the total

@@ -1,6 +1,7 @@
 """Vehicle life cycle (Round 1 PDF §4.3): production + use phase + maintenance + battery replacement (+ end of life, N7).
 
     GHG_life = production (engine/vehicle.py)
+             + distribution  inbound parts, plant to dealer, import shipping (engine/logistics.py, A-L-01..06)
              + use       Eq. (1) for BEV, d FC rho [(1-b) WTW_fossil + b WTW_bio] for ICE / CNG / hybrid
              + maintenance  replaced tyres, 12 V battery and fluids, per km (PDF: "added per km"),
                             + A/C refrigerant leaked and topped up over the lifetime (IPCC 2006, A-N7-10..12)
@@ -124,18 +125,18 @@ def battery_demand(system: System, vehicle: dict, bom: list[dict], assembly_proc
 
 def life_cycle(system: System, vehicle: dict, bom: list[dict], production_kg: float, u: UseInputs, repl: dict,
                n_battery_replacements: float = 0.0, assembly_process: str | None = None, eol: float = 0.0,
-               category: str = "gwp100", refrigerant: float = 0.0) -> dict:
+               category: str = "gwp100", refrigerant: float = 0.0, distribution: float = 0.0) -> dict:
     """kg CO2e by stage, g CO2e/km and the cumulative curve for one vehicle."""
     prod = producers(system)
     use_y = annual_use(vehicle, u)
     maint = system.solve(maintenance_demand(bom, repl, u.lifetime_km, prod)).score(category) + refrigerant
     bd = battery_demand(system, vehicle, bom, assembly_process)
     batt = n_battery_replacements * system.solve(bd).score(category) if bd and n_battery_replacements else 0.0
-    stages = {"production": production_kg, "use": float(use_y.sum()), "maintenance": maint,
+    stages = {"production": production_kg, "distribution": distribution, "use": float(use_y.sum()), "maintenance": maint,
               "battery_replacement": batt, "end_of_life": eol}
     total = sum(stages.values())
     d = annual_km(u.lifetime_km, u.lifetime_years)
     # per-km stages (maintenance, battery replacement) are spread over the years with the km
     per_km_extra = (maint + batt) / u.lifetime_km
-    km, cum = cumulative_curve(production_kg, d, use_y + d * per_km_extra, eol)
+    km, cum = cumulative_curve(production_kg + distribution, d, use_y + d * per_km_extra, eol)
     return {"stages": stages, "total": total, "g_per_km": total / u.lifetime_km * 1000.0, "km": km, "cumulative": cum}
