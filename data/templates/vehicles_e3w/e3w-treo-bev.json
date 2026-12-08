@@ -11,6 +11,21 @@
     "lab_energy_unit": "kWh/km",
     "lab_cycle": "on-road (ITF)",
     "battery_kwh": 7.37,
+    "profile": {
+      "case": "e-3W",
+      "scenario_defaults": {
+        "lifetime_years": 8,
+        "lifetime_km": 280000.0,
+        "real_world_factor": 1.0,
+        "charging_profile": "home_night"
+      },
+      "battery_replacements": 1.0,
+      "assembly": "oem-average",
+      "mass_scale": 0.327966,
+      "air_conditioning": false,
+      "vehicles_per_trip": 20.067,
+      "occupancy": 2.0
+    },
     "provenance": {
       "source_id": "wri-e-auto-guidebook",
       "page": "86",

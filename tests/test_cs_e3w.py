@@ -43,3 +43,26 @@ def test_render_small_run():
     r = e.run(n_runs=20, states=("IN-KA",), years=(2026,), grid_scenarios=("planned",))
     md = e.render(r)
     assert "Benchmark: ITF" in md and "Karnataka" in md and 0 <= r["rows"][0]["p_bev_lower"] <= 1
+
+
+def test_compare_page_path_for_three_wheelers():
+    """The Compare page's e-3W case: /vehicles?case=e-3W and /compare go through api.service with the profile."""
+    from fastapi.testclient import TestClient
+
+    from api.main import app
+    cl = TestClient(app)
+    assert {v["id"] for v in cl.get("/vehicles").json()} >= {"compact-tigor-bev"}
+    assert not any(v["id"].startswith("e3w-") for v in cl.get("/vehicles").json())      # CS-A stays four cars
+    e3 = cl.get("/vehicles", params={"case": "e-3W"}).json()
+    assert {v["id"] for v in e3} == {"e3w-treo-bev", "e3w-auto-cng"} and all(v["case"] == "e-3W" for v in e3)
+    body = {"alternatives": [{"label": v["name"], "vehicle_id": v["id"], "scenario": {"state": "IN-MH",
+                                                                                      "purchase_year": 2026}}
+                             for v in e3], "grid_scenarios": ["planned"], "n_runs": 50}
+    r = cl.post("/compare", json=body)
+    assert r.status_code == 200, r.text
+    res = {x["label"]: x["result"] for x in r.json()["results"]}
+    for x in res.values():
+        assert x["scenario"]["lifetime_km"] == e.LIFETIME_KM and x["scenario"]["real_world_factor"] == 1.0
+    bev = next(v["name"] for v in e3 if v["id"] == "e3w-treo-bev")
+    cng = next(v["name"] for v in e3 if v["id"] == "e3w-auto-cng")
+    assert res[bev]["total"]["median"] < res[cng]["total"]["median"]

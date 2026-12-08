@@ -90,7 +90,7 @@ class CaseModel:
         sys_ = self.system
         s = scn.resolve(scenario or BASE)
         self.cars: list[Car] = []
-        for vid in sorted(service._model()[2]):
+        for vid in sorted(v["id"] for v in service.vehicles("CS-A")):          # CS-A only (not the e-3W case)
             run = service._run(vid, s, 1)
             lc, veh = run["lc"], run["veh"]
             prod_maint = dict(run["demand"])

@@ -42,15 +42,15 @@ export function useScheme(): string {
   return s
 }
 
-export function useCatalogue() {
+export function useCatalogue(caseId: 'CS-A' | 'e-3W' = 'CS-A') {
   const [vehicles, setVehicles] = useState<Schemas['VehicleSummary'][]>([])
   const [states, setStates] = useState<Schemas['State'][]>([])
   const [err, setErr] = useState<string | null>(null)
   useEffect(() => {
-    Promise.all([api.vehicles(), api.states()])
+    Promise.all([api.vehicles(caseId), api.states()])
       .then(([v, s]) => { setVehicles(v); setStates(s) })
       .catch((e: Error) => setErr(e.message))
-  }, [])
+  }, [caseId])
   return { vehicles, states, err }
 }
 

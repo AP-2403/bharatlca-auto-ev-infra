@@ -6,8 +6,18 @@ import { cssVar, fmt, PT_LABEL, PT_SLOT, useCatalogue, useScheme } from '../comp
 type GridScenario = 'slow' | 'planned' | 'accelerated'
 const SCEN: GridScenario[] = ['slow', 'planned', 'accelerated']
 
+type CaseId = 'CS-A' | 'e-3W'
+const CASES: Record<CaseId, { label: string; note: string }> = {
+  'CS-A': { label: 'Compact cars (CS-A)', note: '' },
+  'e-3W': {
+    label: 'Three-wheelers (e-3W)',
+    note: 'L5 e-3W (Mahindra Treo class) vs CNG auto-rickshaw: 8 years / 2.8 lakh km, one battery replacement, ITF on-road energy use. Bills of materials are scaled from the CS-A cars (no three-wheeler BOM is published), so production has poor pedigree (A-E3W-01..09).',
+  },
+}
+
 export default function Compare() {
-  const { vehicles, states, err: catErr } = useCatalogue()
+  const [caseId, setCaseId] = useState<CaseId>(() => (new URLSearchParams(window.location.search).get('case') === 'e-3W' ? 'e-3W' : 'CS-A'))
+  const { vehicles, states, err: catErr } = useCatalogue(caseId)
   const scheme = useScheme()
   const [state, setState] = useState('IN-MH')
   const [year, setYear] = useState(2026)
@@ -99,6 +109,11 @@ export default function Compare() {
       <h1>Compare</h1>
       {catErr && <p className="err">API unreachable: {catErr}</p>}
       <div className="filters">
+        <label>Case
+          <select value={caseId} onChange={(e) => { setRes(null); setCaseId(e.target.value as CaseId) }}>
+            {(Object.keys(CASES) as CaseId[]).map((c) => <option key={c} value={c}>{CASES[c].label}</option>)}
+          </select>
+        </label>
         <label>State
           <select value={state} onChange={(e) => setState(e.target.value)}>
             {states.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
@@ -117,6 +132,7 @@ export default function Compare() {
           </fieldset>
         </label>
       </div>
+      {CASES[caseId].note && <p className="sub">{CASES[caseId].note}</p>}
       {err && <p className="err">{err}</p>}
       {res && (
         <div className={loading ? 'loading' : ''}>

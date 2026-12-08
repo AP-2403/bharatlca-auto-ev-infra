@@ -52,6 +52,12 @@ paths:
   /vehicles:
     get:
       tags: [catalogue]
+      parameters:
+        - name: case
+          in: query
+          required: false
+          description: Case study whose vehicles to list (CS-A compact cars by default; e-3W three-wheelers; all)
+          schema: { type: string, enum: [CS-A, e-3W, all], default: CS-A }
       responses:
         "200":
           description: OK
@@ -621,6 +627,7 @@ components:
         segment: { type: string }
         powertrain: { $ref: "#/components/schemas/Powertrain" }
         synthetic: { type: boolean }
+        case: { type: string, description: "Case study the vehicle belongs to (CS-A, e-3W)" }
 
     Vehicle:
       allOf:

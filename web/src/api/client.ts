@@ -43,7 +43,8 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
 export const api = {
   health: () => request<{ status: string }>('/health'),
   states: () => request<Schemas['State'][]>('/states'),
-  vehicles: () => request<Schemas['VehicleSummary'][]>('/vehicles'),
+  vehicles: (caseId: 'CS-A' | 'e-3W' | 'all' = 'CS-A') =>
+    request<Schemas['VehicleSummary'][]>(`/vehicles?case=${encodeURIComponent(caseId)}`),
   vehicle: (id: string) => request<Schemas['Vehicle']>(`/vehicles/${encodeURIComponent(id)}`),
   gridFactors: (q: { state?: string; year_from?: number; year_to?: number; scenario?: string; basis?: string }) =>
     request<Schemas['GridFactor'][]>(

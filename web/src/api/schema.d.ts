@@ -122,7 +122,10 @@ export interface paths {
         };
         get: {
             parameters: {
-                query?: never;
+                query?: {
+                    /** @description Case study whose vehicles to list (CS-A compact cars by default; e-3W three-wheelers; all) */
+                    case?: "CS-A" | "e-3W" | "all";
+                };
                 header?: never;
                 path?: never;
                 cookie?: never;
@@ -1757,6 +1760,8 @@ export interface components {
             segment: string;
             powertrain: components["schemas"]["Powertrain"];
             synthetic?: boolean;
+            /** @description Case study the vehicle belongs to (CS-A, e-3W) */
+            case?: string;
         };
         Vehicle: components["schemas"]["VehicleSummary"] & {
             kerb_mass_kg?: number;

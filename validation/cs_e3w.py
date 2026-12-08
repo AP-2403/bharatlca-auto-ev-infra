@@ -35,6 +35,11 @@ Assumptions register:
             1.7 (128 -> 75, 75 -> 44 g); both are shown.
   A-E3W-08  Charging at home at night (as A-U-11): WRI reports e-auto drivers charging overnight at home
             (120 km/day utilisation, a single charge a day).
+  A-E3W-09  Logistics (engine/logistics.py, bottom-up level 4): a truck carries more three-wheelers than cars; the
+            vehicles per trip are scaled by kerb mass, 7.06 x 1,100 kg (CS-A average) / kerb = 20 e-3Ws or 17 CNG
+            autos per trip. No three-wheeler dispatch data; poor pedigree. Under 1 % of either life cycle.
+  The vehicle's 'profile' (lifetime, real-world factor, battery replacement, assembly and end-of-life mass
+  scaling, no A/C, logistics) is applied by api/service._run, so the Compare page and this document use one path.
 
 Run:  python -m validation.cs_e3w     -> docs/cs_e3w.md (and data/templates/vehicles_e3w/*.json, the two BOMs)
 """
@@ -67,6 +72,17 @@ ITF = {"CNG": {"g_vkm": 128.0, "g_pkm": 75.0, "t_life": 36.0}, "BEV": {"g_vkm": 
        "BEV-net-zero": {"g_vkm": 70.0, "g_pkm": 41.0}}  # PDF p.26 and p.33 (Intended Policy Scenario)
 SOURCE_CAR = {"e3w-treo-bev": "compact-tigor-bev", "e3w-auto-cng": "compact-dzire-cng"}
 CHARGING = "home_night"                                  # A-E3W-08
+CARRIER_VEHICLES, CS_A_KERB = 7.06, 1100.0               # cars per car-carrier trip (engine/logistics.py); A-E3W-09
+
+
+def profile(kerb_kg: float, source_kerb_kg: float) -> dict:
+    """What the engine does differently for a three-wheeler (api/service._run reads it): A-E3W-03..06, A-E3W-09."""
+    return {"case": "e-3W",
+            "scenario_defaults": {"lifetime_years": LIFE_YEARS, "lifetime_km": LIFETIME_KM, "real_world_factor": 1.0,
+                                  "charging_profile": CHARGING},
+            "battery_replacements": N_BATTERY_REPLACEMENTS, "assembly": "oem-average",
+            "mass_scale": round(kerb_kg / source_kerb_kg, 6), "air_conditioning": False,
+            "vehicles_per_trip": round(CARRIER_VEHICLES * CS_A_KERB / kerb_kg, 3), "occupancy": OCCUPANCY}
 
 
 def _prov(source_id: str, page: str, table_ref: str, span: str) -> dict:
@@ -98,6 +114,7 @@ def templates() -> dict[str, dict]:
         "vehicle": {"id": "e3w-treo-bev", "name": "Mahindra Treo (L5M e-3W, 7.37 kWh)", "segment": "L5M-3W",
                     "powertrain": "BEV", "kerb_mass_kg": TREO_KERB, "lab_energy": BEV_KWH_PER_KM,
                     "lab_energy_unit": "kWh/km", "lab_cycle": "on-road (ITF)", "battery_kwh": TREO_KWH,
+                    "profile": profile(TREO_KERB, cars[SOURCE_CAR["e3w-treo-bev"]]["vehicle"]["kerb_mass_kg"]),
                     "provenance": _prov("wri-e-auto-guidebook", "86", "Annexure A: Mahindra Treo",
                                         "Kerb Weight 387 kg ... Battery Type Lithium ion 48V Battery Size 7.37 kW"
                                         " | ITF p.19: EV energy efficiency 0.08 kWh/km")},
@@ -113,6 +130,7 @@ def templates() -> dict[str, dict]:
         "vehicle": {"id": "e3w-auto-cng", "name": "CNG auto-rickshaw (L5M, 460 kg)", "segment": "L5M-3W",
                     "powertrain": "CNG", "kerb_mass_kg": CNG_KERB, "lab_energy": round(1.0 / CNG_KM_PER_KG, 6),
                     "lab_energy_unit": "kg/km", "lab_cycle": "on-road (ITF)",
+                    "profile": profile(CNG_KERB, cars[SOURCE_CAR["e3w-auto-cng"]]["vehicle"]["kerb_mass_kg"]),
                     "provenance": _prov("itf-passenger-lca-india", "19", "Modelling assumptions, three-wheeler",
                                         "Three-wheeler Shared Diesel/EV 8 35 000 7.5 1 Diesel: 20.2 kmpl 0.08 "
                                         "CNG: 29.5 kg/km | WRI Table 1 p.28: Vehicle curb weight 460 kg")},
@@ -127,46 +145,12 @@ def scenario(state: str, year: int, grid_scenario: str) -> dict:
                         "charging_profile": CHARGING})
 
 
-def _assembly(system) -> str:
-    return max(p for p in system.p_index if p.startswith("vehicle-assembly-in-avg-"))   # A-E3W-04
-
-
 def run_one(system, t: dict, s: dict, n: int = N_RUNS, seed: int | None = None) -> dict:
-    """Life cycle of one three-wheeler as arrays of n runs, as api.service._run with A-E3W-04..06."""
-    from engine import battery, eol, recycled
-    from engine import scenario as scn
+    """Life cycle of one three-wheeler as arrays of n runs: api.service._run, which applies the vehicle's profile
+    (A-E3W-04..06, A-E3W-09). `system` is kept for the call signature; the service model is the same system."""
+    from api import service
     from engine import uncertainty as unc
-    from engine.lifecycle import PT_CLASS, battery_demand
-    from ingestion.etl import greet_car
-    seed = unc.SEED if seed is None else seed
-    veh, bom = t["vehicle"], t["bom"]
-    from validation import cs_a_production as csp
-    cars = {v["vehicle"]["id"]: v for v in csp.vehicles()}
-    k = veh["kerb_mass_kg"] / cars[SOURCE_CAR[veh["id"]]]["vehicle"]["kerb_mass_kg"]            # A-E3W-04/06
-    asm = _assembly(system)
-    cls = PT_CLASS[veh["powertrain"]]
-    u = scn.use_inputs(veh, s)
-    repl = greet_car.replacements({"ICE": "ICEV", "HEV": "HEV", "BEV": "EV"}[cls])
-    y0 = int(s["purchase_year"])
-    shift = battery.vehicle_origin_shift(system, battery_demand(system, veh, bom, asm), s["cell_origin"],
-                                         s["grid_scenario"], y0)
-    shift += recycled.battery_delta(system, bom, recycled.battery_share(s), s["eol_mode"])
-    terms = eol.terms(system, veh, bom, s["eol_mode"], y0 + LIFE_YEARS)
-    terms.pop("refrigerant", None)                                                               # A-E3W-06
-    c, d = terms["processing"]
-    terms["processing"] = (c * k, {p: a * k for p, a in d.items()})
-    Q = unc.deterministic_intensities(system)[None, :] if n == 1 else unc.intensities(system, "gwp100", n, seed)
-    eol_v = eol.evaluate(system, terms, Q)
-    lc = unc.life_cycle_mc(system, veh, bom, u, repl, rho_mode=u.rho, rho_fixed=True,
-                           fuel_ci=scn.fuel_ci_fn(veh, s), cls=cls, n=n, seed=seed,
-                           n_battery_replacements=N_BATTERY_REPLACEMENTS, assembly_process=asm,
-                           battery_shift=shift, eol=eol_v["net"], refrigerant=0.0)
-    extra = (k - 1.0) * lc["by_component"]["assembly"]                                          # A-E3W-04
-    lc["by_component"]["assembly"] = lc["by_component"]["assembly"] + extra
-    lc["stages"]["production"] = lc["stages"]["production"] + extra
-    lc["total"] = lc["total"] + extra
-    lc["cumulative"] = lc["cumulative"] + extra[:, None]
-    return lc
+    return service._run(t["vehicle"]["id"], s, n, unc.SEED if seed is None else seed, template=t)["lc"]
 
 
 def run(n_runs: int = N_RUNS, states=tuple(STATES), years=YEARS, grid_scenarios=GRID_SCENARIOS) -> dict:
@@ -220,12 +204,13 @@ def render(r: dict) -> str:
         L.append(f"| {STATES[x['state']]} | {x['year']} | {x['grid']} | {_f(x['cng'])} | {_f(x['bev'])} | "
                  f"{x['bev']['median'] / OCCUPANCY:.0f} | {x['reduction']['median']:.0%} | {x['p_bev_lower']:.0%} |")
     L += ["", "## 2 Where the emissions come from (planned grid, median g CO2e/km)", "",
-          "| State | Purchase | Vehicle | Production | Use | Maintenance | Battery replacement | End of life | Total |",
-          "|---|---|---|---|---|---|---|---|---|"]
+          "| State | Purchase | Vehicle | Production | Logistics | Use | Maintenance | Battery replacement | End of life | Total |",
+          "|---|---|---|---|---|---|---|---|---|---|"]
     for (st, y), d in r["split"].items():
         for vid, name in (("e3w-auto-cng", "CNG auto"), ("e3w-treo-bev", "e-3W")):
             s = d[vid]
-            L.append(f"| {STATES[st]} | {y} | {name} | {s['production']:.1f} | {s['use']:.1f} | {s['maintenance']:.1f} | "
+            L.append(f"| {STATES[st]} | {y} | {name} | {s['production']:.1f} | {s['distribution']:.1f} | {s['use']:.1f} | "
+                     f"{s['maintenance']:.1f} | "
                      f"{s['battery_replacement']:.1f} | {s['end_of_life']:.1f} | {sum(s.values()):.1f} |")
     mh = next((x for x in r["rows"] if (x["state"], x["year"], x["grid"]) == ("IN-MH", 2026, "planned")),
               r["rows"][0])

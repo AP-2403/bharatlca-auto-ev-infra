@@ -46,8 +46,24 @@ def _model():
             peds = [conflicts.dqi_mean(conflicts.resolve(e)["pedigree"]) for e in p["exchanges"] if e.get("pedigree")]
             meta[p["id"]] = {"dqi": float(np.mean(peds)) if peds else None, "gapfill": int(p.get("gapfill_level", 1)),
                              "synthetic": bool(p.get("is_synthetic", False))}
-    vehicles = {v["vehicle"]["id"]: v for v in csp.vehicles()}
+    vehicles = {v["vehicle"]["id"]: v for v in csp.vehicles() + other_vehicles()}
     return system, meta, vehicles
+
+
+def other_vehicles() -> list[dict]:
+    """Vehicles outside CS-A with their own 'profile': the e-3W case (data/templates/vehicles_e3w/)."""
+    import json
+    return [json.loads(p.read_text()) for p in sorted((csp.TEMPLATES / "vehicles_e3w").glob("*.json"))]
+
+
+def case_of(v: dict) -> str:
+    return (v["vehicle"].get("profile") or {}).get("case", "CS-A")
+
+
+def with_defaults(vehicle_id: str, scenario: dict) -> dict:
+    """The vehicle's own scenario defaults (e-3W: 8 years / 280,000 km, real-world factor 1), under the user's."""
+    prof = _vehicle(vehicle_id)["vehicle"].get("profile") or {}
+    return dict(prof.get("scenario_defaults") or {}) | dict(scenario)
 
 
 def _vehicle(vehicle_id: str) -> dict:
@@ -57,9 +73,11 @@ def _vehicle(vehicle_id: str) -> dict:
     return v
 
 
-def vehicles() -> list[dict]:
+def vehicles(case: str = "CS-A") -> list[dict]:
+    """The vehicles of one case study (CS-A by default; 'e-3W'; 'all')."""
     return [{"id": k, "name": v["vehicle"]["name"], "segment": v["vehicle"]["segment"],
-             "powertrain": v["vehicle"]["powertrain"], "synthetic": False} for k, v in sorted(_model()[2].items())]
+             "powertrain": v["vehicle"]["powertrain"], "synthetic": False, "case": case_of(v)}
+            for k, v in sorted(_model()[2].items()) if case in ("all", case_of(v))]
 
 
 def vehicle(vehicle_id: str) -> dict:
@@ -142,12 +160,20 @@ def eol_year(scenario: dict) -> int:
     return int(scenario["purchase_year"]) + int(scenario["lifetime_years"])
 
 
-def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> dict:
-    """Life cycle as arrays of n runs (n = 1: deterministic). `scenario` must be resolved."""
+def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED, template: dict | None = None) -> dict:
+    """Life cycle as arrays of n runs (n = 1: deterministic). `scenario` must be resolved. A vehicle 'profile'
+    (the e-3W case, validation/cs_e3w.py) sets battery replacements, OEM-average assembly and end of life scaled by
+    kerb mass, no A/C and the vehicles per logistics trip (A-E3W-04..06, A-E3W-09). `template`: run a modified copy
+    of the vehicle (sensitivities)."""
     system = _system(scenario.get("recycled_content"))
-    v = _vehicle(vehicle_id)
+    v = template or _vehicle(vehicle_id)
     veh, bom = v["vehicle"], v["bom"]
-    asm, _ = csp.assembly_process(veh["id"], system.p_index)
+    prof = veh.get("profile") or {}
+    k = float(prof.get("mass_scale", 1.0))
+    if prof.get("assembly") == "oem-average":
+        asm = max(p for p in system.p_index if p.startswith("vehicle-assembly-in-avg-"))
+    else:
+        asm, _ = csp.assembly_process(veh["id"], system.p_index)
     cls = PT_CLASS[veh["powertrain"]]
     u = scn.use_inputs(veh, scenario)
     repl = greet_car.replacements(GREET_PT[cls])
@@ -155,17 +181,31 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED) -> d
                                          scenario["grid_scenario"], int(scenario["purchase_year"]))
     shift += recycled.battery_delta(system, bom, recycled.battery_share(scenario), scenario["eol_mode"])
     eol_t = eol.terms(system, veh, bom, scenario["eol_mode"], eol_year(scenario))
+    if prof:
+        if not prof.get("air_conditioning", True):
+            eol_t.pop("refrigerant", None)
+        c, dm = eol_t["processing"]
+        eol_t["processing"] = (c * k, {p: a * k for p, a in dm.items()})
     Q = unc.deterministic_intensities(system)[None, :] if n == 1 else unc.intensities(system, "gwp100", n, seed)
     eol_v = eol.evaluate(system, eol_t, Q)
     origin = scenario["cell_origin"] if veh["powertrain"] == "BEV" else "imported_cells"            # A-B-10
-    dist = logistics.distribution(csp.OEM.get(veh["id"]), bom, origin, n, seed)                     # A-L-01..07
+    dist = logistics.distribution(csp.OEM.get(veh["id"]), bom, origin, n, seed,
+                                  float(prof.get("vehicles_per_trip", logistics.CARS_PER_TRIP)))  # A-L-01..07
+    refr = eol.refrigerant_use(int(scenario["lifetime_years"])) if prof.get("air_conditioning", True) else 0.0
     lc = unc.life_cycle_mc(system, veh, bom, u, repl, rho_mode=u.rho, rho_fixed=scenario["real_world_factor"] is not None,
                            fuel_ci=scn.fuel_ci_fn(veh, scenario), cls=cls, n=n, seed=seed, assembly_process=asm,
-                           battery_shift=shift, eol=eol_v["net"],
-                           refrigerant=eol.refrigerant_use(int(scenario["lifetime_years"])), distribution=dist["total"])
+                           battery_shift=shift, eol=eol_v["net"], refrigerant=refr, distribution=dist["total"],
+                           n_battery_replacements=float(prof.get("battery_replacements", 0.0)))
     lc["eol_terms"] = eol_v
     lc["distribution_level"] = dist["level"]
     parts = demand_by_component(veh, bom, producers(system), asm)
+    if k != 1.0 and "assembly" in parts:                                                         # A-E3W-04
+        extra = (k - 1.0) * lc["by_component"]["assembly"]
+        lc["by_component"]["assembly"] = lc["by_component"]["assembly"] + extra
+        lc["stages"]["production"] = lc["stages"]["production"] + extra
+        lc["total"] = lc["total"] + extra
+        lc["cumulative"] = lc["cumulative"] + extra[:, None]
+        parts["assembly"] = {p: a * k for p, a in parts["assembly"].items()}
     total_demand: dict[str, float] = {}
     for d in parts.values():
         for p, a in d.items():
@@ -199,7 +239,7 @@ def _ghg_split(r: dict, s: dict, div: float, unit: str) -> dict:
 
 def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty: bool = True,
            n_runs: int = unc.N_RUNS, seed: int = unc.SEED) -> dict:
-    s = scn.resolve(scenario)
+    s = scn.resolve(with_defaults(vehicle_id, scenario))
     r = run or _run(vehicle_id, s, _n(uncertainty, n_runs), seed)
     veh, lc, parts = r["veh"], r["lc"], r["parts"]
     fu = s["functional_unit"]
@@ -271,7 +311,7 @@ def compare(alternatives: list[dict], grid_scenarios: list[str] | None = None, n
     for gs in grid_scenarios or ["slow", "planned", "accelerated"]:
         runs = {}
         for a in alternatives:
-            sc = scn.resolve(dict(a["scenario"]) | {"grid_scenario": gs})
+            sc = scn.resolve(with_defaults(a["vehicle_id"], a["scenario"]) | {"grid_scenario": gs})
             run = _run(a["vehicle_id"], sc, n, seed)
             runs[a["label"]] = run
             results.append({"label": a["label"], "grid_scenario": gs, "result": assess(a["vehicle_id"], sc, run)})

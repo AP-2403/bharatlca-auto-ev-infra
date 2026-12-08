@@ -81,7 +81,7 @@ def masses(bom: list[dict]) -> tuple[float, float]:
 
 
 def distribution(oem: str | None, bom: list[dict], cell_origin: str = "imported_cells", n: int = 1,
-                 seed: int = 42) -> dict:
+                 seed: int = 42, per_trip: float = CARS_PER_TRIP) -> dict:
     """kg CO2e per vehicle as arrays of n runs (n = 1: the modes), by part, with the gap-filling level."""
     m, pack = masses(bom)
     out: dict[str, np.ndarray] = {}
@@ -93,7 +93,7 @@ def distribution(oem: str | None, bom: list[dict], cell_origin: str = "imported_
         ef_road = _tri("road", *ROAD_G_TKM, n, seed) / 1000.0 * WTW
         d_in, d_out = _tri("d_in", *D_IN, n, seed), _tri("d_out", *D_OUT, n, seed)
         r = RAIL_SHARE.get(oem or "", 0.0)
-        carrier = HDV_KG_KM * WTW / CARS_PER_TRIP
+        carrier = HDV_KG_KM * WTW / per_trip
         out["inbound"] = m * d_in * ef_road
         out["outbound"] = d_out * ((1 - r) * carrier + r * m * RAIL_KG_TKM)
     if pack and cell_origin in IMPORTED:

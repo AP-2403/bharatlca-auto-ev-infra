@@ -221,8 +221,8 @@ def _call(fn, *a, **k):
 
 
 @app.get("/vehicles")
-def vehicles():
-    return _call(service.vehicles)
+def vehicles(case: str = "CS-A"):
+    return _call(service.vehicles, case)
 
 
 @app.get("/vehicles/{vehicle_id}")

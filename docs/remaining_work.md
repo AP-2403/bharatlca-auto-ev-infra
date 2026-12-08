@@ -83,7 +83,7 @@ Deadlines from PDF §6.1:
       substitution ratios; GREET 2025 mass-to-energy elasticity. Recycled aluminium is lowest for every car.
 - [x] **e-3W case.** docs/cs_e3w.md (validation/cs_e3w.py, A-E3W-01..08): Mahindra Treo-class e-3W vs CNG auto,
       ITF and WRI inputs; 82 vs 147 g CO2e/km in Maharashtra (ITF: 75 vs 128). Bills of materials scaled from the
-      CS-A cars (no 3W BOM published). Not on the Compare page yet.
+      CS-A cars (no 3W BOM published). On the Compare page: Case → Three-wheelers (`/compare?case=e-3W`).
 - [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE loaded). Needs component prices or
       vehicle cost shares to turn truncated mass into spend.
 - [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the

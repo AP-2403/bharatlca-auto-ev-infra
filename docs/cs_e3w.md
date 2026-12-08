@@ -10,39 +10,39 @@ g CO2e/km, median (5th-95th percentile) of paired Monte Carlo runs; *per pkm* at
 |---|---|---|---|---|---|---|---|
 | Karnataka | 2026 | slow | 147 (137-159) | 51 (49-53) | 25 | 65% | 100% |
 | Karnataka | 2026 | planned | 147 (137-159) | 46 (44-48) | 23 | 69% | 100% |
-| Karnataka | 2026 | accelerated | 147 (137-159) | 41 (40-43) | 21 | 72% | 100% |
-| Karnataka | 2030 | slow | 147 (137-159) | 49 (47-51) | 24 | 67% | 100% |
-| Karnataka | 2030 | planned | 147 (137-159) | 39 (38-42) | 20 | 73% | 100% |
-| Karnataka | 2030 | accelerated | 147 (137-159) | 33 (31-35) | 17 | 77% | 100% |
+| Karnataka | 2026 | accelerated | 147 (137-159) | 41 (40-44) | 21 | 72% | 100% |
+| Karnataka | 2030 | slow | 147 (137-160) | 49 (47-51) | 25 | 67% | 100% |
+| Karnataka | 2030 | planned | 147 (137-160) | 40 (38-42) | 20 | 73% | 100% |
+| Karnataka | 2030 | accelerated | 147 (137-160) | 33 (32-35) | 17 | 77% | 100% |
 | Maharashtra | 2026 | slow | 147 (137-159) | 92 (91-94) | 46 | 37% | 100% |
 | Maharashtra | 2026 | planned | 147 (137-159) | 82 (80-84) | 41 | 44% | 100% |
 | Maharashtra | 2026 | accelerated | 147 (137-159) | 73 (71-75) | 37 | 50% | 100% |
-| Maharashtra | 2030 | slow | 147 (137-159) | 89 (87-91) | 44 | 39% | 100% |
-| Maharashtra | 2030 | planned | 147 (137-159) | 70 (68-72) | 35 | 53% | 100% |
-| Maharashtra | 2030 | accelerated | 147 (137-159) | 57 (55-59) | 28 | 61% | 100% |
-| Uttar Pradesh | 2026 | slow | 147 (137-159) | 111 (109-113) | 56 | 24% | 100% |
+| Maharashtra | 2030 | slow | 147 (137-160) | 89 (87-91) | 45 | 39% | 100% |
+| Maharashtra | 2030 | planned | 147 (137-160) | 70 (68-72) | 35 | 53% | 100% |
+| Maharashtra | 2030 | accelerated | 147 (137-160) | 57 (55-59) | 29 | 61% | 100% |
+| Uttar Pradesh | 2026 | slow | 147 (137-159) | 111 (110-113) | 56 | 24% | 100% |
 | Uttar Pradesh | 2026 | planned | 147 (137-159) | 99 (97-101) | 49 | 33% | 100% |
-| Uttar Pradesh | 2026 | accelerated | 147 (137-159) | 87 (86-90) | 44 | 40% | 100% |
-| Uttar Pradesh | 2030 | slow | 147 (137-159) | 107 (105-109) | 54 | 27% | 100% |
-| Uttar Pradesh | 2030 | planned | 147 (137-159) | 83 (82-86) | 42 | 43% | 100% |
-| Uttar Pradesh | 2030 | accelerated | 147 (137-159) | 68 (66-70) | 34 | 54% | 100% |
+| Uttar Pradesh | 2026 | accelerated | 147 (137-159) | 88 (86-90) | 44 | 40% | 100% |
+| Uttar Pradesh | 2030 | slow | 147 (137-160) | 107 (106-109) | 54 | 27% | 100% |
+| Uttar Pradesh | 2030 | planned | 147 (137-160) | 84 (82-86) | 42 | 43% | 100% |
+| Uttar Pradesh | 2030 | accelerated | 147 (137-160) | 68 (66-70) | 34 | 54% | 100% |
 
 ## 2 Where the emissions come from (planned grid, median g CO2e/km)
 
 | State | Purchase | Vehicle | Production | Use | Maintenance | Battery replacement | End of life | Total |
 |---|---|---|---|---|---|---|---|---|
-| Karnataka | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Karnataka | 2026 | e-3W | 7.7 | 35.4 | 0.3 | 2.2 | 0.0 | 45.7 |
-| Karnataka | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Karnataka | 2030 | e-3W | 7.5 | 29.5 | 0.3 | 2.0 | 0.1 | 39.3 |
-| Maharashtra | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Maharashtra | 2026 | e-3W | 7.7 | 71.6 | 0.3 | 2.2 | 0.0 | 81.9 |
-| Maharashtra | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Maharashtra | 2030 | e-3W | 7.5 | 59.7 | 0.3 | 2.0 | 0.1 | 69.6 |
-| Uttar Pradesh | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Uttar Pradesh | 2026 | e-3W | 7.7 | 88.2 | 0.3 | 2.2 | 0.0 | 98.5 |
-| Uttar Pradesh | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.7 |
-| Uttar Pradesh | 2030 | e-3W | 7.5 | 73.5 | 0.3 | 2.0 | 0.1 | 83.4 |
+| Karnataka | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Karnataka | 2026 | e-3W | 7.7 | 35.4 | 0.3 | 2.2 | 0.0 | 45.8 |
+| Karnataka | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Karnataka | 2030 | e-3W | 7.5 | 29.5 | 0.3 | 2.0 | 0.1 | 39.5 |
+| Maharashtra | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Maharashtra | 2026 | e-3W | 7.7 | 71.6 | 0.3 | 2.2 | 0.0 | 82.1 |
+| Maharashtra | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Maharashtra | 2030 | e-3W | 7.5 | 59.7 | 0.3 | 2.0 | 0.1 | 69.7 |
+| Uttar Pradesh | 2026 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Uttar Pradesh | 2026 | e-3W | 7.7 | 88.2 | 0.3 | 2.2 | 0.0 | 98.6 |
+| Uttar Pradesh | 2030 | CNG auto | 7.2 | 138.6 | 0.8 | 0.0 | 0.1 | 146.9 |
+| Uttar Pradesh | 2030 | e-3W | 7.5 | 73.5 | 0.3 | 2.0 | 0.1 | 83.5 |
 
 ## 3 Benchmark: ITF (2023), Indian three-wheelers
 
@@ -50,10 +50,10 @@ ITF's Intended Policy Scenario (PDF p.26, p.33) against ours for Maharashtra (th
 
 | | ITF g/vkm | Ours g/vkm | Difference | ITF g/pkm | Ours g/pkm (2.0) | Ours g/pkm (1.7) |
 |---|---|---|---|---|---|---|
-| CNG auto | 128 | 147 | +15% | 75 | 73 | 86 |
-| e-3W | 75 | 82 | +9% | 44 | 41 | 48 |
+| CNG auto | 128 | 147 | +15% | 75 | 74 | 87 |
+| e-3W | 75 | 82 | +10% | 44 | 41 | 48 |
 
-ITF's reduction from CNG to electric is 41%; ours is 44% (Maharashtra, 2026, planned). With WRI's 0.057 kWh/km instead of ITF's 0.08 (A-E3W-03) the e-3W is 61 g CO2e/km.
+ITF's reduction from CNG to electric is 41%; ours is 44% (Maharashtra, 2026, planned). With WRI's 0.057 kWh/km instead of ITF's 0.08 (A-E3W-03) the e-3W is 62 g CO2e/km.
 
 ## 4 Readout
 

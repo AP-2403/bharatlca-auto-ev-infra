@@ -10,6 +10,21 @@
     "lab_energy": 0.033898,
     "lab_energy_unit": "kg/km",
     "lab_cycle": "on-road (ITF)",
+    "profile": {
+      "case": "e-3W",
+      "scenario_defaults": {
+        "lifetime_years": 8,
+        "lifetime_km": 280000.0,
+        "real_world_factor": 1.0,
+        "charging_profile": "home_night"
+      },
+      "battery_replacements": 1.0,
+      "assembly": "oem-average",
+      "mass_scale": 0.446602,
+      "air_conditioning": false,
+      "vehicles_per_trip": 16.883,
+      "occupancy": 2.0
+    },
     "provenance": {
       "source_id": "itf-passenger-lca-india",
       "page": "19",
