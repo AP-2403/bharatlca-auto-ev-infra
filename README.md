@@ -73,7 +73,7 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (135 entries)
+- [Assumptions register](docs/assumptions_register.md) (151 entries)
 
 Built:
 - Database and engine, with a Brightway 2.5 cross-check.
