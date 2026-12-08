@@ -49,7 +49,9 @@ export default function About() {
         <h2>Downloads</h2>
         <ul>
           <li><a href={api.url('/export/openlca')}>Database for openLCA 2.x</a> (JSON-LD zip; import with File → Import → Linked Data)</li>
-          <li><a href={api.url('/files/methodology.md')}>Methodology</a> · <a href={api.url('/files/validation_report.md')}>Validation report</a></li>
+          <li><a href={api.url('/files/methodology.md')}>Methodology</a> · <a href={api.url('/files/validation_report.md')}>Validation report</a>
+            {' · '}<a href={api.url('/files/data_collection_framework.md')}>Data-collection framework</a>
+            {' · '}<a href={api.url('/files/scalability_roadmap.md')}>Scalability roadmap</a></li>
           <li>Assumptions register: <a href={api.url('/files/assumptions_register.md')}>Markdown</a> · <a href={api.url('/files/assumptions_register.csv')}>CSV</a></li>
           <li>Blank templates: <a href={api.templateUrl('process')}>process data</a> · <a href={api.templateUrl('bom')}>vehicle and bill of materials</a> · <a href={api.templateUrl('grid')}>grid layer</a></li>
         </ul>

@@ -37,7 +37,8 @@ def release():
 
 
 DOCS = {"methodology.md": "text/markdown", "validation_report.md": "text/markdown",
-        "assumptions_register.md": "text/markdown", "assumptions_register.csv": "text/csv"}
+        "assumptions_register.md": "text/markdown", "assumptions_register.csv": "text/csv",
+        "data_collection_framework.md": "text/markdown", "scalability_roadmap.md": "text/markdown"}
 
 
 @app.get("/sources")

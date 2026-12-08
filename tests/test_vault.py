@@ -71,3 +71,13 @@ def test_rejects_bad_input(conn):
                  ("A", "steel", "kg", "gwp100_kg_co2e", -1.0, 2025), ("", "steel", "kg", "gwp100_kg_co2e", 1.0, 2025)):
         with pytest.raises(vault.VaultError):
             vault.submit(conn, *args)
+
+
+def test_electricity_aggregate_uses_grid_factor(conn):
+    from engine.battery import india_ef
+    _add(conn, list("ABCDE"), [10.0, 11.0, 12.0, 13.0, 14.0], product="aluminium-primary-ingot", metric="electricity_kwh",
+         year=2023)
+    t = vault.to_template(conn, vault.aggregates(conn)[0]["key"])
+    ex = t["processes"][0]["exchanges"][0]
+    assert ex["amount"] == pytest.approx(12.0 * india_ef(2025, "historical"))
+    assert "national grid 2025" in ex["provenance"]["quoted_span"]

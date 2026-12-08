@@ -23,7 +23,7 @@ Assumptions register:
   A-N8-03  A GHG aggregate enters the LCI as a single 'co2-fossil-air' output of the stated kg CO2e (gas split
            unknown), gap-filling level 1 if the year is within 3 years of the template year, else 2; an electricity
            aggregate is converted at the national life-cycle grid factor of its year (A-B-04; historical to 2025,
-           planned after) and recorded in the quoted span. Pedigree: reliability 2 (verified-by-nobody
+           planned after; years outside the grid table take its nearest year) and recorded in the quoted span. Pedigree: reliability 2 (verified-by-nobody
            company data), completeness by n (5-9: 3, 10+: 2), temporal / geographic / technological 1 / 1 / 2.
   A-N8-04  Prototype security: the salt comes from BHARATLCA_VAULT_SALT, and the schema is separated by name only. A
            hosted vault needs its own database role with no SELECT grant to the API role, encryption at rest and
@@ -146,10 +146,13 @@ def to_template(conn: psycopg.Connection, key: str) -> dict:
     if agg["metric"] == "gwp100_kg_co2e":
         amount = agg["mean"]
     else:                                   # A-N8-03: kWh x national life-cycle grid factor of the year
+        from engine import scenario as scn
         from engine.battery import india_ef
-        ef = india_ef(agg["year"], "historical" if agg["year"] <= 2025 else "planned")
+        years = scn.grid_table()["year"]
+        gy = min(max(agg["year"], int(years.min())), int(years.max()))
+        ef = india_ef(gy, "historical" if gy <= int(years.min()) else "planned")
         amount = agg["mean"] * ef
-        prov["quoted_span"] += f"; {agg['mean']:.4g} kWh x national grid {ef:.3f} kg CO2e/kWh (A-B-04)"
+        prov["quoted_span"] += f"; {agg['mean']:.4g} kWh x national grid {gy} {ef:.3f} kg CO2e/kWh (A-B-04)"
     ex = {"flow_id": "co2-fossil-air", "direction": "output", "amount": amount, "unit": "kg",
           "pedigree": ped, "provenance": prov}
     pid = f"{agg['product']}-vault-{agg['metric'].split('_')[0]}-in-{agg['year']}"

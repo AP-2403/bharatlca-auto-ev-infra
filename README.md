@@ -60,6 +60,8 @@ inputs needed, builds, release).
 Documents:
 - [Methodology](docs/methodology.md)
 - [Validation report](docs/validation_report.md)
+- [Data-collection framework](docs/data_collection_framework.md)
+- [Scalability roadmap](docs/scalability_roadmap.md)
 - [Assumptions register](docs/assumptions_register.md) (135 entries)
 
 Built:
