@@ -1,6 +1,6 @@
 # BharatLCA-Auto
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24971625.svg)](https://doi.org/10.5281/zenodo.24971625)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24971624.svg)](https://doi.org/10.5281/zenodo.24971624)
 
 An open, verifiable Life Cycle Assessment database for India's automotive sector.
 Team D4C (TM-3B66757FA4B), Techfest 2026-27, Challenge 2: Green Auto India.
