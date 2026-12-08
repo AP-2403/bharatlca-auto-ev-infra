@@ -1,0 +1,824 @@
+{
+ "run_id": "20261208T081551-sail-brsr-2025-26-gemini",
+ "at": "2026-12-08T08:15:51.176610+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/SAIL_01092026170118_BRSR_2526.pdf",
+  "sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+  "source_id": "sail-brsr-2025-26",
+  "entity": "Steel Authority of India Ltd",
+  "fy": "2025-26",
+  "output": "t crude steel",
+  "pages": 51
+ },
+ "units": [
+  {
+   "page": 33,
+   "table_ref": "BRSR P6 Q1",
+   "text": "There’s a little bit of SAIL in everybody’s life\nANNUAL REPORT\n2025-26\n33\nRSRB\nAlthough no formal assessment has been conducted of our plants and offices, the Plant Heads and HR department\nof the Corporate Office ensure that there are no violations of any human rights aspects. Any grievance received on a\nviolation of human rights is taken seriously, and serious action is taken against the accused, if found guilty.\n% of your plants and offices that were assessed (by entity or statutory authorities or\nthird parties)\nChild labour SAIL being a PSU is governed by Government Directives.\nForced/involuntary labour SAIL being a PSU is governed by Government Directives.\nSexual harassment Committee for POSH carries out enquiries for addressing the grievances pertain-ing to\nharassment.\nDiscrimination at work-place SAIL being a Central Public Sector Undertaking is governed by various regula-tions and\nguidelines pertaining to equal opportunity.\nWages Government guidelines for payment of minimum wages with respect to contract labour are\nstrictly adhered to.\n11. Provide details of any corrective actions taken or underway to address significant risks / concerns arising from\nthe assessments at Question 9 above.\nThere were no significant risks or concerns.\nLEADERSHIP INDICATORS\n1. Details of a business process being modified / introduced as a result of addressing human rights grievances/\ncomplaints.\nNecessary modifications in policies and systems are carried out as per requirement for addressing the human rights\nissues/grievances. SAIL Human Rights Charter has also been put in place.\n2. Details of the scope and coverage of any Human rights due-diligence conducted.\nSAIL has developed a comprehensive and effective policy that will protect the human rights of all its stakeholders\naddressing the Scope, Coverage, Governance and Redressal mechanism of Human Rights aspects.\n3. Is the premise/office of the entity accessible to differently abled visitors, as per the requirements of the Rights of\nPersons with Disabilities Act, 2016?\nYes. The office and plant premises are accessible to differently abled visitors.\n4. Details on assessment of value chain partners:\n% of your plants and offices\nthat were assessed (by entity\nRemarks\nor statutory authorities or third\nparties)\nSexual harassment 0 Although there is no formal assessment of our value\nDiscrimination at workplace 0 chain partners, we have a declaration on human rights\naspects from all of our value chain partners regard-\nChild labor 0\ning various human rights aspects. Any violation leads\nForced/involuntary labor 0\nto the cancellation of business transaction with the\nWages 0 value chain partner. Additionally, our major suppli-\nOthers – please specify 0 ers, being global coal companies, already have high\nstandards of adherence to human rights aspects.\n5. Provide details of any corrective actions taken or underway to address significant risks / concerns arising from\nthe assessments at Question 4 above.\nThere were no significant risks or concerns.\nPRINCIPLE 6: Businesses should respect and make efforts to protect and restore the environment\nESSENTIAL INDICATORS\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nUnit: Terajoules"
+  },
+  {
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "text": "There’s a little bit of SAIL in everybody’s life\nANNUAL REPORT\n2025-26\n34\nRSRB\nParameter FY 2025-26 FY 2024-25\nFrom renewable sources\nTotal electricity consumption (A) 2404 1400\nTotal fuel consumption (B) 157 -\nEnergy consumption through other sources (C) 0 0\nTotal energy consumed from renewable sources (A+B+C) 2561 1400*\nFrom non-renewable sources\nTotal electricity consumption (D) 28628 30472 #\nTotal fuel consumption (E) 510458 484802\nEnergy consumption through other sources (F) 0 2757\nTotal energy consumed from non- renewable sources (D+E+F) 539086 518031\nTotal energy consumed (A+B+C+D+E+F) 541647 519431\nEnergy intensity per rupee of turnover 0.00000049 0.00052**\n(Total energy consumed / Revenue from operations)\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.0000099 0.0109***\n(Total energy consumed / Revenue from operations adjusted for PPP)\nEnergy intensity in terms of physical output 0.028 0.027\n(Metric -TJ/Tonne of Crude Steel)\nEnergy intensity (optional) – the relevant metric may be selected by the entity\nNote –\nFor FY 2025-26\nThe consolidated data covers energy for SAIL’s Integrated Steel Plants (ISPs), Special Steel Plants and Mines, including energy\nassociated with their respective townships.\n$ The operational revenue has been adjusted for Purchasing Power Parity (PPP) based on the latest conversion factor of 20.34\nfor India, as published by the IMF for the year 2026.\nFor FY 2024-25\n* Renewable Energy includes captive generation and purchased renewable power. During the year, the Company made\narrangement for green power import from DVC at Durgapur Steel Plant & IISCO Steel Plant.\n# 2024-25 data includes the energy consumption at only the SAIL ISPs, and excludes township.\n** The reported figure was in GJ/Rs. during 2024-25: 0.00052, i.e. 0.00000052 TJ/Rs.\n*** The reported figure was in GJ/Rs. of revenue from operations adjusted for PPP : 0.0109, i.e. 0.0000109 TJ/Rs.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N)\nIf yes, name of the external agency.\nYes, Reasonable Assurance has been done by M/s Emergent Ventures India Pvt. Ltd\n.2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve and\nTrade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme\nhave been achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nYes.\nAll five Integrated Steel Plants (ISPs) of SAIL have been notified as “Designated Consumers” by the Bureau of Energy\nEfficiency (BEE), Government of India, under PAT Cycle VII, which was notified in October 2021 for the assessment period\n2022–23 to 2024–25.\nSpecific Energy Consumption (SEC) reduction targets have been assigned to each ISP, to be achieved by the end of\n2024–25. The mandatory Monitoring & Verification (M&V) audits have been successfully completed at all the ISPs.\nThe compliance status of PAT Cycle VII for the respective ISPs is as follows:"
+  },
+  {
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "text": "There’s a little bit of SAIL in everybody’s life\nANNUAL REPORT\n2025-26\n37\nRSRB\ndesigned to achieve ZLD, ensuring no processed wastewater is discharged into the environment.\nAcross mining operations, new treatment infrastructure (Sewage Treatment Plant) at Barsua Hospital (10 KLD), was\ncommissioned. These efforts have delivered measurable, long-term results.\nSpecific Water Consumption (SWC) reduced by 26% — from 3.83 m³/tcs in FY 2015–16 to 2.85 m³/tcs in FY 2025–26\n— demonstrating a decade-long trajectory of sustained efficiency improvement. All upcoming units and expansions\nwithin SAIL plants continue to be designed on the ZLD concept. SAIL is also pursuing advanced treatment technologies,\nmaximising reuse of treated effluents, and undertaking third-party assessments to identify further optimisation\nopportunities.\n6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format:\nParameter Please specify unit FY 2025-26 FY 2024-25\nNOx kg/tcs 0.82 0.80\nSOx kg/tcs 0.91 0.95\nParticulate matter (PM) kg/tcs 0.57 0.56\nPersistent organic pollutants (POP) - -\nVolatile organic compounds (VOC) - -\nHazardous air pollutants (HAP) - -\nOthers – please specify - -\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency\nNo.\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following\nformat:\nUnit: Tonne of CO eq\n2\nParameter FY 2025-26 FY 2024-25\nTotal Scope 1 emissions 53112348 52178648\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available)\nTotal Scope 2 emissions 5195092 4796073\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available)\nTotal Scope 1 and Scope 2emission intensity per rupee of turnover 0.0000526 578 #\n(Total Scope 1 and Scope 2 GHG emissions/ Revenue from operations)\nTotal Scope 1 and Scope 2emission intensity per rupee of turnover adjusted for 0.00107* 0.001 ##\nPurchasing Power Parity (PPP)\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from operations adjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms of physical output Metric-Tonnes\n3.0005 3.01\n(CO eq.)/Tonne of Crude Steel\n2\nTotal Scope 1 and Scope 2 emission intensity\n(optional)– the relevant metric may be selected by the entity\nNote –\nFor FY 2025-26\nThe consolidated data covers emissions for SAIL’s Integrated Steel Plants (ISPs), Special Steel Plants, and Mines, including\nemissions associated with their respective townships\n* Note: The operational revenue has been adjusted for Purchasing Power Parity (PPP) based on the latest conversion factor\nof 20.34 for India, as published by the IMF for the year 2026.\nFor FY2024-25\n# Figure in Tonne /Rs. in Cr :: 578 T/Rs. Cr., i.e. 0.0000578 T/Rs.\n## Figure in Tonne / Rs. of revenue from operations adjusted for PPP :: 0.00119\nScope 2 emission specific to grid power, has been calculated based on the Industry Standard, BRSR issued in Dec 2024."
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 33,
+   "table_ref": "BRSR P6 Q1",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 541647,
+     "unit": "TJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 541647 519431",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 519431,
+     "unit": "TJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 541647 519431",
+     "output": null
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 0.028,
+     "unit": "TJ/Tonne of Crude Steel",
+     "quoted_span": "Energy intensity in terms of physical output 0.028 0.027",
+     "output": "Tonne of Crude Steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 0.027,
+     "unit": "TJ/Tonne of Crude Steel",
+     "quoted_span": "Energy intensity in terms of physical output 0.028 0.027",
+     "output": "Tonne of Crude Steel"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 53112348,
+     "unit": "Tonne of CO eq",
+     "quoted_span": "Total Scope 1 emissions 53112348 52178648"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 52178648,
+     "unit": "Tonne of CO eq",
+     "quoted_span": "Total Scope 1 emissions 53112348 52178648"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 5195092,
+     "unit": "Tonne of CO eq",
+     "quoted_span": "Total Scope 2 emissions 5195092 4796073"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 4796073,
+     "unit": "Tonne of CO eq",
+     "quoted_span": "Total Scope 2 emissions 5195092 4796073"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 3.0005,
+     "unit": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output Metric-Tonnes\n3.0005 3.01",
+     "output": "Tonne of Crude Steel"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 3.01,
+     "unit": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output Metric-Tonnes\n3.0005 3.01",
+     "output": "Tonne of Crude Steel"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 541647,
+   "unit": "TJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 541647 519431",
+   "output": null,
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 541647000.0000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TJ -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.41647e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,344,536, from GHG 19,432,575 (0.45%, tolerance 0.30%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 541647",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 541647.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 519431,
+   "unit": "TJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 541647 519431",
+   "output": null,
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 519431000.00000006,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TJ -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.19431e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,238,185, from GHG 18,928,479 (1.61%, tolerance 0.47%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 519431",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 519431.0
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 0.028,
+   "unit": "TJ/Tonne of Crude Steel",
+   "quoted_span": "Energy intensity in terms of physical output 0.028 0.027",
+   "output": "Tonne of Crude Steel",
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 28.000000000000004,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TJ/Tonne of Crude Steel -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "28 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,344,536, from GHG 19,432,575 (0.45%, tolerance 0.30%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 0.028",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 0.028
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 0.027,
+   "unit": "TJ/Tonne of Crude Steel",
+   "quoted_span": "Energy intensity in terms of physical output 0.028 0.027",
+   "output": "Tonne of Crude Steel",
+   "page": 34,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 27.000000000000004,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TJ/Tonne of Crude Steel -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "27 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,238,185, from GHG 18,928,479 (1.61%, tolerance 0.47%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 0.027",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 0.027
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 53112348,
+   "unit": "Tonne of CO eq",
+   "quoted_span": "Total Scope 1 emissions 53112348 52178648",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 53112348.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonne of CO eq -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.31123e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,344,536, from GHG 19,432,575 (0.45%, tolerance 0.30%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 52178648,
+   "unit": "Tonne of CO eq",
+   "quoted_span": "Total Scope 1 emissions 53112348 52178648",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 52178648.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonne of CO eq -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.21786e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,238,185, from GHG 18,928,479 (1.61%, tolerance 0.47%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 5195092,
+   "unit": "Tonne of CO eq",
+   "quoted_span": "Total Scope 2 emissions 5195092 4796073",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 5195092.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonne of CO eq -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.19509e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,344,536, from GHG 19,432,575 (0.45%, tolerance 0.30%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 4796073,
+   "unit": "Tonne of CO eq",
+   "quoted_span": "Total Scope 2 emissions 5195092 4796073",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 4796073.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonne of CO eq -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "4.79607e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,238,185, from GHG 18,928,479 (1.61%, tolerance 0.47%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 3.0005,
+   "unit": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output Metric-Tonnes\n3.0005 3.01",
+   "output": "Tonne of Crude Steel",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 3.0005,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.0005 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,344,536, from GHG 19,432,575 (0.45%, tolerance 0.30%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 3.01,
+   "unit": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output Metric-Tonnes\n3.0005 3.01",
+   "output": "Tonne of Crude Steel",
+   "page": 37,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sail-brsr-2025-26",
+   "entity": "Steel Authority of India Ltd",
+   "doc_sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+   "doc_fy": "2025-26",
+   "publisher": "Steel Authority of India Ltd",
+   "value_canonical": 3.01,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric-Tonnes (CO eq.)/Tonne of Crude Steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.01 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 19,238,185, from GHG 18,928,479 (1.61%, tolerance 0.47%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 541647.0,
+   "unit": "GJ",
+   "page": 34
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 519431.0,
+   "unit": "GJ",
+   "page": 34
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 0.028,
+   "unit": "GJ/t crude steel",
+   "page": 34
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 0.027,
+   "unit": "GJ/t crude steel",
+   "page": 34
+  }
+ ],
+ "summary": {
+  "units": 3,
+  "calls": 3,
+  "values": 10,
+  "hard_failed": 10,
+  "flagged": 0,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.349820+00:00"
+}

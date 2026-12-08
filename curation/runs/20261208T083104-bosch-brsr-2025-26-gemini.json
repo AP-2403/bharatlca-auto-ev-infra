@@ -1,0 +1,523 @@
+{
+ "run_id": "20261208T083104-bosch-brsr-2025-26-gemini",
+ "at": "2026-12-08T08:31:04.004496+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/lettertosebrsr2026.pdf",
+  "sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+  "source_id": "bosch-brsr-2025-26",
+  "entity": "Bosch Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 41
+ },
+ "units": [
+  {
+   "page": 26,
+   "table_ref": "BRSR P6 Q1",
+   "text": "225\nCOMPANY\nOVERVIEW\nBUSINESS\nOVERVIEW\nESG\nNOTICE\nSTATUTORY\nREPORTS\nFINANCIAL\nSTATEMENTS\n11. Provide details of any corrective actions taken or underway to address significant risks / concerns arising from the\nassessments at Question 10 above:\nNil\nLeadership Indicators\n1. Details of a business process being modified / introduced as a result of addressing human rights grievances/ complaints.\nNo human rights grievances/complaints were received during the year.\n2. Details of the scope and coverage of any Human rights due-diligence conducted\nWe contribute to improving human rights conditions worldwide by implementing due diligence obligations concerning human rights\nin our operational processes. At the same time, we actively demand respect for human rights in our global supply chains as well and\ntake appropriate remedial action in the case of violations. We regularly audit our suppliers both preventively and when the situation\ndemands. Such an audit is generally carried out when we commence new supplier relationships, with the findings of our risk analyzes\nthen determining the type, scope, and frequency of the audits. Different methods are used depending on the prevailing framework\nconditions and the specific risk situation: verifications performed by Bosch itself (quick scans and drill-deep assessments), third-party\naudits, and self-declarations by suppliers.\n3. Is the premise/office of the entity accessible to differently abled visitors, as per the requirements of the Rights of Persons\nwith Disabilities Act, 2016?\nMost of our work locations are compliant with accessibility for differently abled visitors. We have conducted a detailed accessibility audit\nat our Adugodi location and based on the findings, few initiatives have been implemented as a first phase. In the next phase we are in the\nprocess of addressing other recommendations that are indicated in the audit report.\n4. Details on assessment of value chain partners:\nPercentage of value chain partners (by value of business done with such partners)\nthat were assessed\nSexual Harassment -\nDiscrimination at workplace -\nChild Labor 92.46%\nForced Labor/Involuntary Labor 92.46%\nWages -\nPRINCIPLE 6: BUSINESSES SHOULD RESPECT AND MAKE EFFORTS TO PROTECT AND RESTORE THE ENVIRONMENT\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity:\nParameter 2025-26 2024-25\nFrom renewable sources (in Tera Joules)\nTotal electricity consumption3 (A) 590.10 568.22\nTotal fuel consumption (B) 0.13 0.10\nEnergy consumption through other sources (C) 0 0\nTotal energy consumption from renewable sources (A+B+C) 590.23 568.32\nFrom non-renewable sources (in Tera Joules)\nTotal electricity consumption (D) 0 0\nTotal fuel consumption (E) 78.06 85.89\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non-renewable sources (D+E+F) 78.06 85.89\nTotal energy consumed (A+B+C+D+E+F) 668.29 654.21\nEnergy intensity per rupee of turnover (Total energy consumed/Revenue from 0.003336 0.003617\noperations) Values in TJ/ million `\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)4 0.000768 0.000884\n(Total energy consumed / Revenue from operations adjusted for PPP)\nValues in TJ/ million `\nEnergy intensity in terms of physical output2 NA NA\nNotes:\n1. Reasonable assurance was carried out by S. R. Batliboi & Associates LLP for 2025-26.\n2. Intensity based on physical output in terms of weight or number of products cannot be calculated and is not applicable to due to\ndiversified business portfolio.\n3. Includes energy compensated with I-RECs.\n4. For intensity calculation of FY2025-26, the adjusted PPP conversion factor of 20.34/USD (as per latest IMF rates for 2026) has been"
+  },
+  {
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "text": "227\nCOMPANY\nOVERVIEW\nBUSINESS\nOVERVIEW\nESG\nNOTICE\nSTATUTORY\nREPORTS\nFINANCIAL\nSTATEMENTS\n5. Has the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and implementation.\nAcross all six manufacturing sites and Regional Head office + R&D Office of Bosch Limited, Zero Liquid Discharge (ZLD) mechanism\nhas been implemented. Wastewater generated is treated through Sewage Treatment Plants (STP) and Effluent Treatment Plants (ETP),\nwith Multi-Effect Evaporators (MEE)/ Smart evaporator installed at select facilities based on process requirements. The treated water\nis reused for secondary purposes such as gardening and toilet flushing, and in some cases, after tertiary treatment, is also utilized in\nmanufacturing processes.\n6. Details of air emissions (other than GHG emissions) by the entity:\nParameter Unit* 2025-26 2024-25\n(Current Financial (Previous Financial\nYear) Year)\nNOx Kg 30249.32 5435.61\nSOx Kg 50.50 82.09\nParticulate matter (PM) Kg 4756.52 852.41\nPersistent organic pollutants (POP) Kg 0 0\nVolatile organic compounds (VOC) Kg 0 0\nHazardous air pollutants (HAP) Kg 0 0\nOthers–Acid mist Kg 0 0\nCarbon Monoxide (as CO) Kg 0 0\nNote:\n1. Air emissions increased during the reporting period due to higher DG running hours necessitated by frequent power outages.\n7. Details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format:\nParameter Unit 2025-26 2024-25\nTotal Scope 1 emissions2 Metric tonnes of CO 9239.17 8455.06\n2\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, equivalent\nNF3, if available)\nTotal Scope 2 emissions3 Metric tonnes of CO 0 0\n2\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, PFCs, SF6, equivalent\nNF3, if available)\nTotal Scope 1 and Scope 2 emission intensity per rupee of MT COe/ million ` 0.046116 0.046745\n2\nTurnover\n(Total Scope 1 and Scope 2 GHG emissions / Revenue\nfrom operations)\nTotal Scope 1 and Scope 2 emission intensity per rupee MT COe/ million ` 0.010625 0.011419\n2\nof turnover adjusted for purchasing Power Parity\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from\noperations adjusted for PPP)4\nTotal Scope 1 and Scope 2 emission intensity in terms of NA NA\nphysical output5\nNotes:\n1. Reasonable assurance was carried out by S. R. Batliboi & Associates LLP for 2025-26.\n2. Scope-1 emission includes emissions from stationary and mobile combustion, fugitive emissions, and Substances with Climate\nImpact (Refrigerants).\n3. Includes only emissions from grey electricity which is not compensated with I-RECs.\n4. For intensity calculation of FY2025-26, the adjusted PPP conversion factor of 20.34/USD (as per latest IMF rates for 2026) has been\napplied. Source: https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/IND.\n5. Intensity based on physical output in terms of weight or number of products cannot be calculated and is not applicable to due to\ndiversified business portfolio.\n6. Bosch calculates the scope 1 and 2 greenhouse gas emissions using the standards of the International Energy Agency (IEA,\nEmission Factors 2022), and the Intergovernmental Panel on Climate Change (IPCC)."
+  },
+  {
+   "page": 29,
+   "table_ref": "BRSR P6 Q7",
+   "text": "228 ANNUAL REPORT 2025-26\n8. Does the entity have any project related to reducing Green House Gas emission? If Yes, then provide details\nWith its more than 470 locations worldwide, the Bosch Group has been carbon-neutral overall since 2020 (scope 1 & 2). Four levers\nwere used to achieve carbon neutrality: increasing energy efficiency, generating our own energy from renewable sources (new clean\n(cid:83)(cid:82)(cid:90)(cid:72)(cid:85)(cid:12)(cid:15)(cid:3)(cid:83)(cid:88)(cid:85)(cid:70)(cid:75)(cid:68)(cid:86)(cid:76)(cid:81)(cid:74)(cid:3)(cid:72)(cid:79)(cid:72)(cid:70)(cid:87)(cid:85)(cid:76)(cid:70)(cid:76)(cid:87)(cid:92)(cid:3)(cid:73)(cid:85)(cid:82)(cid:80)(cid:3)(cid:85)(cid:72)(cid:81)(cid:72)(cid:90)(cid:68)(cid:69)(cid:79)(cid:72)(cid:3)(cid:86)(cid:82)(cid:88)(cid:85)(cid:70)(cid:72)(cid:86)(cid:3)(cid:11)(cid:74)(cid:85)(cid:72)(cid:72)(cid:81)(cid:3)(cid:72)(cid:79)(cid:72)(cid:70)(cid:87)(cid:85)(cid:76)(cid:70)(cid:76)(cid:87)(cid:92)(cid:12)(cid:15)(cid:3)(cid:68)(cid:81)(cid:71)(cid:3)(cid:178)(cid:3)(cid:68)(cid:86)(cid:3)(cid:87)(cid:75)(cid:72)(cid:3)(cid:79)(cid:68)(cid:86)(cid:87)(cid:3)(cid:85)(cid:72)(cid:86)(cid:82)(cid:85)(cid:87)(cid:3)(cid:178)(cid:3)(cid:82)(cid:73)(cid:73)(cid:86)(cid:72)(cid:87)(cid:87)(cid:76)(cid:81)(cid:74)(cid:3)(cid:85)(cid:72)(cid:86)(cid:76)(cid:71)(cid:88)(cid:68)(cid:79)(cid:3)(cid:38)(cid:50)(cid:369)(cid:3)(cid:72)(cid:80)(cid:76)(cid:86)(cid:86)(cid:76)(cid:82)(cid:81)(cid:86)(cid:3)\nwith carbon credits.\nLever 1: Increasing energy efficiency at Bosch Limited\nBosch Limited focuses on upgrading air compressors, chillers, air handlers, and filtration systems using new technologies. In the\nreporting period, its all 7 locations implemented various energy efficiency projects.\nLever 2: Expanding new clean power at Bosch Limited\nDuring financial year 2025-26, Bosch Limited generated more than 26 GWh of renewable energy with its in-house photovoltaic plants.\nThis covered almost 16% of total electricity requirement.\nLever 3: Purchasing green electricity at Bosch Limited\nAt Bosch Limited, the volume of purchased green electricity from new plants (PPA) and I-RECs amounted to 137.8 GWh fulfilling electricity\ndemand was covered by 100% green electricity (electricity purchased from renewable sources).\nLever 4: Carbon offsets\nAt Bosch Limited, 9239.17 metric tons of CO2 was compensated with carbon credits during 2025-26.\nAt the same time, we also want to reduce emissions produced outside Bosch’s direct sphere of influence (scope 3), for example at\nsuppliers, in logistics, or when our products are used. Our aim is to reduce these upstream and downstream emissions by 30 percent in\nabsolute terms by 2030, compared with the baseline year 2018 – irrespective of our company’s growth.\n9. Details related to waste management by the entity:\nParameter 2025-26 2024-25\nTotal Waste generated (in metric tonnes)\nPlastic waste (A) 507.95 442.31\nE-waste (B) 36.31 37.94\nBio-medical waste (C) 0.41 0.17\nConstruction and demolition waste (D) 4120.18 390.93\nBattery waste (E) 23.86 7.74\nRadioactive waste (F) 0.00 0.00\nOther Hazardous waste. Please specify, if any. (G) 1794.43 1536.58\nOther Non-hazardous waste generated (H). Please specify, if any. (Break-up by 5317.13 5012.29\ncomposition i.e. by materials relevant to the sector)\nTotal (A+B + C + D + E + F + G + H) 11800.27 7427.96\nWaste intensity per rupee of turnover 0.058899 0.041067\n(Total waste generated/Revenue from operations) Values in Metric Tons/ million `\nWaste intensity per rupee of turnover adjusted for Purchasing Power Parity 0.013570 0.010032\n(PPP)3\n(Total waste generated/Revenue from operations adjusted for PPP) Values in Metric\nTons/ million `\nWaste intensity in terms of physical output4 NA NA\nFor each category of waste generated, total waste recovered through recycling, re-using or other recovery operations (in\nmetric tonnes)\nCategory of waste\n(i) Recycled 6219.96 5083.94\n(ii) Re-used 269.57 543.05\n(iii) Other recovery operations 1186.63 1273.69\nTotal 7676.16 6900.68\nFor each category of waste generated, total waste disposed by nature of disposal method (in metric tonnes)\nCategory of waste\n(i) Incineration 0.35 23.94\n(ii) Landfilling 110.12 503.34\n(iii) Other disposal operations2 4013.62 0\nTotal 4124.09 527.28"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 26,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "2025-26",
+     "value": 668.29,
+     "unit": "Tera Joules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 668.29 654.21"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "2024-25",
+     "value": 654.21,
+     "unit": "Tera Joules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 668.29 654.21"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2025-26",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Energy intensity in terms of physical output2 NA NA"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "2024-25",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Energy intensity in terms of physical output2 NA NA"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "2025-26",
+     "value": 9239.17,
+     "unit": "Metric tonnes of CO2",
+     "quoted_span": "Total Scope 1 emissions2 Metric tonnes of CO 9239.17 8455.06"
+    },
+    {
+     "quantity": "scope1",
+     "period": "2024-25",
+     "value": 8455.06,
+     "unit": "Metric tonnes of CO2",
+     "quoted_span": "Total Scope 1 emissions2 Metric tonnes of CO 9239.17 8455.06"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2025-26",
+     "value": 0,
+     "unit": "Metric tonnes of CO2",
+     "quoted_span": "Total Scope 2 emissions3 Metric tonnes of CO 0 0"
+    },
+    {
+     "quantity": "scope2",
+     "period": "2024-25",
+     "value": 0,
+     "unit": "Metric tonnes of CO2",
+     "quoted_span": "Total Scope 2 emissions3 Metric tonnes of CO 0 0"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2025-26",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output5 NA NA",
+     "output": "NA"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2024-25",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output5 NA NA",
+     "output": "NA"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 29,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 668.29,
+   "unit": "Tera Joules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 668.29 654.21",
+   "page": 26,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 668290.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tera Joules -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "668290 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 668.29",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 668.29
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 654.21,
+   "unit": "Tera Joules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 668.29 654.21",
+   "page": 26,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 654210.0000000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tera Joules -> GJ x 1000",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "654210 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 654.21",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 654.21
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 9239.17,
+   "unit": "Metric tonnes of CO2",
+   "quoted_span": "Total Scope 1 emissions2 Metric tonnes of CO 9239.17 8455.06",
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 9239.17,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "9239.17 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 8455.06,
+   "unit": "Metric tonnes of CO2",
+   "quoted_span": "Total Scope 1 emissions2 Metric tonnes of CO 9239.17 8455.06",
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 8455.06,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "8455.06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 0,
+   "unit": "Metric tonnes of CO2",
+   "quoted_span": "Total Scope 2 emissions3 Metric tonnes of CO 0 0",
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 0.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 0,
+   "unit": "Metric tonnes of CO2",
+   "quoted_span": "Total Scope 2 emissions3 Metric tonnes of CO 0 0",
+   "page": 28,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "bosch-brsr-2025-26",
+   "entity": "Bosch Ltd",
+   "doc_sha256": "d9b4cf7f0643e3b15d3d6e8a85d382385a258f8230aa36603c703eb1a923baa1",
+   "doc_fy": "2025-26",
+   "publisher": "Bosch Ltd",
+   "value_canonical": 0.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26"
+  }
+ ],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 668.29,
+   "unit": "GJ",
+   "page": 26
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 654.21,
+   "unit": "GJ",
+   "page": 26
+  }
+ ],
+ "summary": {
+  "units": 3,
+  "calls": 3,
+  "values": 6,
+  "hard_failed": 0,
+  "flagged": 6,
+  "clean": 0,
+  "abstained": 4
+ },
+ "rechecked_at": "2026-12-08T08:39:08.945109+00:00"
+}

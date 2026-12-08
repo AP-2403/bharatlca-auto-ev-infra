@@ -30,14 +30,23 @@ def release():
     with connect() as c, c.cursor() as cur:
         cur.execute("SELECT version, git_sha, data_hash, doi, created_at FROM release ORDER BY created_at DESC LIMIT 1")
         r = cur.fetchone()
+    from scripts.release_meta import load
+    meta = load()                     # data/release.json: committed release record and its Zenodo DOI
     if not r:
+        if meta:
+            return {"version": meta["version"], "git_sha": meta.get("git_tag", ""), "data_hash": meta["data_hash"],
+                    "doi": meta.get("doi"), "created_at": meta.get("date")}
         return {"version": "unreleased", "git_sha": "", "data_hash": "", "doi": None}
-    return dict(zip(["version", "git_sha", "data_hash", "doi", "created_at"], r))
+    out = dict(zip(["version", "git_sha", "data_hash", "doi", "created_at"], r))
+    if not out["doi"] and meta.get("version") == out["version"]:
+        out["doi"] = meta.get("doi")
+    return out
 
 
 DOCS = {"methodology.md": "text/markdown", "validation_report.md": "text/markdown",
         "assumptions_register.md": "text/markdown", "assumptions_register.csv": "text/csv",
-        "data_collection_framework.md": "text/markdown", "scalability_roadmap.md": "text/markdown"}
+        "data_collection_framework.md": "text/markdown", "scalability_roadmap.md": "text/markdown",
+        "cafe_cross_check.md": "text/markdown"}
 
 
 @app.get("/sources")

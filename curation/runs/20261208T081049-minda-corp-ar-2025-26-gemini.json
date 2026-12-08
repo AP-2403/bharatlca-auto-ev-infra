@@ -1,0 +1,499 @@
+{
+ "run_id": "20261208T081049-minda-corp-ar-2025-26-gemini",
+ "at": "2026-12-08T08:10:49.774196+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/AR_30048_MINDACORP_2025_2026_A_20207494_29072026094753.pdf",
+  "sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+  "source_id": "minda-corp-ar-2025-26",
+  "entity": "Minda Corporation Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 393
+ },
+ "units": [
+  {
+   "page": 203,
+   "table_ref": "BRSR P6 Q1",
+   "text": "202 Statutory BRSR 2025-26 Continued Present | Future | MD&A | Statutory | Financials\nPrinciple 6: Businesses should respect and make efforts to protect and restore the environment\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format\nParameter Units FY 2025-26 FY 2024-25\nFrom renewable sources\nTotal electricity consumption (A) GJ 99320.47 99,336.34\nTotal fuel consumption (B) GJ 0.00 0.00\nEnergy consumption through other sources (C) GJ 0.00 0.00\nTotal energy consumed from renewable sources (A+B+C) GJ 99320.47 99,336.34\nFrom non- renewable sources\nTotal electricity consumption (D) GJ 2,07,372.56 1,60,348.87\nTotal fuel consumption (E) GJ 1,74,564.49 1,42,786.14\nEnergy consumption through other sources (F) GJ 0 0\nTotal energy consumed from non-renewable sources (D+E+F) GJ 3,81,937.05 3,03,135.01\nTotal energy consumed (A+B+C+D+E+F) GJ 4,81,257.52 4,02,471.35\nEnergy intensity per rupee of turnover (Total energy consumption/ GJ/₹ 9.59*10-6 9.71*10-6\nturnover in rupees)\nEnergy intensity per rupee of turnover adjusted for Purchasing GJ/$ 1.99*10-4 1.94*10-4\nPower Parity (PPP)*\nEnergy intensity in terms of physical output NA NA\nMCL has taken conversion factors from IPCC guidelines 2006\n*\u0007Note:\u0007The\u0007Purchasing\u0007Power\u0007Parity\u0007(PPP)\u0007conversion\u0007factor\u0007for\u0007Indian\u0007National\u0007Rupee\u0007(INR)\u0007has\u0007been\u0007sourced\u0007from\u0007\nhttps://data.worldbank.org/indicator/PA.NUS.PRVT.PP?end=2024&most_recent_year_desc=true&start=1990&view=chart\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nname of the external agency.\nY es, an independent assessment/assurance has been carried out by an external agency. The assurance was conducted by Enen\nGreen Consulting LLP.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve and\nTrade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have been\nachieved. In case targets have not been achieved, provide the remedial action taken, if any.\nNo\n3. Provide details of the following disclosures related to water, in the following format\nParameter FY 2025-26 FY 2024-25**\nWater withdrawal by source (in kiloliters)\ni. Surface water 0 0\nii. Groundwater 1,86,410.30 1,57,465.31\niii. Third party water 2,18,887.88 1,93,395.35\niv. Seawater / desalinated water 0\nv. Others 0\nTotal volume of water withdrawal (in kilolitres) 405298.18 3,50,860.66\nTotal volume of water consumption (in kilolitres) 3,96,765.68 3,45,325.66\nWater intensity per rupee of turnover (Water consumed / turnover) (KL/₹) 7.91*10-6 8.33*10-6\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity 1.64*10-4 1.67*10-4\n(PPP) (KL/$)*\nWater intensity in terms of physical output NA NA"
+  },
+  {
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "text": "204 Statutory BRSR 2025-26 Continued Present | Future | MD&A | Statutory | Financials\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format.\nParameter Unit FY 2025-26 FY 2024-25\nTotal Scope 1 emissions Metric tonnes of CO2 9,878.52 9,470.17\nequivalent\nTotal Scope 2 emissions Metric tonnes of CO2 40,898.53 32,381.56\nequivalent\nTotal Scope 1 and Scope 2 emissions per rupee Metric tonnes of CO2 1.01*10-6 1.01*10-6\nof turnover equivalent/₹\nTotal Scope 1 and Scope 2 emission intensity 2.10*10-5 2.02*10-5\nper rupee of turnover adjusted for Purchasing Metric tonnes of CO2\nPower Parity (PPP)* equivalent/$\nTotal Scope 1 and Scope 2 emission intensity in NA NA\nterms of physical output\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details.\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name\nof the external agency.\nYes, an independent assessment/assurance has been carried out by an external agency. The assurance was conducted by Enen\nGreen Consulting LLP.\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name\nof the external agency.\nYes, an independent assessment/assurance has been carried out by an external agency. The assurance was conducted by Enen\nGreen Consulting LLP.\nYes, MCL has undertaken several initiatives aimed at improving energy efficiency, optimising resource consumption, increasing\nthe use of cleaner energy sources, and reducing greenhouse gas (GHG) emissions across its operations. The Company\ncontinues to strengthen its climate action approach through operational improvements, process optimisation, and adoption of\nrenewable and alternate energy solutions.\nKey initiatives implemented during the reporting period include:\nEnergy Efficiency and Process Optimisation Initiatives\n• Installation of thermo-ceramic coating on oven and chamber body surfaces to reduce heat loss and improve thermal efficiency.\n• Automation of die coat mixing and spray systems to reduce compressed air consumption in pressure die casting operations.\n• Deployment of sensor-based controls and solenoid valves for optimised compressed air utilisation.\n• Additional insulation and backlite sheet installation in cold chambers for power conservation.\n• Installation of magnetic resonators in gas train pipelines to improve combustion efficiency and reduce fuel consumption in\npaint ovens, hot water generators, and PDC machines.\n• Installation of HVLS (High Volume Low Speed) fans to improve ventilation efficiency with lower power consumption.\n• Replacement of conventional motors, pumps, and industrial fans with energy-efficient alternatives at multiple facilities.\n• Installation of Variable Frequency Drives (VFDs) in blowers, cooling towers, and utility systems to optimise electricity\nconsumption.\n• Reduction of compressed air losses through air leakage control and pneumatic shut-off systems during machine idle\nconditions.\n• Installation of motion sensors and timer-based controls for lighting and air-conditioning systems to prevent unnecessary\nenergy consumption.\n• Deployment of IRIS units and power factor improvement equipment for high-capacity motors to improve electrical efficiency.\n• Replacement of conventional fans with energy-efficient BLDC fans at select facilities.\nRenewable and Alternate Energy Initiatives\n• Installation of a 60 kWp solar power system at the DCD Greater Noida facility.\n• Installation of a 300 kWp rooftop solar power plant at the SMIT Pune facility.\n• Renewable energy procurement through open-access arrangements of approximately 4.5 MW for DCD Greater Noida and\nIPD Greater Noida facilities is under process.\n• Planned transition towards use of biodiesel as an alternate fuel source.\n• Conversion from LPG to PNG in canteen operations to support cleaner fuel usage.\n• Transition from diesel-based generators to hybrid PNG + diesel fuel systems to reduce fossil fuel dependency and associated\nemissions.\nThrough these initiatives, the Company continues to enhance operational efficiency, reduce energy intensity, increase renewable\nenergy adoption, and support its broader commitment towards environmental sustainability and GHG emission reduction."
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 203,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 481257.52,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) GJ 4,81,257.52 4,02,471.35",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 402471.35,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) GJ 4,81,257.52 4,02,471.35",
+     "output": null
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  },
+  {
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 9878.52,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 9,878.52"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 9470.17,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 9,470.17"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 40898.53,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 40,898.53"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 32381.56,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 32,381.56"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output NA"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": null,
+     "unit": "NA",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical output NA NA"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 481257.52,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) GJ 4,81,257.52 4,02,471.35",
+   "output": null,
+   "page": 203,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 481257.52,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "481258 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 481258",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 481257.52
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 402471.35,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) GJ 4,81,257.52 4,02,471.35",
+   "output": null,
+   "page": 203,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 402471.35,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "402471 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 402471",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 402471.35
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 9878.52,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 9,878.52",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 9878.52,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "9878.52 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 9470.17,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 9,470.17",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 9470.17,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "9470.17 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total Scope 1 emissions Metric tonnes of CO2 9,470.17'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 40898.53,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 40,898.53",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 40898.53,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "40898.5 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 32381.56,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 32,381.56",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "minda-corp-ar-2025-26",
+   "entity": "Minda Corporation Ltd",
+   "doc_sha256": "40499fcc4c36ac9c26b8febfa3c630280a268b8a5d14fb4181dbacc2996a3232",
+   "doc_fy": "2025-26",
+   "publisher": "Minda Corporation Ltd",
+   "value_canonical": 32381.56,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "32381.6 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total Scope 2 emissions Metric tonnes of CO2 32,381.56'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26"
+  }
+ ],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 481257.52,
+   "unit": "GJ",
+   "page": 203
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 402471.35,
+   "unit": "GJ",
+   "page": 203
+  }
+ ],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 6,
+  "hard_failed": 2,
+  "flagged": 4,
+  "clean": 0,
+  "abstained": 4
+ },
+ "rechecked_at": "2026-12-08T08:39:08.086464+00:00"
+}

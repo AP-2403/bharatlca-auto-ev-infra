@@ -1,6 +1,7 @@
 """N3 review queue (PDF Fig. 2 step 5 "Approve: human sign-off, DQI set"; dashboard /review).
 
   load(conn, run)          every value of a pipeline run -> review_item (pending), with its checks
+  refresh(conn, run)       re-checked run -> new check results on its still-pending items (audit-logged)
   queue(conn, status)      the queue
   decide(conn, id, ...)    approve (pedigree required; refused on a hard failure; a flag needs a note), reject or
                            re_extract; each decision is written to audit_log
@@ -94,6 +95,30 @@ def get(conn: psycopg.Connection, item_id: int) -> dict:
     if r is None:
         raise LookupError(f"no review item {item_id}")
     return _row(r)
+
+
+def refresh(conn: psycopg.Connection, run: dict) -> int:
+    """After a re-check (pipeline recheck), give the run's pending items their new check results. Decided items keep
+    the checks they were decided on."""
+    n = 0
+    with conn.transaction(), conn.cursor() as cur:
+        ensure(cur)
+        for it in run["items"]:
+            cur.execute("""SELECT id, check_results FROM review_item WHERE run_id = %s AND status = 'pending'
+                           AND extracted->>'quantity' = %s AND extracted->>'period' = %s AND page = %s
+                           AND extracted->>'value' = %s""",
+                        (run["run_id"], it["quantity"], it["period"], str(it["page"]), str(it["value"])))
+            for rid, old in cur.fetchall():
+                if old == it["checks"]:
+                    continue
+                cur.execute("""UPDATE review_item SET check_results = %s,
+                               extracted = extracted || jsonb_build_object('value_canonical', %s::float8)
+                               WHERE id = %s""", (Jsonb(it["checks"]), it.get("value_canonical"), rid))
+                cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, before, after)
+                               VALUES ('n3', 'n3_rechecked', 'review_item', %s, %s, %s)""",
+                            (str(rid), Jsonb({"checks": old}), Jsonb({"checks": it["checks"]})))
+                n += 1
+    return n
 
 
 def queue(conn: psycopg.Connection, status: str | None = "pending") -> list[dict]:

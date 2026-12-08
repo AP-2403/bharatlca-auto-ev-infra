@@ -8,7 +8,8 @@
                       that every LLM value is compared with
 
 Assumptions register:
-  A-N3-04  Gemini model gemini-2.5-flash (free tier) at temperature 0, called over the public REST API. The key is read
+  A-N3-04  Gemini model gemini-3.5-flash-lite (free tier; GEMINI_MODEL overrides; gemini-2.5-flash, planned in
+           Round 1, is closed to new keys) at temperature 0, called over the public REST API. The key is read
            from GEMINI_API_KEY (the git-ignored .env); it is never stored with results. Throttle defaults stay under
            the free tier: 8 calls a minute, 200 a day (GEMINI_RPM, GEMINI_RPD); 429 and 5xx are retried 5 times with
            exponential backoff (2, 4, 8, 16, 32 s). When the daily cap is reached the run stops and resumes from the
@@ -33,7 +34,7 @@ from curation import spec
 ROOT = Path(__file__).resolve().parents[1]
 CACHE = ROOT / "curation" / "cache"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-P6_MARKER = re.compile(r"PRINCIPLE 6|Principle 6: Businesses should respect")   # the BRSR heading, not mentions
+P6_MARKER = re.compile(r"PRINCIPLE 6|Principle 6\s*:")    # the BRSR heading (title may wrap), not mentions
 P6_WINDOW = 8     # pages after the Principle 6 heading
 
 
@@ -145,15 +146,15 @@ class Throttle:
 class GeminiExtractor:
     name = "gemini"
 
-    def __init__(self, model: str = "gemini-2.5-flash", key: str | None = None, throttle: Throttle | None = None,
+    def __init__(self, model: str | None = None, key: str | None = None, throttle: Throttle | None = None,
                  post=None, cache_dir: Path | None = None, sleep=time.sleep, retries: int = 5):
-        self.model = model
+        self.model = model or os.environ.get("GEMINI_MODEL") or "gemini-3.5-flash-lite"
         self.key = key if key is not None else os.environ.get("GEMINI_API_KEY", "")
         self.throttle = throttle or Throttle()
         self.post = post or self._post
         self.cache_dir = cache_dir or CACHE
         self.sleep, self.retries = sleep, retries
-        self.model_version = model
+        self.model_version = self.model
 
     @property
     def available(self) -> bool:

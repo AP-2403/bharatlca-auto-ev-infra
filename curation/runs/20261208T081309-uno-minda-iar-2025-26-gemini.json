@@ -1,0 +1,34 @@
+{
+ "run_id": "20261208T081309-uno-minda-iar-2025-26-gemini",
+ "at": "2026-12-08T08:13:09.529285+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": null,
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/Integrated Annual Report 2025-26.pdf",
+  "sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+  "source_id": "uno-minda-iar-2025-26",
+  "entity": "Uno Minda Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 608
+ },
+ "units": [],
+ "status": "complete",
+ "notes": [],
+ "calls": [],
+ "items": [],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 0,
+  "calls": 0,
+  "values": 0,
+  "hard_failed": 0,
+  "flagged": 0,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.172630+00:00"
+}

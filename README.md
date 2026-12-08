@@ -73,7 +73,8 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (160 entries)
+- [Assumptions register](docs/assumptions_register.md) (166 entries)
+- [CAFE III cross-check](docs/cafe_cross_check.md)
 
 Built:
 - Database and engine, with a Brightway 2.5 cross-check.
@@ -85,7 +86,8 @@ Built:
 - N3 verified AI curation: BRSR page selection, Gemini extraction, checks, triangulation, review queue, recorded runs.
 - Provenance with document hashes and per-source sign-off.
 - Conflicting-sources and gap-filling rules.
-- openLCA JSON-LD export.
+- openLCA JSON-LD export, with EF 3.1 elementary-flow UUIDs.
+- CAFE III cross-check: life-cycle results vs super-credits and carbon neutrality factors.
 - Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, Review queue, About.
 
 ## Data

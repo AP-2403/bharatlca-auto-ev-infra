@@ -8,6 +8,8 @@ live (the demo's "replayable run that shows its failed checks").
   python -m curation.pipeline run data/raw/brsr/X.pdf --source-id ID --entity "Company" --fy 2024-25 --output vehicle
          [--extractor gemini|rule] [--load]
   python -m curation.pipeline replay curation/runs/RUN.json [--load]
+  python -m curation.pipeline batch curation/batch.csv [--extractor gemini|rule] [--load]
+  python -m curation.pipeline recheck [--load]      re-run the current checks on every recorded run, in place
   python -m curation.pipeline list
 
 --extractor gemini (default) also runs the rule parser on the same pages as the second extractor. Without a key, or
@@ -35,10 +37,10 @@ def _values(raw: dict, unit: dict, doc: dict, extractor: str) -> list[dict]:
         if v.get("value") is None:          # explicit abstention
             continue
         v = dict(v)
-        v["period"] = spec.period(v.get("period")) or v.get("period")
+        v["period"] = spec.period(v.get("period"), doc.get("fy")) or v.get("period")
         v.update(page=unit["page"], table_ref=unit["table_ref"], extractor=extractor,
                  model_version=raw.get("model_version"), source_id=doc["source_id"], entity=doc["entity"],
-                 doc_sha256=doc["sha256"])
+                 doc_sha256=doc["sha256"], doc_fy=doc["fy"], publisher=doc.get("publisher") or doc["entity"])
         if spec.QUANTITIES.get(v.get("quantity"), {}).get("per_output") and not v.get("output"):
             v["output"] = doc.get("output")
         out.append(v)
@@ -144,6 +146,16 @@ def replay(rec: dict) -> dict:
     return rec | res | {"replayed_at": dt.datetime.now(dt.UTC).isoformat()}
 
 
+def recheck(path: Path) -> dict:
+    """Replay a recorded run and save it in place: same extracted values, checks of the current code. The recorded
+    model outputs ('calls') are never changed."""
+    rec = json.loads(path.read_text())
+    new = replay(rec)
+    rec.update({k: new[k] for k in ("items", "abstained", "summary", "second")} | {"rechecked_at": new["replayed_at"]})
+    path.write_text(json.dumps(rec, indent=1, ensure_ascii=False) + "\n")
+    return rec
+
+
 def runs() -> list[dict]:
     out = []
     for p in sorted(RUNS.glob("*.json"), reverse=True) if RUNS.exists() else []:
@@ -190,8 +202,45 @@ def main(argv: list[str] | None = None) -> int:
     b = sub.add_parser("replay")
     b.add_argument("run", type=Path)
     b.add_argument("--load", action="store_true")
+    c = sub.add_parser("batch", help="one run per row of a CSV: path, source_id, entity, fy, output")
+    c.add_argument("csv", type=Path)
+    c.add_argument("--extractor", choices=["gemini", "rule"], default="gemini")
+    c.add_argument("--load", action="store_true")
+    d = sub.add_parser("recheck", help="re-run today's checks on every recorded run (no PDF, no API call) and save")
+    d.add_argument("--load", action="store_true", help="also update the checks of the runs' pending queue items")
     sub.add_parser("list")
     args = ap.parse_args(argv)
+    if args.cmd == "batch":
+        import csv
+        with open(args.csv, newline="") as f:
+            todo = list(csv.DictReader(f))
+        for i, r in enumerate(todo, 1):
+            print(f"[{i}/{len(todo)}] {r['entity']}", flush=True)
+            try:
+                rec = run(ROOT / r["path"], r["source_id"], r["entity"], r["fy"], r["output"] or None, args.extractor)
+            except ex.QuotaExhausted as e:
+                print(f"  stopped: {e}")
+                return 2
+            except Exception as e:      # noqa: BLE001 (one bad report must not stop the batch)
+                print(f"  ERROR {type(e).__name__}: {e}", flush=True)
+                continue
+            print("\n".join(log_lines(rec)[:3]), flush=True)
+            if args.load:
+                from curation import queue
+                from db.connect import connect
+                with connect() as conn:
+                    print(f"  -> review queue: {queue.load(conn, rec)} values", flush=True)
+        return 0
+    if args.cmd == "recheck":
+        for p in sorted(RUNS.glob("*.json")):
+            rec = recheck(p)
+            print(log_lines(rec)[1].strip() + f"  <- {rec['run_id']}", flush=True)
+            if args.load:
+                from curation import queue
+                from db.connect import connect
+                with connect() as conn:
+                    print(f"  -> review queue: {queue.refresh(conn, rec)} items re-checked", flush=True)
+        return 0
     if args.cmd == "list":
         for r in runs():
             print(f"{r['run_id']}: {r['entity']} FY {r['fy']} {r['summary']}")

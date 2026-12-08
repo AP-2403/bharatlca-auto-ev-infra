@@ -110,6 +110,29 @@ The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR 
 
 | Run | Document | Extractor | Tables | Values | Clean | Flagged | Failed | Abstained |
 |---|---|---|---|---|---|---|---|---|
+| `20261208T083654-tata-motors-integrated-report-2024-25-gemini` | Tata Motors Ltd (standalone BRSR: commercial vehicles) FY 2024-25 | gemini (gemini-3.5-flash-lite) | 3 | 10 | 10 | 0 | 0 | 0 |
+| `20261208T083432-msil-integrated-report-2025-26-gemini` | Maruti Suzuki India Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 8 | 0 | 2 | 0 |
+| `20261208T083258-tata-steel-iar-2025-26-gemini` | Tata Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 22 | 6 | 0 | 16 | 0 |
+| `20261208T083104-bosch-brsr-2025-26-gemini` | Bosch Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 3 | 6 | 0 | 6 | 0 | 4 |
+| `20261208T083039-vedanta-iar-2025-26-gemini` | Vedanta Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 0 | 0 | 10 | 0 |
+| `20261208T082820-hindalco-brsr-2025-26-gemini` | Hindalco Industries Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 14 | 0 | 0 | 14 | 0 |
+| `20261208T082802-hindalco-iar-2025-26-gemini` | Hindalco Industries Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 6 | 14 | 0 | 0 | 14 | 0 |
+| `20261208T082406-tata-steel-brsr-2025-26-gemini` | Tata Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 28 | 6 | 0 | 22 | 0 |
+| `20261208T082339-bharat-forge-iar-2025-26-gemini` | Bharat Forge Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 4 | 10 | 6 | 0 | 4 | 0 |
+| `20261208T082150-sona-comstar-ar-2025-26-gemini` | Sona BLW Precision Forgings Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 4 | 10 | 6 | 0 | 4 | 0 |
+| `20261208T082002-endurance-ar-2025-26-gemini` | Endurance Technologies Ltd FY 2025-26 | gemini | 0 | 0 | 0 | 0 | 0 | 0 |
+| `20261208T081736-motherson-ar-2025-26-gemini` | Samvardhana Motherson International Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 6 | 0 | 6 | 0 | 4 |
+| `20261208T081551-sail-brsr-2025-26-gemini` | Steel Authority of India Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 3 | 10 | 0 | 0 | 10 | 0 |
+| `20261208T081525-jindal-stainless-brsr-2025-26-gemini` | Jindal Stainless Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 0 | 8 | 2 | 0 |
+| `20261208T081503-jsw-steel-iar-2025-26-gemini` | JSW Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 10 | 0 | 0 | 0 |
+| `20261208T081309-uno-minda-iar-2025-26-gemini` | Uno Minda Ltd FY 2025-26 | gemini | 0 | 0 | 0 | 0 | 0 | 0 |
+| `20261208T081127-amara-raja-brsr-2025-26-gemini` | Amara Raja Energy & Mobility Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 5 | 6 | 0 | 6 | 0 | 4 |
+| `20261208T081049-minda-corp-ar-2025-26-gemini` | Minda Corporation Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 6 | 0 | 4 | 2 | 4 |
+| `20261208T080958-amara-raja-iar-2025-26-gemini` | Amara Raja Energy & Mobility Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 5 | 6 | 0 | 6 | 0 | 4 |
+| `20261208T080839-nalco-ar-2025-26-gemini` | National Aluminium Company Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 0 | 6 | 4 | 0 |
+| `20261208T080738-minda-corp-brsr-2025-26-gemini` | Minda Corporation Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 6 | 0 | 6 | 0 | 4 |
+| `20261208T080732-jindal-steel-iar-2025-26-gemini` | Jindal Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 7 | 15 | 0 | 0 | 15 | 0 |
+| `20261208T080549-exide-iar-2025-26-gemini` | Exide Industries Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 4 | 12 | 6 | 0 | 6 | 0 |
 | `20261208T071552-tata-motors-integrated-report-2024-25-rule` | Tata Motors Ltd (standalone BRSR: commercial vehicles) FY 2024-25 | rule:brsr-p6-v1 | 3 | 10 | 10 | 0 | 0 | 0 |
 | `20261208T071406-msil-integrated-report-2025-26-rule` | Maruti Suzuki India Ltd FY 2025-26 | rule:brsr-p6-v1 | 2 | 10 | 10 | 0 | 0 | 0 |
 

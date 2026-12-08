@@ -1,0 +1,1239 @@
+{
+ "run_id": "20261208T080732-jindal-steel-iar-2025-26-gemini",
+ "at": "2026-12-08T08:07:32.177947+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/1786963279_Annual_Report_FY26.pdf",
+  "sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+  "source_id": "jindal-steel-iar-2025-26",
+  "entity": "Jindal Steel Ltd",
+  "fy": "2025-26",
+  "output": "t crude steel",
+  "pages": 249
+ },
+ "units": [
+  {
+   "page": 70,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nAt Jindal Steel, responsible stewardship of energy, Key highlights\nwater, raw materials, land, air and biodiversity\nRecognised as an S&P\nis integral to long-term value creation. As an\nGlobal Sustainability\nintegrated steel producer supporting India's\nYearbook Member\ninfrastructure growth, we view natural capital not\nonly as a resource base, but also as a source 100%\nWastewater generated is recycled\nof resilience, competitiveness and sustainable\nand reused\nprogress. Our approach is grounded in a clear\nprinciple: industrial growth and environmental Zero Liquid Discharge\nAcross all manufacturing sites\nresponsibility must advance together. We\ntherefore seek to produce the steel that supports 14.35 lakh saplings\nIndia's development with greater efficiency, Planted around Jindal Steel's Angul\nand Raigarh premises, till date\ncircularity and care for the ecosystems on which\nour operations and communities depend. 10.76 million tonnes\nWaste recycled/reused\nIndia's first ultra-\nlow-carbon steel\nproduced\nSupported by Environmental Product\nDeclaration (EPD) certification\nManagement approach\n2.68 tCO /tcs\nAt Jindal Steel, we recognise our responsibility to manage\n2\nnatural capital with care and have established a strong CO 2 emissions intensity (Scope 1 and\nScope 2)\nfoundation to support the transition towards a low-carbon,\nnear-zero and ultimately net-zero future. We are advancing our\n32.68 PJ/MMTCS\nambition to achieve Net Zero carbon emissions by 2047, with an\nEnergy intensity\nAdvancing interim target to reduce CO 2 emissions by 30% by 2030 against\na 2005 baseline.\nMaterial topics\nOur natural capital approach is grounded in responsible\nNatural environmental stewardship and sustainable development. It is » Climate change and GHG\nCapital Responsible emissions management\nguided by our Environmental Policy, supported by a clear action » Air emissions\nplan and overseen by the Health, Safety, CSR and Environment » Biodiversity\n(HSCE) Committee, which provides integrated governance and » Waste and circular economy\n» Water management\nGrowth through accountability. The Environment Management Department\n(EMD), reporting to senior leadership, is responsible for regulatory\nKey stakeholders\ncompliance, performance improvement and regular third-party\naudits by qualified agencies. » Investors\n» Value chain partners\nNatural Capital » Communities\n» Academic Institutions\nGoverning policies\n» Biodiversity Policy\n» Energy Policy\n» Environment Policy\nUN SDGs aligned BRSR principles\n» Principle 6: Businesses should\nrespect and make efforts to protect\nand restore the environment\n136 The Steel of India Integrated Report 2025-26 137"
+  },
+  {
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nNatural Capital\nWe are embedding environmental operations, investment decisions the breadth and consistency of Target Progress\nconsiderations into business and technology choices. performance oversight.\nFocus area Goal FY 2025-26 FY 2024-25\nstrategy rather than treating them\nOur focus also extends to By aligning our environmental\nas a standalone compliance Achieve 100% Life Cycle Advancing LCA coverage Published four\nbiodiversity protection, responsible roadmap with long-term business Product\nrequirement. Our approach follows Assessment coverage of across operations Environmental\nwater and waste management, strategy and supporting it with sustainability crude steelmaking by 2030 preparing to publish Product Declarations (EPDs),\na clear hierarchy that combines\nand the circular use of materials experienced teams, robust additional Environmental highlighting measurable\nresource, operational and energy Product Declarations (EPDs) carbon footprint reductions\nand industrial by-products. systems and transparent reporting,\nefficiency; renewable energy; in key products and\nDuring the year, we expanded we continue to strengthen\ncircularity; low-carbon hydrogen; advancing LCA coverage\nenvironmental reporting beyond accountability, resilience and across operations\ncarbon capture and utilisation;\nAngul and Raigarh to nine key environmental performance\nand long-term carbon storage. Achieve a Net Positive Expanded BMP Interim target:\nlocations, including Angul++ across our operations. Biodiversity\nIn doing so, we are integrating Impact (NPI) on implementation to Total BMP coverage\nand Raigarh++, strengthening biodiversity by 2047 additional priority sites, across all sites by\nclimate considerations into\nprogressing towards FY 2029–30. Implementation\nMaintain no net loss of\n100% site coverage is underway at priority\nbiodiversity at our\nby FY 2029–30 sites, with annual progress\noperating sites by 2047\nreviews\nAchieve no net Advanced reforestation, Eliminating gross\ndeforestation by 2047 afforestation and habitat deforestation from\nrestoration initiatives at operational and supply\nadditional priority sites, chain activities while\nsupporting the 2047 no- enhancing natural\nProgress towards our goals net-deforestation goal carbon sinks and\nrestoring degraded forest\nlandscapes, particularly\nTarget Progress within the Tropical and\nSubtropical Moist Broadleaf\nFocus area Goal FY 2025-26 FY 2024-25 Forest biomes identified as\nhigh priority\nAchieve net-zero emissions 35.63 million mtCO e 32.69 million mtCO e\nClimate change 2 2\nby 2047 Scope 1 emissions Scope 1 emissions\n0.69 million mtCO e 0.65 million mtCO e\n2 2\nScope 2 emissions Scope 2 emissions\nReduce emissions intensity 2.68 mtCO e/tcs 2.74 mtCO e/tcs\n2 2\nby 30% by 2030, CO emission intensity CO emission intensity\n2 2\nagainst a 2005 baseline (Scope 1 & 2) (Scope 1 & 2) S&P Global CSA\nperformance\nAchieve a specific dust 0.50 kg/tonne 0.59 kg/tonne\nDust emissions\nemission intensity of (Achieved) (Achieved) Jindal Steel's S&P Global Corporate Sustainability\n0.6 kg/tonne of crude steel\nAssessment (CSA) score increased from 30 to\nby 2030\n72, contributing to our recognition as a 2026\nMaintain Zero Liquid ZLD systems across all our ZLD systems across all our Sustainability Yearbook Member. The 42-point\nWater\nDischarge (ZLD) status manufacturing sites, with manufacturing units improvement, a 96% public disclosure rate and a\nthrough 2030 treated wastewater reused\nperfect score in Transparency & Reporting reflect\nfor slag quenching, dust\nsuppression and greenbelt stronger ESG governance, disclosure discipline\ndevelopment and climate oversight. We also received a\nB- rating in the CDP Water Assessment,\nAchieve specific freshwater 2.61 m3/tcs 2.75 m3/tcs\nreinforcing our focus on water stewardship.\nconsumption of 2.0 m³ per\ntonne of crude steel across\nall steelmaking sites in India\nby 2030\nRecycle 100% of waste Recycled 83% of waste Recycled 79% of waste\nWaste\ngenerated through our generated through our generated through our\noperations by 2047 operations during the year operations during the year\nAchieve Zero Waste to Zero 2.34 million tonnes\nLandfill by 2047 Waste sent to landfill Waste landfilled\n(target achieved)\n138 The Steel of India Integrated Report 2025-26 139"
+  },
+  {
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nNatural Capital\nKey decarbonisation initiatives include:\nRooftop Solar at Angul Building a CCUS Ecosystem Extending Syngas\nCommissioned 15 MWdc Leveraging 3,600 TPD of CO Integration\n2\n(19 MWp) of rooftop solar capture capacity at Angul to Expanded syngas use beyond\ncapacity at Angul, reducing develop pathways for CO - coal-gasification-based DRI\n2\ndependence on conventional to-CO, ethanol, methanol, SAF, into galvanising, colour-coating\nelectricity and supporting lower carbonates, mineralisation and and blast-furnace applications,\nScope 2 emissions. long-term storage. improving fuel flexibility and\nenergy security.\nExpanding Distributed Solar Mechanising Raw-Material\nProgressing approximately Movement Recovering Blast-Furnace\n63 MWp of additional solar Commissioned a coal pipe Energy\ncapacity at Angul as part of an conveyor with capacity of up Progressing a top-pressure\n85 MWp portfolio across Angul, to 12–14 MTPA and progressing recovery turbine at Blast\nRaigarh and Patratu. the 192-km, 18 MTPA Barbil–Angul Furnace II to generate\nslurry pipeline. electricity from process-gas\nScaling Renewable Power pressure without additional\nDeveloping approximately Advancing Cleaner Logistics fuel consumption.\n1.5 GW each of solar and wind LNG-powered trucks avoided\ncapacity, with a near-term 142.89 tCO e in FY 2025-26. Reducing Coal Moisture\n2\nrenewable energy ambition of An EV billet-transport pilot indicated Installing coal-drying\naround 2.8 GW by 2027. savings of 240 litres of diesel and systems to improve calorific\nup to 600 kg CO per trip. value, combustion stability\nClimate change 2\nWaste-Heat Recovery and thermal efficiency\nClimate action is central to building Environmental Product Declarations analysis across 2030 and 2050 time Operating approximately Increasing Pellet Use while reducing specific\na resilient and future-ready steel (EPDs), which communicate the horizons helped quantify potential 178 MW of waste-heat recovery Commissioned a 6 MTPA grate-kiln fuel consumption.\nbusiness. We aim to achieve environmental footprint of our steel exposure, prioritise mitigation capacity across DRI kilns and pellet plant at Angul, supporting\nNet Zero carbon emissions by 2047 products across their lifecycle. We measures and align capital coke ovens, including a 36 TPH improved blast-furnace burden Improving Auxiliary\nby reducing emissions intensity, have four EPDs covering plates planning with the decarbonisation WHR boiler at Angul. quality, productivity and raw- Efficiency\nimproving energy efficiency and and coils, semi-finished products, roadmap. Embedding climate material efficiency. Upgrading air-preheater\naccelerating the adoption of structural sections and round bars. risks into governance, strategy and tubes and replacing\nlow-carbon technologies. Building on this progress, we are site-level action plans strengthens conventional HPSV lighting\npursuing 3-star and 4-star green climate-informed decision-making with LEDs, supported by VFDs,\nGuided by our Environment Policy,\nsteel EPD certifications for our and business resilience. automation and compressed-\nwe have established Environmental\nvalue-added portfolio. air optimisation.\nManagement Systems (EMSes)\nGHG emissions\nacross all operating sites, covering\nClimate risk assessment\n100% of our operations. We are also\nWe seek to minimise emissions\ndeveloping a decarbonisation\nJindal Steel undertook a structured through operational efficiency\nroadmap aligned with sector-\nclimate risk assessment aligned and compliance with regulations\nspecific guidance from the Science\nwith Task Force on Climate- prescribed by the Ministry of\nBased Targets initiative (SBTi). Our\nRelated Financial Disclosures Environment, Forest and Climate\napproach combines resource, (TCFD) principles and integrated Change (MoEFCC) and the relevant Scope 1 and Scope 2 emissions (MTCO 2 )\noperational and energy efficiency,\nthe findings into its Enterprise Risk pollution control boards.\nrenewable energy, circularity, low- Emissions FY 2025-26 FY 2024-25\nManagement (ERM) framework. The\ncarbon hydrogen, carbon capture Our emissions-reduction\nassessment considered physical Scope 1 3,56,27,169.20 3,26,88,805.02\nand utilisation, and long-term approach combines process\nrisks, including extreme heat, water\ncarbon storage. In doing so, we are innovation, resource efficiency Scope 2 6,86,519.60 6,58,440.60\nscarcity, flooding, cyclones and\nintegrating climate considerations and cleaner energy use. It focuses\nforest fires, as well as transition Total 3,63,13,688.80 3,33,47,245.59\ninto operations, investment on increasing circular inputs,\nrisks arising from carbon pricing,\ndecisions and technology choices. recovering otherwise-lost energy\nevolving regulations, technology\nand improving the efficiency of\nWe are strengthening product- shifts, market expectations and\nequipment and utilities.\nlevel transparency through stakeholder scrutiny. Scenario\n140 The Steel of India Integrated Report 2025-26 141"
+  },
+  {
+   "page": 73,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nNatural Capital\nOur decarbonisation readiness. These are followed by CO 2 Avoidance: Redesigning CO 2 Minimisation: Reducing The Company is also exploring Captured CO 2 is available\nthe scaling of carbon utilisation, Steelmaking at Source Energy and Emissions dry reforming, in which CO reacts through two streams: 1,800 TPD\nroadmap 2\nhydrogen-based ironmaking and The first pillar addresses Intensity with methane or process gases through MDEA-based chemical\nJindal Steel's long-term circular steelmaking pathways. emissions at source by The second pillar focuses to produce syngas for reinjection absorption at 99.5% purity, and\ndecarbonisation roadmap Longer-term investments will redesigning ironmaking routes on reducing specific energy into ironmaking. The circular use 1,800 TPD through Rectisol-based\nintegrates technology innovation, support carbon capture and and progressively reducing consumption through renewable of reformed coke oven gas in DRI physical absorption, which can be\ncapital investment and operational storage, large-scale hydrogen dependence on fossil carbon. energy, process efficiency and shaft furnaces and blast furnaces upgraded to more than 99% purity\ntransformation. Anchored in four deployment and round-the-clock Jindal Steel's coal-gasification resource recovery. Jindal Steel is can keep carbon in productive use using PSA technology.\nstrategic pillars – CO 2 Avoidance, low-carbon energy systems, and syngas-based DRI platform increasing the share of renewable before final emission or capture. The Company has also initiated\nCO 2 Minimisation, Carbon enabling Jindal Steel to reduce provides a transition pathway and hybrid power in its energy mix Carbon circularity also extends to an RFP for a ~1,000 TPD CO\nCircularity, and Carbon Capture, emissions intensity as it expands towards hydrogen-based while exploring firm nuclear power steelmaking by-products. Under mineralisation facility at A 2 ngul,\nUtilisation and Storage (CCUS) towards its planned 22 MTPA steelmaking through a phased as a source of round-the-clock an MoU with CSIR-CRRI, Jindal supported by assured CO\n– it combines process redesign, production platform. evolution from syngas to hydrogen. low-carbon electricity. Steel is developing processes supply and more than 2,50 2 0 TPD\nrenewable energy, hydrogen\nThe Angul integrated steel complex Initiatives include syngas injection Operational measures include to convert LD/BOF, EOF and EAF of EAF/BOF slag. The long-term\nintegration, circular resource use\nis central to this transition. Its into blast furnaces to partially waste-heat recovery from slag from Raigarh and Angul into CCUS vision envisages using\nand carbon management to\ncombination of coal gasification, replace pulverised coal, pilot-scale furnaces and process gases, performance-grade aggregates approximately 50% of captured\nprogressively reduce emissions\nintensity while supporting syngas-based direct reduced use of coke oven gas-derived slag-heat recovery, zero-power for bituminous and concrete roads. CO 2 for chemicals and fuels, 10% for\niron production, integrated syngas in DRI shaft furnaces, and furnace technologies, recovery- Steel slag can replace natural polycarbonate products such as\nsustainable business growth.\ncarbon capture, hydrogen higher utilisation of beneficiated type coke ovens and optimisation aggregates in pavement layers, ammonium carbonate and soda\nThe roadmap is supported by integration and advanced CO 2 iron ore and higher-grade pellets of hydrogen content in process reducing quarrying by around 40%, ash, 15% through mineralisation into\na phased investment strategy utilisation technologies provides to improve process efficiency gases. These initiatives are lowering associated CO 2 emission construction aggregates, and the\nextending to 2047, with 2033 as a differentiated pathway towards and reduce carbon intensity. expected to reduce external intensity by about 30%, and remaining 25% for blue synthesis\na key milestone in the transition lower-carbon steelmaking. Investments in recovery-type coke energy demand, lower Scope 1 diverting millions of tonnes of slag gas production and geological\nfrom pilot-scale demonstrations With an established capacity ovens, waste-gas recovery and and Scope 2 emissions, improve from landfills. sequestration in saline aquifers,\nto commercial deployment. to capture 3,600 tonnes of CO 2 advanced process optimisation energy productivity and reduce stranded coal seams and onshore\nNear-term investments focus on per day, Angul offers a scalable further support emissions operating costs. CCUS: Creating Value from oil reservoirs.\nrenewable energy integration, platform for industrial carbon reduction and energy efficiency. Residual Emissions\nRenewable energy is expected As part of its CCS readiness, Jindal\nenergy efficiency, process management and future carbon-\nto be Jindal Steel's largest near- For hard-to-abate emissions, Jindal Steel is assessing permanent\noptimisation and hydrogen circularity initiatives.\nterm decarbonisation lever. We Steel is developing an integrated sinks within a 100 km radius of\nare targeting approximately 50% CCUS ecosystem at Angul. The its integrated steel plants and\nrenewable energy integration approach encompasses multiple evaluating hub-and-cluster\nby 2030, followed by deeper CO 2 -to-value pathways, including models with other steelmakers\nrenewable penetration and the electrochemical conversion into to reduce transport and\nintegration of firm low-carbon fuels and chemicals, CO 2 -to-soda sequestration costs.\nINTEGRATING LOW-CARBON HYDROGEN INTO DRI ash, algae-based biofuels, smart\npower beyond 2030.\nA key element of this strategy\nproteins and other CO -based\nJindal Steel and Jindal Renewables are implementing one of India's biomaterials. The Com 2 pany has is the proposed CO 2 Utilisation\nlargest low-carbon hydrogen initiatives by a domestic steelmaker. Carbon Circularity: Reusing piloted the conversion of CO Valley at Angul, designed to\nPhase 1 is designed to integrate up to 4,500 TPA of low-carbon Carbon and Industrial By- 2 attract global partners to offtake\ninto sodium carbonate and has\nhydrogen into DRI units at Angul, Odisha, together with 36,000 TPA of products continued its long-term R&D on captured CO 2 and convert it into\noxygen supply for the steelworks.\nJindal Steel is advancing circular- CO -fed microalgae for biodiesel, fuels, chemicals, food-grade\n2\nThe initiative is supported by nearly 3 GW of renewable energy carbon solutions that treat Sustainable Aviation Fuel and products and biomaterials. The\n(RE) assets, enabling deeper integration of green power and low- CO 2 and carbon-rich gases as bio-based products. initiative is intended to create a\ncarbon hydrogen into steelmaking. By substituting fossil fuels in DRI productive inputs rather than dedicated CO 2 -to-value industrial\noperations and reducing dependence on coal-fired energy, the waste streams. In collaboration During the year, the Company network and a replicable model for\nproject supports our Scope 1 and Scope 2 emissions-reduction with research institutions such issued a Request for Proposal industrial decarbonisation.\nstrategy and advances the pathway towards lower-emission steel as IIT Bombay, the Company for the utilisation of 3,600 TPD of\nproduction. The Company has also secured approval under the is developing electrochemical captured CO 2 and signed an MoU\nMinistry of Steel's National Green Hydrogen Mission for a 30 MW CO 2 -to-CO pathways that covering nearly 50% of captured\nhydrogen-injection project for vertical-shaft DRI units, supporting the convert captured CO 2 into carbon CO 2 for low-carbon chemicals and\nnext phase of hydrogen integration. monoxide for potential reuse in DRI, fuels, including methanol, ethanol\nblast furnaces, and low-carbon and Sustainable Aviation Fuel.\nfuels and chemicals.\n142 The Steel of India Integrated Report 2025-26 143"
+  },
+  {
+   "page": 74,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nNatural Capital\nKey initiatives include:\nOur CCUS portfolio\nCoal pipe conveyor Slurry pipeline nearing Shift to lower-emission\nAngul, Odisha\ncommissioned completion transport\nThe ~10 km coal pipe conveyor The 192 km Barbil-Angul slurry We are increasing rail-based\nbetween Utkal mines and the pipeline, with a planned capacity movement and the use of LNG\nTECHNOLOGY CAPACITY STATUS SIGNIFICANCE Angul steel plant was completed of 18 MTPA, is in the final stages of trucks and electric vehicles for last-\nand commissioned in FY 2025-26, implementation and is expected to mile delivery and in-plant logistics.\nCarbon capture from 3,600 TPD CO Operational / Enables direct CO capture enabling more efficient and lower- be commissioned in FY 2026-27.\n2 2\nprocess streams available for offtake and provides feedstock for impact coal transportation.\nand utilisation industrial use across fuels,\nchemicals, food processing and\nother applications. Energy management\nEnergy management is a key Powering the transition emissions and stronger long-term\n2 MMTPA Coal World-first coal- Operational Supports lower-carbon enabler of operational efficiency, energy security. We are working\nwith cleaner and more\nGasification Plant- gasification-based steelmaking using syngas, emissions reduction and our Net towards 50% renewable energy\nefficient energy\nDirect Reduced Iron DRI pathway. reduces dependence on Zero 2047 ambition. We improve consumption by 2030 and 90%\nroute with carbon Includes a planned imported fuels and enables energy performance through Jindal Steel is advancing towards by 2035, supported by a long-\ncapture 30 TPD CO 2 -to- integrated CO 2 management. process optimisation, efficient a lower-carbon energy ecosystem term renewable energy portfolio\nproducts facility. equipment utilisation, real- by integrating renewable energy, of approximately 3 GW through\ntime monitoring, waste-energy Jindal Renewables.\nimproving energy efficiency and\nrecovery and cleaner technologies,\nCO mineralisation ~1,000 TPD proposed RFP / partner- Converts captured CO and maximising resource recovery. We have commissioned a 15\n2 2 including renewable energy, low-\nusing steelmaking CO mineralisation development stage steel slag into value-added Guided by our ambition to reduce MWdc (19 MWp) rooftop solar\n2 emission hydrogen and advanced\nslag facility; 2,500 TPD+ construction-material pathways, coal-based energy consumption plant at Angul, with an additional\ncoal-gasification pathways.\nslag feedstock supporting carbon storage by nearly 50% over the next two to ~85 MWp under implementation.\nand circularity. Our Energy Policy guides efficient three years, we are progressing Our planned 1.4 GW solar-wind\nand responsible energy use across this transition through three hybrid project is expected to meet\nthe organisation. It supports strategic pillars. nearly 50% of Angul's baseload\ncontinuous improvement in power demand by 2027 and\nJindal Steel's decarbonisation Process optimisation and on imported coking coal while energy performance, regulatory Accelerating renewable provide clean electricity for future\nprogramme follows a phased yield improvement lowering carbon emissions per compliance, awareness building, energy integration technologies such as low-carbon\ncapital-investment approach tonne of steel. and the integration of energy RE (Renewable Energy) is central hydrogen production and Carbon\naligned with technology maturity Across the value chain, we are considerations into operating and to our decarbonisation roadmap, Capture and Utilisation (CCU).\nand commercial readiness. improving process efficiency to Logistics optimisation investment decisions. supporting lower Scope 2\nreduce resource consumption,\n»\nNear-term investments lower emissions and enhance We are strengthening our logistics\nprioritise renewable\nproductivity. Initiatives include network through cleaner, more Installed solar projects\nenergy integration,\nimproving raw-material quality, efficient and infrastructure- Location Type Capacity (MWp)\noperational efficiency and\nincreasing pellet-feed utilisation, led solutions that reduce road\nhydrogen readiness. Raipur Rooftop solar project 2\noptimising steelmaking processes, dependence, improve turnaround\n» Medium-term investments reducing moisture in feed coal, time and lower logistics-related Angul Rooftop solar project 15.25\nfocus on scaling carbon minimising mill-scale generation emissions. The approach combines Punjipathra Rooftop solar project 1\nutilisation, circular steelmaking and improving yield across SMS rail-based movement, mechanised Chilati Mines Ground-mounted 0.75\nand hydrogen deployment, and downstream operations. port infrastructure, conveyor- Total 19\nwhile long-term investments and pipeline-based transport,\nAt Angul, syngas use has been\nsupport large-scale CCS, LNG-based dispatches, electric Proposed solar projects\nextended across the steelmaking\nlow-carbon energy systems vehicles for last-mile and in-plant\nvalue chain. Beyond the coal- Location Type Capacity (MWp)\nand next-generation movement, and digital platforms\nironmaking technologies. gasification-based DRI route, for route optimisation and visibility. Angul Floating solar 25\nsyngas has been deployed in\nPatratu Rooftop solar project 4\nTogether, these initiatives are galvanising and colour-coating\nAngul Phase II Rooftop solar project 13\nexpected to progressively line furnaces, marking the first such\nRaigarh Rooftop solar project 13\nreduce emissions intensity while application in the steel industry.\nstrengthening competitiveness, Jindal Steel has also pioneered Raigarh Floating solar 5\nenergy security and resilience on syngas injection into blast Angul Project Building Rooftop solar project 25\nthe path to Net Zero 2047. furnaces, reducing dependence\nTotal 85\n144 The Steel of India Integrated Report 2025-26 145"
+  },
+  {
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nBusiness Responsibility & Sustainability Report (Contd.)\n4. Details on assessment of value chain partners: The Company has successfully met the energy reduction targets prescribed under the completed PAT cycles.\nIn recognition of its performance, the Raigarh facility was awarded 26,460 Energy Saving Certificates (ESCerts)\n% of value chain partners (by value of business done with such\nunder PAT Cycle-I and 7,798 ESCerts under PAT Cycle-II.\npartners) that were assessed\nSexual Harassment T he facility is also covered under PAT Cycle-VII, the target status for which will be disclosed upon receipt of\nDiscrimination at workplace the final confirmation from Bureau of Energy Efficiency (BEE).\nChild Labour Jindal Steel has initiated the process to track this data and\nForced Labour/Involuntary Labour aims to report in subsequent years 3. P rovide details of the following disclosures related to water, in the following format:\nWages FY 2025-26 FY 2024-25\nOthers - please specify (Current (Previous\nParameter Financial Year) Financial Year)\nWater withdrawal by source (in million kilolitres)\n5. P rovide details of any corrective actions taken or underway to address significant risks/concerns arising\n(i) Surface water 75.38 73.38\nfrom the assessments at Question 4 above.\n(ii) Groundwater 0.04 0.06\nJindal Steel is strengthening its internal systems and processes to enable comprehensive risk identification,\n(iii) Third party water 0 0\neffective monitoring, and timely implementation of corrective actions.\n(iv) Seawater / desalinated water 0 0\n(v) Others 0 0\nPRINCIPLE 6: BUSINESSES SHOULD RESPECT AND MAKE EFFORTS TO PROTECT AND RESTORE THE\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 75.42 73.44\nENVIRONMENT\nTotal volume of water consumption (in kilolitres) 75.42 73.44\nEssential Indicators Water intensity per rupee of turnover (Total water consumption / Revenue from 0.00014 0.00015\noperations)\n1. D etails of total energy consumption (in Joules or multiples) and energy intensity, in the following format: Water intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.00284 0.00311\n(Total water consumption / Revenue from operations adjusted for PPP)\nFY 2025-26 FY 2024-25 Water intensity in terms of physical output\n(Current (Previous\nParameter Financial Year) Financial Year) Water intensity in terms of physical output-water consumed per tonne of crude 2.61 2.75\nsteel production (Million Kilolitres/MMTCS)\nFrom renewable sources (in PJ)\nTotal electricity consumption (A) 0.4866 0.0112\nNote: Indicate if any independent assessment/ evaluation/ Assurance has been carried out by an external\nTotal fuel consumption (B) 0 0\nagency? (Y/N) If yes, name of the external agency.\nEnergy consumption through other sources (C) 0 0\nYes, TUV SUD\nTotal energy consumed from renewable sources (A+B+C) 0.4866 0.0112\nFrom non-renewable sources (in PJ)\n4. P rovide the following details related to water discharged:\nTotal electricity consumption (D) 3.48 2.51\nTotal fuel consumption (E) 291.75 251.71\nFY 2025-26 FY 2024-25\nEnergy consumption through other sources (F) 0 0 (Current (Previous\nParameter Financial Year) Financial Year)\nTotal energy consumed from non-renewable sources (D+E+F) 295.23 254.22\nWater discharge by destination and level of treatment (in kilolitres)\nTotal energy consumed (A+B+C+D+E+F) 295.72 254.2312\nEnergy intensity per rupee of turnover (Total energy consumed / Revenue from 0.00055 0.00052 (i) To Surface water\noperations) - No treatment 0.00 0.00\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.0111 0.0107 - With treatment – please specify level of treatment 0.00 0.00\n(Total energy consumed / Revenue from operations adjusted for PPP)\n(ii) To Groundwater\nEnergy intensity in terms of physical Output 32.68 31.77\n- No treatment 0.00 0.00\nThe figure for FY 2024-25 has been restated subjected to change in boundary.\n- With treatment – please specify level of treatment 0.00 0.00\nNote: Indicate if any independent assessment/ evaluation /Assurance has been carried out by an external\n(iii) To Seawater\nagency? (Y/N) If yes, name of the external agency.\n- No treatment 0.00 0.00\nYes, TUV SUD - With treatment – please specify level of treatment 0.00 0.00\n(iv) Sent to third parties\n2. D oes the entity have any sites/facilities identified as designated consumers (DCs) under the Performance,\n- No treatment 0.00 0.00\nAchieve and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set\n- With treatment – please specify level of treatment 0.00 0.00\nunder the PAT scheme have been achieved. In case targets have not been achieved, provide the remedial\n(v) Others\naction taken, if any.\n- No treatment 0.00 0.00\nYes. The Company operates facilities that are classified as Designated Consumers (DCs) under the Government\n- With treatment – please specify level of treatment 0.00 0.00\nof India's PAT scheme. The Raigarh steel manufacturing complex is covered under the scheme and continues\nTotal water discharged (in kilolitres) 0.00 0.00\nto undertake focused energy-efficiency initiatives in line with PAT requirements.\n276 The Steel of India Integrated Report 2025-26 277"
+  },
+  {
+   "page": 141,
+   "table_ref": "BRSR P6 Q7",
+   "text": "12-163 164-293 294-484\nCorporate Overview Statutory Reports Financial Statements\nBusiness Responsibility & Sustainability Report (Contd.)\nNote: Indicate if any independent assessment/ evaluation / assurance has been carried out by an external FY 2025-26 FY 2024-25\n(Current (Previous\nagency? (Y/N) If yes, name of the external agency.\nParameter Unit Financial Year) Financial Year)\nYes, TUV SUD Total Scope 1 and Scope 2 emission intensity per rupee kgCO e/USD 1.37 1.41\n2\nof turnover adjusted for Purchasing Power Parity (PPP)\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from\n5. H as the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage\noperations adjusted for PPP)\nand implementation.\nTotal Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of 2.68 2.74\nY es. The Company has implemented Zero Liquid Discharge (ZLD) mechanisms across its major facilities physical output (Metric tonnes of CO 2 e/ TCS) CO 2 e/TCS\nto maximise water reuse and minimise freshwater withdrawal. The ZLD infrastructure includes Effluent\nNote: Indicate if any independent assessment/evaluation/assurance has been carried out by an external\nTreatment Plants (ETPs), Sewage Treatment Plants (STPs), Reverse Osmosis (RO)-based recycling systems,\nagency? (Y/N) If yes, name of the external agency.\nEvaporation Reactors (ERs), cooling tower blowdown (CTBD) treatment units, rainwater harvesting structures\nand groundwater recharge pits. Yes, TUV SUD\nAt the Angul plant, a RO-based recycling system (2 × 250 m³/hr) recovers cooling tower blowdown water\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details.\nfor reuse, while the Raigarh plant operates three effluent recycling units, six STPs, reservoirs and rainwater\nharvesting systems to support circular water management. Treated wastewater is reused for non-potable Yes. Jindal Steel has undertaken multiple initiatives to reduce greenhouse gas (GHG) emissions by improving\napplications such as ash handling, road washing, greenbelt irrigation and dust suppression, ensuring that energy efficiency, increasing the use of renewable energy and advancing low-carbon technologies across\nno industrial effluent is discharged outside the plant premises. its operations. Key projects include:\nThe Company continuously monitors effluent quality through Online Continuous Effluent Monitoring Systems » Developing carbon utilisation solutions by capturing CO through bioreactors for Spirulina cultivation and\n2\n(OCEMS), with real-time data transmitted to the respective State Pollution Control Boards (SPCBs). Compliance piloting technologies to convert captured CO into value-added products such as bio-ethanol, methanol\n2\nwith the Environment (Protection) Rules, 1986, applicable discharge standards and ISO 14001 Environmental and soda ash.\nManagement System requirements is supported through periodic monitoring, internal audits and risk\n» Future expansion plans for 1,000 TPD CO mineralisation facility and 2,500 TPD+ slag feedstock for\nassessments to ensure effective water stewardship. 2\nmineralisation pathways.\n6. P lease provide details of air emissions (other than GHG emissions) by the entity, in the following format: » Promoting low-carbon steelmaking by increasing the use of steel scrap in liquid steel production, thereby\nreducing dependence on Direct Reduced Iron (DRI).\nFY 2025-26 FY 2024-25\n(Current (Previous » Enhancing energy recovery through waste heat recovery systems at the Electric Arc Furnace (EAF) and\nParameter Please specify unit Financial Year) Financial Year)\nPlate Mill Reheating Furnace (RHF), along with the installation of top recovery turbines at Blast Furnace II to\nNOx kg/TCS 1.08 1.79\ngenerate power from process gases.\nSOx kg/TCS 3.47 3.88\n» Increasing the share of renewable electricity by expanding rooftop solar installations across\nParticulate matter (PM) kg/TCS 0.50 0.59\nmanufacturing facilities.\nPersistent organic pollutants (POP) NA NA NA\nVolatile organic compounds (VOC) NA NA NA » Improving operational energy efficiency through measures such as installing coal dryers to optimise\nfuel combustion, replacing damaged Air Preheater (APH) tubes to reduce auxiliary power consumption\nHazardous air pollutants (HAP) NA NA NA\nand transitioning from conventional High Pressure Sodium Vapour (HPSV) lighting to energy-efficient LED\nOthers – please specify\nlighting systems.\nNote: Indicate if any independent assessment/ evaluation /assurance has been carried out by an external\nagency? (Y/N) If yes, name of the external agency. 9. P rovide details related to waste management by the entity, in the following format:\nYes, TUV SUD FY 2025-26 FY 2024-25\n(Current (Previous\nParameter Financial Year) Financial Year)\n7. P rovide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the\nTotal Waste Generated (in metric tonnes)\nfollowing format:\nPlastic waste (A) 513.30 85.00\nFY 2025-26 FY 2024-25 E-waste (B) 70.75 154.76\n(Current (Previous\nParameter Unit Financial Year) Financial Year) Bio-medical waste (C) 0.41 0.54\nTotal Scope 1 emissions (Break-up of the GHG into CO , Metric tonnes of CO 35.63 32.69 Construction and demolition waste (D) 0 0.00\n2 2\nCH , N O, HFCs, PFCs, SF , NF , if available) equivalent\n4 2 6 3 Battery waste (E) 101.21 59.86\nTotal Scope 2 emissions (Break-up of the GHG into CO , Metric tonnes of CO 0.69 0.66\n2 2 Radioactive waste (F) 0\nCH , N O, HFCs, PFCs, SF , NF , if available) equivalent\n4 2 6 3\nOther Hazardous waste. Please specify, if any. (G) 327,155.22 177,398.63\nTotal Scope 1 and Scope 2 emissions intensity per rupee kgCO e/Rs 0.067 0.068\n2\nof turnover (Total Scope 1 and Scope 2 GHG emissions / Other Non-hazardous waste generated (H). Please specify, if any. (Break-up by 12,621,666.59 11,466,350.76\nRevenue from operations) composition i.e., by materials relevant to the sector)\nTotal (A+B + C + D + E + F + G + H) in million tonnes 12.94 11.64\nWaste intensity per rupee of turnover (Total waste generated / Revenue from 0.000024 0.000024\noperations)\n278 The Steel of India Integrated Report 2025-26 279"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 70,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "2025-26",
+     "value": 2.68,
+     "unit": "tCO2/tcs",
+     "quoted_span": "2.68 tCO /tcs\n2\nCO 2 emissions intensity (Scope 1 and\nScope 2)",
+     "output": "tcs"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 35.63,
+     "unit": "million mtCO2e",
+     "quoted_span": "35.63 million mtCO e 2\nScope 1 emissions",
+     "output": null
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 32.69,
+     "unit": "million mtCO2e",
+     "quoted_span": "32.69 million mtCO e 2\nScope 1 emissions",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 0.69,
+     "unit": "million mtCO2e",
+     "quoted_span": "0.69 million mtCO e 2\nScope 2 emissions",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 0.65,
+     "unit": "million mtCO2e",
+     "quoted_span": "0.65 million mtCO e 2\nScope 2 emissions",
+     "output": null
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 2.68,
+     "unit": "mtCO2e/tcs",
+     "quoted_span": "2.68 mtCO e/tcs 2\nCO emission intensity\n2\n(Scope 1 & 2)",
+     "output": "tcs"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 2.74,
+     "unit": "mtCO2e/tcs",
+     "quoted_span": "2.74 mtCO e/tcs 2\nCO emission intensity\n2\n(Scope 1 & 2)",
+     "output": "tcs"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 35627169.2,
+     "unit": "MTCO 2",
+     "quoted_span": "Scope 1 3,56,27,169.20"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 32688805.02,
+     "unit": "MTCO 2",
+     "quoted_span": "Scope 1 3,56,27,169.20 3,26,88,805.02"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 686519.6,
+     "unit": "MTCO 2",
+     "quoted_span": "Scope 2 6,86,519.60"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 658440.6,
+     "unit": "MTCO 2",
+     "quoted_span": "Scope 2 6,86,519.60 6,58,440.60"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 73,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 74,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 295.72,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 295.72"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 254.2312,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 295.72 254.2312"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 32.68,
+     "unit": "GJ/tonne",
+     "quoted_span": "Energy intensity in terms of physical Output 32.68"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 31.77,
+     "unit": "GJ/tonne",
+     "quoted_span": "Energy intensity in terms of physical Output 32.68 31.77"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  },
+  {
+   "page": 141,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 35.63,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , Metric tonnes of CO 35.63 32.69",
+     "output": null
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 32.69,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , Metric tonnes of CO 35.63 32.69",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 0.69,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , Metric tonnes of CO 0.69 0.66",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 0.66,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , Metric tonnes of CO 0.69 0.66",
+     "output": null
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 2.68,
+     "unit": "Metric tonnes of CO 2 e/TCS",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of 2.68 2.74",
+     "output": "TCS"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 2.74,
+     "unit": "Metric tonnes of CO 2 e/TCS",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of 2.68 2.74",
+     "output": "TCS"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  }
+ ],
+ "items": [
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 2.68,
+   "unit": "tCO2/tcs",
+   "quoted_span": "2.68 tCO /tcs\n2\nCO 2 emissions intensity (Scope 1 and\nScope 2)",
+   "output": "tcs",
+   "page": 70,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 2.68,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO2/tcs -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.68 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '2.68 tCO /tcs 2 CO 2 emissions intensity (Scope 1 and Scope 2)'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 9,048,960, from GHG 13,549,884 (33.22%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 35.63,
+   "unit": "million mtCO2e",
+   "quoted_span": "35.63 million mtCO e 2\nScope 1 emissions",
+   "output": null,
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 35630000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "million mtCO2e -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.563e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '35.63 million mtCO e 2 Scope 1 emissions'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope1 that balances is 3.56272e+07 p.72",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 32.69,
+   "unit": "million mtCO2e",
+   "quoted_span": "32.69 million mtCO e 2\nScope 1 emissions",
+   "output": null,
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 32689999.999999996,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "million mtCO2e -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.269e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '32.69 million mtCO e 2 Scope 1 emissions'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope1 that balances is 3.26888e+07 p.72",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 0.69,
+   "unit": "million mtCO2e",
+   "quoted_span": "0.69 million mtCO e 2\nScope 2 emissions",
+   "output": null,
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 690000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "million mtCO2e -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "690000 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '0.69 million mtCO e 2 Scope 2 emissions'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope2 that balances is 686520 p.72",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 0.65,
+   "unit": "million mtCO2e",
+   "quoted_span": "0.65 million mtCO e 2\nScope 2 emissions",
+   "output": null,
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 650000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "million mtCO2e -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "650000 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '0.65 million mtCO e 2 Scope 2 emissions'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope2 that balances is 0.66 p.141",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 2.74,
+   "unit": "mtCO2e/tcs",
+   "quoted_span": "2.74 mtCO e/tcs 2\nCO emission intensity\n2\n(Scope 1 & 2)",
+   "output": "tcs",
+   "page": 71,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 2.74,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "mtCO2e/tcs -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.74 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: '2.74 mtCO e/tcs 2 CO emission intensity 2 (Scope 1 & 2)'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 8,002,241, from GHG 11,930,221 (32.92%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 35627169.2,
+   "unit": "MTCO 2",
+   "quoted_span": "Scope 1 3,56,27,169.20",
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 35627169.2,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "MTCO 2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.56272e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 9,048,960, from GHG 13,549,884 (33.22%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 32688805.02,
+   "unit": "MTCO 2",
+   "quoted_span": "Scope 1 3,56,27,169.20 3,26,88,805.02",
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 32688805.02,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "MTCO 2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.26888e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 8,002,241, from GHG 11,930,221 (32.92%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 686519.6,
+   "unit": "MTCO 2",
+   "quoted_span": "Scope 2 6,86,519.60",
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 686519.6,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "MTCO 2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "686520 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 9,048,960, from GHG 13,549,884 (33.22%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 658440.6,
+   "unit": "MTCO 2",
+   "quoted_span": "Scope 2 6,86,519.60 6,58,440.60",
+   "page": 72,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 658440.6,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "MTCO 2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "658441 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope2 that balances is 0.66 p.141",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 295.72,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 295.72",
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 295720000.00000006,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.9572e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 9,048,960, from GHG 13,549,884 (33.22%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 295.72",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 295.72
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 254.2312,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 295.72 254.2312",
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 254231200.00000003,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.54231e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 8,002,241, from GHG 11,930,221 (32.92%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 254.231",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 254.2312
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 32.68,
+   "unit": "GJ/tonne",
+   "quoted_span": "Energy intensity in terms of physical Output 32.68",
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "output": "t crude steel",
+   "value_canonical": 32.68,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/tonne -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "32.68 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 9,048,960, from GHG 13,549,884 (33.22%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 31.77,
+   "unit": "GJ/tonne",
+   "quoted_span": "Energy intensity in terms of physical Output 32.68 31.77",
+   "page": 140,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "output": "t crude steel",
+   "value_canonical": 31.77,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/tonne -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "31.77 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 8,002,241, from GHG 11,930,221 (32.92%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 0.66,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , Metric tonnes of CO 0.69 0.66",
+   "output": null,
+   "page": 141,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-steel-iar-2025-26",
+   "entity": "Jindal Steel Ltd",
+   "doc_sha256": "40bccd957129509e7140a596563562e214a8eca04f2073306cd05a0a03af7b5f",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Steel Ltd",
+   "value_canonical": 0.66,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "0.66 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 8,002,241, from GHG 11,930,221 (32.92%, tolerance 0.50%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 295.72,
+   "unit": "GJ",
+   "page": 140
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 254.2312,
+   "unit": "GJ",
+   "page": 140
+  }
+ ],
+ "summary": {
+  "units": 7,
+  "calls": 7,
+  "values": 15,
+  "hard_failed": 15,
+  "flagged": 0,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:07.829831+00:00"
+}

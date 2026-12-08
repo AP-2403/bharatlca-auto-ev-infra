@@ -1,0 +1,89 @@
+{
+ "source_id": "ef31-cfs",
+ "file": "data/raw/ef31/EF-LCIAMethod_CF(EF-v3.1).ods",
+ "sha256": "fe22f508234f0fe4737fca2d5e766d5844a8281e7ea5e4290ade7da065b3c96a",
+ "method": "Climate change",
+ "flows": {
+  "co2-fossil-air": {
+   "ef31_uuid": "08a91e70-3ddc-11dd-923d-0050c2490048",
+   "ef31_name": "carbon dioxide (fossil)",
+   "cas": "124-38-9",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 1.0,
+   "ipcc_ar6_gwp100": 1.0
+  },
+  "co2-luc-air": {
+   "ef31_uuid": "adcb79f3-89cf-45fb-b0b2-65558cb2af26",
+   "ef31_name": "Carbon dioxide (land use change)",
+   "cas": "124-38-9",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 1.0,
+   "ipcc_ar6_gwp100": 1.0
+  },
+  "ch4-fossil-air": {
+   "ef31_uuid": "08a91e70-3ddc-11dd-9610-0050c2490048",
+   "ef31_name": "methane (fossil)",
+   "cas": "74-82-8",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 29.8,
+   "ipcc_ar6_gwp100": 29.8
+  },
+  "ch4-biogenic-air": {
+   "ef31_uuid": "fe0acd60-3ddc-11dd-a8e8-0050c2490048",
+   "ef31_name": "methane (biogenic)",
+   "cas": "74-82-8",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 27.0,
+   "ipcc_ar6_gwp100": 27.0
+  },
+  "n2o-air": {
+   "ef31_uuid": "08a91e70-3ddc-11dd-94c3-0050c2490048",
+   "ef31_name": "nitrous oxide",
+   "cas": "10024-97-2",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 273.0,
+   "ipcc_ar6_gwp100": 273.0
+  },
+  "sf6-air": {
+   "ef31_uuid": "fe0acd60-3ddc-11dd-ac51-0050c2490048",
+   "ef31_name": "sulphur hexafluoride",
+   "cas": "2551-62-4",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 25200.0,
+   "ipcc_ar6_gwp100": 25200.0
+  },
+  "cf4-air": {
+   "ef31_uuid": "08a91e70-3ddc-11dd-9680-0050c2490048",
+   "ef31_name": "FC-14",
+   "cas": "75-73-0",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 7380.0,
+   "ipcc_ar6_gwp100": 7380.0
+  },
+  "c2f6-air": {
+   "ef31_uuid": "08a91e70-3ddc-11dd-933e-0050c2490048",
+   "ef31_name": "HFC-116",
+   "cas": "76-16-4",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 12400.0,
+   "ipcc_ar6_gwp100": 12400.0
+  },
+  "hfc134a-air": {
+   "ef31_uuid": "fe0acd60-3ddc-11dd-a6d2-0050c2490048",
+   "ef31_name": "HFC-134a",
+   "cas": "811-97-2",
+   "compartment": "Emissions to air, unspecified",
+   "unit": "kg",
+   "ef31_climate_change": 1530.0,
+   "ipcc_ar6_gwp100": 1530.0
+  }
+ }
+}

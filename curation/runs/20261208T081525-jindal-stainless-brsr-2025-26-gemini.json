@@ -1,0 +1,679 @@
+{
+ "run_id": "20261208T081525-jindal-stainless-brsr-2025-26-gemini",
+ "at": "2026-12-08T08:15:25.513035+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/Jindal-Stainless-2025-26_BRSR.pdf",
+  "sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+  "source_id": "jindal-stainless-brsr-2025-26",
+  "entity": "Jindal Stainless Ltd",
+  "fy": "2025-26",
+  "output": "t crude steel",
+  "pages": 71
+ },
+ "units": [
+  {
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "text": "PRINCIPLE 6 Businesses should respect and make efforts to protect and restore the environment\n“We adopt a data-driven, compliance-led approach to environmental stewardship, enabling consistent and\nmeasurable improvements across our operations. Our commitment is reflected in disciplined execution, with\nfocused efforts on enhancing resource efficiency, strengthening circularity, and minimising environmental impact\nthrough robust systems, including Zero Liquid Discharge. Anchored in our long-term vision, we remain firmly\ncommitted to achieving Net Zero emissions by 2050 while delivering sustainable value.”\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nFY 2026 (Current Financial Year) FY 2025 (Previous Financial Year)\nParameter\nValue Unit Value Unit\nFrom renewable sources\nTotal electricity consumption (A) 21,34,449 GJ 10,61,462 GJ\nTotal fuel consumption (B) 64,667 GJ 2,45,769 GJ\nEnergy consumption through other sources (C) 0 GJ 0 GJ\nTotal energy consumed from renewable sources 21,99,116 GJ 13,07,231 GJ\n(A+B+C)\nFrom non-renewable sources\nTotal electricity consumption (D) 23,87,770 GJ 30,62,665 GJ\nTotal fuel consumption (E) 2,84,57,601 GJ 2,76,77,080 GJ\nEnergy consumption through other sources (F) 0 GJ 0 GJ\nTotal energy consumed from non-renewable 3,08,45,371 GJ 3,07,39,746 GJ\nsources (D+E+F))\nTotal energy consumed (A+B+C+D+E+F) 3,30,44,487 GJ 3,20,46,976 GJ\nEnergy intensity per rupee of turnover (Total 774.23 GJ/Cr. INR 797.55 GJ/Cr. INR\nenergy consumed/ Revenue from operations)\nEnergy intensity per rupee of turnover adjusted 15747.92 GJ/Cr. INR 16,477.42 GJ/Cr. INR\nfor Purchasing Power Parity (PPP) (Total energy\nconsumed / Revenue from operations adjusted\nfor PPP)\nEnergy intensity in terms of physical output - 16.43 GJ / TCS 16.36 GJ / TCS\nFull-Time Equivalent (FTE)\nNote: The revenue from operations has been adjusted accordingly based on the latest IMF-published PPP conversion factor\nfor 2026. (Link: https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/IND)\nN ote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency.\nY es, an independent reasonable assurance has been carried out by SGS India Private Limited as per ISAE 3000 and\nSEBI guidelines.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance,\nAchieve and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set\nunder the PAT scheme have been achieved. In case targets have not been achieved, provide the remedial\naction taken, if any.\nY es, both the Jajpur and Hisar facilities are designated as Designated Consumers (DCs) under the Government of India’s\nPerformance, Achieve and Trade (PAT) Scheme, and both units have overachieved their energy performance targets. In PAT\nCycle VII, the Hisar facility achieved a Specific Energy Consumption (SEC) of 0.0557 toe/ton against a target of 0.0591 toe/\nton, while the Jajpur facility achieved an SEC of 1.393 toe/ton against a target of 1.4070 toe/ton.\n44 Integrated Report 2025–26"
+  },
+  {
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "text": "INTEGRATED REPORT NOTICE STATUTORY REPORTS FINANCIAL STATEMENTS\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the\nfollowing format:\nFY 2026 (Current FY 2025 (Previous\nParameter Unit\nFinancial Year) Financial Year)\nTotal Scope 1 Emissions Metric tonnes of CO 3074950 2995798\n2\nequivalent\nTotal Scope 2 Emissions Metric tonnes of CO 474893 622511\n2\nequivalent\nTotal Scope 1 and Scope 2 emission intensity per Metric tonnes of CO 83.17 90.05\n2\nrupee of turnover (Total Scope 1 and Scope 2 GHG equivalent/Cr. INR\nemissions / Revenue from operations)\nTotal Scope 1 and Scope 2 emission intensity per Metric tonnes of CO 1691.74 1860.41\n2\nrupee of turnover adjusted for Purchasing Power Parity equivalent/Cr. USD\n(PPP) (Total Scope 1 and Scope 2 GHG emissions /\nRevenue from operations adjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms TCO e / TCS 1.76 1.85\n2\nof physical output- Full-Time Equivalent (FTE)\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency.\nY es, an independent reasonable assurance has been carried out by SGS India Private Limited as per ISAE 3000 and\nSEBI guidelines.\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details\nY es, during FY 2025-26, the company continued to implement a comprehensive portfolio of decarbonization projects across\nits manufacturing facilities to reduce greenhouse gas (GHG) emissions and improve energy efficiency.\nAnnual GHG\nDecarbonization Initiative Key Projects Implemented\nReduction (tCO2e)\nRenewable Electricity Procurement Renewable Energy Power Purchase Agreements (PPA), 411,214.30\nRenewable Energy RTC Power, Renewable Energy sourcing\nthrough Open Access and Energy Exchange\nSolar Energy Projects Rooftop Solar Plants and Floating Solar Plant installations 25,651.26\nacross sites\nGreen Hydrogen Utilization Green Hydrogen Plants replacing Ammonia and Propane 3,567.08\nconsumption in annealing and process heating operations\nBiofuel / Bio-LDO Substitution Replacement of conventional LSHS/LDO with Bio-LDO and 4,926.19\nother biofuels in process heating applications\nWaste Heat Recovery Systems Waste Heat Recovery Boilers (WHRB) and AP-4 Waste Heat 40,667.32\nRecovery projects\nProcess Optimization & Thermal Annealing Bypass, Hot Bloom Charging, Hot Slab Charging, 9,846.85\nEfficiency Improvements Heaterless Vaporisers, Thermal Energy Conservation Projects\nand other process optimization initiatives\nElectrical Energy Efficiency Electrical energy saving and operational efficiency 24,326.59\nProjects improvement initiatives\nCleaner Transportation Initiatives Adoption of CNG buses and electric mobility solutions 660.53\nT hese projects demonstrate the Company’s commitment to decarbonization through increased renewable energy penetration,\nadoption of low-carbon fuels, green hydrogen deployment, energy recovery systems, process optimization, and operational\nenergy efficiency improvements. The initiatives collectively contribute an estimated reduction of approximately 5,20,860.12\ntCO e per annum across the Company’s operations.\n2\n4477"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2026",
+     "value": 33044487,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 3,30,44,487 GJ",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025",
+     "value": 32046976,
+     "unit": "GJ",
+     "quoted_span": "3,20,46,976 GJ",
+     "output": null
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2026",
+     "value": 16.43,
+     "unit": "GJ / TCS",
+     "quoted_span": "Energy intensity in terms of physical output - 16.43 GJ / TCS",
+     "output": "Full-Time Equivalent (FTE)"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025",
+     "value": 16.36,
+     "unit": "GJ / TCS",
+     "quoted_span": "16.36 GJ / TCS",
+     "output": "Full-Time Equivalent (FTE)"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2026",
+     "value": 3074950,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 Emissions Metric tonnes of CO 3074950 2995798"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2025",
+     "value": 2995798,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 Emissions Metric tonnes of CO 3074950 2995798"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2026",
+     "value": 474893,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 Emissions Metric tonnes of CO 474893 622511"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025",
+     "value": 622511,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 Emissions Metric tonnes of CO 474893 622511"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2026",
+     "value": 1.76,
+     "unit": "TCO e / TCS",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO e / TCS 1.76 1.85"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025",
+     "value": 1.85,
+     "unit": "TCO e / TCS",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO e / TCS 1.76 1.85"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 33044487,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 3,30,44,487 GJ",
+   "output": null,
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 33044487.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.30445e+07 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 32046976,
+   "unit": "GJ",
+   "quoted_span": "3,20,46,976 GJ",
+   "output": null,
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 32046976.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.2047e+07 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 16.43,
+   "unit": "GJ / TCS",
+   "quoted_span": "Energy intensity in terms of physical output - 16.43 GJ / TCS",
+   "output": "Full-Time Equivalent (FTE)",
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'TCS', but this report's physical output is 'full-time equivalent (fte)'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 16.36,
+   "unit": "GJ / TCS",
+   "quoted_span": "16.36 GJ / TCS",
+   "output": "Full-Time Equivalent (FTE)",
+   "page": 45,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'TCS', but this report's physical output is 'full-time equivalent (fte)'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 3074950,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 1 Emissions Metric tonnes of CO 3074950 2995798",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 3074950.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.07495e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 2995798,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 1 Emissions Metric tonnes of CO 3074950 2995798",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 2995798.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.9958e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 474893,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 2 Emissions Metric tonnes of CO 474893 622511",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 474893.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "474893 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 622511,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 2 Emissions Metric tonnes of CO 474893 622511",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "value_canonical": 622511.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "622511 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 1.76,
+   "unit": "TCO e / TCS",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO e / TCS 1.76 1.85",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "output": "t crude steel",
+   "value_canonical": 1.76,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO e / TCS -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.76 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 1.85,
+   "unit": "TCO e / TCS",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO e / TCS 1.76 1.85",
+   "page": 48,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jindal-stainless-brsr-2025-26",
+   "entity": "Jindal Stainless Ltd",
+   "doc_sha256": "a7b4bb3806769db00f8ba7f074471c0fd2a6e9e0f2ca9414b14b637bf7d80f11",
+   "doc_fy": "2025-26",
+   "publisher": "Jindal Stainless Ltd",
+   "output": "t crude steel",
+   "value_canonical": 1.85,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO e / TCS -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.85 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 2,
+  "flagged": 8,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.293645+00:00"
+}

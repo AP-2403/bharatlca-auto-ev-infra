@@ -1,0 +1,495 @@
+{
+ "run_id": "20261208T081736-motherson-ar-2025-26-gemini",
+ "at": "2026-12-08T08:17:36.791286+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/SAMIL-AnnualReport-2026.pdf",
+  "sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+  "source_id": "motherson-ar-2025-26",
+  "entity": "Samvardhana Motherson International Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 720
+ },
+ "units": [
+  {
+   "page": 207,
+   "table_ref": "BRSR P6 Q1",
+   "text": "PRINCIPLE 6: Businesses should respect and make efforts to protect and restore the environment Essential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 26 FY 25\nFrom renewable sources\nTotal electricity consumption (A) Gigajoules 430,480 247,807\nTotal fuel consumption Petrol/Diesel (B) 0 0\nEnergy consumption sources Gas (C) 0 0\nTotal energy consumed from renewable sources (A+B+C) 430,480 247,807\nFrom non-renewable sources\nTotal electricity consumption (D) 503,750 598,890\nTotal fuel consumption Petrol/Diesel (E) 46,711 40,093\nEnergy consumption sources Gas (F) 99,770 63,742\nTotal energy consumed from non- renewable sources (D+E+F) 650,231 702,725\nTotal energy consumed (A+B+C+D+E+F) 1,080,711 950,532\nEnergy intensity per rupee of turnover (Total energy consumed / Revenue from 8.73 9.33\noperations)\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) (Total 178 209\nenergy consumed / Revenue from operations adjusted for PPP)\nEnergy intensity in terms of physical output # #\nEnergy intensity (optional) – the relevant metric may be selected by the entity\n#Not reported as the Company has diversified business profile of their products.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nname of the external agency.\nYes. Reasonable assurance has been carried out by S.R. Batliboi & Co. LLP on above indicator\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve and Trade\n(PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have been achieved. In\ncase targets have not been achieved, provide the remedial action taken, if any.\nNo. We are not included in the under the Performance, Achieve and Trade (PAT) Scheme of the Government of India\nannual report 2025-2026 205"
+  },
+  {
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "text": "6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format.\nParameter Please specify FY 26 FY 25\nunit\nNOx kgs 22 24\nSOx N/A N/A\nParticulate matter (PM) N/A N/A\nPersistent organic pollutants (POP) N/A N/A\nVolatile organic compounds (VOC) N/A N/A\nHazardous air pollutants (HAP) N/A N/A\nOthers – please specify N/A\nIndicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of\nthe external agency\nNo\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format:\nParameter Unit FY 26 FY 25\nTotal Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 8,833 6,301\nHFCs, PFCs, SF6, NF3, if available) CO2 equivalent\nTotal Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 99,351 120,943\nHFCs, PFCs, SF6, NF3, if available) CO2 equivalent\nTotal Scope 1 and Scope 2 emission intensity per rupee of turnover Kg CO2 e/INR Mn 874 kg/INR million 1,249 kg/INR\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from revenue million\noperations)\nTotal Scope 1 and Scope 2 emission intensity per rupee of turnover Kg CO2 e/PPP 17,783 27,980\nadjusted for Purchasing Power Parity (PPP)* adjusted revenue\n(Mn)\nTotal Scope 1 and Scope 2 emission intensity in terms of physical # #\noutput\nScope 1 emission numbers exclude emissions associated with fugitive refrigerant gas losses; the company is working to include\nthese particular Scope 1 emissions in future reporting\n#Not reported as the company has diversified business profile of their products.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nname of the external agency.\nYes. Reasonable assurance has been carried out by S.R. Batliboi & Co. LLP on above indicator\n208 samvardhana motherson international limited"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 207,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 26",
+     "value": 1080711,
+     "unit": "Gigajoules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 1,080,711"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 25",
+     "value": 950532,
+     "unit": "Gigajoules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 1,080,711 950,532"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 26",
+     "value": null,
+     "unit": "Gigajoules",
+     "quoted_span": "Energy intensity in terms of physical output # #"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 25",
+     "value": null,
+     "unit": "Gigajoules",
+     "quoted_span": "Energy intensity in terms of physical output # #"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 26",
+     "value": 8833,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 8,833 6,301"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 25",
+     "value": 6301,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 8,833 6,301"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 26",
+     "value": 99351,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 99,351 120,943"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 25",
+     "value": 120943,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 99,351 120,943"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1080711,
+   "unit": "Gigajoules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 1,080,711",
+   "page": 207,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 1080711.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Gigajoules -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.08071e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.08071e+06",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 1080711.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 950532,
+   "unit": "Gigajoules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 1,080,711 950,532",
+   "page": 207,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 950532.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Gigajoules -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "950532 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 950532",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 950532.0
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 8833,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 8,833 6,301",
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 8833.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "8833 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 6301,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 8,833 6,301",
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 6301.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6301 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 99351,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 99,351 120,943",
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 99351.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "99351 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 120943,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, N2O, Metric tonnes of 99,351 120,943",
+   "page": 210,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "motherson-ar-2025-26",
+   "entity": "Samvardhana Motherson International Ltd",
+   "doc_sha256": "8ba1e96fe46cc9ffb2dc4fa6527c3fe2d7b601d420ea10fa5edc9ec6cef8cb5d",
+   "doc_fy": "2025-26",
+   "publisher": "Samvardhana Motherson International Ltd",
+   "value_canonical": 120943.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "120943 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26"
+  }
+ ],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1080711.0,
+   "unit": "GJ",
+   "page": 207
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 950532.0,
+   "unit": "GJ",
+   "page": 207
+  }
+ ],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 6,
+  "hard_failed": 0,
+  "flagged": 6,
+  "clean": 0,
+  "abstained": 4
+ },
+ "rechecked_at": "2026-12-08T08:39:08.408049+00:00"
+}

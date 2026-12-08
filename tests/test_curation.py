@@ -75,6 +75,9 @@ def test_page_selection_only_principle6_tables():
     assert [(x["page"], x["table_ref"]) for x in u] == [(3, "BRSR P6 Q1"), (4, "BRSR P6 Q7")]
     assert spec.period("FY2025-26") == "2025-26" and spec.period("2024-2025") == "2024-25"
     assert spec.output("Vehicle Manufactured") == "vehicle" and spec.output("tcs") == "t crude steel"
+    assert spec.output("Alumina Hydrate production") == "t alumina" and spec.output("tonne of aluminium") == "t aluminium"
+    wrapped = ("x", "Principle 6:\nBusinesses should respect and make efforts to protect the environment\n" + Q1.split("\n", 1)[1])
+    assert [u["table_ref"] for u in ex.select_units(wrapped)] == ["BRSR P6 Q1"]
 
 
 def test_clean_extraction_passes_every_check_and_balances():
@@ -126,10 +129,12 @@ def test_balance_failure_and_single_source_flag():
 
 def test_triangulation_across_documents():
     other = [{"quantity": "scope1", "period": "2025-26", "value_canonical": 297600.0, "source_id": "next-report",
-              "page": 12}]
+              "page": 12, "doc_fy": "2026-27", "publisher": "Maruti Suzuki India Ltd"},
+             {"quantity": "scope1", "period": "2025-26", "value_canonical": 297556.0, "source_id": "same-brsr-again",
+              "page": 40, "doc_fy": "2025-26", "publisher": "Maruti Suzuki India Ltd"}]
     rec = pipeline.process(DOC, _units()[1:], FakeLLM({"BRSR P6 Q7": GOOD["BRSR P6 Q7"][:1]}), others=other)
     t = next(c for c in rec["items"][0]["checks"] if c["check"] == "triangulation")
-    assert t["passed"] and "next-report p.12" in t["message"]
+    assert t["passed"] and "next-report p.12" in t["message"] and "same-brsr-again" not in t["message"]
 
 
 def test_no_plausibility_range_blocks():
@@ -137,6 +142,15 @@ def test_no_plausibility_range_blocks():
     c = {x["check"]: x for x in ck.check_value(v, Q7)}
     assert not c["range"]["passed"] and "add one first" in c["range"]["message"]
     assert ck.factor("scope1", "MT CO2e") == 1.0 and ck.factor("energy_total", "MWh") == pytest.approx(3.6)
+    for u, f in [("Metric tonnes of CO2", 1), ("Metric tonnes of CO2 equivalent", 1), ("tCO₂e", 1),
+                 ("'000 tCO2e", 1e3), ("Million tCO2e", 1e6), ("tonnes", 1)]:
+        assert ck.factor("scope1", u) == pytest.approx(f), u
+    for u, f in [("Gigajoules", 1), ("GJ", 1), ("Million GJ", 1e6), ("TJ", 1e3), ("lakh kWh", 1e5 * 0.0036),
+                 ("in GJ", 1), ("Peta joules", 1e6)]:
+        assert ck.factor("energy_total", u) == pytest.approx(f), u
+    assert ck.factor("ghg_intensity_physical", "tCO2e/tcs") == 1.0
+    with pytest.raises(Exception):      # noqa: B017 (pint raises several types)
+        ck.factor("scope1", "litres")
 
 
 # ---------------------------------------------------------------- Gemini client, cache, throttle
@@ -211,6 +225,20 @@ def test_replay_reproduces_a_recorded_run(monkeypatch, tmp_path):
     assert [i["checks"] for i in again["items"]] == [i["checks"] for i in rec["items"]]
     assert any("FAIL" in line or "ok" in line for line in pipeline.log_lines(again))
 
+
+
+
+def test_recheck_saves_new_checks_and_keeps_model_outputs(monkeypatch, tmp_path):
+    monkeypatch.setattr(pipeline, "RUNS", tmp_path)
+    rec = pipeline.process(DOC, _units(), FakeLLM(GOOD), ex.RuleExtractor())
+    rec |= {"run_id": "r1", "extractor": "gemini", "second_extractor": "rule:brsr-p6-v1", "doc": DOC,
+            "units": _units(), "model_version": "fake-1"}
+    rec["items"][0]["checks"] = [{"check": "stale", "passed": False, "message": "", "severity": "hard"}]
+    (tmp_path / "r1.json").write_text(json.dumps(rec))
+    out = pipeline.recheck(tmp_path / "r1.json")
+    saved = json.loads((tmp_path / "r1.json").read_text())
+    assert saved["calls"] == json.loads(json.dumps(rec["calls"])) and "rechecked_at" in saved
+    assert all(c["check"] != "stale" for c in saved["items"][0]["checks"]) and out["summary"] == saved["summary"]
 
 # ---------------------------------------------------------------- gold set
 def test_gold_scoring_with_cluster_bootstrap():
@@ -346,3 +374,41 @@ def test_review_api(conn, monkeypatch):
     assert cl.get("/review/ready").json()[0]["ready"] is False
     assert cl.post("/review/contribute", json={"entity": "Maruti Suzuki India Ltd", "period": "2025-26",
                                                 "submitter": "Meera"}).status_code == 422
+
+
+def test_intensity_denominator_must_be_the_declared_output():
+    from curation import checks as ck
+    assert ck.denominator_ok("GJ/tcs", "t crude steel")[0]
+    assert ck.denominator_ok("GJ/tonne", "t crude steel")[0]
+    assert ck.denominator_ok("GJ per vehicle produced", "vehicle")[0]
+    assert not ck.denominator_ok("GJ/vehicle", "t alumina")[0]
+    assert not ck.denominator_ok("Metric tonnes of CO2 equivalent / FTE", "t alumina")[0]
+    assert ck.denominator_ok("GJ/MAh", None)[0]
+    assert ck.factor("ghg_intensity_physical", "Metric tonnes of CO2 equivalent per MAh") == 1.0
+
+
+def test_period_and_unit_wordings_from_the_batch():
+    from curation import checks as ck
+    assert spec.period("FY 2026") == spec.period("FY26") == spec.period("FY 26") == "2025-26"
+    assert spec.period("Current Financial Year", "2025-26") == "2025-26"
+    assert spec.period("Previous Financial Year", "2025-26") == "2024-25"
+    assert spec.period("Current Financial Year") is None
+    for u in ("TCO₂e", "Million tonnes COe2", "Metric-Tonnes (CO eq.)", "tCO e", "Metric tonnes of CO2 equivalent"):
+        assert ck.factor("scope1", u) in (1.0, 1e6), u
+    assert ck.factor("energy_intensity_physical", "PJ/Million tonnes of crude steel") == pytest.approx(1.0)
+    assert ck.denominator_ok("tCO e/ physical output", "vehicle")[0]
+    assert ck.denominator_ok("GJ/MT of production", "t aluminium")[0]
+
+
+def test_balance_picks_the_combination_that_balances():
+    from curation import checks as ck
+
+    def it(q, v, page=1):
+        return {"quantity": q, "period": "2025-26", "value": v, "value_canonical": v, "page": page,
+                "quoted_span": str(v), "checks": []}
+    sub, total = it("energy_total", 474178.0, 2), it("energy_total", 2529526.0, 3)
+    items = [sub, total, it("energy_intensity_physical", 170.54), it("scope1", 32862.0), it("scope2", 300264.0),
+             it("ghg_intensity_physical", 22.46)]
+    ck.balance(items)
+    assert total["checks"][0]["passed"] and not sub["checks"][0]["passed"]
+    assert "2.52953e+06" in sub["checks"][0]["message"]

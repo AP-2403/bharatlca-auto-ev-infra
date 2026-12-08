@@ -1,0 +1,696 @@
+{
+ "run_id": "20261208T080839-nalco-ar-2025-26-gemini",
+ "at": "2026-12-08T08:08:39.738872+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/45th-Annual-Report-2025-26.pdf",
+  "sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+  "source_id": "nalco-ar-2025-26",
+  "entity": "National Aluminium Company Ltd",
+  "fy": "2025-26",
+  "output": "t aluminium",
+  "pages": 320
+ },
+ "units": [
+  {
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "text": "tropeR\nytilibaniatsuS\ndna\nytilibisnopseR\nssenisuB\nNational Aluminium Company Limited |\nPRINCIPLE 6: Businesses should respect and make efforts to protect and restore the environment\nNALCO is committed to protecting and restoring the environment through responsible management of natural resources and continuous improvement\nin environmental performance. The Company focuses on enhancing energy efficiency, increasing the use of cleaner energy, conserving water, managing\nwaste responsibly, and reducing emissions across its operations. These efforts are supported by robust environmental governance, regular monitoring, and\ncompliance with applicable regulations and sustainability standards.\nIR Capitals Stakeholders SDGs\nExternal: Investors, Suppliers, Regulators, Customers,\nNatural Capital\nCommunity Internal: Employees\nEssential Indicators\n1 Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format: (GJ)\nFY 2025-26 FY 2024-25\nParameter\nCurrent Financial Year Previous Financial Year\nFrom renewable sources\nTotal electricity consumption (A) 3,21,263.66 3,44,919.25\nTotal fuel consumption (B) 0 0\nEnergy consumption through other sources (C) 0 0\nTotal energy consumed from renewable sources (A+B+C) 3,21,263.66 344,919.25\nFrom non-renewable sources\nTotal electricity consumption (D) 4,60,282.77 13,57,927.62\nTotal fuel consumption (E) 11,31,43,287.57 10,42,90, 189.34\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non-renewable sources (D+E+F) 11,36,03,570.33 10,56,48,116.96\nTotal energy consumed (A+B+C+D+E+F) 11,39,24,833.99 10,59,93,036.21\nEnergy intensity per rupee of turnover\n0.00064 0.00064\n(Total energy consumed / Revenue from operations)\nEnergy intensity per rupee of turnover adjusted for\nPurchasing Power Parity (PPP)\n0.012944814 0.012824347\n(Total energy consumed / Revenue from operations adjusted for\nPPP)\nEnergy intensity in terms of physical output (Total energy con-\n49.53 51.07\nsumed / Alumina Hydrate production (23,00,000 MT)\nEnergy intensity (optional) – the relevant metric may be selected by\n- -\nthe entity\nNote: *IMF reports PPP on a calendar year (CY) basis, while India uses a financial year (FY), so the figures are aligned by taking a weighted average, 75%\nfrom the CY2025 (20.08) and 25% from the CY2026 (20.34), to match the April–March period (FY 2026) and ensure consistency as per the data available\nat (https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/).\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of the external agency.\nYes, reasonable assurance has been carried out by TUV SUD South Asia Pvt. Ltd.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve and Trade (PAT) Scheme\nof the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have been achieved. In case targets have not been\nachieved, provide the remedial action taken, if any.\nYes, the Company’s S&P complex and M&R Complex are DCs. Targets set under earlier PAT cycles I & II were achieved. Again, targets were notified under\nPAT cycle VII, which have not been achieved. As remedial measure, the Company is working on energy efficiency improvement and share of renewable energy.\n82 45th Annual Report 2025-26"
+  },
+  {
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "text": "tropeR\nytilibaniatsuS\ndna\nytilibisnopseR\nssenisuB\nNational Aluminium Company Limited |\nFY 2025-26 FY 2024-25\nParameter Please specify unit\nCurrent Financial Year Previous Financial Year\nSOx\n• Smelter FTP/FTC stacks avg. 95.43 93.99\n• CPP Boiler Stacks avg. mg/Nm3 515 520.32\n• Refinery Boiler Stacks avg. 507.21 343.41\n• Refinery Calciner Stack 726.24 319.25\nParticulate matter (PM)\n• Smelter FTP/FTC stacks avg. 20.42 28.05\n• CPP Boiler Stacks avg. mg/Nm3 72.21 77.8\n• Refinery Boiler Stacks avg. 87.72 84.48\n• Refinery Calciner Stack 24.46 24.99\nPersistent organic pollutants (POP) - - -\nVolatile organic compounds (VOC) μg/Nm3 < 0.2 < 0.2\nHazardous air pollutants (HAP) - - -\nOthers – please specify (Other Flouride) mg/Nm3 0.43 0.468\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of the external agency\nNo\n7 Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format:\nFY 2024-25\nFY 2025-26\nParameter Unit Previous Financial Year\nCurrent Financial Year\nTotal Scope 1 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 1,14,90,239.05 1,06,41,135.54\nN2O, HFCs, PFCs, SF6, NF3, if available) equivalent\nTotal Scope 2 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 90,777.99 2,74,225.94\nN2O, HFCs, PFCs, SF6, NF3, if available) equivalent\nTotal Scope 1 and Scope 2 emission intensity per rupee of Metric tonnes of CO2 0.000065322 0.000065000\nturnover equivalent / Rs.\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from\noperations)\nTotal Scope 1 and Scope 2 emission intensity per rupee of 0.001315904 0.001320675\nturnover adjusted for Purchasing Power Parity (PPP)\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from\noperations adjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of CO2 5.04 5.26\nphysical output (Total Scope 1 and Scope 2 GHG emissions / equivalent / FTE\nAlumina Hydrate production (23,00,000 MT)])\nTotal Scope 1 and Scope 2 emission intensity (optional) – the - - -\nrelevant metric may be selected by the entity\n*Note: IMF reports PPP on a calendar year (CY) basis, while India uses a financial year (FY), so the figures are aligned by taking a weighted average, 75% from\nthe CY2025 (20.08) and 25% from the CY2026 (20.34), to match the April–March period (FY 2026) and ensure consistency. So, the factor considered for the\ncalculation is 20.145 as per the data available at (https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/)\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of the external agency.\nYes, reasonable assurance has been carried out by TUV SUD South Asia Pvt. Ltd.\n8 Does the entity have any project related to reducing Green House Gas emission? If Yes, then provide details.\nThe Entity focuses on reducing its greenhouse gas (GHG) emissions through two main strategies:\n• Generating renewable energy and\n• Improving energy efficiency through process enhancements, equipment modernization, and R&D initiatives.\nOperational wind power projects are located in Gandikota, Andhra Pradesh (50.4 MW), Luderva, Rajasthan (47.6 MW), Devikot, Rajasthan (50 MW),\nand Jath, Maharashtra (50.4 MW). During the year, 8,76,51,425 kWh Wind Power from own WPP Gandikota was consumed at production sites.\n45th Annual Report 2025-26 85"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 113924833.99,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 11,39,24,833.99 10,59,93,036.21",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 105993036.21,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 11,39,24,833.99 10,59,93,036.21",
+     "output": null
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 49.53,
+     "unit": "GJ/vehicle",
+     "quoted_span": "Energy intensity in terms of physical output (Total energy con-\n49.53 51.07\nsumed / Alumina Hydrate production (23,00,000 MT)",
+     "output": "Alumina Hydrate production (23,00,000 MT)"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 51.07,
+     "unit": "GJ/vehicle",
+     "quoted_span": "Energy intensity in terms of physical output (Total energy con-\n49.53 51.07\nsumed / Alumina Hydrate production (23,00,000 MT)",
+     "output": "Alumina Hydrate production (23,00,000 MT)"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  },
+  {
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 11490239.05,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 1,14,90,239.05 1,06,41,135.54"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 10641135.54,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 1,14,90,239.05 1,06,41,135.54"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 90777.99,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 90,777.99 2,74,225.94"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 274225.94,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 90,777.99 2,74,225.94"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 5.04,
+     "unit": "Metric tonnes of CO2 equivalent / FTE",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of CO2 5.04 5.26",
+     "output": "Alumina Hydrate production (23,00,000 MT)"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 5.26,
+     "unit": "Metric tonnes of CO2 equivalent / FTE",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of CO2 5.04 5.26",
+     "output": "Alumina Hydrate production (23,00,000 MT)"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": true
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 113924833.99,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 11,39,24,833.99 10,59,93,036.21",
+   "output": null,
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 113924833.99,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.13925e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.13925e+08",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 113924833.99
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 105993036.21,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 11,39,24,833.99 10,59,93,036.21",
+   "output": null,
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 105993036.21,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.05993e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.05993e+08",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 105993036.21
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 49.53,
+   "unit": "GJ/vehicle",
+   "quoted_span": "Energy intensity in terms of physical output (Total energy con-\n49.53 51.07\nsumed / Alumina Hydrate production (23,00,000 MT)",
+   "output": "Alumina Hydrate production (23,00,000 MT)",
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'vehicle', but this report's physical output is 't alumina'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 51.07,
+   "unit": "GJ/vehicle",
+   "quoted_span": "Energy intensity in terms of physical output (Total energy con-\n49.53 51.07\nsumed / Alumina Hydrate production (23,00,000 MT)",
+   "output": "Alumina Hydrate production (23,00,000 MT)",
+   "page": 102,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'vehicle', but this report's physical output is 't alumina'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 11490239.05,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 1,14,90,239.05 1,06,41,135.54",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 11490239.05,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.14902e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 10641135.54,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 1,14,90,239.05 1,06,41,135.54",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 10641135.54,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.06411e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 90777.99,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 90,777.99 2,74,225.94",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 90777.99,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "90778 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 274225.94,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of CO2 90,777.99 2,74,225.94",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "value_canonical": 274225.94,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "274226 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 5.04,
+   "unit": "Metric tonnes of CO2 equivalent / FTE",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of CO2 5.04 5.26",
+   "output": "Alumina Hydrate production (23,00,000 MT)",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'FTE', but this report's physical output is 't alumina'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 5.26,
+   "unit": "Metric tonnes of CO2 equivalent / FTE",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of Metric tonnes of CO2 5.04 5.26",
+   "output": "Alumina Hydrate production (23,00,000 MT)",
+   "page": 105,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "nalco-ar-2025-26",
+   "entity": "National Aluminium Company Ltd",
+   "doc_sha256": "4c9b97844771ca234658df8ea8d58da8576ffb93a8b665020067d61c8c6193c6",
+   "doc_fy": "2025-26",
+   "publisher": "National Aluminium Company Ltd",
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": false,
+     "message": "printed per 'FTE', but this report's physical output is 't alumina'",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 113924833.99,
+   "unit": "GJ",
+   "page": 102
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 105993036.21,
+   "unit": "GJ",
+   "page": 102
+  }
+ ],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 4,
+  "flagged": 6,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:07.975113+00:00"
+}

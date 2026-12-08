@@ -1,0 +1,521 @@
+{
+ "run_id": "20261208T081127-amara-raja-brsr-2025-26-gemini",
+ "at": "2026-12-08T08:11:27.978649+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/Amara_Raja_Ltd_BRSR FY26.pdf",
+  "sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+  "source_id": "amara-raja-brsr-2025-26",
+  "entity": "Amara Raja Energy & Mobility Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 68
+ },
+ "units": [
+  {
+   "page": 37,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Overview\nReport\nStatements\nCorporate\nStatutory\nFinancial\nIntegrated Annual Report 2025-26\n2. Details of the scope and coverage of any Human rights due diligence conducted.\nARE&M undertakes a structured human rights due diligence process across its operations and value chain to systematically\nidentify, assess, and mitigate potential human rights risks and impacts. The framework encompasses key areas such as labour\npractices and working conditions within the Company and its supplier network.\nDuring the year, the Company conducted a third-party human rights assessment covering all manufacturing plants, while human\nrights assessment of critical suppliers was undertaken as part of the annual supplier sustainability assessment process. The due\ndiligence framework is implemented across operational locations, manufacturing facilities, value chain partners, and other high-\nrisk activities, ensuring a comprehensive, proactive, and risk-based approach to human rights management and mitigation.\n3. Is the premise/office of the entity accessible to differently abled visitors, as per the requirements of the Rights of\nPersons with Disabilities Act, 2016?\nYes, the company ensures accessibility in all relevant areas.\n4. Details on assessment of value chain partners:\n% of value chain partners (by\nvalue of business done with such\npartners) that were assessed\nSexual Harassment\nDiscrimination at workplace\nChild Labour\n87\nForced Labour/Involuntary Labour\nWages\nOthers – please specify\n5. Provide details of any corrective actions taken or underway to address significant risks/concerns arising from the\nassessments at Question 4 above.\nDuring the assessments improvements were suggested on Operation controls efficacy & effectiveness, document control &\nrecord keeping. However, no significant risks/concerns were identified.\nPrinciple 6:\nBusiness should respect and make efforts to\nprotect and restore the environment.\nEssential indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 2025-26 FY 2024-25\nFrom renewable sources (In Giga Joules)\nTotal electricity consumption (A) 3,74,354 3,97,338\nTotal fuel consumption (B) 0 0\nEnergy consumption through other sources (C) 0 0\nTotal energy consumed from renewable sources (A+B+C) 3,74,354 3,97,338\nFrom non-renewable sources (In Giga Joules)\nTotal electricity consumption (D) 13,07,800 11,42,717\nTotal fuel consumption (E) 33,621 28,569\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non- renewable sources (D+E+F) 13,41,421 11,71,286\nTotal energy consumed (A+B+C+D+E+F) 17,15,774 15,68,625\n37"
+  },
+  {
+   "page": 38,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Amara Raja Energy & Mobility Limited\nParameter FY 2025-26 FY 2024-25\nEnergy intensity per rupee of turnover (Total energy consumed / 126.64 126.45\nRevenue from operations) GJ/INR Cr.\nEnergy intensity per rupee of turnover adjusted for Purchasing 2575.86 2893.18\nPower Parity (PPP) (Total energy consumed / Revenue from\noperations adjusted for PPP)*\nEnergy intensity in terms of physical output - -\nEnergy intensity (optional) – the relevant metric may be selected by - -\nthe entity\nNote: Indicate if any independent assessment/evaluation/assurance Yes, Bureau Veritas India Private Ltd\nhas been carried out by an external agency? (Y/N) If yes, name of the\nexternal agency.\n* PPP factor of 20.34 has been sourced from IMF database. https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve\nand Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme\nhave been achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nNo\n3. Provide details of the following disclosures related to water, in the following format:\nFY2025-2026 FY2024-25\nParameter\n(Current Financial Year) (Previous Financial Year)\nWater withdrawal by source (in kiloliters)\n(i) Surface water 11350 10908\n(ii) Groundwater 945240 930558\n(iii) Third party water 0 0\n(iv) Seawater / desalinated water 0 0\n(v) Others 22.12 34\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 956612 941500\nTotal volume of water consumption (in kilolitres) 956612 941500\nWater intensity per Rupee (Total water consumption / Revenue 70.60 75.89\nfrom operations)\nWater intensity per rupee of turnover adjusted for Purchasing 1436.00 1736.51\nPower Parity (PPP) (Total water consumption / Revenue from\noperations adjusted for PPP*)\nWater intensity in terms of physical output - -\nWater intensity (optional) – the relevant metric may be selected by - -\nthe entity\nNote: Indicate if any independent assessment/ evaluation/ Yes, Bureau Veritas India Private Ltd\nassurance has been carried out by an external agency? (Y/N) If\nyes, name of the external agency.\n* PPP factor of 20.34 has been sourced from IMF database. https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC.\n4. Provide the following details related to water discharged:\nParameter FY2025-26 FY2024-25\nWater discharge by destination and level of treatment (in kilolitres)\n(i) To Surface water 0 0\n- No treatment 0 0\n- With treatment – please specify level of treatment 0 0\n(ii) To Groundwater 0 0\n- No treatment 0 0\n38"
+  },
+  {
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Overview\nReport\nStatements\nCorporate\nStatutory\nFinancial\nIntegrated Annual Report 2025-26\nParameter FY2025-26 FY2024-25\n- With treatment – please specify level of treatment 0 0\n(iii) To Seawater 0 0\n- No treatment 0 0\n- With treatment – please specify level of treatment 0 0\n(iv) Sent to third-parties 0 0\n- No treatment 0 0\n- With treatment – please specify level of treatment 0 0\n(v) Others 0 0\n- No treatment 0 0\n- With treatment – please specify level of treatment 0 0\nTotal water discharged (in kiloliters) 0 0\nNote: Indicate if any independent assessment/ evaluation/assurance has been Yes, Bureau Veritas India Private Ltd\ncarried out by an external agency? (Y/N) If yes, name of the external agency.\n5. Has the Company implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and\nimplementation.\nYes, the company has installed Effluent Treatment Plants (ETPs) at all units to manage wastewater from production processes. To\nensure complete reuse, Zero Liquid Discharge (ZLD) systems with capacities of 280 KLD and 500 KLD have been implemented.\nThese ZLD plants feature a pretreatment system for hardness reduction, followed by Reverse Osmosis process, and further\ntreatment using a Multiple Effect Evaporator (MEE) and Agitated Thin Film Dryer (ATFD). In-house sewage treatment facilities,\nequipped with reuse water pools, enable the reuse of treated wastewater for horticultural purposes. During the year 4,93,923\nKL of process wastewater was treated and recycled for process use and 2,54,935 KL of domestic wastewater was treated and\nreused for gardening purpose.\n6. Please provide details of air emissions (other than GHG emissions) by the Company, in the following format:\nParameter Unit FY2025-26 FY2024-25\nNO - NA NA\nx\nSO - NA NA\nx\nParticulate matter (PM) MT 143.0 150.1\nPersistent organic pollutants (POP) - NA NA\nVolatile organic compounds (VOC) - NA NA\nHazardous air pollutants (HAP) Mg/Nm3 0-0.53 0-1.73\nOthers – please specify Mercury, Cadmium, Chromium etc. _ - _\nNote: Indicate if any independent assessment/ evaluation/ Yes, Bureau Veritas India Private Ltd\nassurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency.\nAbove data is as per air emission monitoring requirement given in consent for operations\n7. Provide details of greenhouse gas emissions (Scope1 and Scope 2 emissions) & its intensity, in the following format:\nParameter Unit FY2025-26 FY2024-25\nTotal Scope 1 emissions (Break-up of the GHG into CO, Metric tonnes of CO 7,185 6,816\n2 2\nCH, NO, HFCs, PFCs, SF, NF, if available) equivalent\n4 2 6 3\nTotal Scope 2 emissions (Break-up of the GHG into CO, Metric tonnes of CO 2,57,927 2,30,765\n2 2\nCH, NO, HFCs, PFCs, SF, NF, if available) equivalent\n4 2 6 3\nTotal Scope 1 and Scope 2 emission intensity per rupee Metric tonnes of 19.57 19.15\nof turnover (Total Scope 1 and Scope 2 GHG emissions / CO equivalent / INR\n2\nRevenue from operations)\nCrore revenue\n39"
+  },
+  {
+   "page": 40,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Amara Raja Energy & Mobility Limited\nParameter Unit FY2025-26 FY2024-25\nTotal Scope 1 and Scope 2 emission intensity per rupee Metric tonnes of 398.05 425.62\nof turnover adjusted for Purchasing Power Parity (PPP) CO2 equivalent/INR\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from\nCrore revenue\noperations adjusted for PPP*)\nTotal Scope 1 and Scope 2 emission intensity in terms - _ _\nof physical output\nTotal Scope 1 and Scope 2 emission intensity (optional) – - _ _\nthe relevant metric may be selected by the entity\nNote: Indicate if any independent assessment/ Yes, Bureau Veritas India Private Ltd\nevaluation/assurance has been carried out by an\nexternal agency? (Y/N) If yes, name of the external\nagency.\n* PPP factor of 20.34 has been sourced from IMF database. https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC.\n8. Does the Company have any project related to reducing Green House Gas emission? If yes, then provide details.\nRenewable Energy Adoption: ARE&M has strengthened its renewable energy portfolio by installing 47.5 MW of offsite\nsolar power capacity along with 19.5 MW of rooftop solar installations across its operations. This strategic transition towards\nclean energy reflects the Company’s commitment to reducing dependence on conventional fossil fuel-based electricity and\nadvancing its decarbonization journey in alignment with global climate action goals and sustainability commitments. The\nrenewable energy share in ARE&M's overall energy mix continues to contribute to the reduction of Scope 2 greenhouse gas\nemissions associated with purchased electricity consumption. Our 67 MW captive renewable energy capacity contributes\n21.82% to our overall energy mix, enabling us to avoid 73,831 tCO₂e of carbon emissions during the year.\nEnergy Efficiency Optimization: To optimize operations and reduce our environmental footprint, we have implemented\nseveral energy efficiency initiatives, including:\nFormation conveyor modification\nGrid casting Wet Scrubber control panel Upgradation from contractor to SCR control system\nMelt pot Heaters replacement with 10 Kw to 17.5 Kw Three phase heaters\nOxide Plant cylinder caster to ball storage Silo conveyer Automation\nReplacement of Contactors with Strip Casting\nBall Mill Bag House Screw motor contactor replacement with drive\nBall Mill Air Consumption Reduction From 6 Bar to 4 bar\nMachine wise modification of compressor air Pipelines & Reduction of overall Compressor Set Point\nVFD for 60 HP Dust Collection system for pasting DCS\nCapacity utilization Enhancement in Pasting, Oven, assembly & formation sections.\nH\nThese initiatives with many others collectively resulted in energy savings of 53.52 Lakh units, with a cost saving of 3.48\nCrore. Through these actions, we have avoided 3,800 TCOe in carbon emissions.\n2\nGHG Reduction Targets and Tracking: ARE&M aims for net-zero emissions by 2027, with specific medium-term targets\naligned to SBTi for Scope 1, 2, and 3 emissions reductions by 2032. Progress is tracked regularly.\nCircular Economy and Waste Recycling: Our sustainable procurement programme has led to 88% of raw materials\n(Lead & Lead Alloys) being sourced from recycled content and ensures 100% EPR compliance, reducing landfill waste and\nScope 3 emissions.\nValue chain Engagement and Capacity Building: ARE&M engages value chain partners including suppliers and franchisees\nthrough sustainability initiatives and training, promoting low-carbon practices and ESG transparency, and conducting ESG\nassessments for critical suppliers and franchisees.\n40"
+  },
+  {
+   "page": 44,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Amara Raja Energy & Mobility Limited\nParameter FY 2025-26 FY 2024-25\n(iv) Sent to third-parties - -\n- No treatment - -\n- With treatment – please specify level of treatment - -\n(v) Others - -\n- No treatment - -\n- With treatment – please specify level of treatment - -\nTotal water discharged (in kilolitres) - -\nNote: Indicate if any independent assessment/ evaluation/ Yes, Bureau Veritas India Private Ltd\nassurance has been carried out by an external agency? (Y/N)\nIf yes, name of the external agency.\n2. Please provide details of total Scope 3 emissions & its intensity, in the following format:\nParameter Unit FY2025-26 FY2024-25\nTotal Scope 3 emissions (Break-up of the GHG into CO2, CH4, Metric tonnes of 4,59,705* 4,51,864\nNO, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent\n2\nTotal Scope 3 emissions per rupee of turnover Metric tons of CO2 33.93 36.42\nequivalent/INR Cr\nTotal Scope 3 emission intensity kg CO2/T of Cementitious - - -\nmaterial\nNote: Indicate if any independent assessment, evaluation, Yes, Bureau Veritas India Private Ltd\nor assurance has been carried out by an external agency?\n(Y/N) If yes, name of the external agency.\n*For the current year we have reported two additional scope 3 categories - Use of Sold Products & Franchises contributing to 1.57% of total revenue.\nReported emissions under Use of Sold Products currently cover two automotive battery models assessed through product-level LCA methodology for\nFY26 and do not represent the full product portfolio. The assessment scope will be progressively expanded in subsequent reporting cycles. The total\nreported categories as per GHG Protocol are 10.\n3. With respect to the ecologically sensitive areas reported in Question 10 of Essential Indicators above, provide details of\nsignificant direct & indirect impact of the entity on biodiversity in such areas along-with prevention and remediation\nactivities.\nNot applicable\n4. If the entity provided below taken any specific initiatives or used innovative technology or solutions to improve\nresource efficiency, or reduce impact due to emissions / effluent discharge / waste generated, please provide details\nof the same as well as outcome of such initiatives, as per the following format:\nSr. Details of the initiative\nInitiative undertaken Outcome of the initiative\nNo (Web-link, if any, may be provided along-with summary)\n1 Zero Liquid Installed 780 KLD ZLD plants to treat and recycle 100% Eliminated wastewater discharge;\nDischarge (ZLD) of industrial wastewater. Includes Reverse Osmosis (RO), reduced freshwater consumption\nSystems Multiple Effect Evaporators (MEE), and Agitated Thin Film\nDryers (ATFD).\n2 Rainwater Harvesting Built 12 check dams (1.43 million kL storage) and internal Achieved Water Positivity Ratio\n& Check Dams ponds (559,758 kL capacity) to harvest rainwater. Assured of 11.94 (replenished 12x water\nby Bureau Veritas. consumed).\n3 Paddle Dryers for Deployed steam-heated paddle dryers (200 kg/hour Reduced sludge weight by 55%,\nSludge Management capacity) to reduce sludge moisture from 60% to 10%. minimized landfill waste and\nleachate generation.\n4 Solar Energy Installed 47.5 MW offsite solar and 19.5 MW rooftop solar Reduced Scope 2 emissions;\nAdoption to replace grid electricity. increased renewable energy\nshare in total consumption. Lead\nto an avoidance of 73831 Tonnes\nof CO equivalent.\n2\n44"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 37,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 1715774,
+     "unit": "Giga Joules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 17,15,774 15,68,625",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 1568625,
+     "unit": "Giga Joules",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 17,15,774 15,68,625",
+     "output": null
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 38,
+   "table_ref": "BRSR P6 Q1",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY2025-26",
+     "value": 7185,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO, Metric tonnes of CO 7,185 6,816"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY2024-25",
+     "value": 6816,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO, Metric tonnes of CO 7,185 6,816"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2025-26",
+     "value": 257927,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO, Metric tonnes of CO 2,57,927 2,30,765"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2024-25",
+     "value": 230765,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO, Metric tonnes of CO 2,57,927 2,30,765"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 40,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 44,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1715774,
+   "unit": "Giga Joules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 17,15,774 15,68,625",
+   "output": null,
+   "page": 37,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 1715774.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Giga Joules -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.71577e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.71577e+06",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 1715774.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1568625,
+   "unit": "Giga Joules",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 17,15,774 15,68,625",
+   "output": null,
+   "page": 37,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 1568625.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Giga Joules -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.56862e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.56862e+06",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 1568625.0
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 7185,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO, Metric tonnes of CO 7,185 6,816",
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 7185.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7185 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 6816,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO, Metric tonnes of CO 7,185 6,816",
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 6816.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6816 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 257927,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO, Metric tonnes of CO 2,57,927 2,30,765",
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 257927.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "257927 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 230765,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO, Metric tonnes of CO 2,57,927 2,30,765",
+   "page": 39,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "amara-raja-brsr-2025-26",
+   "entity": "Amara Raja Energy & Mobility Ltd",
+   "doc_sha256": "01dd92bc173eebe23f026747d8951c04e51fc4f124ac642c30d1f2fdbd5dc467",
+   "doc_fy": "2025-26",
+   "publisher": "Amara Raja Energy & Mobility Ltd",
+   "value_canonical": 230765.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "230765 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26"
+  }
+ ],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1715774.0,
+   "unit": "GJ",
+   "page": 37
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1568625.0,
+   "unit": "GJ",
+   "page": 37
+  }
+ ],
+ "summary": {
+  "units": 5,
+  "calls": 5,
+  "values": 6,
+  "hard_failed": 0,
+  "flagged": 6,
+  "clean": 0,
+  "abstained": 4
+ },
+ "rechecked_at": "2026-12-08T08:39:08.124899+00:00"
+}

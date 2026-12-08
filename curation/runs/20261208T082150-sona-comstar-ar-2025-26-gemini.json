@@ -1,0 +1,804 @@
+{
+ "run_id": "20261208T082150-sona-comstar-ar-2025-26-gemini",
+ "at": "2026-12-08T08:21:50.047994+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/annual-report-2025-26.pdf",
+  "sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+  "source_id": "sona-comstar-ar-2025-26",
+  "entity": "Sona BLW Precision Forgings Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 193
+ },
+ "units": [
+  {
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Corporate Statutory Financial\noverview reports statements\nEI-7. Complaints filed under the Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, LI-3. Is the premise/office of the entity accessible to differently abled visitors, as per the requirements of the Rights of\n2013, in the following format: Persons with Disabilities Act, 2016?\nCurrent Previous Yes, areas of the premises and offices which do not have restrictions on access for the visitors are accessible to visitors with\nParticulars\nFinancial Year Financial Year disabilities.\nTotal Complaints reported under Sexual Harassment on of Women at Workplace (Prevention, Prohibition 2 0\nand Redressal) Act, 2013 (POSH)\nLI-4. Details on assessment of value chain partners:\nComplaints on POSH as a % of female employees / workers 0.67% 0%\nCategory % of value chain partners (by value of business done with such partners) that were assessed\nComplaints on POSH upheld 0 0\nSexual harassment Sona Comstar integrates sustainable and responsible supply chain practices into its vendor\nRemarks: Data reported for Indian entity as per SEBI requirements. Discrimination at workplace identification and procurement processes. The Company’s Vendor Code of Conduct and Green\nProcurement Guidelines reflect its commitment to ethical business conduct, responsible sourcing,\nAlthough not reflected in the above table, one case from the USA also occurred during the Financial Year and is being disclosed Child labour sustainability, resource optimisation, and social responsibility. These requirements are embedded\nhere for transparency.. Forced/involuntary labour within business agreements and digitally acknowledged by all potential suppliers. The procurement\nteam ensures that every vendor formally accepts the Vendor Code of Conduct.\nWages\nEI-8. Mechanisms to prevent adverse consequences to the complainant in discrimination and harassment cases.\nOthers – please specify\nThe Company has a formal gender neutral “Prevention of Sexual Harassment (POSH) Policy” applicable across all its locations.\nAdditionally, PoSH compliance is extended to vendors and third parties to ensure protection across the workplace ecosystem.\nThe policy provides a structured mechanism for prevention, prohibition and redressal of complaints, ensuring fair handling of LI-5. Provide details of any corrective actions taken or underway to address significant risks / concerns arising from the\ncases. Internal Committees (IC) are constituted at multiple locations in compliance with the PoSH Act. The ICs are independent assessments at LI-4 above.\nin composition and include external members to ensure impartiality. All complaints are handled with strict confidentiality, and No significant risk was identified during the reporting period.\nIC members are bound by confidentiality obligations to safeguard the identity of the complainant. Complaints are addressed\nin a time-bound manner, including provision for immediate meetings upon receipt of complaints. This creates a zero-tolerance PRINCIPLE 6: BUSINESSES SHOULD RESPECT AND MAKE EFFORTS TO PROTECT AND RESTORE THE\nculture. The Company also has a Whistle-blower Policy and Code of Conduct, with oversight by the Audit Committee, enabling ENVIRONMENT\nsecure reporting and escalation. Regular awareness and sensitisation programmes are conducted to foster a respectful\nworkplace culture. Essential Indicators\nEI-1. Details of total energy consumption in GigaJoules (GJ), in the following format:\nEI-9. Do human rights requirements form part of your business agreements and contracts? (Yes/No)\nYes. Sona Comstar has established a Code of Conduct for Vendors, which explicitly incorporates aspects of human rights within Parameter FY 2025-26 FY 2024-25\ntheir operations and mandates ethical business practices. Compliance with this Code is a contractual requirement, ensuring Total electricity consumption (A) 16,847 13,639\nthat all vendors align with the company’s standards of responsibility, integrity, and respect for human rights. Total fuel consumption (B) 0 0\nEnergy consumption through other sources ( C ) 0 0\nEI-10. Assessments for the year: Total energy consumed from renewable sources (A+B+C) 16,847 13,639\n% of your plants and offices that were assessed (by entity or statutory From non-renewable sources\nCategory\nauthorities or third parties) Total electricity consumption (D) 3,12,460 2,95,130\nChild labour 100%\nTotal fuel consumption (E) 98,137 83,923\nForced/involuntary labour 100%\nEnergy consumption through other sources (F) 0 0\nSexual harassment 100%\nTotal energy consumed from non-renewable sources (D+E+F) 4,10,597 3,79,053\nDiscrimination at workplace 100%\nWages 100% Total energy consumed (A+B+C+D+E+F) 4,27,444 3,92,692\nOthers – please specify 100% Energy intensity per rupee of turnover (Total energy consumption/ turnover in rupees) 9.61 GJ / Million 11.07 GJ / Million\nRemarks: The above assessment is carried out internally by the Company as well as periodically by OEMs as part of their audit Energy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)* 195.40 GJ / Million 228.79 GJ / Million\n(Total energy consumed / Revenue from operations adjusted for PPP)\nprocess.\nEnergy intensity in terms of physical output# 0.01 GJ / Total 0.01 GJ / Total\nsales quantity sales quantity\nEI-11. Provide details of any corrective actions taken or underway to address significant risks / concerns arising from the\n* The revenue from operations has been adjusted for PPP using the latest conversion factor published by the IMF for India, which is 20.34 for the year.\nassessments at Question 10 above.\n# Though Energy intensity for total number of units sold by the company has been given above as required by the BRSR format, this may not be\nNo significant human rights risks or concerns were identified during the assessment. comparable using count of physical output as common unit of measurement and may not be the correct representation of “energy intensity by physical\noutput” across different years as the company manufactures multiple products.\nLeadership Indicators\nEI-1. Indicate if any independent assessment/evaluation/assurance for energy has been conducted by an external agency.\nIf Yes, provide the name of the agency:\nLI-1. Details of a business process being modified / introduced as a result of addressing human rights grievances/complaints.\nSona Comstar is committed to upholding fundamental human rights across all its operations, guided by its established codes and Yes, reasonable assurance has been carried out by Grant Thornton LLP.\npolicies. Employees are regularly educated and sensitised on the Code of Conduct, human rights, and freedom of association\nthrough structured training and awareness initiatives. As part of its contractual obligations, the company also communicates EI-2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve\nits compliance with these standards to many of its customers. During tshe reporting period, no new business processes were and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have\nintroduced or modified specifically to address human rights grievances or complaints. been achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nNot applicable\nLI-2. Details of the scope and coverage of any human rights due-diligence conducted.\nSona Comstar fully adheres to all applicable labor laws and holds OHSAS 18001 certification, underscoring its commitment\nto occupational health and safety. As part of the induction process, employees undergo training on the company’s Code of\nConduct, which addresses key human rights issues including child labor, gender diversity, and workplace discrimination.\nIn addition, comprehensive background verification is conducted for all new hires to ensure integrity and compliance from\nthe outset.\n196 Sona Comstar Annual Report 2025-26 197"
+  },
+  {
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Corporate Statutory Financial\noverview reports statements\nEI-3. Provide details of the following disclosures related to water, in the following format: EI-6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format:\nParameter FY 2025-26 FY 2024-25 Parameter Please specify unit Current Previous\nFinancial Year Financial Year\nWater withdrawal by source (in kilolitres) NOx Mg/Nm3 98 69\n(i) Surface water 0 0 SOx Mg/Nm3 11 3\n(ii) Groundwater 13,761 26,134 Particulate matter (PM) Mg/Nm3 13 13\nPersistent organic pollutants (POP)\n(iii) Third party water 1,30,644 1,21,984\nVolatile organic compounds (VOC)\nNot applicable\n(iv) Seawater / desalinated water 0 0 Hazardous air pollutants (HAP)\n(v) Others 504 522 Others – please specify in the remark section\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 1,44,909 1,48,640 Data pertains to Sona Comstar’s Gurugram location.\nTotal volume of water consumption (in kilolitres) 1,39,469 1,48,640\nWater intensity per rupee of turnover (Water consumed / turnover) 3.13 KL / Million 4.19 KL / Million EI-6. Indicate if any independent assessment/evaluation/assurance for Air emissions has been conducted by an external\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)* 63.76 KL / Million 86.60 KL / Million agency. If Yes, provide the name of the agency:\n(Total water consumption / Revenue from operations adjusted for PPP)\nNA\nWater intensity in terms of physical output# 0.003 KL / Total 0.003 KL / Total\nsales quantity sales quantity\nEI-7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2) in MTCO2e, in the following format:\n* The revenue from operations has been adjusted for PPP using the latest conversion factor published by the IMF for India, which is 20.34 for the year.\n# Though Water intensity for total number of units sold by the company has been given above as required by the BRSR format, this may not be comparable Parameter Unit FY 2025-26 FY 2024-25\nusing count of physical output as common unit of measurement and may not be the correct representation of “water intensity by physical output” Total Scope 1 emissions (Break-up of the GHG into CO2, TCO₂e 5,700 5,174\nacross different years as the company manufactures multiple products. CH4, N2O, HFCs, PFCs, SF6, NF3, if available)\nTotal Scope 2 emissions (Break-up of the GHG into CO2, TCO₂e 61,436 59,485\nEI-3. Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nCH4, N2O, HFCs, PFCs, SF6, NF3, if available)\nyes, name of the external agency. -\nTotal Scope 1 and Scope 2 emission intensity per TCO₂e / rupee of 1.51 TCO₂e / Million 1.82 TCO₂e / Million\nYes, reasonable assurance has been carried out by Grant Thornton LLP. rupee of turnover turnover\nTotal Scope 1 and Scope 2 emission intensity per TCO₂e / rupee of 30.69 TCO₂e / Million 37.67 TCO₂e / Million\nrupee of turnover adjusted for Purchasing Power turnover\nEI-4. Provide the following details related to water discharged: Water discharge by destination and level of treatment (in\nParity (PPP)*\nkilolitres) Total Scope 1 and Scope 2 emission intensity in terms TCO₂e / rupee of 0.0014 TCO₂e / Total 0.0014 TCO₂e / Total\nof physical output# turnover sales quantity sales quantity\nParameter FY 2025-26 FY 2024-25\n*The revenue from operations has been adjusted for PPP using the latest conversion factor published by the IMF for India, which is 20.34 for the year.\nWater discharge by destination and level of treatment (in kilolitres)\n# Though Emission intensity for total number of units sold by the company has been given above as required by the BRSR format, this may not be\n(i) To Surface water comparable using count of physical output as common unit of measurement and may not be the correct representation of “emission intensity by\n- No treatment 0 0 physical output” across different years as the company manufactures multiple products.\nWith treatment – please specify level of treatment 0 0\nEI-7. Indicate if any independent assessment/evaluation/assurance for GHG Emissions (Scope 1 and 2) has been conducted\n(ii) To Groundwater\nby an external agency. If Yes, provide the name of the agency: -\n- No treatment 0 0\nYes, reasonable assurance has been carried out by Grant Thornton LLP.\nWith treatment – please specify level of treatment 0 0\n(iii) To Seawater EI-8. Does the entity have any project related to reducing Green House Gas emission? If Yes, then provide details.\n- No treatment 0 0\nSona Comstar has demonstrated a structured and technology-driven approach towards energy conservation by integrating\nWith treatment – please specify level of treatment 0 0 process optimisation, automation, efficient equipment, and renewable energy solutions, resulting in measurable reductions in\n(iv) Sent to third-parties energy consumption of approximately 7,52,468 KWh.\n- No treatment 0 0\nWith treatment – please specify level of treatment 0 0 EI-9 Provide details related to waste management by the entity for the Current Financial Year:\n(v) Others\nParameter FY2025-26 FY2024-25\n- Tertiary level of treatment 5,440 0 Total Waste generated (in metric tonnes)\nWith treatment – please specify level of treatment 0 0 Plastic waste (A) 184.40 97\nTotal water discharged (in kilolitres) 5,440 0 E-waste(B) 23.50 0.67\nBio-medical waste (C) 0.03 0.01\nConstruction and demolition waste (D) 0 0\nEI-4. Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nBattery waste (E) 4.42 5.5\nyes, name of the external agency. -\nRadioactive waste (F) 0 0\nYes, reasonable assurance has been carried out by Grant Thornton LLP. Other Hazardous waste.Please specify, if any. (G) 782.70 762.92\nOther Non-hazardous waste generated (H). Please specify, if any.(Break-up by composition i.e. by 21,068.48 20,623.74\nEI-5. Has the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and materials relevant to the sector)\nimplementation. Total (A + B + C + D + E + F + G + H) 22,063.53 21,489.97\nWaste intensity per rupee of turnover (Total Waste Generated / Revenue from operations) 0.50 MT / Million 0.61 MT / Million\nYes, Sona Comstar has a Zero Liquid Discharge (ZLD) plant at its Gurugram site with an operational capacity of treating 70 KLD\nWaste intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP)* 10.09 MT / Million 12.52 MT / Mill\n(Kilo Liters per Day) of wastewater for reuse within the premises. A Membrane Bioreactor (MBR) and Conditioning Unit with\n(Total Waste Generated / Revenue from operations adjusted for PPP)\na High Recovery RO Membrane-based Recycling System is installed in the ZLD plant to treat high TDS water. At the Chennai Waste intensity in terms of physical output (Total Waste Generated / Physical Output)# 0.0005 MT / Total 0.0005 MT / Total\nsite, an Effluent Treatment Plant (ETP) is operational, where waste coolant from shop floor machines and floor cleaning water sales quantity sales quantity\nserves as the inlet. The treated wastewater from the ETP is then fed to an evaporator.\n198 Sona Comstar Annual Report 2025-26 199"
+  },
+  {
+   "page": 106,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Corporate Statutory Financial\noverview reports statements\nIndependent practitioner’s reasonable assurance report on Identified Sustainability 3. Boundary of the report covers the Group’s operations in India and overseas, covering the Corporate Office and\nManufacturing Facilities as of 31 March 2026.\nInformation included in Sona BLW Precision Forgings Limited’s Business Responsibility\nand Sustainability Report S.No. Name of the holding/subsidiary company Indicate whether Holding/ Subsidiary\n1 Sona BLW Precision Forgings Limited Holding Company\nTo the Board of Directors of Sona BLW Precision Forgings Limited\n2 Comstar Automotive Technologies Services Private Limited Subsidiary\n1. We have been engaged to perform a reasonable assurance engagement for Sona BLW Precision Forgings Limited (the\n3 Comstar Automotive USA LLC Subsidiary\n‘Holding Company’) {and its subsidiaries (the Holding Company and its subsidiaries together referred to as ‘the Group’)\n4 Comstar Automotive Hongkong Limited Subsidiary\nas listed in boundary below}, vide our engagement letter dated 18 May 2026 in respect of non-financial information\n5 Comestel Automotive Technologies Mexicana Limited Subsidiary\npertaining to core attributes of Business Responsibility and Sustainability Report (BRSR) listed below (the “Identified\n6 Comstar Automotive (Hangzhou) Co., Ltd. Subsidiary\nSustainability Information”) prepared by the Holding Company’s management in accordance with the Criteria stated\n7 Comstar Hong Kong Mexico No.1, LLC Subsidiary\nbelow. This Identified Sustainability Information is included in the BRSR section in the Annual Report of the Group for the\nfinancial year ended 31 March 2026. This engagement was conducted by a multidisciplinary team including assurance 8 Comenergia Automotive Technologies Mexicana, S. DE R.L. DE C.V Subsidiary\npractitioners and engineers. 9 Comestel Automotive Technologies Mexicana, S. DE R.L. DE C.V. Subsidiary\n10 Sona Comstar eDrive Private Limited Subsidiary\nIdentified Sustainability Information 11 Sona BLW Edrive Mexicana, S.A.P.I. de C.V. Subsidiary\n2. The Identified Sustainability Information for the financial year ended 31 March 2026 is summarised below: 12 Novelic d.o.o. Beograd* Subsidiary\n13 Novelic SRL* Subsidiary\nAttribute Principle Key Performance Indicator\n14 Novelic ESC DOOEL Skopje* Subsidiary\nEnergy footprint Principle 6 – 1 • Total energy consumption (in Joules or multiples) and energy intensity\n15 NIRSEN d.o.o. Beograd Zvezdara* Subsidiary\n• % of energy consumed from renewable sources\n16 Novelic GmbH* Subsidiary\n• Energy intensity measured as joules or multiples / revenue from operations\nadjusted for purchasing power parity 17 Novelic India Private Limited* Subsidiary\nWater footprint Principle 6 – 3 • Total water consumption *Environmental data excludes all the Novelic subsidiaries as these are not material for the environmental indicators of the report\n• Water consumption intensity\n4. Our reasonable assurance engagement is with respect to the Identified Sustainability Information for the reporting\nPrinciple 6 – 4 Water Discharge by destination and levels of Treatment\nboundary as mentioned above for financial year ended 31 March 2026 only unless otherwise stated and we have not\nGreenhouse (GHG) footprint Principle 6 – 7 Greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity\nperformed any procedures with respect to earlier periods or any other elements included in the BRSR and, therefore, do\nEmbracing circularity - details Principle 6 – 9 • Details related to waste generated by the entity (category wise)\nnot express any opinion thereon.\nrelated to waste management • Waste intensity\nby the entity\n• Each category of waste generated, total waste recovered through recycling, re-\nCriteria\nusing or other recovery operations\n• For each category of waste generated, total waste disposed by nature of disposal 5. The criteria used by the Holding Company to prepare the Identified Sustainability Information is summarised below\nmethod (hereinafter referred to as ‘Criteria’):\nEnhancing Employee Principle 3 – 1(c) Spending on measures towards well-being of employees and workers (including\nRegulation 34(2)(f) of the Securities and Exchange Board of India (the “SEBI”) (Listing Obligations and Disclosure\nWellbeing and Safety permanent and other than permanent) – cost incurred as a % of total revenue of the\ncompany Requirements), Regulations, 2015 (‘LODR Regulations’) as amended, read with SEBI Master circular HO/49/14/14(7)2025-\nCFD-POD2/I/3762/2026 dated 30 January 2026 and BRSR Core Reporting Standard formulated by Industry Standards\nPrinciple 3 – 11 Safety related incidents:\n• Lost Time Injury Frequency Rate (LTIFR) (per one million-person hours worked) Forum.\n• Total recordable work-related injuries\n• No. of fatalities Management’s Responsibilities\n• High consequence work-related injury or ill health (excluding fatalities) 6. The Holding Company’s management is responsible for selecting or establishing suitable criteria for preparing the\nEnabling Gender Diversity in Principle 5 – 3(b) Gross wages paid to females as % of total wages paid by the entity Identified Sustainability Information, taking into account applicable laws and regulations, if any, related to reporting on\nBusiness Principle 5 – 7 Complaints filed under the Sexual Harassment of Women at Workplace (Prevention, the Identified Sustainability Information, identification of key aspects, engagement with stakeholders, content, preparation\nProhibition and Redressal) Act, 2013 and presentation of the Identified Sustainability Information in accordance with the Criteria. This responsibility includes\nEnabling Inclusive Principle 8 – 4 Percentage of input material (inputs to total inputs by value) sourced from MSMEs/ design, implementation and maintenance of internal control relevant to the preparation of the BRSR and the measurement\nDevelopment small producers and from within India of Identified Sustainability Information, which is free from material misstatement, whether due to fraud or error.\nPrinciple 8 – 5 Job creation in smaller towns – Wages paid to persons employed (including employees\nor workers employed on a permanent or non-permanent / on contract basis) in the\nInherent limitations\nlocations, as % of total wage cost\n7. The absence of a significant body of established practice on which to draw to evaluate and measure non-financial\nFairness in Engaging with Principle 1 – 8 Number of days of accounts payables\nCustomers and Suppliers information allows for different, but acceptable, measures and measurement techniques and can affect comparability\nPrinciple 9 – 7 Instances involving loss / breach of data of customers as a percentage of total data\nbetween entities.\nbreaches or cyber security events\nOpen-ness of business Principle 1 - 9 Details of concentration of purchases and sales with trading houses, dealers, and\nrelated parties along with loans and advances & investments, with related parties\n208 Sona Comstar Annual Report 2025-26 209"
+  },
+  {
+   "page": 106,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Corporate Statutory Financial\noverview reports statements\nIndependent practitioner’s reasonable assurance report on Identified Sustainability 3. Boundary of the report covers the Group’s operations in India and overseas, covering the Corporate Office and\nManufacturing Facilities as of 31 March 2026.\nInformation included in Sona BLW Precision Forgings Limited’s Business Responsibility\nand Sustainability Report S.No. Name of the holding/subsidiary company Indicate whether Holding/ Subsidiary\n1 Sona BLW Precision Forgings Limited Holding Company\nTo the Board of Directors of Sona BLW Precision Forgings Limited\n2 Comstar Automotive Technologies Services Private Limited Subsidiary\n1. We have been engaged to perform a reasonable assurance engagement for Sona BLW Precision Forgings Limited (the\n3 Comstar Automotive USA LLC Subsidiary\n‘Holding Company’) {and its subsidiaries (the Holding Company and its subsidiaries together referred to as ‘the Group’)\n4 Comstar Automotive Hongkong Limited Subsidiary\nas listed in boundary below}, vide our engagement letter dated 18 May 2026 in respect of non-financial information\n5 Comestel Automotive Technologies Mexicana Limited Subsidiary\npertaining to core attributes of Business Responsibility and Sustainability Report (BRSR) listed below (the “Identified\n6 Comstar Automotive (Hangzhou) Co., Ltd. Subsidiary\nSustainability Information”) prepared by the Holding Company’s management in accordance with the Criteria stated\n7 Comstar Hong Kong Mexico No.1, LLC Subsidiary\nbelow. This Identified Sustainability Information is included in the BRSR section in the Annual Report of the Group for the\nfinancial year ended 31 March 2026. This engagement was conducted by a multidisciplinary team including assurance 8 Comenergia Automotive Technologies Mexicana, S. DE R.L. DE C.V Subsidiary\npractitioners and engineers. 9 Comestel Automotive Technologies Mexicana, S. DE R.L. DE C.V. Subsidiary\n10 Sona Comstar eDrive Private Limited Subsidiary\nIdentified Sustainability Information 11 Sona BLW Edrive Mexicana, S.A.P.I. de C.V. Subsidiary\n2. The Identified Sustainability Information for the financial year ended 31 March 2026 is summarised below: 12 Novelic d.o.o. Beograd* Subsidiary\n13 Novelic SRL* Subsidiary\nAttribute Principle Key Performance Indicator\n14 Novelic ESC DOOEL Skopje* Subsidiary\nEnergy footprint Principle 6 – 1 • Total energy consumption (in Joules or multiples) and energy intensity\n15 NIRSEN d.o.o. Beograd Zvezdara* Subsidiary\n• % of energy consumed from renewable sources\n16 Novelic GmbH* Subsidiary\n• Energy intensity measured as joules or multiples / revenue from operations\nadjusted for purchasing power parity 17 Novelic India Private Limited* Subsidiary\nWater footprint Principle 6 – 3 • Total water consumption *Environmental data excludes all the Novelic subsidiaries as these are not material for the environmental indicators of the report\n• Water consumption intensity\n4. Our reasonable assurance engagement is with respect to the Identified Sustainability Information for the reporting\nPrinciple 6 – 4 Water Discharge by destination and levels of Treatment\nboundary as mentioned above for financial year ended 31 March 2026 only unless otherwise stated and we have not\nGreenhouse (GHG) footprint Principle 6 – 7 Greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity\nperformed any procedures with respect to earlier periods or any other elements included in the BRSR and, therefore, do\nEmbracing circularity - details Principle 6 – 9 • Details related to waste generated by the entity (category wise)\nnot express any opinion thereon.\nrelated to waste management • Waste intensity\nby the entity\n• Each category of waste generated, total waste recovered through recycling, re-\nCriteria\nusing or other recovery operations\n• For each category of waste generated, total waste disposed by nature of disposal 5. The criteria used by the Holding Company to prepare the Identified Sustainability Information is summarised below\nmethod (hereinafter referred to as ‘Criteria’):\nEnhancing Employee Principle 3 – 1(c) Spending on measures towards well-being of employees and workers (including\nRegulation 34(2)(f) of the Securities and Exchange Board of India (the “SEBI”) (Listing Obligations and Disclosure\nWellbeing and Safety permanent and other than permanent) – cost incurred as a % of total revenue of the\ncompany Requirements), Regulations, 2015 (‘LODR Regulations’) as amended, read with SEBI Master circular HO/49/14/14(7)2025-\nCFD-POD2/I/3762/2026 dated 30 January 2026 and BRSR Core Reporting Standard formulated by Industry Standards\nPrinciple 3 – 11 Safety related incidents:\n• Lost Time Injury Frequency Rate (LTIFR) (per one million-person hours worked) Forum.\n• Total recordable work-related injuries\n• No. of fatalities Management’s Responsibilities\n• High consequence work-related injury or ill health (excluding fatalities) 6. The Holding Company’s management is responsible for selecting or establishing suitable criteria for preparing the\nEnabling Gender Diversity in Principle 5 – 3(b) Gross wages paid to females as % of total wages paid by the entity Identified Sustainability Information, taking into account applicable laws and regulations, if any, related to reporting on\nBusiness Principle 5 – 7 Complaints filed under the Sexual Harassment of Women at Workplace (Prevention, the Identified Sustainability Information, identification of key aspects, engagement with stakeholders, content, preparation\nProhibition and Redressal) Act, 2013 and presentation of the Identified Sustainability Information in accordance with the Criteria. This responsibility includes\nEnabling Inclusive Principle 8 – 4 Percentage of input material (inputs to total inputs by value) sourced from MSMEs/ design, implementation and maintenance of internal control relevant to the preparation of the BRSR and the measurement\nDevelopment small producers and from within India of Identified Sustainability Information, which is free from material misstatement, whether due to fraud or error.\nPrinciple 8 – 5 Job creation in smaller towns – Wages paid to persons employed (including employees\nor workers employed on a permanent or non-permanent / on contract basis) in the\nInherent limitations\nlocations, as % of total wage cost\n7. The absence of a significant body of established practice on which to draw to evaluate and measure non-financial\nFairness in Engaging with Principle 1 – 8 Number of days of accounts payables\nCustomers and Suppliers information allows for different, but acceptable, measures and measurement techniques and can affect comparability\nPrinciple 9 – 7 Instances involving loss / breach of data of customers as a percentage of total data\nbetween entities.\nbreaches or cyber security events\nOpen-ness of business Principle 1 - 9 Details of concentration of purchases and sales with trading houses, dealers, and\nrelated parties along with loans and advances & investments, with related parties\n208 Sona Comstar Annual Report 2025-26 209"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 427444,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 4,27,444 3,92,692"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 392692,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 4,27,444 3,92,692"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 0.01,
+     "unit": "GJ / Total sales quantity",
+     "quoted_span": "Energy intensity in terms of physical output# 0.01 GJ / Total 0.01 GJ / Total\nsales quantity sales quantity",
+     "output": "Total sales quantity"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 0.01,
+     "unit": "GJ / Total sales quantity",
+     "quoted_span": "Energy intensity in terms of physical output# 0.01 GJ / Total 0.01 GJ / Total\nsales quantity sales quantity",
+     "output": "Total sales quantity"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 5700,
+     "unit": "TCO₂e",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, TCO₂e 5,700 5,174"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 5174,
+     "unit": "TCO₂e",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, TCO₂e 5,700 5,174"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 61436,
+     "unit": "TCO₂e",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, TCO₂e 61,436 59,485"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 59485,
+     "unit": "TCO₂e",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, TCO₂e 61,436 59,485"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 0.0014,
+     "unit": "TCO₂e / Total sales quantity",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO₂e / rupee of 0.0014 TCO₂e / Total 0.0014 TCO₂e / Total",
+     "output": "Total sales quantity"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 0.0014,
+     "unit": "TCO₂e / Total sales quantity",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO₂e / rupee of 0.0014 TCO₂e / Total 0.0014 TCO₂e / Total",
+     "output": "Total sales quantity"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 106,
+   "table_ref": "BRSR P6 Q1",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 106,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 427444,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 4,27,444 3,92,692",
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 427444.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "427444 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 42,744,400, from GHG 47,954,286 (10.86%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 427444",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 427444.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 392692,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 4,27,444 3,92,692",
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 392692.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "392692 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 39,269,200, from GHG 46,185,000 (14.97%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 392692",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 392692.0
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 0.01,
+   "unit": "GJ / Total sales quantity",
+   "quoted_span": "Energy intensity in terms of physical output# 0.01 GJ / Total 0.01 GJ / Total\nsales quantity sales quantity",
+   "output": "Total sales quantity",
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 0.01,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ / Total sales quantity -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'total sales quantity' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 42,744,400, from GHG 47,954,286 (10.86%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 0.01,
+   "unit": "GJ / Total sales quantity",
+   "quoted_span": "Energy intensity in terms of physical output# 0.01 GJ / Total 0.01 GJ / Total\nsales quantity sales quantity",
+   "output": "Total sales quantity",
+   "page": 100,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 0.01,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ / Total sales quantity -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'total sales quantity' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 39,269,200, from GHG 46,185,000 (14.97%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 5700,
+   "unit": "TCO₂e",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, TCO₂e 5,700 5,174",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 5700.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5700 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 42,744,400, from GHG 47,954,286 (10.86%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 5174,
+   "unit": "TCO₂e",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO2, TCO₂e 5,700 5,174",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 5174.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5174 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 39,269,200, from GHG 46,185,000 (14.97%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 61436,
+   "unit": "TCO₂e",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, TCO₂e 61,436 59,485",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 61436.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "61436 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 42,744,400, from GHG 47,954,286 (10.86%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 59485,
+   "unit": "TCO₂e",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO2, TCO₂e 61,436 59,485",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 59485.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "59485 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 39,269,200, from GHG 46,185,000 (14.97%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 0.0014,
+   "unit": "TCO₂e / Total sales quantity",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO₂e / rupee of 0.0014 TCO₂e / Total 0.0014 TCO₂e / Total",
+   "output": "Total sales quantity",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 0.0014,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e / Total sales quantity -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'total sales quantity' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 42,744,400, from GHG 47,954,286 (10.86%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 0.0014,
+   "unit": "TCO₂e / Total sales quantity",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms TCO₂e / rupee of 0.0014 TCO₂e / Total 0.0014 TCO₂e / Total",
+   "output": "Total sales quantity",
+   "page": 101,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "sona-comstar-ar-2025-26",
+   "entity": "Sona BLW Precision Forgings Ltd",
+   "doc_sha256": "60de0eb83b32f9bdbff40df7da6d1e4bf60492cc38a0034d3d1ad4398f38a14a",
+   "doc_fy": "2025-26",
+   "publisher": "Sona BLW Precision Forgings Ltd",
+   "value_canonical": 0.0014,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "TCO₂e / Total sales quantity -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'total sales quantity' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 39,269,200, from GHG 46,185,000 (14.97%, tolerance 53.87%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 427444.0,
+   "unit": "GJ",
+   "page": 100
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 392692.0,
+   "unit": "GJ",
+   "page": 100
+  }
+ ],
+ "summary": {
+  "units": 4,
+  "calls": 4,
+  "values": 10,
+  "hard_failed": 4,
+  "flagged": 0,
+  "clean": 6,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.509977+00:00"
+}

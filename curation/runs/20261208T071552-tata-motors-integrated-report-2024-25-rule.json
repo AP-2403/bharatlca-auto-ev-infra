@@ -153,6 +153,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 1787238.0,
    "checks": [
     {
@@ -213,6 +215,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 1920470.0,
    "checks": [
     {
@@ -273,6 +277,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 4.72,
    "checks": [
     {
@@ -333,6 +339,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 4.8,
    "checks": [
     {
@@ -393,6 +401,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 43754.0,
    "checks": [
     {
@@ -453,6 +463,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 48736.0,
    "checks": [
     {
@@ -513,6 +525,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 131407.0,
    "checks": [
     {
@@ -573,6 +587,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 172409.0,
    "checks": [
     {
@@ -633,6 +649,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 0.462,
    "checks": [
     {
@@ -693,6 +711,8 @@
    "source_id": "tata-motors-integrated-report-2024-25",
    "entity": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "doc_sha256": "5e90978857f304a9f08b5eade121e14256756d4c8db0f87cf964f54d512ce360",
+   "doc_fy": "2024-25",
+   "publisher": "Tata Motors Ltd (standalone BRSR: commercial vehicles)",
    "value_canonical": 0.552,
    "checks": [
     {
@@ -750,5 +770,6 @@
   "flagged": 0,
   "clean": 10,
   "abstained": 0
- }
+ },
+ "rechecked_at": "2026-12-08T08:39:07.690858+00:00"
 }

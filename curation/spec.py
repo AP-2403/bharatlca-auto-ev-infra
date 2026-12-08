@@ -13,13 +13,17 @@ Assumptions register:
            intensities, both financial-year columns. Production volume is not asked: it follows from total /
            intensity inside the report (the balance check), as in the rule-based parser (A-M-26).
   A-N3-02  "MT" in Indian reports means metric tonne (t), not megatonne. "tCO2e", "tCO e", "tCO2" and "MT CO2e" are
-           all read as tonnes of CO2e: BRSR asks for CO2e (BRSR format Q7 "Please specify unit").
+           all read as tonnes of CO2e: BRSR asks for CO2e (BRSR format Q7 "Please specify unit"). "FY 26" and
+           "FY 2026" are FY 2025-26 (named by the year it ends in); "Current/Previous Financial Year" (the BRSR
+           column headings) are the report's own year and the year before.
   A-N3-03  Plausibility ranges (the "ranges" check, PDF Fig. 2). Intensities are checked per physical output:
            vehicle 0.5-30 GJ and 0.05-1.5 t CO2e (the rule parser's assembly range); crude steel 14-35 GJ and
            1.0-4.0 t CO2e per tonne; aluminium 50-250 GJ and 4-25 t CO2e per tonne (smelting electricity
            12.5-16 kWh/kg, PDF Fig. 2, is the reference: 12.5 kWh/kg alone is 45 GJ/t); cells and packs per kWh
            are not ranged yet. Totals are checked for order of magnitude only (1e2-1e9 GJ; 0-1e9 t). An intensity
            for an output with no range fails the check: a range must be added before such a value can be approved.
+           The printed "per X" must be the report's declared output (a bare tonne matches any tonne output);
+           an intensity per FTE, per rupee or per another product fails the unit check.
 """
 from __future__ import annotations
 
@@ -61,6 +65,7 @@ INTENSITY_RANGES = {   # (quantity, output) -> canonical-unit range per one outp
 _OUTPUTS = [
     (r"vehicle|car|unit[s]? (?:produced|manufactured)", "vehicle"),
     (r"crude steel|\btcs\b|steel", "t crude steel"),
+    (r"alumina|hydrate|bauxite", "t alumina"),                # Bayer refinery output, not metal
     (r"alumin", "t aluminium"),
 ]
 
@@ -75,10 +80,23 @@ def output(s: str | None) -> str | None:
     return s.strip().lower()
 
 
-def period(s: str | None) -> str | None:
-    """'FY 2025-26', '2025-2026', 'FY2025-26' -> '2025-26'."""
-    m = re.search(r"(20\d\d)\s*[-–/]\s*(?:20)?(\d\d)\b", s or "")
-    return f"{m.group(1)}-{m.group(2)}" if m else None
+def period(s: str | None, fy: str | None = None) -> str | None:
+    """'FY 2025-26', '2025-2026', 'FY2025-26', 'FY 2026', 'FY26' -> '2025-26' (an Indian FY is named by the year it
+    ends in). With the report's own fy, 'Current Financial Year' / 'Previous Financial Year' resolve too (A-N3-02)."""
+    s = s or ""
+    m = re.search(r"(20\d\d)\s*[-–/]\s*(?:20)?(\d\d)\b", s)
+    if m:
+        return f"{m.group(1)}-{m.group(2)}"
+    m = re.search(r"\bFY\s*'?(?:20)?(\d\d)\b", s, re.IGNORECASE)
+    if m:
+        y = 2000 + int(m.group(1))
+        return f"{y - 1}-{y % 100:02d}"
+    if fy and period(fy):
+        if re.search(r"\bcurrent\b", s, re.IGNORECASE):
+            return period(fy)
+        if re.search(r"\bprevious\b|\bprior\b|\blast\b", s, re.IGNORECASE):
+            return previous(period(fy))
+    return None
 
 
 def previous(p: str) -> str:

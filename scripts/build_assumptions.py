@@ -25,7 +25,8 @@ FAMILIES = {
     "U": "Use phase and life cycle", "B": "Case study B: battery", "G": "Uncertainty and data-gap ranking",
     "I": "Insight generator", "INT": "Integration: conflicting sources and gap-filling", "C": "Contribute: adding a dataset",
     "X": "Exports (openLCA JSON-LD)", "GEO": "State map geometry (display only)",
-    "N3": "N3 verified AI curation", "N8": "N8 confidential supplier vault",
+    "N3": "N3 verified AI curation", "N8": "N8 confidential supplier vault", "CAFE": "CAFE III cross-check",
+    "EF": "EF 3.1 reference package",
 }
 PROVISIONAL = re.compile(r"PROVISIONAL|data gap|N4 gap|gap list|\buntil\b[^.;]*\bloaded\b|not (yet )?(counted|modelled)",
                          re.IGNORECASE)

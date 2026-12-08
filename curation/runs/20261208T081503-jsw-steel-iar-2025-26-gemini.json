@@ -1,0 +1,779 @@
+{
+ "run_id": "20261208T081503-jsw-steel-iar-2025-26-gemini",
+ "at": "2026-12-08T08:15:03.808389+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/JSWSL-Integrated-Annual-Report-FY-2025-26.pdf",
+  "sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+  "source_id": "jsw-steel-iar-2025-26",
+  "entity": "JSW Steel Ltd",
+  "fy": "2025-26",
+  "output": "t crude steel",
+  "pages": 365
+ },
+ "units": [
+  {
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "text": "08\nMENU\n/ STATUTORY REPORTS / BUSINESS RESPONSIBILITY AND SUSTAINABILITY REPORT\nPrinciple 6: Businesses should respect and make efforts to protect and restore the environment 4. Provide the following details related to water discharged (in kilolitres):\nEssential Indicators\nParticulars Current Financial Year Previous Financial Year\n1. Details of total energy consumption (in Joules or multiples) and energy intensity Water discharge by destination and level of treatment (in kilolitres) 0.00 Kl 0.00 Kl\n(i) To Surface water 0.00 Kl 0.00 Kl\nParticulars Current Financial Year Previous Financial Year\nNo treatment 0.00 Kl 0.00 Kl\nFrom renewable sources\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal electricity consumption (A) 65,98,095.59 GJ 30,58,284.81 GJ\n(ii) To Groundwater 0.00 Kl 0.00 Kl\nTotal fuel consumption (B) 2,81,051.00 GJ 1,69,292.81 GJ\nNo treatment 0.00 Kl 0.00 Kl\nEnergy consumption through other sources (C) 0.00 GJ 0.00 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal energy consumed from renewable sources (A+B+C) 68,79,146.59 GJ 32,27,577.62 GJ\n(iii) To Seawater 0.00 Kl 0.00 Kl\nFrom non-renewable sources\nNo treatment 0.00 Kl 0.00 Kl\nTotal electricity consumption (D) 1,85,44,563.22 GJ 1,22,58,545.77 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal fuel consumption (E) 57,71,41,081.88 GJ 51,37,23,233.39 GJ\n(iv) Sent to third parties 0.00 Kl 0.00 Kl\nEnergy consumption through other sources (F) 0.00 GJ 0.00 GJ\nNo treatment 0.00 Kl 0.00 Kl\nTotal energy consumption (D+E+F) 59,56,85,645.10 GJ 52,59,81,779.16 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal energy consumption (A+B+C+D+E+F) 60,25,64,791.69 GJ 52,92,09,356.78 GJ\n(v) Others 0.00 Kl 0.00 Kl\nEnergy intensity per rupee of turnover (Total energy consumption/ turnover in rupees) 0.000453 GJ/H 0.000421 GJ/H\nNo treatment 0.00 Kl 0.00 Kl\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.009225 GJ/USD 0.008699 GJ/USD\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\n(Total energy consumed / Revenue from operations adjusted for PPP)\nTotal water discharged (in kilolitres) 0.00 Kl 0.00 Kl\nEnergy intensity in terms of physical output 23.825 GJ/tcs 23.547 GJ/tcs\nEnergy intensity (optional) – the relevant metric may be selected by the entity Note: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nyes, name of the external agency.\nNote:\nYes, by Bureau Veritas (India) Pvt. Ltd.\nFor the Financial year 2025–26, the latest IMF PPP conversion rate of 20.34 has been applied for PPP-adjusted total income\ncalculations wherever applicable. https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC\n5. Has the entity implemented a mechanism for zero liquid discharge? If yes, provide details of its coverage and\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) implementation.\nIf yes, name of the external agency. Not Applicable.\nYes, by Bureau Veritas (India) Pvt. Ltd. (As all operating sites already maintain Zero Liquid Discharge.)\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the performance, achieve, and 6. Please provide details of air emissions (other than GHG emissions) by the entity:\ntrade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have\nCurrent Financial Year Previous Financial Year\nbeen achieved. In case targets have not been achieved, provide the remedial action taken if any. Particulars (Kg/tcs) (Kg/tcs)\nYes, All eligible operations of JSW Steel Ltd. are classified as Designated Consumers under the Perform, Achieve and Trade NOx 1.09 1.15\n(PAT) Scheme administered by the Bureau of Energy Efficiency (BEE). SOx 1.48 1.66\nParticulate matter (PM) 0.37 0.39\nAll sites have achieved and exceeded their assigned Specific Energy Consumption (SEC) reduction targets and have earned\nPersistent organic pollutants (POP) 0.00 0.00\nEnergy Saving Certificates (ESCerts). These improvements are driven through energy efficiency projects under the SEED\nVolatile organic compounds (VOC) 0.00 0.00\n(Sustainable Energy & Environment Development) initiative and continuous operational improvements across ironmaking,\nHazardous air pollutants (HAP) 0.00 0.00\nsteelmaking, and downstream processes, supported by increased renewable electricity consumption.\nOthers – ozone-depleting substances (HCFC - 22 or R-22) 0.00 0.00\n3. Provide details of the following disclosures related to water, in the following format:\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nParticulars Current Financial Year Previous Financial Year yes, name of the external agency.\nWater withdrawal by source (in kilolitres)\nYes, by Bureau Veritas (India) Pvt. Ltd.\n(i) Surface water 10,83,43,544.80 Kl 9,53,72,136.05 Kl\n(ii) Groundwater 2,24,797.00 Kl 1,18,140.00 Kl 7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity:\n(iii) Third-party water 6,15,557.00 Kl 2,45,174.61 Kl\nParticulars Unit Current Financial Year Previous Financial Year\n(iv) Seawater / desalinated water 0.00 Kl 0.00 Kl\nTotal Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49 5,31,00,751.63\n(v) Others 0.00 Kl 0.00 Kl 2 4 2 6 2\nNF , if available)\n3\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 10,91,83,898.80 Kl 9,57,35,450.66 Kl\nTotal Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44 16,53,056.65\n2 4 2 6 2\nTotal volume of water consumption (in kilolitres) 6,00,06,023.00 Kl 5,32,50,097.16 Kl NF , if available)\n3\nWater intensity per rupee of turnover (water consumed / turnover) 0.00004516 Kl/H 0.00004237 Kl/H Total Scope 1 and Scope 2 emissions per rupee of turnover (Total Scope 1 and Ton CO /H 0.00004612 0.00004356\n2\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.0009187 Kl/USD 0.0008753 Kl/USD Scope 2 GHG emissions / Revenue from operations)\n(Total Water consumed / Revenue from operations adjusted for PPP) Total Scope 1 and Scope 2 emissions intensity per rupee of turnover adjusted Ton CO /USD 0.00093827 0.00090008\n2\nWater intensity in terms of physical output 2.373 Kl/tcs 2.369 Kl/tcs for Purchasing Power Parity (PPP) (Total Scope 1 and Scope 2 GHG emissions /\nRevenue from operations adjusted for PPP)\nWater intensity (optional) – the relevant metric may be selected by the entity\nTotal Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436\n2\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? Total Scope 1 and Scope 2 emissions intensity (optional) – the relevant metric\n(Y/N) If yes, name of the external agency. may be selected by the entity\nYes, by Bureau Veritas (India) Pvt. Ltd. Note: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nyes, name of the external agency.\n352 | JSW STEEL LIMITED INTEGRATED REPORT 2025-26 JSW STEEL LIMITED INTEGRATED REPORT 2025-26 | 353"
+  },
+  {
+   "page": 178,
+   "table_ref": "BRSR P6 Q7",
+   "text": "08\nMENU\n/ STATUTORY REPORTS / BUSINESS RESPONSIBILITY AND SUSTAINABILITY REPORT\nPrinciple 6: Businesses should respect and make efforts to protect and restore the environment 4. Provide the following details related to water discharged (in kilolitres):\nEssential Indicators\nParticulars Current Financial Year Previous Financial Year\n1. Details of total energy consumption (in Joules or multiples) and energy intensity Water discharge by destination and level of treatment (in kilolitres) 0.00 Kl 0.00 Kl\n(i) To Surface water 0.00 Kl 0.00 Kl\nParticulars Current Financial Year Previous Financial Year\nNo treatment 0.00 Kl 0.00 Kl\nFrom renewable sources\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal electricity consumption (A) 65,98,095.59 GJ 30,58,284.81 GJ\n(ii) To Groundwater 0.00 Kl 0.00 Kl\nTotal fuel consumption (B) 2,81,051.00 GJ 1,69,292.81 GJ\nNo treatment 0.00 Kl 0.00 Kl\nEnergy consumption through other sources (C) 0.00 GJ 0.00 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal energy consumed from renewable sources (A+B+C) 68,79,146.59 GJ 32,27,577.62 GJ\n(iii) To Seawater 0.00 Kl 0.00 Kl\nFrom non-renewable sources\nNo treatment 0.00 Kl 0.00 Kl\nTotal electricity consumption (D) 1,85,44,563.22 GJ 1,22,58,545.77 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal fuel consumption (E) 57,71,41,081.88 GJ 51,37,23,233.39 GJ\n(iv) Sent to third parties 0.00 Kl 0.00 Kl\nEnergy consumption through other sources (F) 0.00 GJ 0.00 GJ\nNo treatment 0.00 Kl 0.00 Kl\nTotal energy consumption (D+E+F) 59,56,85,645.10 GJ 52,59,81,779.16 GJ\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\nTotal energy consumption (A+B+C+D+E+F) 60,25,64,791.69 GJ 52,92,09,356.78 GJ\n(v) Others 0.00 Kl 0.00 Kl\nEnergy intensity per rupee of turnover (Total energy consumption/ turnover in rupees) 0.000453 GJ/H 0.000421 GJ/H\nNo treatment 0.00 Kl 0.00 Kl\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.009225 GJ/USD 0.008699 GJ/USD\nWith treatment – please specify level of treatment 0.00 Kl 0.00 Kl\n(Total energy consumed / Revenue from operations adjusted for PPP)\nTotal water discharged (in kilolitres) 0.00 Kl 0.00 Kl\nEnergy intensity in terms of physical output 23.825 GJ/tcs 23.547 GJ/tcs\nEnergy intensity (optional) – the relevant metric may be selected by the entity Note: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nyes, name of the external agency.\nNote:\nYes, by Bureau Veritas (India) Pvt. Ltd.\nFor the Financial year 2025–26, the latest IMF PPP conversion rate of 20.34 has been applied for PPP-adjusted total income\ncalculations wherever applicable. https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC\n5. Has the entity implemented a mechanism for zero liquid discharge? If yes, provide details of its coverage and\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) implementation.\nIf yes, name of the external agency. Not Applicable.\nYes, by Bureau Veritas (India) Pvt. Ltd. (As all operating sites already maintain Zero Liquid Discharge.)\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the performance, achieve, and 6. Please provide details of air emissions (other than GHG emissions) by the entity:\ntrade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have\nCurrent Financial Year Previous Financial Year\nbeen achieved. In case targets have not been achieved, provide the remedial action taken if any. Particulars (Kg/tcs) (Kg/tcs)\nYes, All eligible operations of JSW Steel Ltd. are classified as Designated Consumers under the Perform, Achieve and Trade NOx 1.09 1.15\n(PAT) Scheme administered by the Bureau of Energy Efficiency (BEE). SOx 1.48 1.66\nParticulate matter (PM) 0.37 0.39\nAll sites have achieved and exceeded their assigned Specific Energy Consumption (SEC) reduction targets and have earned\nPersistent organic pollutants (POP) 0.00 0.00\nEnergy Saving Certificates (ESCerts). These improvements are driven through energy efficiency projects under the SEED\nVolatile organic compounds (VOC) 0.00 0.00\n(Sustainable Energy & Environment Development) initiative and continuous operational improvements across ironmaking,\nHazardous air pollutants (HAP) 0.00 0.00\nsteelmaking, and downstream processes, supported by increased renewable electricity consumption.\nOthers – ozone-depleting substances (HCFC - 22 or R-22) 0.00 0.00\n3. Provide details of the following disclosures related to water, in the following format:\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nParticulars Current Financial Year Previous Financial Year yes, name of the external agency.\nWater withdrawal by source (in kilolitres)\nYes, by Bureau Veritas (India) Pvt. Ltd.\n(i) Surface water 10,83,43,544.80 Kl 9,53,72,136.05 Kl\n(ii) Groundwater 2,24,797.00 Kl 1,18,140.00 Kl 7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity:\n(iii) Third-party water 6,15,557.00 Kl 2,45,174.61 Kl\nParticulars Unit Current Financial Year Previous Financial Year\n(iv) Seawater / desalinated water 0.00 Kl 0.00 Kl\nTotal Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49 5,31,00,751.63\n(v) Others 0.00 Kl 0.00 Kl 2 4 2 6 2\nNF , if available)\n3\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 10,91,83,898.80 Kl 9,57,35,450.66 Kl\nTotal Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44 16,53,056.65\n2 4 2 6 2\nTotal volume of water consumption (in kilolitres) 6,00,06,023.00 Kl 5,32,50,097.16 Kl NF , if available)\n3\nWater intensity per rupee of turnover (water consumed / turnover) 0.00004516 Kl/H 0.00004237 Kl/H Total Scope 1 and Scope 2 emissions per rupee of turnover (Total Scope 1 and Ton CO /H 0.00004612 0.00004356\n2\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 0.0009187 Kl/USD 0.0008753 Kl/USD Scope 2 GHG emissions / Revenue from operations)\n(Total Water consumed / Revenue from operations adjusted for PPP) Total Scope 1 and Scope 2 emissions intensity per rupee of turnover adjusted Ton CO /USD 0.00093827 0.00090008\n2\nWater intensity in terms of physical output 2.373 Kl/tcs 2.369 Kl/tcs for Purchasing Power Parity (PPP) (Total Scope 1 and Scope 2 GHG emissions /\nRevenue from operations adjusted for PPP)\nWater intensity (optional) – the relevant metric may be selected by the entity\nTotal Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436\n2\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? Total Scope 1 and Scope 2 emissions intensity (optional) – the relevant metric\n(Y/N) If yes, name of the external agency. may be selected by the entity\nYes, by Bureau Veritas (India) Pvt. Ltd. Note: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If\nyes, name of the external agency.\n352 | JSW STEEL LIMITED INTEGRATED REPORT 2025-26 JSW STEEL LIMITED INTEGRATED REPORT 2025-26 | 353"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "Current Financial Year",
+     "value": 602564791.69,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumption (A+B+C+D+E+F) 60,25,64,791.69 GJ"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "Previous Financial Year",
+     "value": 529209356.78,
+     "unit": "GJ",
+     "quoted_span": "52,92,09,356.78 GJ"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "Current Financial Year",
+     "value": 23.825,
+     "unit": "GJ/tcs",
+     "quoted_span": "Energy intensity in terms of physical output 23.825 GJ/tcs",
+     "output": "tcs"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "Previous Financial Year",
+     "value": 23.547,
+     "unit": "GJ/tcs",
+     "quoted_span": "23.547 GJ/tcs",
+     "output": "tcs"
+    },
+    {
+     "quantity": "scope1",
+     "period": "Current Financial Year",
+     "value": 60258642.49,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49"
+    },
+    {
+     "quantity": "scope1",
+     "period": "Previous Financial Year",
+     "value": 53100751.63,
+     "unit": "Ton CO2",
+     "quoted_span": "5,31,00,751.63"
+    },
+    {
+     "quantity": "scope2",
+     "period": "Current Financial Year",
+     "value": 1022973.44,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44"
+    },
+    {
+     "quantity": "scope2",
+     "period": "Previous Financial Year",
+     "value": 1653056.65,
+     "unit": "Ton CO2",
+     "quoted_span": "16,53,056.65"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 178,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "Current Financial Year",
+     "value": 60258642.49,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49 5,31,00,751.63"
+    },
+    {
+     "quantity": "scope1",
+     "period": "Previous Financial Year",
+     "value": 53100751.63,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49 5,31,00,751.63"
+    },
+    {
+     "quantity": "scope2",
+     "period": "Current Financial Year",
+     "value": 1022973.44,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44 16,53,056.65"
+    },
+    {
+     "quantity": "scope2",
+     "period": "Previous Financial Year",
+     "value": 1653056.65,
+     "unit": "Ton CO2",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44 16,53,056.65"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "Current Financial Year",
+     "value": 2.423,
+     "unit": "Ton CO2/tcs",
+     "quoted_span": "Total Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436",
+     "output": "tcs"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "Previous Financial Year",
+     "value": 2.436,
+     "unit": "Ton CO2/tcs",
+     "quoted_span": "Total Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436",
+     "output": "tcs"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 602564791.69,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumption (A+B+C+D+E+F) 60,25,64,791.69 GJ",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 602564791.69,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.02565e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 25,291,282, from GHG 25,291,629 (0.00%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 529209356.78,
+   "unit": "GJ",
+   "quoted_span": "52,92,09,356.78 GJ",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 529209356.78,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.29209e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 22,474,598, from GHG 22,476,933 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 23.825,
+   "unit": "GJ/tcs",
+   "quoted_span": "Energy intensity in terms of physical output 23.825 GJ/tcs",
+   "output": "tcs",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 23.825,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/tcs -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "23.825 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 25,291,282, from GHG 25,291,629 (0.00%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 23.547,
+   "unit": "GJ/tcs",
+   "quoted_span": "23.547 GJ/tcs",
+   "output": "tcs",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 23.547,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/tcs -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "23.547 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 22,474,598, from GHG 22,476,933 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 60258642.49,
+   "unit": "Ton CO2",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 6,02,58,642.49",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 60258642.49,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.02586e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 25,291,282, from GHG 25,291,629 (0.00%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 53100751.63,
+   "unit": "Ton CO2",
+   "quoted_span": "5,31,00,751.63",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 53100751.63,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.31008e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 22,474,598, from GHG 22,476,933 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 1022973.44,
+   "unit": "Ton CO2",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into CO , CH , N O, HFCs, PFCs, SF , Ton CO 10,22,973.44",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 1022973.44,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.02297e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 25,291,282, from GHG 25,291,629 (0.00%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 1653056.65,
+   "unit": "Ton CO2",
+   "quoted_span": "16,53,056.65",
+   "page": 178,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 1653056.65,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2 -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.65306e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 22,474,598, from GHG 22,476,933 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 2.423,
+   "unit": "Ton CO2/tcs",
+   "quoted_span": "Total Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436",
+   "output": "tcs",
+   "page": 178,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 2.423,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2/tcs -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.423 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 25,291,282, from GHG 25,291,629 (0.00%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 2.436,
+   "unit": "Ton CO2/tcs",
+   "quoted_span": "Total Scope 1 and Scope 2 emissions intensity in terms of physical output Ton CO /tcs 2.423 2.436",
+   "output": "tcs",
+   "page": 178,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "jsw-steel-iar-2025-26",
+   "entity": "JSW Steel Ltd",
+   "doc_sha256": "ad8f58dc6dabfedbe9d417cc8a180e0dd29674ffa5a6cac880ee5d7d508a2f5f",
+   "doc_fy": "2025-26",
+   "publisher": "JSW Steel Ltd",
+   "value_canonical": 2.436,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Ton CO2/tcs -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.436 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 22,474,598, from GHG 22,476,933 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 0,
+  "flagged": 0,
+  "clean": 10,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.232743+00:00"
+}

@@ -1,0 +1,945 @@
+{
+ "run_id": "20261208T080549-exide-iar-2025-26-gemini",
+ "at": "2026-12-08T08:05:49.144030+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/13ffbe98-aae4-4dca-ba22-aaab9a9c8c1b.pdf",
+  "sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+  "source_id": "exide-iar-2025-26",
+  "entity": "Exide Industries Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 369
+ },
+ "units": [
+  {
+   "page": 160,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Corporate Management Strategic Business Integrated Value Statutory Financial\n221\nOverview Discussion & Analysis Objectives Creation Reports Statements\nValue Chain Phase 2 Supplier ESG assessments identified gaps in supplier human rights practices and health and safety\nstandards. Action plans covering policy strengthening, training, and human rights implementation have been communicated\nto key suppliers and are tracked through the supplier evaluation framework.\nMandatory Training The following programmes have been implemented across all employees and workers:\nCode of Conduct\nPrevention of Sexual Harassment (POSH)\nHuman Rights\nAnti-Bribery, Anti-Corruption & Whistle blower Policy\nDigital Personal Data Protection Act\nPrinciple 6:\nBusinesses should respect and make efforts to protect and\nrestore the environment\nExide is committed to reducing its environmental footprint across energy, materials, water, and logistics, embedding resource\nefficiency and circularity into both operations and product development.\nEnergy & Emissions: Renewable energy constitutes 24%+ of the electricity mix, with solar capacities commissioned in FY 2025-26\nand a target of 30% by 2030. Energy efficiency measures have delivered year-on-year reductions in both grid electricity and non-\nrenewable fuel consumption. Scope 1 and 2 emissions undergo Reasonable Assurance under BRSR Core requirements; Scope 3\nacross 10 categories undergoes Limited Assurance, providing a fully assured GHG disclosure framework.\nMaterials & Circularity: Nearly 79% recycled lead and lead alloys and nearly 16% recycled plastics are used in production,\nsupported by the backward integration model for end-of-life battery processing and lead recovery. Life Cycle Assessments have\nbeen conducted for three battery products in accordance with ISO 14040 guidelines.\nWater: Water management spans operational efficiency and watershed stewardship. The 3R strategy is supported by RO plants,\nZLD systems at two factories and process in one. Site-specific process transitions at Ahmednagar yielded approximately 15%\nfreshwater savings. In FY 25-26, while water consumption has increased with production growth, improving water efficiency\nremains a priority. Through a combined within-fence and outside-fence interventions, within the same and adjacent watersheds/\naquifers an annual water conservation and recharge potential of 6,00,000 KL+ was created during the year, supporting the pathway\ntoward Water Neutrality.\nLogistics: LNG trucks have been introduced for primary freight at select locations and 26% of last-mile (0-50km) deliveries are\nhandled by electric vehicles.\nExide's environmental performance was independently validated through the EcoVadis assessment, where we secured an EcoVadis\nBronze Medal. At S&P Corporate Sustainability Assessment, we scored 65/100, top 5 percentile in Auto Components\nglobally, with S&P 2026 Yearbook Member and Industry Mover recognition.\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 2025-26 FY 2024-25\nFrom renewable sources\nTotal electricity consumption (A) (GJ) 4,74,178 4,35,991\nTotal fuel consumption (B) (GJ) Nil Nil\nEnergy consumption through other sources (C) (GJ) Nil Nil\nTotal energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991"
+  },
+  {
+   "page": 160,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Corporate Management Strategic Business Integrated Value Statutory Financial\n221\nOverview Discussion & Analysis Objectives Creation Reports Statements\nValue Chain Phase 2 Supplier ESG assessments identified gaps in supplier human rights practices and health and safety\nstandards. Action plans covering policy strengthening, training, and human rights implementation have been communicated\nto key suppliers and are tracked through the supplier evaluation framework.\nMandatory Training The following programmes have been implemented across all employees and workers:\nCode of Conduct\nPrevention of Sexual Harassment (POSH)\nHuman Rights\nAnti-Bribery, Anti-Corruption & Whistle blower Policy\nDigital Personal Data Protection Act\nPrinciple 6:\nBusinesses should respect and make efforts to protect and\nrestore the environment\nExide is committed to reducing its environmental footprint across energy, materials, water, and logistics, embedding resource\nefficiency and circularity into both operations and product development.\nEnergy & Emissions: Renewable energy constitutes 24%+ of the electricity mix, with solar capacities commissioned in FY 2025-26\nand a target of 30% by 2030. Energy efficiency measures have delivered year-on-year reductions in both grid electricity and non-\nrenewable fuel consumption. Scope 1 and 2 emissions undergo Reasonable Assurance under BRSR Core requirements; Scope 3\nacross 10 categories undergoes Limited Assurance, providing a fully assured GHG disclosure framework.\nMaterials & Circularity: Nearly 79% recycled lead and lead alloys and nearly 16% recycled plastics are used in production,\nsupported by the backward integration model for end-of-life battery processing and lead recovery. Life Cycle Assessments have\nbeen conducted for three battery products in accordance with ISO 14040 guidelines.\nWater: Water management spans operational efficiency and watershed stewardship. The 3R strategy is supported by RO plants,\nZLD systems at two factories and process in one. Site-specific process transitions at Ahmednagar yielded approximately 15%\nfreshwater savings. In FY 25-26, while water consumption has increased with production growth, improving water efficiency\nremains a priority. Through a combined within-fence and outside-fence interventions, within the same and adjacent watersheds/\naquifers an annual water conservation and recharge potential of 6,00,000 KL+ was created during the year, supporting the pathway\ntoward Water Neutrality.\nLogistics: LNG trucks have been introduced for primary freight at select locations and 26% of last-mile (0-50km) deliveries are\nhandled by electric vehicles.\nExide's environmental performance was independently validated through the EcoVadis assessment, where we secured an EcoVadis\nBronze Medal. At S&P Corporate Sustainability Assessment, we scored 65/100, top 5 percentile in Auto Components\nglobally, with S&P 2026 Yearbook Member and Industry Mover recognition.\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 2025-26 FY 2024-25\nFrom renewable sources\nTotal electricity consumption (A) (GJ) 4,74,178 4,35,991\nTotal fuel consumption (B) (GJ) Nil Nil\nEnergy consumption through other sources (C) (GJ) Nil Nil\nTotal energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991"
+  },
+  {
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Exide Industries Limited Integrated Annual Report 2025-26 222\nParameter FY 2025-26 FY 2024-25\nFrom non-renewable sources\nTotal electricity consumption (D) (GJ) 14,85,845 17,41,525\nTotal fuel consumption (E) (GJ) 5,69,504 6,20,833\nEnergy consumption through other sources (F) (GJ) 0 0\nTotal energy consumed from non-renewable sources (D+E+F) (GJ) 20,55,348 23,62,358\nTotal energy consumed (A+B+C+D+E+F) (GJ) 25,29,526 27,98,349\nEnergy intensity per rupee of turnover (Total energy consumed/ 146.48 168.70\nRevenue from operations) – GJ/ INR Cr\nEnergy intensity per rupee of turnover adjusted for Purchasing 2,941.32 3,485.28#\nPower Parity (PPP)# (Total energy consumed / Revenue from operations\nin crore adjusted for PPP) – GJ / USD Cr\nEnergy intensity in terms of physical output (GJ/MAh) 170.54 192.66\n#Note: For energy intensity per rupee of turnover adjusted for PPP, the ISF guidance for BRSR Core as per SEBI's circular dated December 20, 2024 has\nbeen considered. The PPP factor has been sourced from IMF database. Additionally, alignment has been made to follow guidelines of standard methods\nprovided in GHG protocol\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\nYes, Reasonable Assurance for BRSR Core Indicators by SGS India Pvt. Ltd.\n2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance, Achieve\nand Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT\nscheme have been achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nNo. Our manufacturing units are not covered by the PAT scheme.\n3. Provide details of the following disclosures related to water, in the following format:\nParameter FY 2025-26 FY 2024-25\nWater withdrawal by source (in kiloliters)\n(i) Surface water 0 0\n(ii) Groundwater 5,51,926 8,31,283\n(iii) Third party water 18,67,754 15.17,199\n(iv) Seawater / desalinated water 0 0l\n(v) Others 7,348 512\nTotal volume of water withdrawal (in kiloliters) (i + ii + iii + iv + v) 24,27,028 23,48,995\nTotal volume of water consumption (in kiloliters) 21,67,366 20,43,676\nWater intensity per rupee of turnover (Total water consumption / 125.51 123.20\nRevenue from operations) – KL/INR Cr\nWater intensity per rupee of turnover adjusted for Purchasing Power 2,520.25 2,545.35\nParity (PPP)#\n(Total water consumption/ Revenue from operations in crore adjusted for\nPPP) – KL / USD Cr\nWater intensity in terms of physical output (KL/MAh) 146.13 140.70\nWater intensity (optional) – the relevant metric may be selected by the - -\nentity\n#Note: For water intensity per rupee of turnover adjusted for PPP, the ISF guidance for BRSR Core as per SEBI's circular dated December 20, 2024 has\nbeen considered. The PPP factor has been sourced from IMF database.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\nYes, Reasonable Assurance for BRSR Core Indicators by SGS India Pvt. Ltd."
+  },
+  {
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Exide Industries Limited Integrated Annual Report 2025-26 224\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following format:\nParameter Please specify units FY 2025-26 FY 2024-25\nTotal Scope 1 emissions Metric tonnes of CO2 32,862 35,896\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, equivalenth\nPFCs, SF6, NF3, if available)\nTotal Scope 2 emissions Metric tonnes of CO2 3,00,264 3,50,643\n(Break-up of the GHG into CO2, CH4, N2O, HFCs, equivalent\nPFCs, SF6, NF3, if available)\nTotal Scope 1 and Scope 2 emissions per rupee of Metric tonnes of CO2 19.29 23.30\nturnover equivalent per INR Cr\nTotal Scope 1 and Scope 2 emission intensity Metric tonnes of CO2 387.35 481.43#\nper rupee of turnover adjusted for Purchasing equivalent per USD\nPower Parity (PPP)# (Total Scope 1 and Scope 2 Cr (PPP adjusted)\nGHG emissions / Revenue from operations in\ncrore adjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in Metric tonnes of CO2 22.46 26.61\nterms of physical output equivalent per MAh\nTotal Scope 1 and Scope 2 emission intensity - -\n(optional) – the relevant metric may be selected by\nthe entity\n#Note: For Scope1 and Scope 2 intensity per rupee of turnover adjusted for PPP, the ISF guidance for BRSR Core as per SEBI's circular dated December\n20, 2024 has been considered. The PPP factor has been sourced from IMF database.\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external agency?\nYes, Reasonable Assurance for BRSR Core Indicators by SGS India Pvt. Ltd.\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details\nYes. Exide has implemented a structured programme of energy conservation and GHG emission reduction projects across its\nmanufacturing facilities, cumulatively saving about 5,000 tCO2e Projects are grouped below by intervention category:\nFormation & Rectifier Optimisation The formation rectifier circuit elimination at Bawal (18.8 lakh kWh, 1,334 tCO2e), plate\nformation and utility reduction at Ahmednagar, and FA system optimisation at Taloja, collectively delivered 21.98 lakh kWh in\nsavings and 1,561 tCO2e in GHG reduction.\nLead & Melting Process Efficiency Energy-efficient burner installation in the Automotive section at Shamnagar (12.3 lakh\nkWh, 873 tCO2e), lead melting system optimisation (4.5 lakh kWh), Ball Mill lead melting system improvements (3.5 lakh\nkWh), and in-house oxygen generation replacing external cryogenic cylinders at Bawal contributed a combined 20.3 lakh\nkWh and 1,442 tCO2e reduction.\nMotor & Drive Efficiency Initiatives including BLDC fan installation at Ahmednagar, VFD installation for vacuum blowers at\nHosur, automation of man coolers and fume killers, conveyor motor auto-off systems, and fresh air blower timers at Haldia\ndelivered 5.77 lakh kWh in savings and 410 tCO2e reduction.\nCompressed Air Management Optimisation of industrial and automotive air compressors, compressed air management\nsystems, process pump improvements, and compressed air boosters at Shyamnagar delivered 4.69 lakh kWh and 333\ntCO2e reduction.\nProcess & Machine Optimisation Machine loading optimisation at Bawal, JF section and heater optimisation at Chinchwad,\nAssembly Line-4 output maximisation, ERK lid sealing machine auto-switch-off, and energy saving mode activation at HUPS\nlines at Taloja collectively delivered 1.39 lakh kWh and 99 tCO2e reduction."
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 160,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 474178,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 435991,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 160,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 2529526,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) (GJ) 25,29,526",
+     "output": null
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 2798349,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) (GJ) 25,29,526 27,98,349",
+     "output": null
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 170.54,
+     "unit": "GJ/MAh",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/MAh) 170.54",
+     "output": "MAh"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 192.66,
+     "unit": "GJ/MAh",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/MAh) 170.54 192.66",
+     "output": "MAh"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 32862,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 32,862 35,896"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 35896,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 32,862 35,896"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 300264,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 3,00,264 3,50,643"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 350643,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 3,00,264 3,50,643"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 22.46,
+     "unit": "Metric tonnes of CO2 equivalent per MAh",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Metric tonnes of CO2 22.46 26.61 terms of physical output equivalent per MAh",
+     "output": "MAh"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 26.61,
+     "unit": "Metric tonnes of CO2 equivalent per MAh",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Metric tonnes of CO2 22.46 26.61 terms of physical output equivalent per MAh",
+     "output": "MAh"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 474178,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991",
+   "page": 160,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 474178.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "474178 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 2.52953e+06 p.161",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 435991,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed from renewable sources (A+B+C) (GJ) 4,74,178 4,35,991",
+   "page": 160,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 435991.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "435991 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 2.79835e+06 p.161",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 2529526,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) (GJ) 25,29,526",
+   "output": null,
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 2529526.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.52953e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,832, from GHG 14,832 (0.00%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 2798349,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) (GJ) 25,29,526 27,98,349",
+   "output": null,
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 2798349.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.79835e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,525, from GHG 14,526 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 170.54,
+   "unit": "GJ/MAh",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/MAh) 170.54",
+   "output": "MAh",
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 170.54,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MAh -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mah' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,832, from GHG 14,832 (0.00%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 170.54",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 170.54
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 192.66,
+   "unit": "GJ/MAh",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/MAh) 170.54 192.66",
+   "output": "MAh",
+   "page": 161,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 192.66,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MAh -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mah' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,525, from GHG 14,526 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 192.66",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 192.66
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 32862,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 32,862 35,896",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 32862.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "32862 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,832, from GHG 14,832 (0.00%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 35896,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO2 32,862 35,896",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 35896.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "35896 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,525, from GHG 14,526 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 300264,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 3,00,264 3,50,643",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 300264.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "300264 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,832, from GHG 14,832 (0.00%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 350643,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO2 3,00,264 3,50,643",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 350643.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "350643 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,525, from GHG 14,526 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 22.46,
+   "unit": "Metric tonnes of CO2 equivalent per MAh",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Metric tonnes of CO2 22.46 26.61 terms of physical output equivalent per MAh",
+   "output": "MAh",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 22.46,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent per MAh -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'mah' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,832, from GHG 14,832 (0.00%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 26.61,
+   "unit": "Metric tonnes of CO2 equivalent per MAh",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Metric tonnes of CO2 22.46 26.61 terms of physical output equivalent per MAh",
+   "output": "MAh",
+   "page": 163,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "exide-iar-2025-26",
+   "entity": "Exide Industries Ltd",
+   "doc_sha256": "a433516c93b427a3125c39a1fefefff594b5b30546926229665712ec9ab7b2fe",
+   "doc_fy": "2025-26",
+   "publisher": "Exide Industries Ltd",
+   "value_canonical": 26.61,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent per MAh -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'mah' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 14,525, from GHG 14,526 (0.01%, tolerance 0.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 170.54,
+   "unit": "GJ/MAh",
+   "page": 161
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 192.66,
+   "unit": "GJ/MAh",
+   "page": 161
+  }
+ ],
+ "summary": {
+  "units": 4,
+  "calls": 4,
+  "values": 12,
+  "hard_failed": 6,
+  "flagged": 0,
+  "clean": 6,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:07.740911+00:00"
+}

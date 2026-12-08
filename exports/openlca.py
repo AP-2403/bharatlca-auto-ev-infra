@@ -10,12 +10,12 @@ solves, engine/vehicle.py), and the IPCC AR6 GWP100 method. Each exchange keeps 
 on our 5-indicator system, its log-normal GSD as uncertainty, and its source and quoted span in the description.
 
 Ids are deterministic UUID v5 of our ids, so re-exports update the same objects in openLCA. Elementary flows carry
-our ids until the EF 3.1 reference flows are loaded (then the EF 3.1 UUID is used, flow.ef31_uuid; A-X-01).
+their EF 3.1 reference UUID (ingestion/etl/ef31.py -> data/processed/ef31_flows.json; A-X-01).
 
 Assumptions register:
-  A-X-01  Elementary flows are exported with BharatLCA UUIDs (namespace below) and their compartment as category
-          until the EF 3.1 flow list is loaded; after that, flows with an ef31_uuid use it, so openLCA merges them
-          with its EF 3.1 reference flows.
+  A-X-01  Elementary flows are exported with their EF 3.1 reference UUID and name (air, unspecified; A-EF-01), so
+          openLCA merges them with its EF 3.1 reference flows and the EF 3.1 LCIA methods apply directly. A flow
+          missing from the mapping keeps a BharatLCA UUID (namespace below) and is listed by the export test.
   A-X-02  Unit groups and flow properties are written in the zip (mass, energy, items, ...) rather than referring to
           openLCA's reference data, so the zip imports into an empty database; in a database with reference data
           openLCA keeps both (same names).
@@ -40,6 +40,11 @@ from integration.pedigree import DEFAULT_BASIC_UNCERTAINTY, Pedigree, gsd
 
 NS = uuid.UUID("8f6b6d2e-5c1a-4c39-9a0e-6b1f3c2d9e41")       # BharatLCA-Auto namespace for UUID v5
 SCHEMA_VERSION = 2
+
+
+def _ef31() -> dict:
+    from ingestion.etl import ef31
+    return ef31.load()["flows"]
 
 # (unit -> flow property, unit group, factor to the group's reference unit)
 UNIT_GROUPS = {
@@ -123,13 +128,16 @@ class Export:
         if g is None:
             raise ValueError(f"flow {f['id']}: unit {f['unit']!r} has no unit group")
         prop = UNIT_GROUPS[g][0]
-        fid = f.get("ef31_uuid") or uid("flow", f["id"])
         elementary = f["kind"] == "elementary"
+        ef = _ef31().get(f["id"]) if elementary else None
+        fid = f.get("ef31_uuid") or (ef or {}).get("ef31_uuid") or uid("flow", f["id"])
         self.put("flows", {
             "@type": "Flow", "@id": fid, "name": f["name"], "version": "1.0",
             "flowType": "ELEMENTARY_FLOW" if elementary else "PRODUCT_FLOW",
             "category": ("Elementary flows/" + f.get("category", "unspecified")) if elementary else "BharatLCA-Auto",
-            "description": f"BharatLCA flow id {f['id']}",
+            "description": f"BharatLCA flow id {f['id']}" + (f"; EF 3.1 reference flow '{ef['ef31_name']}', "
+                                                             f"CAS {ef['cas']}" if ef else ""),
+            **({"cas": ef["cas"]} if ef else {}),
             "flowProperties": [{"@type": "FlowPropertyFactor", "conversionFactor": 1.0, "isRefFlowProperty": True,
                                 "flowProperty": ref("FlowProperty", uid("flow_property", g), prop)}]})
         return {"ref": ref("Flow", fid, f["name"]), "unit": f["unit"], "group": g}

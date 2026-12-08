@@ -1,0 +1,2007 @@
+{
+ "run_id": "20261208T082406-tata-steel-brsr-2025-26-gemini",
+ "at": "2026-12-08T08:24:06.276055+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/brsr.pdf",
+  "sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+  "source_id": "tata-steel-brsr-2025-26",
+  "entity": "Tata Steel Ltd",
+  "fy": "2025-26",
+  "output": "t crude steel",
+  "pages": 62
+ },
+ "units": [
+  {
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Statutory Reports\nPrinciple 6: Businesses should respect and make efforts to protect and restore the environment.\nEssential Indicators\n1. Details of total energy consumption (in Peta Joule) and energy intensity, in the following format:\nTata Steel Standalone Tata Steel Consolidated\nParameter UoM FY2025-26 FY2025-26 FY2024-25 FY2024-25 FY2025-26 FY2025-26 FY2024-25 FY2024-25\nSecondary Primary Secondary Primary Secondary Primary Secondary Primary\nFrom renewable sources\nTotal electricity PJ 1.15 1.15 0.38 0.38 1.28 1.28 0.65 0.65\nconsumption (A)\nTotal fuel consumption (B) PJ 0.36 0.36 0.00 0.00 0.38 0.38 0.02 0.02\nEnergy consumption PJ 0.00 0.00 0.00 0.00 0.00 0.00 0.01 0.01\nthrough other sources (C)\nTotal energy consumed PJ 1.51 1.51 0.38 0.38 1.66 1.66 0.68 0.68\nfrom renewable sources\n(A+B+C)\nFrom non-renewable\nsources\nTotal electricity PJ 23.65 73.32 22.86 70.86 29.29 90.81 26.25 81.39\nconsumption (D)\nTotal fuel consumption (E) PJ 598.65 598.65 564.32 564.32 753.10 753.10 748.52 748.52\nEnergy consumption PJ 0.00 0.00 0.00 0.00 0.28 0.28 0.22 0.22\nthrough other sources (F)\nTotal energy consumed PJ 622.30 671.97 587.18 635.19 782.67 844.19 775.00 830.13\nfrom non-renewable\nsources (D+E+F)\nTotal energy consumed PJ 623.81 673.48 587.56 635.57 784.33 845.85 775.68 830.81\n(A+B+C+D+E+F)\n% of energy consumed % 0.24 0.22 0.07 0.06 0.21 0.20 0.09 0.08\nfrom renewable sources\nEnergy intensity per rupee PJ/I Cr 0.0045 0.0048 0.0044 0.0048 0.0034 0.0036 0.0035 0.0038\nof turnover\nEnergy intensity per PJ/Million 0.0091 0.0098 0.0092 0.0099 0.0108 0.0117 0.0073 0.0079\nMillion USD of turnover USD\nadjusted for Purchasing\nPower Parity (PPP) (Total\nenergy consumed /\nRevenue from operations\nadjusted for PPP)\nEnergy intensity in terms PJ/Million 27.8 30.0 28.3 30.7 24.8 26.7 25.1 26.8\nof physical output tonnes of\ncrude steel\nNote 1: The revenue from operations has been adjusted for PPP based on the latest PPP conversion factor published for the year 2026 by IMF which is 20.34 for India.\nNote 2: Conversion factor of 3.1 has been used to convert electricity consumption from secondary to primary basis for non-renewable electricity based on an average across\nvarious sources.\nNote 3: Electricity consumption for owned & leased offices have been estimated based on BEE Energy Benchmarks for Commercial Buildings.\nNote 4: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of the external agency. -\nYes. Reasonable Assurance has been undertaken by Price Waterhouse & Co Chartered Accountants LLP, on the indicators in the table above, for “Secondary” column (other than\nEnergy Intensity per rupees of turnover) for Standalone figures for FY2025-26. (highlighted in green)\n119th Year | Integrated Report & Annual Accounts 2025-26 118811"
+  },
+  {
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "text": "7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity, in the following\nformat: Boundary and Basis:\nTata Steel Standalone Tata Steel Consolidated\nParameter UoM\nFY2025-26 FY2024-25 FY2025-26 FY2024-25\nTotal Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2\nTotal Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2\nTotal Scope 1 and Scope 2 emission (Total Scope 1 0.0005 0.0005 0.0004 0.0004\nintensity per rupee of turnover and Scope 2 GHG\nemissions (MT)/\nRevenue from\noperations\n(I crore))\nTotal Scope 1 and Scope 2 emission (Total Scope 0.001 0.001 0.001 0.001\nintensity per Million USD of turnover 1 and Scope 2\nadjusted for Purchasing Power Parity GHG emissions\n(PPP) (MT)/Revenue\nfrom operations\nadjusted for PPP\n(Million USD))\nTotal Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel\nNote 1: The revenue from operations has been adjusted for PPP based on the latest PPP conversion factor published for the year 2026 by IMF which is 20.34 for India.\nNote 2: Scope 2 location-based emissions are based on emission factor of electricity of respective countries.\nNote 3: Electricity consumption used for Scope-2 calculation for offices have been estimated based on BEE Energy Benchmarks for Commercial Buildings.\nNote 4: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name of the external agency.\nYes, Reasonable Assurance has been undertaken by Price Waterhouse & Co Chartered Accountants LLP, on the indicators in the table above (other than) Total Scope 1 and\nScope 2 emission intensity per rupee of turnover), for Standalone figures for FY2025-26 (highlighted in green).\nNote 5: For the FY2025-26, Biogenic CO emissions from combustion of Biochar was ~63,160 tCO\n2 2\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details.\nYes, details are provided in the Climate Change Report, which is part of Tata Steel’s Integrated Report for FY2025-26.\n8. a. How many Green Credits have been generated or procured by the listed entity?\nNil\n118844"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY2025-26",
+     "value": 623.81,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 623.81"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2025-26",
+     "value": 673.48,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 673.48"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2024-25",
+     "value": 587.56,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 587.56"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2024-25",
+     "value": 635.57,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 635.57"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2025-26",
+     "value": 784.33,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 784.33"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2025-26",
+     "value": 845.85,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 845.85"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2024-25",
+     "value": 775.68,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 775.68"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY2024-25",
+     "value": 830.81,
+     "unit": "PJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 830.81"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2025-26",
+     "value": 27.8,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 27.8",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2025-26",
+     "value": 30.0,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30.0",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2024-25",
+     "value": 28.3,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 28.3",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2024-25",
+     "value": 30.7,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30.7",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2025-26",
+     "value": 24.8,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 24.8",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2025-26",
+     "value": 26.7,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26.7",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2024-25",
+     "value": 25.1,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 25.1",
+     "output": "Million tonnes of crude steel"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY2024-25",
+     "value": 26.8,
+     "unit": "PJ/Million tonnes of crude steel",
+     "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26.8",
+     "output": "Million tonnes of crude steel"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY2025-26",
+     "value": 64,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY2024-25",
+     "value": 61,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY2025-26",
+     "value": 78,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY2024-25",
+     "value": 78,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2025-26",
+     "value": 5,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2024-25",
+     "value": 5,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2025-26",
+     "value": 6,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY2024-25",
+     "value": 6,
+     "unit": "Million tonnes COe2",
+     "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+     "output": null
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY2025-26",
+     "value": 3.1,
+     "unit": "Tonnes/tonnes of crude steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+     "output": "crude steel"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY2024-25",
+     "value": 3.2,
+     "unit": "Tonnes/tonnes of crude steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+     "output": "crude steel"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY2025-26",
+     "value": 2.7,
+     "unit": "Tonnes/tonnes of crude steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+     "output": "crude steel"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY2024-25",
+     "value": 2.7,
+     "unit": "Tonnes/tonnes of crude steel",
+     "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+     "output": "crude steel"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 623.81,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 623.81",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 623810000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.2381e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 623.81'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 673.48 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 673.48,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 673.48",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 673480000.0000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.7348e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 673.48'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 27,156,452, from GHG 27,096,774 (0.22%, tolerance 2.11%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 587.56,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 587.56",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 587560000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5.8756e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 587.56'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 830.81 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 635.57,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 635.57",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 635570000.0000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.3557e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 635.57'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 830.81 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 784.33,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 784.33",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 784330000.0000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.8433e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 784.33'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 673.48 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 845.85,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 845.85",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 845850000.0000001,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "8.4585e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 845.85'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 673.48 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 775.68,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 775.68",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 775680000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.7568e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 775.68'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_total that balances is 830.81 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 830.81,
+   "unit": "PJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) PJ 830.81",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 830810000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "8.3081e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) PJ 830.81'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 31,000,373, from GHG 31,111,111 (0.36%, tolerance 2.34%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 27.8,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 27.8",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 27.8,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "27.8 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 27'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 24.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 30.0,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30.0",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 30.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "30 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 24.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 28.3,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 28.3",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 28.3,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "28.3 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 28'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 26.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 30.7,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30.7",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 30.7,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "30.7 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 30'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 26.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 24.8,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 24.8",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 24.8,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "24.8 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 24'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 27,156,452, from GHG 27,096,774 (0.22%, tolerance 2.11%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 26.7,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26.7",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 26.7,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "26.7 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 24.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 25.1,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 25.1",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 25.1,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "25.1 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 25'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 26.8 p.44",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 26.8,
+   "unit": "PJ/Million tonnes of crude steel",
+   "quoted_span": "Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26.8",
+   "output": "Million tonnes of crude steel",
+   "page": 44,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 26.8,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "PJ/Million tonnes of crude steel -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "26.8 per t crude steel, range 14-35",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output PJ/Million tonnes of crude steel 26'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 31,000,373, from GHG 31,111,111 (0.36%, tolerance 2.34%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 64,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 64000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.4e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope1 that balances is 78 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 61,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 61000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.1e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope1 that balances is 78 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 78,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 78000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.8e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 27,156,452, from GHG 27,096,774 (0.22%, tolerance 2.11%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 78,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 1 emissions Million tonnes 64 61 78 78\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 78000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.8e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 31,000,373, from GHG 31,111,111 (0.36%, tolerance 2.34%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 5,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 5000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope2 that balances is 6 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 5,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 5000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "5e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's scope2 that balances is 6 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 6,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 6000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 27,156,452, from GHG 27,096,774 (0.22%, tolerance 2.11%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 6,
+   "unit": "Million tonnes COe2",
+   "quoted_span": "Total Scope 2 emissions Million tonnes 5 5 6 6\nCOe\n2",
+   "output": null,
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 6000000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes COe2 -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 31,000,373, from GHG 31,111,111 (0.36%, tolerance 2.34%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 3.1,
+   "unit": "Tonnes/tonnes of crude steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+   "output": "crude steel",
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 3.1,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonnes/tonnes of crude steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.1 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 27,156,452, from GHG 27,096,774 (0.22%, tolerance 2.11%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 3.2,
+   "unit": "Tonnes/tonnes of crude steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+   "output": "crude steel",
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 3.2,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonnes/tonnes of crude steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.2 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's ghg_intensity_physical that balances is 2.7 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 2.7,
+   "unit": "Tonnes/tonnes of crude steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+   "output": "crude steel",
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 2.7,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonnes/tonnes of crude steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.7 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's ghg_intensity_physical that balances is 3.1 p.47",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 2.7,
+   "unit": "Tonnes/tonnes of crude steel",
+   "quoted_span": "Total Scope 1 and Scope 2 emission Tonnes/tonnes of 3.1 3.2 2.7 2.7\nintensity in terms of physical output crude steel",
+   "output": "crude steel",
+   "page": 47,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "tata-steel-brsr-2025-26",
+   "entity": "Tata Steel Ltd",
+   "doc_sha256": "d120861756f0c8746786d7b25d0c902e9a53cb7936fa13ba494fd0382aae3e95",
+   "doc_fy": "2025-26",
+   "publisher": "Tata Steel Ltd",
+   "value_canonical": 2.7,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Tonnes/tonnes of crude steel -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.7 per t crude steel, range 1-4",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 31,000,373, from GHG 31,111,111 (0.36%, tolerance 2.34%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 28,
+  "hard_failed": 22,
+  "flagged": 0,
+  "clean": 6,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.653353+00:00"
+}

@@ -1,0 +1,778 @@
+{
+ "run_id": "20261208T083039-vedanta-iar-2025-26-gemini",
+ "at": "2026-12-08T08:30:39.668267+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/integrated-report-and-annual-accounts.pdf",
+  "sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+  "source_id": "vedanta-iar-2025-26",
+  "entity": "Vedanta Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 367
+ },
+ "units": [
+  {
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Corporate Overview Statutory Reports Financial Statements Business Responsibility & Sustainability Report\n• Vedanta Aluminium Limited (VAL) Jharsuguda, infrastructure provisions include toilets for differently abled individuals Note: If any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nand sloped entrances to facilitate barrier-free access to office buildings. name of the external agency: Yes, an independent assurance has been carried out by S. R. Batliboi & Co. LLP\n• VAL, Lanjigarh, accessibility infrastructure is currently being strengthened, with ongoing initiatives as part of the\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the Performance, Achieve\nCompany’s expansion plans to enhance inclusivity and compliance.\nand Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT\nscheme have been achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nOverall, while accessibility features have been implemented across key locations, the Company continues to\nprogressively upgrade its infrastructure to improve access, ensuring a more inclusive and enabling environment across Yes, Vedanta has three entities identified as Designated Consumers (DCs) under the PAT Scheme:\nall its operations.\nS. No. Entity Status & Remarks\n4. Details on assessment of value chain partners: 1 TSPL – TPP Target Achieved\n2 FACOR Target not yet achieved\n% of value chain partners (by value of business done with such partners)\nParticulars 3 VAB Target Achieved\nthat were assessed\nSexual Harassment 40\nTarget Achievement\nDiscrimination at workplace 40\nVAB has met its PAT energy-intensity target, achieving 0.489 TOE per tonne of hot metal (THM) against a target of 0.5176\nChild Labor 40\nTOE/THM. The remaining entities are progressing towards their respective targets.\nForced Labor/Involuntary Labor 40\nWages 40 Remedial Actions at Sites with Pending Targets\nOthers - please specify (Environmental Impacts) 40 • FACOR: Replacement of motors across the 3.7 kW–30 kW range with energy-efficient alternatives across various\napplications; replacement of 50 legacy MV/MH/HPSV luminaires with LED lighting systems\n5. Provide details of any corrective actions taken or underway to address significant risks /concerns arising from the\nassessments at Question 4 above. Group-wide PAT compliance is monitored through structured energy management systems and periodic\nNo significant risks and concerns have been identified in FY 2025-26. Therefore, no corrective actions were undertaken. review mechanisms.\n3. Provide details of the following disclosures related to water:\nUN SDG mapped Parameter FY 2025-26 FY 2024-25*\nPRINCIPLE 6\nWater withdrawal by source (in kiloliters)\nBusinesses should respect and make efforts to protect and restore\n(i) Surface water 14,49,74,180 13,91,26,699\nthe environment\n(ii) Ground water (including mine water) 1,89,72,330 2,01,75,215\n(iii) Third party water (municipality + tankers + mineral water) 73,13,700 67,86,165\n(iv) Seawater / desalinated water 1,46,22,442 40,65,199\nEssential Indicators (v) Others (Rainwater harvesting+ Produced water + Treated water (outside boundary)) 4,72,95,888 4,65,19,929\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format: Total volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 23,31,78,541 21,66,73,207\nTotal volume of water consumption (in kilolitres) 23,93,58,503 22,67,17,255\nParameter FY 2025-26 FY 2024-25*\nWater intensity per rupee of turnover (Total Water consumed / Revenue from operations) 0.0001351 0.0001482\nFrom renewable sources\n(kl/`)\nTotal electricity consumption (A) (GJ) 1,16,94,056 71,07,074\nWater intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) (Total 0.00275 0.00306\nTotal fuel consumption (B) (GJ) 52,44,139 6,55,218 water consumption/ Revenue from operations adjusted for PPP) a)\nEnergy consumption through other sources (C) (GJ) 19,72,816 16,24,553 Water intensity in terms of physical output (Kilo litres/MT of production) b) 17.56 18.93\nTotal energy consumed from renewable sources (A+B+C) 1,89,11,011 93,86,845 a) PPP: ` Revenue X PPP Factor (US$/`) PPP Factor = 20.34; World Economic Outlook (April 2026) - Implied PPP conversion rate (imf.org).\nFrom non-renewable sources b) The calculation for intensity includes only data related to the metal & mining business.\nTotal electricity consumption (D) (GJ) 1,59,45,461 1,76,81,973 *Number has been restated for FY 2024-25\nTotal fuel consumption (E) (GJ) 69,37,70,299 64,55,32,166\nNote: If any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nEnergy consumption through other sources (F) (GJ) - - name of the external agency – Yes, an independent assurance has been carried out by S. R. Batliboi & Co. LLP\nTotal energy consumed from non-renewable sources (D+E+F) 70,97,15,760 66,32,14,139\nTotal energy consumed (A+B+C+D+E+F) 72,86,26,770 67,26,00,984\nEnergy intensity per rupee of turnover (Total energy consumed/ Revenue from operations) 0.000411 0.000440\n(GJ/`)\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) a) 0.008364 0.009084\n(Total energy consumption/ Revenue from operations adjusted for PPP)\nEnergy intensity in terms of physical output (GJ/MT of production) b) 61.23 66.63\na) PPP: ` Revenue X PPP Factor (US$/`) PPP Factor = 20.34; World Economic Outlook (April 2026) - Implied PPP conversion rate (imf.org)\nb) The calculation for intensity includes only data related to the metal & mining business\n*Numbers has been restated from last year\n404 Vedanta Limited Integrated Report and Annual Accounts 2025-26 405"
+  },
+  {
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Corporate Overview Statutory Reports Financial Statements Business Responsibility & Sustainability Report\n4. Provide the following details related to water discharged: 6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format:\nParameter FY 2025-26 FY 2024-25 Parameter Please specify unit FY 2025-26 FY 2024-25\nWater discharge by destination and level of treatment (in kilolitres) Nox MT 1,15,992 1,22,452\n(i) To Surface water Sox MT 4,21,680 4,47,109\n- No treatment - - Particulate Matter (PM) MT 15,534 18,011\n- With treatment – please specify level of treatment 84,04,992 81,00,652 Persistent organic pollutants (POP) MT -\n(ii) To Groundwater Volatile organic compounds (VOC) MT 3 3\n- No treatment - - Hazardous air pollutants (HAP) MT 177 169\n- With treatment – please specify level of treatment - - Others- please specify MT\n(iii) To Seawater -\nNote: If any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\n- No treatment - -\nname of the external agency – Yes, an independent assurance has been carried out by S. R. Batliboi & Co. LLP\n- With treatment – please specify level of treatment 93,13,135 41,68,249\n(iv) Sent to third parties -\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following\n- No treatment - - format:\n- With treatment – please specify level of treatment 21,061 2,089\nParameter Unit FY 2025-26 FY 2024-25\n(v) Others\nTotal Scope 1 emissions (Break-up of the GHG into Metric tonnes of 68,218,241 6,33,24,730\n- No treatment -\nCO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent\n- With treatment – please specify level of treatment - -\nTotal Scope 2 emissions (Break-up of the GHG into Metric tonnes of 32,30,048 35,94,210\n- With treatment – please specify level of treatment - - CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent\nTotal water discharged (in kilolitres) 1,77,39,189 1,22,70,991 Total Scope 1 and Scope 2 emissions intensity per rupee of turnover Metric tonnes of 0.000040322 0.000043747\n(Total Scope 1 and Scope 2 GHG emissions / Revenue from operations) CO2 equivalent / `\nNote: If any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes, Total Scope 1 and Scope 2 emission intensity per rupee of turnover tCO2e/per ` of 0.0008201 0.0009019\nname of the external agency – Yes, an independent assurance has been carried out by S. R. Batliboi & Co. LLP adjusted for Purchasing Power Parity (PPP) (Total Scope 1 and Scope 2 turnover adjusted\nGHG emissions/ Revenue from operations adjusted for PPP) a) to PPP\n5. Has the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and Total Scope 1 and Scope 2 emission intensity in terms of physical outputb) (Metric tonnes of 5.51 6.00\nimplementation. CO2 equivalent /\nMT of production)\nYes, Vedanta Limited has implemented Zero Liquid Discharge (ZLD) mechanisms across multiple operations, particularly\na) PPP: ` Revenue X PPP Factor (US$/`) PPP Factor = 20.34; World Economic Outlook (April 2026) - Implied PPP conversion rate (imf.org)\nat facilities located in water-stressed regions. The Company remains committed to responsible water stewardship by\nb) The calculation for intensity includes only data related to the metal & mining business.\nensuring that treated wastewater is fully recycled within plant boundaries, and no process effluent is discharged outside\noperational premises.\nNote: If any independent assessment/ evaluation/assurance has been carried out by an external agency? (Y/N) If yes,\nname of the external agency: Yes, an independent assurance has been carried out by S. R. Batliboi & Co. LLP\nZLD systems are implemented at the following business units: Hindustan Zinc Limited (HZL), BALCO, TSPL, Athena\nPower, ESL Steel Limited, IOK, Vazare, Jamkhani Coal Mines, Vedanta Aluminium (Jharsuguda and Lanjigarh), Silvassa,\n8. Does the entity have any projects related to reducing greenhouse gas emissions? If yes, then provide details.\nFujairah, MEL Nickel, Black Mountain, Gamsberg Operations and VGCB.\nYes, Vedanta has a structured greenhouse gas (GHG) emission reduction strategy aligned with the Paris Agreement,\naimed at transitioning towards a lower-carbon economy. The roadmap follows four key stages:\nImplementation Framework\nAcross the units, ZLD is achieved through a combination of: • Stage I (2021–2026): Targeting a 20% reduction in GHG intensity (tCO₂e/MT) of metal businesses compared to the\nFY 2020-21 baseline.\n• Effluent Treatment Plants (ETPs) and Sewage Treatment Plants (STPs) for treating industrial and\ndomestic wastewater • Stage II (2021–2030): Establishing 2.5 GW of round-the-clock (RTC) renewable energy capacity by FY 2029-30.\n• Advanced wastewater treatment technologies, including filtration, reverse osmosis and evaporation systems • Stage III (2026–2030): Achieving a 25% reduction in absolute GHG emissions compared to FY 2020-21 levels through\nfocussed decarbonisation efforts.\n• Recycling and reuse of treated water for process applications, cooling tower makeup, ash handling, dust suppression\nand horticulture • Stage IV (Beyond 2030): Scaling up renewable energy integration and emerging technologies to achieve net-zero\ncarbon emissions by FY 2049-50.\n• Engineered storage systems to prevent groundwater contamination\n• Real-time monitoring systems including flow meters, piezometers and Pan-Tilt-Zoom (PTZ) cameras During the reporting year, the Company implemented multiple GHG reduction initiatives across renewable energy\nadoption, process optimisation, technology upgradation, and low-carbon product innovation. Among these, key\n• Continuous online effluent monitoring systems with live data connectivity to the Central Pollution Control Board\ninitiatives include:\n(CPCB), wherever applicable\nA. Renewable Energy & Clean Energy Integration\nIn aluminium operations, wastewater from bauxite residue management is fully recovered and reused, and the residue is\nsafely stored in scientifically engineered and monitored facilities. The thermal power unit (TSPL) operates under ZLD by – Partnership with Serentica to scale up to 2.5 GW RTC renewable capacity (1.03 GW RE-RTC PDAs in place).\ntreating coaly wastewater, oily wastewater, industrial effluent, and cooling tower blowdown for complete internal reuse. – ~19 million GJ of renewable energy utilised in FY 2025-26, including waste heat recovery.\n– 100 kW solar installation (125 tCO₂e annual reduction) and GEG integration at Raag Oil-03 (644 tCO₂e annual\nThrough these measures, Vedanta ensures compliance with regulatory standards while significantly reducing freshwater\nreduction).\ndependency and strengthening water circularity across operations.\n406 Vedanta Limited Integrated Report and Annual Accounts 2025-26 407"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 728626770,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 72,86,26,770"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25*",
+     "value": 672600984,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) ... 67,26,00,984"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 61.23,
+     "unit": "GJ/MT of production",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/MT of production) b) 61.23",
+     "output": "MT of production"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25*",
+     "value": 66.63,
+     "unit": "GJ/MT of production",
+     "quoted_span": "Energy intensity in terms of physical output (GJ/MT of production) b) ... 66.63",
+     "output": "MT of production"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 68218241,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of 68,218,241"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 63324730,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 6,33,24,730"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 3230048,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of 32,30,048"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 3594210,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 35,94,210"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 5.51,
+     "unit": "Metric tonnes of CO2 equivalent / MT of production",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical outputb) (Metric tonnes of 5.51"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 6.0,
+     "unit": "Metric tonnes of CO2 equivalent / MT of production",
+     "quoted_span": "CO2 equivalent / \nMT of production) 6.00"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 728626770,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 72,86,26,770",
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 728626770.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "7.28627e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 11,899,833, from GHG 12,967,022 (8.23%, tolerance 0.40%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 7.28627e+08",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 728626770.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 672600984,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) ... 67,26,00,984",
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 672600984.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.72601e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Total energy consumed (A+B+C+D+E+F) ... 67,26,00,984'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 10,094,567, from GHG 11,153,157 (9.49%, tolerance 0.39%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 6.72601e+08",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 672600984.0
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 61.23,
+   "unit": "GJ/MT of production",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/MT of production) b) 61.23",
+   "output": "MT of production",
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 61.23,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT of production -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt of production' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 11,899,833, from GHG 12,967,022 (8.23%, tolerance 0.40%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 66.63,
+   "unit": "GJ/MT of production",
+   "quoted_span": "Energy intensity in terms of physical output (GJ/MT of production) b) ... 66.63",
+   "output": "MT of production",
+   "page": 204,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 66.63,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT of production -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt of production' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'Energy intensity in terms of physical output (GJ/MT of production) b) ... 66.63'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 10,094,567, from GHG 11,153,157 (9.49%, tolerance 0.39%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 68218241,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of 68,218,241",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 68218241.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.82182e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 11,899,833, from GHG 12,967,022 (8.23%, tolerance 0.40%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 63324730,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 6,33,24,730",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 63324730.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "6.33247e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 6,33,24,730'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 10,094,567, from GHG 11,153,157 (9.49%, tolerance 0.39%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 3230048,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of 32,30,048",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 3230048.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.23005e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 11,899,833, from GHG 12,967,022 (8.23%, tolerance 0.40%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 3594210,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 35,94,210",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "value_canonical": 3594210.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "3.59421e+06 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'CO2, CH4, N2O, HFCs, PFCs, SF6, NF3, if available) CO2 equivalent 35,94,210'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 10,094,567, from GHG 11,153,157 (9.49%, tolerance 0.39%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 5.51,
+   "unit": "Metric tonnes of CO2 equivalent / MT of production",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms of physical outputb) (Metric tonnes of 5.51",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "output": null,
+   "value_canonical": 5.51,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent / MT of production -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'mt of production' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 11,899,833, from GHG 12,967,022 (8.23%, tolerance 0.40%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 6.0,
+   "unit": "Metric tonnes of CO2 equivalent / MT of production",
+   "quoted_span": "CO2 equivalent / \nMT of production) 6.00",
+   "page": 205,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "vedanta-iar-2025-26",
+   "entity": "Vedanta Ltd",
+   "doc_sha256": "39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b",
+   "doc_fy": "2025-26",
+   "publisher": "Vedanta Ltd",
+   "output": null,
+   "value_canonical": 6.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent / MT of production -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'mt of production' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": false,
+     "message": "not on the cited page: 'CO2 equivalent / MT of production) 6.00'",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 10,094,567, from GHG 11,153,157 (9.49%, tolerance 0.39%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 728626770.0,
+   "unit": "GJ",
+   "page": 204
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 672600984.0,
+   "unit": "GJ",
+   "page": 204
+  }
+ ],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 10,
+  "flagged": 0,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.892918+00:00"
+}

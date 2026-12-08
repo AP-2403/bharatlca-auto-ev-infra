@@ -1,0 +1,1104 @@
+{
+ "run_id": "20261208T082802-hindalco-iar-2025-26-gemini",
+ "at": "2026-12-08T08:28:02.677761+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/hindalco-annual-report-2025-26.pdf",
+  "sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+  "source_id": "hindalco-iar-2025-26",
+  "entity": "Hindalco Industries Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 433
+ },
+ "units": [
+  {
+   "page": 155,
+   "table_ref": "BRSR P6 Q1",
+   "text": "SKROWEMARF\nDNA\nSDRADNATS\nSustainability Accounting Standards Board (SASB) UNGC Principles\nTopic Accounting Metric Code Location UNGC Principles Section in Report Page No.\nGreenhouse Gas Gross global Scope 1 emissions, percentage covered EM-MM-110a.1 Natural Capital | GHG Emission\nPrinciple 1: Human Capital 124-134\nEmissions under emissions-limiting regulations Management\nBusinesses should support and respect the protection of internationally proclaimed\nDiscussion of long-term and short-term strategy or plan to EM-MM-110a.2 Natural Capital |GHG Emissions human rights.\nmanage Scope 1 emissions, emissions reduction targets, Management\nand an analysis of performance against those targets\nPrinciple 2: Human Capital 124-134\nAir Quality Air emissions of the following pollutants: (1) CO, (2) NOx EM-MM-120a.1 Natural Capital | Air Emissions Make sure that they are not complicit in human right abuses.\n(excluding N2O), (3) SOx, (4) particulate matter (PM10),\n(5) mercury (Hg), (6) lead (Pb), and (7) volatile organic\nPrinciple 3: Human Capital 124-134 compounds (VOCs)\nBusiness should uphold the freedom of association and the effective recognition of the\nEnergy (1) Total energy consumed, (2) percentage grid electricity, EM-MM-130a.1 Natural Capital | Energy\nright to collective bargaining.\nManagement (3) percentage renewable Consumption\nWater Management (1) Total fresh water withdrawn, (2) total fresh water EM-MM-140a.1 Natural Capital | Water\nPrinciple 4: Human Capital 124-134\nconsumed, percentage of each in regions with High or Stewardship\nThe elimination of all forms of forced and compulsory labour.\nExtremely High Baseline Water Stress\nNumber of incidents of non-compliance associated with EM-MM-140a.2 Natural Capital | Water\nPrinciple 5: Human Capital 124-134\nwater quality permits, standards, and regulations Stewardship\nThe effective abolition of child labour .\nWaste & Hazardous Total weight of non-mineral waste generated EM-MM-150a.4 Natural Capital | Circular\nMaterials Economy and Waste Management\nManagement Total weight of tailings produced EM-MM-150a.5 Natural Capital |Circular Economy Principle 6: Human Capital 124-134\nThe elimination of discrimination in respect of employment and occupation.\nand Waste Management | Tailings\nManagement\nPrinciple 7: Natural Capital 148-245\nTotal weight of hazardous waste generated EM-MM-150a.7 Natural Capital |Circular Economy\nBusiness should support a precautionary approach to environmental challenges.\nand Waste Management\nTotal weight of hazardous waste recycled EM-MM-150a.8 Natural Capital |Circular Economy\nand Waste Management Principle 8: Natural Capital 148-245\nUndertake initiatives to promote greater environmental responsibility.\nNumber of significant incidents associated with hazardous EM-MM-150a.9 Natural Capital |Circular Economy\nmaterials and waste management and Waste Management\nPrinciple 9: Natural Capital 148-245\nDescription of waste and hazardous materials EM-MM150a.10 Natural Capital |Circular Economy\nEncourage the development and diffusion of environmentally friendly technologies.\nmanagement policies and procedures for active and and Waste Management\ninactive operations\nBiodiversity Description of environmental management policies and EM-MM-160a.1 Natural Capital | Biodiversity Principle 10: Corporate Governance 427\nImpacts practices for active sites Management Plans Business should work against corruption in all its forms, including extortion and bribery.\nPercentage of (1) proved and (2) probable reserves EM-MM-160a.3 Natural Capital | Biodiversity\nin or near sites with protected conservation status or Management Plans\nendangered species habitat\nSecurity, Human Percentage of (1) proved and (2) probable reserves in or EM-MM-210a.1 NA\nRights & Rights of near areas of conflict\nIndigenous Peoples Percentage of (1) proved and (2) probable reserves in or EM-MM-210a.2 NA\nnear indigenous land\nDiscussion of engagement processes and due diligence EM-MM-210a.3 Human Capital | Human Rights\npractices with respect to human rights, indigenous rights,\nand operation in areas of conflict\nCommunity Discussion of process to manage risks and opportunities EM-MM-210b.1 Human Capital | Human Rights\nRelations associated with community rights and interests\nLabor Relations Percentage of active workforce covered under collective EM-MM-310a.1 Human Capital | Human Right\nbargaining agreements, broken down by U.S. and foreign\nemployees\nWorkforce Health & (1) MSHA all-incidence rate, (2) fatality rate, (3) near miss EM-MM-320a.1 Human Capital | Grievance\nSafety frequency rate (NMFR) and (4) average hours of health, Redressal Mechanism\nsafety, and emergency response training for (a) full-time\nemployees and (b) contract employees\nBusiness Ethics & Description of the management system for prevention of EM-MM-510a.1 Human Capital Development\nTransparency corruption and bribery throughout the value chain\nTable 2. Activity Metrics\nActivity Metric Code Location\nProduction of (1) metal ores and (2) finished metal EM-MM-000.A Production Overview\nproducts\nTotal number of employees, percentage contractors EM-MM-000.B Organisational Effectiveness\n306 Hindalco Industries Limited Integrated Annual Report 2025-26 307\nFrameworks\nOverview\nOverview\nSustaining\nValue\nRecognition\nReports\nStatements\nStandards\nand\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStatutory\nFinancial"
+  },
+  {
+   "page": 155,
+   "table_ref": "BRSR P6 Q7",
+   "text": "SKROWEMARF\nDNA\nSDRADNATS\nSustainability Accounting Standards Board (SASB) UNGC Principles\nTopic Accounting Metric Code Location UNGC Principles Section in Report Page No.\nGreenhouse Gas Gross global Scope 1 emissions, percentage covered EM-MM-110a.1 Natural Capital | GHG Emission\nPrinciple 1: Human Capital 124-134\nEmissions under emissions-limiting regulations Management\nBusinesses should support and respect the protection of internationally proclaimed\nDiscussion of long-term and short-term strategy or plan to EM-MM-110a.2 Natural Capital |GHG Emissions human rights.\nmanage Scope 1 emissions, emissions reduction targets, Management\nand an analysis of performance against those targets\nPrinciple 2: Human Capital 124-134\nAir Quality Air emissions of the following pollutants: (1) CO, (2) NOx EM-MM-120a.1 Natural Capital | Air Emissions Make sure that they are not complicit in human right abuses.\n(excluding N2O), (3) SOx, (4) particulate matter (PM10),\n(5) mercury (Hg), (6) lead (Pb), and (7) volatile organic\nPrinciple 3: Human Capital 124-134 compounds (VOCs)\nBusiness should uphold the freedom of association and the effective recognition of the\nEnergy (1) Total energy consumed, (2) percentage grid electricity, EM-MM-130a.1 Natural Capital | Energy\nright to collective bargaining.\nManagement (3) percentage renewable Consumption\nWater Management (1) Total fresh water withdrawn, (2) total fresh water EM-MM-140a.1 Natural Capital | Water\nPrinciple 4: Human Capital 124-134\nconsumed, percentage of each in regions with High or Stewardship\nThe elimination of all forms of forced and compulsory labour.\nExtremely High Baseline Water Stress\nNumber of incidents of non-compliance associated with EM-MM-140a.2 Natural Capital | Water\nPrinciple 5: Human Capital 124-134\nwater quality permits, standards, and regulations Stewardship\nThe effective abolition of child labour .\nWaste & Hazardous Total weight of non-mineral waste generated EM-MM-150a.4 Natural Capital | Circular\nMaterials Economy and Waste Management\nManagement Total weight of tailings produced EM-MM-150a.5 Natural Capital |Circular Economy Principle 6: Human Capital 124-134\nThe elimination of discrimination in respect of employment and occupation.\nand Waste Management | Tailings\nManagement\nPrinciple 7: Natural Capital 148-245\nTotal weight of hazardous waste generated EM-MM-150a.7 Natural Capital |Circular Economy\nBusiness should support a precautionary approach to environmental challenges.\nand Waste Management\nTotal weight of hazardous waste recycled EM-MM-150a.8 Natural Capital |Circular Economy\nand Waste Management Principle 8: Natural Capital 148-245\nUndertake initiatives to promote greater environmental responsibility.\nNumber of significant incidents associated with hazardous EM-MM-150a.9 Natural Capital |Circular Economy\nmaterials and waste management and Waste Management\nPrinciple 9: Natural Capital 148-245\nDescription of waste and hazardous materials EM-MM150a.10 Natural Capital |Circular Economy\nEncourage the development and diffusion of environmentally friendly technologies.\nmanagement policies and procedures for active and and Waste Management\ninactive operations\nBiodiversity Description of environmental management policies and EM-MM-160a.1 Natural Capital | Biodiversity Principle 10: Corporate Governance 427\nImpacts practices for active sites Management Plans Business should work against corruption in all its forms, including extortion and bribery.\nPercentage of (1) proved and (2) probable reserves EM-MM-160a.3 Natural Capital | Biodiversity\nin or near sites with protected conservation status or Management Plans\nendangered species habitat\nSecurity, Human Percentage of (1) proved and (2) probable reserves in or EM-MM-210a.1 NA\nRights & Rights of near areas of conflict\nIndigenous Peoples Percentage of (1) proved and (2) probable reserves in or EM-MM-210a.2 NA\nnear indigenous land\nDiscussion of engagement processes and due diligence EM-MM-210a.3 Human Capital | Human Rights\npractices with respect to human rights, indigenous rights,\nand operation in areas of conflict\nCommunity Discussion of process to manage risks and opportunities EM-MM-210b.1 Human Capital | Human Rights\nRelations associated with community rights and interests\nLabor Relations Percentage of active workforce covered under collective EM-MM-310a.1 Human Capital | Human Right\nbargaining agreements, broken down by U.S. and foreign\nemployees\nWorkforce Health & (1) MSHA all-incidence rate, (2) fatality rate, (3) near miss EM-MM-320a.1 Human Capital | Grievance\nSafety frequency rate (NMFR) and (4) average hours of health, Redressal Mechanism\nsafety, and emergency response training for (a) full-time\nemployees and (b) contract employees\nBusiness Ethics & Description of the management system for prevention of EM-MM-510a.1 Human Capital Development\nTransparency corruption and bribery throughout the value chain\nTable 2. Activity Metrics\nActivity Metric Code Location\nProduction of (1) metal ores and (2) finished metal EM-MM-000.A Production Overview\nproducts\nTotal number of employees, percentage contractors EM-MM-000.B Organisational Effectiveness\n306 Hindalco Industries Limited Integrated Annual Report 2025-26 307\nFrameworks\nOverview\nOverview\nSustaining\nValue\nRecognition\nReports\nStatements\nStandards\nand\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStatutory\nFinancial"
+  },
+  {
+   "page": 161,
+   "table_ref": "BRSR P6 Q7",
+   "text": "SKROWEMARF\nDNA\nSDRADNATS\nSr. Disclosure/Standard Location Page Sr. Disclosure/Standard Location Page\nNo. Number No. Number\n(a) the entity’s assessment of its climate resilience as at the reporting Risk management\nTNFD | Metrics and Targets, TCFD | 68-69\ndate, which shall enable users of general purpose financial reports to Metrics and Targets 42-43 The objective of climate-related financial disclosures on risk management\nunderstand: is to enable users of general purpose financial reports to understand an\n(i) the implications, if any, of the entity’s assessment for its strategy entity’s processes to identify, assess, prioritise and monitor climate-related\nand business model, including how the entity would need to risks and opportunities, including whether and how those processes are\nrespond to the effects identified in the climate-related scenario TCFD report 8-31 integrated into and inform the entity’s overall risk management process.\nanalysis; 25 To achieve this objective, an entity shall disclose information about: TCFD report | Risk Management 32-39\n(ii) the significant areas of uncertainty considered in the entity’s (a) the processes and related policies the entity uses to identify, assess,\nTCFD report 8-31\nassessment of its climate resilience; prioritise and monitor climate-related risks, including information\nabout:\n(iii) the entity’s capacity to adjust or adapt its strategy and business\nmodel to climate change over the short, medium and long term, TCFD report 8-31 (i) the inputs and parameters the entity uses (for example,\nincluding; information about data sources and the scope of operations TCFD report | Risk Management 32-39\ncovered in the processes);\n(1) the availability of, and flexibility in, the entity’s existing\nfi th n e a n cl c im ia a l r t e e s -r o e u la rc te e d s s to c e re n s a p ri o o n a d n t a o l y th si e s , e i ff n e c c lu ts d i i n d g e n to ti fi a e d d d r in e ss IR| Natural Capital | Climate-related 177-180 (ii) w to h i e n t f h o e rm r a i n ts d i d h e o n w t i t fi h c e a e tio nt n it o y f u c s li e m s a c t l e im -r a e t la e t - e re d l a ri t s e k d s s ; cenario analysis TCFD report | Risk Management 32-39\nrisks and opportunities\nclimate-related risks and to take advantage of climate-related (iii) how the entity assesses the nature, likelihood and magnitude\nopportunities; of the effects of those risks (for example, whether the entity\nTCFD report | Risk Management 32-39\nconsiders qualitative factors, quantitative thresholds or other (2) the entity’s ability to redeploy, repurpose, upgrade or\nNatural Capital 177-180 criteria);\ndecommission existing assets; and\n(iv) whether and how the entity prioritises climate-related risks relative\n(3) the effect of the entity’s current and planned investments in TCFD report, IR| Natural Capital | TCFD report | Risk Management 32-39\n8-31 to other types of risk;\nclimate-related mitigation, adaptation and opportunities for Climate-related risks and opportunities,\nclimate resilience; and IR | Risks and Opportunities 177-180 (v) how the entity monitors climate-related risks; and TCFD report | Risk Management 32-39\n(b) the processes the entity uses to identify, assess, prioritise and monitor\nTCFD report, IR| Natural Capital |\n(b) how and when the climate-related scenario analysis was carried out, 8-31 climate-related opportunities, including information about whether\nClimate-related risks and opportunities, TCFD report | Risk Management 32-39\nincluding: 177-180 and how the entity uses climate-related scenario analysis to inform its\nIR | Risks and Opportunities\nidentification of climate-related opportunities; and\n(i) information about the inputs the entity used, including:\n(c) the extent to which, and how, the processes for identifying, assessing,\n(1) w an h a ic ly h s c is li m an a d te th -r e e l s a o te u d rc s e c s e o n f a t r h io o s s e th s e c e e n n t a it r y io u s s ; ed for the TCFD report | Strategy 8-31 p ar r e io i r n it t i e s g in r g a t a e n d d i n m to o n an ito d r i i n n f g o r c m lim th a e te e -r n e ti l t a y t ’ e s d o r v is e k ra s l l a r n is d k o m p a p n o a rt g u e n m iti e e n s t TCFD report | Risk Management 32-39\n(2) whether the analysis included a diverse range of climate- process.\nTCFD report | Strategy 8-31\nrelated scenarios; Metrics and targets\n(3) whether the climate-related scenarios used for the analysis 27 The objective of climate-related financial disclosures on metrics\nare associated with climate-related transition risks or climate- TCFD report | Strategy 8-31 and targets is to enable users of general purpose financial reports to\nrelated physical risks; understand an entity’s performance in relation to its climate-related risks\nand opportunities, including progress towards any climate-related targets\n(4) whether the entity used, among its scenarios, a\nit has set, and any targets it is required to meet by law or regulation.\nclimaterelated scenario aligned with the latest international TCFD report | Strategy 8-31\nagreement on climate change; 28 To achieve this objective, an entity shall disclose:\n(5) why the entity decided that its chosen climate-related (a) information relevant to the cross-industry metric categories (see TCFD report | Metrics and Targets 40-43\nscenarios are relevant to assessing its resilience to climate- TCFD report | Strategy 8-31 paragraphs 29–31);\nrelated changes, developments or uncertainties; (b) industry-based metrics that are associated with particular business\nmodels, activities or other common features that characterise TCFD report | Metrics and Targets 40-43\n(6) the time horizons the entity used in the analysis; and TCFD report | Strategy 8-31\nparticipation in an industry (see paragraph 32); and\n(7) what scope of operations the entity used in the analysis (for\n(c) targets set by the entity, and any targets it is required to meet by law\nexample, the operating locations and business units used in TCFD report | Strategy 8-31\nor regulation, to mitigate or adapt to climate-related risks or take\nthe analysis);\nadvantage of climate-related opportunities, including metrics used by TCFD report | Metrics and Targets 40-43\n(ii) the key assumptions the entity made in the analysis, including TCFD report | Strategy 8-31 the governance body or management to measure progress towards\nassumptions about: these targets (see paragraphs 33–37).\n(1) climate-related policies in the jurisdictions in which the entity Climate-related metrics\nTCFD report | Strategy 8-31\noperates; 29 An entity shall disclose information relevant to the cross-industry metric\n(2) macroeconomic trends; TCFD report | Strategy 8-31 categories of:\n(3) national- or regional-level variables (for example, local (a) greenhouse gases—the entity shall:\nTCFD report | Strategy 8-31\nweather patterns, demographics, land use, (i) disclose its absolute gross greenhouse gas emissions generated\ninfrastructure and availability of natural resources); TCFD report | Strategy 8-31 during the reporting period, expressed as metric tonnes of CO2\nequivalent (see paragraphs B19–B22), classified as:\n(4) energy usage and mix; and TCFD report | Strategy 8-31\nIR | Natural Capital | GHG Emission\n(5) developments in technology; and TCFD report | Strategy 8-31 (1) Scope 1 greenhouse gas emissions; Management 187-189\n(iii) the reporting period in which the climate-related scenario analysis IR | Natural Capital | GHG Emission\nTCFD report | Strategy 8-31 (2) Scope 2 greenhouse gas emissions; and 187-189\nwas carried out (see paragraph B18). Management\nIn preparing disclosures to meet the requirements in paragraphs 13–22, an IR | Natural Capital | GHG Emission\n(3) Scope 3 greenhouse gas emissions; 187-189\nentity shall refer to and consider the applicability of cross-industry metric Management\ncategories, as described in paragraph 29, and industry-based metrics\nassociated with disclosure topics defined in the Industry-based Guidance\non Implementing IFRS S2 as described in paragraph 32.\n318 Hindalco Industries Limited Integrated Annual Report 2025-26 319\nFrameworks\nOverview\nOverview\nSustaining\nValue\nRecognition\nReports\nStatements\nStandards\nand\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStatutory\nFinancial"
+  },
+  {
+   "page": 162,
+   "table_ref": "BRSR P6 Q7",
+   "text": "SKROWEMARF\nDNA\nSDRADNATS\nSr. Disclosure/Standard Location Page Sr. Disclosure/Standard Location Page\nNo. Number No. Number\n(ii) measure its greenhouse gas emissions in accordance with IR | Natural Capital | GHG Emission\n(f) any milestones and interim targets; 187-189\nthe Greenhouse Gas Protocol: A Corporate Accounting and Management\nReporting Standard (2004) unless required by a jurisdictional (g) if the target is quantitative, whether it is an absolute target or an IR | Natural Capital | GHG Emission\n187-189\nauthority or an exchange on which the entity is listed to use a intensity target; and Management\ndifferent method for measuring its greenhouse gas emissions (h) how the latest international agreement on climate change, including\nIR | Natural Capital | GHG Emission\n(see paragraphs B23–B25); jurisdictional commitments that arise from that agreement, has 187-189\nManagement\nIR | Natural Capital | GHG Emission informed the target.\n(1) the measurement approach, inputs and assumptions the 187-189\nManagement, TCFD report | Metrics 34 187-189, entity uses to measure its greenhouse gas emissions; 40-43 An entity shall disclose information about its approach to setting and IR | Natural Capital, TNFD | Metrics\nand Targets 213-245\nreviewing each target, and how it monitors progress against each target, and Targets, TCFD | Metrics and\n(2) the reason why the entity has chosen the measurement IR | Natural Capital | GHG Emission 68-69\n187-189 including: Targets\napproach, inputs and assumptions it uses to measure its Management, TCFD report | Metrics 40-43\n40-43\ngreenhouse gas emissions; and and Targets 187-189,\nIR | Natural Capital, TNFD | Metrics\n(3) any changes the entity made to the measurement approach, IR | Natural Capital | GHG Emission (a) whether the target and the methodology for setting the target has been 213-245\n187-189 and Targets, TCFD | Metrics and\ninputs and assumptions during the reporting period and the Management, TCFD report | Metrics validated by a third party; 68-69\n40-43 Targets\nreasons for those changes; and Targets 40-43\n(iv) for Scope 1 and Scope 2 greenhouse gas emissions disclosed (b) the entity’s processes for reviewing the target; IR | Natural Capital 171-245\nIR | Natural Capital | GHG Emission\nin accordance with paragraph 29(a)(i)(1)–(2), disaggregate 187-189 (c) the metrics used to monitor progress towards reaching the target; and TNFD | Metrics and Targets, TCFD | 68-69\nManagement\nemissions between: (d) any revisions to the target and an explanation for those revisions. Metrics and Targets 40-43\n(v) for Scope 2 greenhouse gas emissions disclosed in accordance 35 An entity shall disclose information about its performance against each\nIR| Natural Capital | Climate-related 40-49, with paragraph 29(a)(i)(2), disclose its location-based Scope climate-related target and an analysis of trends or changes in the entity’s\nrisks and opportunities 177-180\n2 greenhouse gas emissions, and provide information about IR | Natural Capital | GHG Emission performance.\n187-189\nany contractual instruments that is necessary to inform users’ Management 36 For each greenhouse gas emissions target disclosed in accordance with\nunderstanding of the entity’s Scope 2 greenhouse gas emissions paragraphs 33–35, an entity shall disclose:\n(see paragraphs B30–B31); and IR | Natural Capital | GHG Emission\n(a) which greenhouse gases are covered by the target. 187-189\n(vi) for Scope 3 greenhouse gas emissions disclosed in accordance Management\nIR | Natural Capital | GHG Emission\nwith paragraph 29(a)(i)(3), and with reference to paragraphs B32– 187-189 (b) whether Scope 1, Scope 2 or Scope 3 greenhouse gas emissions are IR | Natural Capital | GHG Emission\nManagement 187-189\nB57, disclose: covered by the target. Management\n(1) the categories included within the entity’s measure of Scope (c) whether the target is a gross greenhouse gas emissions target or\n3 greenhouse gas emissions, in accordance with the Scope net greenhouse gas emissions target. If the entity discloses a net\nIR | Natural Capital | GHG Emission IR | Natural Capital | GHG Emission\n3 categories described in the Greenhouse Gas Protocol 187-189 greenhouse gas emissions target, the entity is also required to 187-189\nManagement Management\nCorporate Value Chain (Scope 3) Accounting and Reporting separately disclose its associated gross greenhouse gas emissions\nStandard (2011); and target (see paragraphs B68–B69).\n(b) climate-related transition risks—the amount and percentage of assets (d) whether the target was derived using a sectoral decarbonisation\nTCFD report 8-31\nor business activities vulnerable to climate-related transition risks; approach.\n(c) climate-related physical risks—the amount and percentage of assets (e) the entity’s planned use of carbon credits to offset greenhouse gas\nTCFD report 8-31 IR | Natural Capital | GHG Emission\nor business activities vulnerable to climate-related physical risks; emissions to achieve any net greenhouse gas emissions target. In 181-182,\nReduction Plan, Initiatives taken to\n(d) climate-related opportunities—the amount and percentage of assets explaining its planned use of carbon credits the entity shall disclose 185-186\nTCFD report 8-31 increase the renewable energy capacity\nor business activities aligned with climate-related opportunities; information including, and with reference to paragraphs B70–B71:\n(e) capital deployment—the amount of capital expenditure, financing or IR | Natural Capital | GHG Emission\n(i) the extent to which, and how, achieving any net greenhouse gas 181-182,\ninvestment deployed towards climate-related risks and opportunities; TCFD report 8-31 Reduction Plan, Initiatives taken to\nemissions target relies on the use of carbon credits; 185-186\n(f) internal carbon prices—the entity shall disclose: increase the renewable energy capacity\n(i) an explanation of whether and how the entity is applying a carbon IR | Natural Capital | GHG Emission\n(ii) which third-party scheme(s) will verify or certify the carbon 181-182,\nprice in decision-making (for example, investment decisions, TCFD report 8-31 Reduction Plan, Initiatives taken to\ncredits; 185-186\ntransfer pricing and scenario analysis); and increase the renewable energy capacity\n(ii) the price for each metric tonne of greenhouse gas emissions the (iii) the type of carbon credit, including whether the underlying offset\nIR | Natural Capital | GHG Emission\nentity uses to assess the costs of its greenhouse gas emissions; TCFD report 8-31 will be nature-based or based on technological carbon removals, 181-182,\nReduction Plan, Initiatives taken to\n(g) remuneration—the entity shall disclose: and whether the underlying offset is achieved through carbon 185-186\nincrease the renewable energy capacity\n(i) a description of whether and how climate-related considerations reduction or removal; and\nare factored into executive remuneration (see also paragraph 6(a) TCFD report 8-31 (iv) any other factors necessary for users of general purpose\nIR | Natural Capital | GHG Emission\n(v)); and financial reports to understand the credibility and integrity of the 181-182,\nReduction Plan, Initiatives taken to\n(ii) the percentage of executive management remuneration carbon credits the entity plans to use (for example, assumptions 185-186\nincrease the renewable energy capacity\nrecognised in the current period that is linked to climaterelated regarding the permanence of the carbon offset).\nconsiderations. IR | Natural Capital | GHG Emission\n(ii) which third-party scheme(s) will verify or certify the carbon 181-182,\nClimate-related targets Reduction Plan, Initiatives taken to\ncredits; 185-186\n33 An entity shall disclose the quantitative and qualitative climate-related increase the renewable energy capacity\ntargets it has set to monitor progress towards achieving its strategic goals, (iii) the type of carbon credit, including whether the underlying offset\nIR | Natural Capital | GHG Emission\nand any targets it is required to meet by law or regulation, including any will be nature-based or based on technological carbon removals, 181-182,\nReduction Plan, Initiatives taken to\ngreenhouse gas emissions targets. For each target, the entity shall disclose: and whether the underlying offset is achieved through carbon 185-186\nincrease the renewable energy capacity\n(a) the metric used to set the target (see paragraphs B66–B67); reduction or removal; and\n(b) the objective of the target (for example, mitigation, adaptation or IR | Natural Capital | GHG Emission (iv) any other factors necessary for users of general purpose\n187-189 IR | Natural Capital | GHG Emission\nconformance with science-based initiatives); Management financial reports to understand the credibility and integrity of the 181-182,\nReduction Plan, Initiatives taken to\n(c) the part of the entity to which the target applies (for example, whether carbon credits the entity plans to use (for example, assumptions 185-186\nIR | Natural Capital | GHG Emission increase the renewable energy capacity\nthe target applies to the entity in its entirety or only a part of the entity, 187-189 regarding the permanence of the carbon offset). Management\nsuch as a specific business unit or specific geographical region);\nIR | Natural Capital | GHG Emission\n(d) the period over which the target applies; 187-189\nManagement\nIR | Natural Capital | GHG Emission\n(e) the base period from which progress is measured; 187-189\nManagement\n320 Hindalco Industries Limited Integrated Annual Report 2025-26 321\nFrameworks\nOverview\nOverview\nSustaining\nValue\nRecognition\nReports\nStatements\nStandards\nand\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStatutory\nFinancial"
+  },
+  {
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "text": "504 Hindalco Industries Limited Integrated Annual Report 2025-26 505\nTROPER\nYTILIBANIATSUS\n&\nYTILIBISNOPSER\nSSENISUB\nReports\nOverview\nOverview\nSustaining\nValue\nRecognition\nFrameworks\nStatements\nStatutory\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStandards\nand\nFinancial\nBusiness Responsibility & Sustainability Report\nPrinciple 6: Businesses should respect and make efforts to protect and restore the environment 2. Does the entity have any sites / facilities identified as designated consumers (DCs) under the Performance,\nAchieve and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under\nEssential Indicators\nthe PAT scheme have been achieved. In case targets have not been achieved, provide the remedial action taken,\nif any.\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nYes, we have 8 sites identified as designated consumers. These have now transitioned to the Carbon Credit Trading\nParameter FY 2025-26 FY 2024-25 Scheme (CCTS), reflecting a shift from energy-intensity-based targets to emission-intensity-based performance\nFrom renewable sources (Million GJ) management.\nTotal electricity consumption (A) 1.86 2.00 We continue to implement targeted initiatives to improve energy performance and reduce emissions across our\nTotal fuel consumption (B) - - operations, supported by regulatory frameworks and technology adoption. In line with Perform, Achieve and Trade\n(PAT) guidelines, Measurement and Verification (M&V) energy audits conducted by external accredited auditors were\nEnergy consumption through other sources (C) - -\nsuccessfully completed during FY 2025-26 at the Mahan, Aditya, Hirakud, Renukoot, Belagavi, and Taloja units.\nTotal energy consumed from renewable sources 1.86 2.00\nFor the Muri unit, which falls under PAT Cycle-8, the M&V audit is scheduled for FY 2026-27, with annual energy returns\n(A+B+C)\nand Form-3 submissions completed, detailing energy-efficiency measures already implemented.\nFrom non-renewable sources (Million GJ)\nFurther detailed information has been covered in the Air Emission sub-section of Natural Capital Section of the\nTotal electricity consumption (D)* 1.17 0.62\nIntegrated Annual Report FY 2025-26. Page no. 193.\nTotal fuel consumption (E) 251.07 254.76\n3. Provide details of the following disclosures related to water, in the following format:\nEnergy consumption through other sources (F) 0.11 0.01\nTotal energy consumed from non-renewable sources 252.35 255.39 Parameter FY 2025-26 FY 2024-25\n(D+E+F)\nWater withdrawal by source (in kilolitres)\nTotal energy consumed (A+B+C+D+E+F) 254.21 257.39\n(i) Surface water 64,636,262.41 69,162,846.31\nEnergy intensity per rupee of turnover 2,258.58 2,758.47\n(Total energy consumed / Revenue from Operations) (GJ/₹ (ii) Groundwater 466,624.31 650,280.22\ncrore) (iii) Third party water 3,033,471.36 2,628,682.80\nEnergy intensity per rupee of turnover adjusted for 4,593.95 5,699.00\n(iv) Seawater / desalinated water 3,650,000.00 3,650,000.00\nPurchasing Power Parity (PPP)**\n(Total energy consumed / Revenue from operations (v) Others* 3,230,487.91 142,394.25\nadjusted for PPP) (GJ/$ million)\nTotal volume of water withdrawal (in kilolitres) 75,016,845.99 76,234,203.58\nEnergy intensity in terms of physical Output*** Aluminium (GJ/MT) - 193.64 Aluminium (GJ/MT) - 196.01 (i + ii + iii + iv + v)\nCopper (GJ/MT) - 25.80 Copper (GJ/MT) - 25.71\nTotal volume of water consumption (in kilolitres) 72,503,499.70 74,439,952.18\nEnergy intensity (optional) – the relevant metric may be - -\nWater intensity per rupee of turnover 644.17 797.78 selected by the entity\n(Total water consumption / Revenue from Operations)\n***Our aluminium production value chain in India is structured in an integrated manner, spanning form bauxite mines up to manufacturing of (m3/₹ crore)\nprimary metal and beyond. Utkal Alumina is an integral part of our operations. Considering this, The specific energy consumption (on physical\noutput basis) is disclosed taking into consideration Hindalco India Limited and Utkal Alumina International Limited together. Water intensity per rupee of turnover adjusted for 1,310.25 1,648.21\nPurchasing Power Parity (PPP)**\n** PPP conversation rate 2026 (25 June 2026) – 20.34, PPP conversation rate 2025 (8 June 2025) – 20.66 (Source: International Monetary Fund-\n(Total water consumption / Revenue from operations\nImplied PPP conversion rate – India) https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/IND\nadjusted for PPP) (m3/$ million)\n*Total electricity consumption is calculated as electricity purchased minus non-renewable energy (electricity, heating, and cooling) sold\nWater intensity in terms of physical output Aluminium – 49.74 m3/ MT Aluminium - 51.31 m3/ MT\nIn FY 2025-26, the reporting boundary has been reviewed and revised to ensure alignment with the Company’s organisational structure. Copper – 15.71 m3/ MT Copper - 16.64 m3/ MT\nHence, the data has been restated for the previous financial year to ensure consistency and comparability of information for the current year and\nprevious year. Water intensity (optional) –the relevant metric may be - -\nselected by the entity\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external\n** PPP conversation rate 2026 (25 June 2026) – 20.34, PPP conversation rate 2025 (8 June 2025) – 20.66 (Source: International Monetary Fund-\nagency? (Y/N) If yes, name of the external agency. Implied PPP conversion rate – India) https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/IND\nYes, Bureau Veritas India Pvt. Ltd. was engaged by the Company to provide an independent assurance for FY 2025-26. * Comprises rainwater. The increase in rainwater withdrawal compared to the previous year is attributable to the installation of rainwater harvesting\nstructures across multiple sites.\nIn FY 2025-26, the reporting boundary has been reviewed and revised to ensure alignment with the Company’s organisational structure.\nHence, the data has been restated for the previous financial year to ensure consistency and comparability of information for the current year and\nprevious year."
+  },
+  {
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "text": "506 Hindalco Industries Limited Integrated Annual Report 2025-26 507\nTROPER\nYTILIBANIATSUS\n&\nYTILIBISNOPSER\nSSENISUB\nReports\nOverview\nOverview\nSustaining\nValue\nRecognition\nFrameworks\nStatements\nStatutory\nIntroduction\nCorporate\nStrategic\nCreating\nand\nAwards\nand\nStandards\nand\nFinancial\nBusiness Responsibility & Sustainability Report\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external 6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format:\nagency? (Y/N) If yes, name of the external agency.\nParameter (‘000MT) FY 2025-26 FY 2024-25\nYes, Bureau Veritas India Pvt. Ltd. was engaged by the Company to provide an independent assurance for FY 2025-26\nNOx 40.01 42.05\n4. Provide the following details related to water discharged: SOx 81.99 87.04\nParticulate matter (PM) 10.51 14.86\nParameter FY 2025-26 FY 2024-25\nPersistent organic pollutants (POP) - -\nWater discharge by destination and level of treatment (in kilolitres)\nVolatile organic compounds (VOC) - -\n(i) To Surface water - -\nHazardous air pollutants (HAP) - -\n- No treatment - -\nOthers Specify - Fluoride 0.13 0.13\n- With treatment – please specify level of treatment - -\n(ii) To Groundwater - - Note: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external\nagency? (Y/N) If yes, name of the external agency.\n- No treatment - -\n- With treatment – please specify level of treatment - - Yes, Bureau Veritas India Pvt. Ltd. was engaged by the Company to provide an independent assurance for FY 2025-26.\n(iii) To Seawater* 42,991.00 30,049.00\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) & its intensity, in the following\n- No treatment - - format:\n- With treatment – please specify level of treatment 42,991.00 30,049.00\nParameter FY 2025-26 FY 2024-25\n(iv) Sent to third-parties 675.30 875.00\nMillion tonnes of CO equivalent\n2\n- No treatment - -\nTotal Scope 1 emissions (Break-up of the GHG into 24.91 25.19\n- With treatment – please specify level of treatment 675.30 875.00 CO, CH, NO, HFCs, PFCs, SF, NF, if available)\n2 4 2 6 3\n(v) Others - 1,957.40 Total Scope 2 emissions (Break-up of the GHG into 0.39 0.41\nCO, CH, NO, HFCs, PFCs, SF, NF, if available)\n- No treatment - - 2 4 2 6 3\nTotal Scope 1 and Scope 2 emission intensity per 224.79 274.42\n- With treatment – please specify level of treatment - 1,957.40\nrupee of turnover\nTotal water discharged (in kilolitres) 43,666.30 32,881.40 (Total Scope 1 and Scope 2 GHG emissions / Revenue\nfrom Operations) (tCO₂e/₹ crore)\n*TWRU was in shutdown in Dahej unit resulting in the decrease in the recycling rate and accordingly the discharge has been slightly increased in\nthe reporting year. Total Scope 1 and Scope 2 emission intensity per 457.21 566.94\nrupee of turnover adjusted for Purchasing Power\nWe have reported the sewage generated separately. During the reporting year, treated sewage discharge from Renukoot (colonies) and Belur Parity (PPP)*\namounted to 2,449,834.99 m³ and 19,845 m³, respectively. In FY 2024–25, the treated sewage discharge from these locations was 1,761,370 m³\n(Total Scope 1 and Scope 2 GHG emissions / Revenue\nand 1,485,401.15 m³, respectively.\nfrom operations adjusted for PPP) (tCO₂e/$ million)\nIn FY 2025-26, the reporting boundary has been reviewed and revised to ensure alignment with the Company’s organisational structure.\nTotal Scope 1 and Scope 2 emission intensity in Aluminium (tCO₂e/MT) –19.20 Aluminium (tCO₂e/MT) - 19.40\nHence, the data has been restated for the previous financial year to ensure consistency and comparability of information for the current year and\nprevious year. terms of physical output** Copper (tCO₂e/MT)- 2.18 Copper (tCO₂e/MT)- 2.16\nTotal Scope 1 and Scope 2 emission intensity - -\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an external (optional) – the relevant metric may be selected by the\nagency? (Y/N) If yes, name of the external agency entity\n**Our aluminium production value chain in India is structured in an integrated manner, spanning form bauxite mines up to manufacturing of\nYes, Bureau Veritas India Pvt. Ltd. was engaged by the Company to provide an independent assurance for FY 2025-26 primary metal and beyond. Utkal Alumina is an integral part of our operations. Considering this, the specific emissions (on physical output basis) is\ndisclosed taking into consideration Hindalco India Limited and Utkal Alumina International Limited together.\n5. Has the entity implemented a mechanism for Zero Liquid Discharge? If yes, provide details of its coverage and * PPP conversation rate 2026 (25 June 2026) – 20.34, PPP conversation rate 2025 (8 June 2025) – 20.66 (Source: International Monetary Fund-\nimplementation. Implied PPP conversion rate – India) https://www.imf.org/external/datamapper/PPPEX@WEO/OEMDC/IND\nIn FY 2025-26, the reporting boundary has been reviewed and revised to ensure alignment with the Company’s organisational structure.\nAt Hindalco, efficient treatment of effluents and sewage is a key element of our journey towards Zero Liquid Discharge\nHence, the data has been restated for the previous financial year to ensure consistency and comparability of information for the current year and\n(ZLD). Hindalco India (Subsidiaries) have already achieved ZLD, setting the pace for ongoing efforts across other previous year.\nlocations. We have set a goal for all aluminium and copper operations to achieve ZLD by FY 2030, and 16 out of 19 plants\nNote: Indicate if any independent assessment/ evaluation/assurance has been carried out by an\nhave already achieved this milestone.\nexternal agency? (Y/N) If yes, name of the external agency.\nFurther detailed information has been covered in the Water Stewardship sub-section of Natural Capital Section of the\nYes, Bureau Veritas India Pvt. Ltd. was engaged by the Company to provide an independent assurance for FY 2025-26.\nIntegrated Annual Report FY 2025-26. Page no. 232."
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 155,
+   "table_ref": "BRSR P6 Q1",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 155,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 161,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 162,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 254.21,
+     "unit": "Million GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 254.21"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 257.39,
+     "unit": "Million GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 254.21 257.39"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 193.64,
+     "unit": "GJ/MT",
+     "quoted_span": "Energy intensity in terms of physical Output*** Aluminium (GJ/MT) - 193.64"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 25.8,
+     "unit": "GJ/MT",
+     "quoted_span": "Copper (GJ/MT) - 25.80"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 196.01,
+     "unit": "GJ/MT",
+     "quoted_span": "Aluminium (GJ/MT) - 196.01"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 25.71,
+     "unit": "GJ/MT",
+     "quoted_span": "Copper (GJ/MT) - 25.71"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 24.91,
+     "unit": "Million tonnes of CO equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into 24.91 25.19"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 25.19,
+     "unit": "Million tonnes of CO equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into 24.91 25.19"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 0.39,
+     "unit": "Million tonnes of CO equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into 0.39 0.41"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 0.41,
+     "unit": "Million tonnes of CO equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into 0.39 0.41"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 19.2,
+     "unit": "tCO₂e/MT",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Aluminium (tCO₂e/MT) –19.20 Aluminium (tCO₂e/MT) - 19.40",
+     "output": "Aluminium"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 19.4,
+     "unit": "tCO₂e/MT",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Aluminium (tCO₂e/MT) –19.20 Aluminium (tCO₂e/MT) - 19.40",
+     "output": "Aluminium"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 2.18,
+     "unit": "tCO₂e/MT",
+     "quoted_span": "terms of physical output** Copper (tCO₂e/MT)- 2.18 Copper (tCO₂e/MT)- 2.16",
+     "output": "Copper"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 2.16,
+     "unit": "tCO₂e/MT",
+     "quoted_span": "terms of physical output** Copper (tCO₂e/MT)- 2.18 Copper (tCO₂e/MT)- 2.16",
+     "output": "Copper"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 254.21,
+   "unit": "Million GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 254.21",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 254210000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million GJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.5421e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,312,797, from GHG 1,317,708 (0.37%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 254.21",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 254.21
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 257.39,
+   "unit": "Million GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 254.21 257.39",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 257390000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million GJ -> GJ x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.5739e+08 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,313,147, from GHG 1,319,588 (0.49%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 257.39",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 257.39
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 193.64,
+   "unit": "GJ/MT",
+   "quoted_span": "Energy intensity in terms of physical Output*** Aluminium (GJ/MT) - 193.64",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "output": null,
+   "value_canonical": 193.64,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,312,797, from GHG 1,317,708 (0.37%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 25.8,
+   "unit": "GJ/MT",
+   "quoted_span": "Copper (GJ/MT) - 25.80",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "output": null,
+   "value_canonical": 25.8,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 193.64 p.254",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 196.01,
+   "unit": "GJ/MT",
+   "quoted_span": "Aluminium (GJ/MT) - 196.01",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "output": null,
+   "value_canonical": 196.01,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,313,147, from GHG 1,319,588 (0.49%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 25.71,
+   "unit": "GJ/MT",
+   "quoted_span": "Copper (GJ/MT) - 25.71",
+   "page": 254,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "output": null,
+   "value_canonical": 25.71,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/MT -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'mt' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's energy_intensity_physical that balances is 196.01 p.254",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 24.91,
+   "unit": "Million tonnes of CO equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into 24.91 25.19",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 24910000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes of CO equivalent -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.491e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,312,797, from GHG 1,317,708 (0.37%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 25.19,
+   "unit": "Million tonnes of CO equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into 24.91 25.19",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 25190000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes of CO equivalent -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.519e+07 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,313,147, from GHG 1,319,588 (0.49%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 0.39,
+   "unit": "Million tonnes of CO equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into 0.39 0.41",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 390000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes of CO equivalent -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "390000 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,312,797, from GHG 1,317,708 (0.37%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 0.41,
+   "unit": "Million tonnes of CO equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into 0.39 0.41",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 410000.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Million tonnes of CO equivalent -> t x 1e+06",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "410000 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,313,147, from GHG 1,319,588 (0.49%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 19.2,
+   "unit": "tCO₂e/MT",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Aluminium (tCO₂e/MT) –19.20 Aluminium (tCO₂e/MT) - 19.40",
+   "output": "Aluminium",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 19.2,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO₂e/MT -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "19.2 per t aluminium, range 4-25",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,312,797, from GHG 1,317,708 (0.37%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 19.4,
+   "unit": "tCO₂e/MT",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in Aluminium (tCO₂e/MT) –19.20 Aluminium (tCO₂e/MT) - 19.40",
+   "output": "Aluminium",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 19.4,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO₂e/MT -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "19.4 per t aluminium, range 4-25",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "output from energy 1,313,147, from GHG 1,319,588 (0.49%, tolerance 0.33%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 2.18,
+   "unit": "tCO₂e/MT",
+   "quoted_span": "terms of physical output** Copper (tCO₂e/MT)- 2.18 Copper (tCO₂e/MT)- 2.16",
+   "output": "Copper",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 2.18,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO₂e/MT -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'copper' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's ghg_intensity_physical that balances is 19.2 p.255",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 2.16,
+   "unit": "tCO₂e/MT",
+   "quoted_span": "terms of physical output** Copper (tCO₂e/MT)- 2.18 Copper (tCO₂e/MT)- 2.16",
+   "output": "Copper",
+   "page": 255,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "hindalco-iar-2025-26",
+   "entity": "Hindalco Industries Ltd",
+   "doc_sha256": "f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1",
+   "doc_fy": "2025-26",
+   "publisher": "Hindalco Industries Ltd",
+   "value_canonical": 2.16,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "tCO₂e/MT -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'copper' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": false,
+     "message": "not the balancing value: the report's ghg_intensity_physical that balances is 19.4 p.255",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 254.21,
+   "unit": "GJ",
+   "page": 254
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 257.39,
+   "unit": "GJ",
+   "page": 254
+  }
+ ],
+ "summary": {
+  "units": 6,
+  "calls": 6,
+  "values": 14,
+  "hard_failed": 14,
+  "flagged": 0,
+  "clean": 0,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T08:39:08.753456+00:00"
+}

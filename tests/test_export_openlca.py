@@ -96,3 +96,20 @@ def test_api_route():
     r = TestClient(app).get("/export/openlca")
     assert r.status_code == 200 and r.headers["content-type"] == "application/zip"
     assert "olca-schema.json" in zipfile.ZipFile(io.BytesIO(r.content)).namelist()
+
+
+def test_elementary_flows_carry_ef31_uuids():
+    """Every elementary flow in the export uses its EF 3.1 reference UUID (A-X-01, ingestion/etl/ef31.py)."""
+    import io
+    import json as _json
+    import zipfile
+
+    from exports import openlca
+    from ingestion.etl import ef31
+    m = ef31.load()["flows"]
+    assert m["co2-fossil-air"]["ef31_uuid"] == "08a91e70-3ddc-11dd-923d-0050c2490048"
+    assert all(f["ef31_climate_change"] == f["ipcc_ar6_gwp100"] for f in m.values())     # A-EF-02: same GWP100
+    z = zipfile.ZipFile(io.BytesIO(openlca.export_zip()))
+    flows = [_json.loads(z.read(n)) for n in z.namelist() if n.startswith("flows/")]
+    elem = [f for f in flows if f["flowType"] == "ELEMENTARY_FLOW"]
+    assert elem and {f["@id"] for f in elem} <= {v["ef31_uuid"] for v in m.values()}
