@@ -1,6 +1,8 @@
 pathway,component,value_g_per_mj,low,high,source_id,locator,rel,comp,temp,geo,tech,note
 petrol,wtt,20,,,icct-global-lca-2021,Table A.17 (India fossil gasoline),2,3,3,4,2,Upstream as EU/US gasoline (ICCT assumption)
 petrol,ttw,73,,,icct-global-lca-2021,Table A.17,1,1,2,2,1,Combustion CO2e
+diesel,wtt,22,,,icct-global-lca-2021,Table A.18 (India fossil diesel),2,3,3,4,2,Upstream as EU/US diesel (ICCT assumption); A-N2-15
+diesel,ttw,73,,,icct-global-lca-2021,Table A.18,1,1,2,2,1,Combustion CO2e; B0 (A-N2-15)
 maize,wtt,59.9,30.8,75.2,greet-2025-rev1,"EtOH dry mill w/o oil extraction, NG->Indian coal boiler (CEA v22 App. B), US->India grid (CEA v22 FY2023-24); low = residue boiler; high = RED II default/typical processing ratio",2,2,2,3,3,A-N2-10/12/13 re-run with Indian energy
 fci_rice,wtt,63.3,32.5,79.5,greet-2025-rev1,"EtOH dry mill w/o oil extraction, NG->Indian coal boiler (CEA v22 App. B), US->India grid (CEA v22 FY2023-24); low = residue boiler; high = RED II default/typical processing ratio; x RED II other cereals/maize",2,2,2,3,3,A-N2-11 scaled from maize by RED II cereal ratio
 damaged_grain,wtt,63.3,32.5,79.5,greet-2025-rev1,"EtOH dry mill w/o oil extraction, NG->Indian coal boiler (CEA v22 App. B), US->India grid (CEA v22 FY2023-24); low = residue boiler; high = RED II default/typical processing ratio; x RED II other cereals/maize",2,2,2,3,3,A-N2-11 scaled from maize by RED II cereal ratio

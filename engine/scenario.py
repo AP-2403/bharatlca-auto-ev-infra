@@ -180,6 +180,19 @@ def cng_pathway(source: str = "mix") -> tuple[FuelPathway, float]:
     return FuelPathway(ci / 1000), ci
 
 
+@cache
+def diesel_pathway() -> tuple[FuelPathway, float]:
+    """(FuelPathway, g CO2e/MJ) for diesel, B0 (A-N2-15)."""
+    from fuels import diesel
+    ci = diesel.diesel_ci()
+    return FuelPathway(ci / 1000), ci
+
+
+def _diesel_ci(df: pd.DataFrame) -> float:
+    from fuels import diesel
+    return diesel.diesel_ci(df)
+
+
 def _mix(feedstock: str) -> dict[str, float]:
     return dict(_ppac_mix()) if feedstock == "mix" else {FEEDSTOCK[feedstock]: 1.0}
 
@@ -207,6 +220,8 @@ def fuel_ci_fn(vehicle: dict, scenario: dict) -> Callable[[pd.DataFrame], float]
         return _e20_ci_fn(s["e20_feedstock"], bool(s["include_luc"]))
     if vehicle["powertrain"] == "CNG":
         return _cng_ci_fn(s["cng_source"])
+    if vehicle["powertrain"] == "diesel":
+        return _diesel_ci
     return None
 
 
@@ -239,6 +254,9 @@ def use_inputs(vehicle: dict, scenario: dict) -> UseInputs:
     elif vehicle["powertrain"] == "CNG":
         from fuels.cng import LHV_CH4_MJ_PER_KG
         u.mj_per_l_or_kg, u.fuel = LHV_CH4_MJ_PER_KG, cng_pathway(s["cng_source"])[0]
+    elif vehicle["powertrain"] == "diesel":
+        from fuels.diesel import LHV_DIESEL_MJ_L
+        u.mj_per_l_or_kg, u.fuel = LHV_DIESEL_MJ_L, diesel_pathway()[0]
     else:
         raise NotImplementedError(f"powertrain {vehicle['powertrain']!r} has no fuel pathway yet")
     return u

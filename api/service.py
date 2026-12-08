@@ -92,7 +92,8 @@ def _dq(contrib: dict[str, float]) -> dict | None:
 def _fuel_dq(powertrain: str) -> dict | None:
     from fuels.e20 import pathways
     df = pathways()
-    rows = {"petrol-E20": ["petrol"], "strong-hybrid": ["petrol"], "CNG": ["cng_domestic", "cng_lng", "cng_fossil"]}
+    rows = {"petrol-E20": ["petrol"], "strong-hybrid": ["petrol"], "diesel": ["diesel"],
+            "CNG": ["cng_domestic", "cng_lng", "cng_fossil"]}
     sel = df[df["pathway"].isin(rows.get(powertrain, []))]
     if sel.empty:
         return None

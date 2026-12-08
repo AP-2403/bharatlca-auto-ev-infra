@@ -34,8 +34,7 @@ Deadlines from PDF §6.1:
 - [x] **DVC remote.** Google Drive folder set up; 50 source files (407 MB) pushed on 8 Dec (see README "Data").
 - [ ] **Logistics data.** Indian Railways and MoRTH freight factors for road and rail (Table 4: logistics "Full").
       GLEC as fallback.
-- [ ] **Diesel pathway data.** PPAC diesel data is loaded; diesel still needs its WTW pathway (Table 4 energy
-      "Full" lists diesel).
+- [x] **Diesel pathway data.** Not needed from outside: ICCT (2021) Table A.18, already registered, gives India diesel.
 
 ## C. Build: should-have (Week 6)
 
@@ -51,7 +50,8 @@ Deadlines from PDF §6.1:
       aluminium from the as-built share (engine/recycled.py, A-N7-15..19).
 - [ ] **Logistics stage.** Road and rail, plus distribution to the dealer; coastal and import shipping as
       representative.
-- [ ] **Diesel powertrain fuel pathway.**
+- [x] **Diesel powertrain fuel pathway.** 95 g CO2e/MJ WTW, B0, 36 MJ/L (fuels/diesel.py, A-N2-15/16); any diesel
+      BOM uploaded through Contribute now runs. No diesel car in CS-A (the PDF's four powertrains).
 - [x] **Separate gas reporting.** Fossil, biogenic and land-use GHGs in every Assess result (`ghg_split`, A-U-20).
 - [ ] **Other EF 3.1 indicators.** PM, acidification, mineral resources and water. Needs the EF 3.1 input.
 - [ ] **CAFE III cross-check.** Life-cycle evidence vs super-credits and neutrality factors in the CS-A readout.

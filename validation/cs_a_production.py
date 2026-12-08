@@ -20,7 +20,7 @@ from ingestion.etl import catalogue
 TEMPLATES = catalogue.TEMPLATES
 ICCT_VEHICLE_KG_PER_KG = {"ICE": (2.8, 4.7), "HEV": (4.3, 4.3), "BEV": (3.3, 3.3)}     # Table 20, sedan
 ICCT_BATTERY_KG_PER_KWH = (68.0, 297.0)                                                # Table 18
-PT_CLASS = {"petrol-E20": "ICE", "CNG": "ICE", "strong-hybrid": "HEV", "BEV": "BEV"}
+PT_CLASS = {"petrol-E20": "ICE", "diesel": "ICE", "CNG": "ICE", "strong-hybrid": "HEV", "BEV": "BEV"}
 OEM = {"compact-dzire-petrol": "msil", "compact-dzire-cng": "msil", "compact-tigor-bev": "tml",
        "compact-city-ehev": "hcil"}                 # hcil: Honda Cars India, unlisted -> no BRSR
 GREET_ASSEMBLY = "vehicle-assembly-greet-in-2023"

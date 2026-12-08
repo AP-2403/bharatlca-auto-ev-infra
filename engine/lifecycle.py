@@ -53,7 +53,7 @@ LIFETIME_KM = 150_000.0          # A-U-01
 LIFETIME_YEARS = 15
 RHO = {"ICE": 1.24, "HEV": 1.27, "BEV": 1.34}                       # A-U-02 default
 RHO_RANGE = {"ICE": (1.0, 1.34), "HEV": (1.0, 1.50), "BEV": (1.0, 1.46)}   # BEV max: Abdul-Manan, no charging loss
-PT_CLASS = {"petrol-E20": "ICE", "CNG": "ICE", "strong-hybrid": "HEV", "BEV": "BEV"}
+PT_CLASS = {"petrol-E20": "ICE", "diesel": "ICE", "CNG": "ICE", "strong-hybrid": "HEV", "BEV": "BEV"}
 
 
 @dataclass
