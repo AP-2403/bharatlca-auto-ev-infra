@@ -38,18 +38,23 @@ Deadlines from PDF §6.1:
 
 ## C. Build: should-have (Week 6)
 
-- [x] **N3 AI curation pipeline** (`curation/`, A-N3-01..09).
+- [x] **N3 AI curation pipeline** (`curation/`, A-N3-01..10).
   - pdfplumber page selection → Gemini JSON extraction → checks (unit, range, verbatim span, value in span,
     in-report balance) → rule-parser comparison → triangulation (≥2 sources or flag) → review queue → Contribute.
   - Free-tier handling: cache by document hash, throttled queue with backoff and daily cap, rule-parser fallback.
   - Tested with a stand-in model (14 tests). Baseline rule-parser runs on the MSIL and Tata reports: 20 values, all
     checks pass.
-  - [x] **First Gemini run.** 23 reports (`curation/batch.csv`), 66 model calls, 231 values: 58 clean,
-        48 flagged, 125 failed a hard check, 24 abstained. Failures are mostly real: quoted spans the model
+  - [x] **First Gemini run.** 23 reports (`curation/batch.csv`), 68 model calls, 241 values: 64 clean,
+        48 flagged, 129 failed a hard check, 24 abstained. Failures are mostly real: quoted spans the model
         paraphrased, reports whose totals and intensities disagree, intensities per FTE, outputs with no range yet.
         Re-run the checks after a code change with `python -m curation.pipeline recheck --load`.
-  - [ ] **Page selection for Uno Minda and Endurance.** 0 tables found in both annual reports.
-  - [ ] **Review the queue** (team): approve or reject the 231 values on `/review`.
+  - [x] **Page selection for Uno Minda and Endurance** (A-N3-10). Pages are now also found by the BRSR's own
+        numbered Q1 / Q7 question. Uno Minda: p.304 and p.307, 10 values (6 clean; the 4 intensities are per
+        "product", which has no range). Endurance: the annual report has no BRSR in it ("placed on the Company's
+        website", p.63), so 0 tables is correct.
+    - [ ] **Endurance BRSR FY 2025-26** (input): download the separate BRSR PDF from endurancegroup.com into
+          `data/raw/brsr/`, then run it through the pipeline.
+  - [ ] **Review the queue** (team): approve or reject the 241 values on `/review`.
 - [x] **Review queue page** (`/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
 - [ ] **AI-extraction validation.** Scorer built (`curation/gold.py`: precision, recall, abstention, 95% CIs by
@@ -101,10 +106,11 @@ Deadlines from PDF §6.1:
       10.5281/zenodo.24971624), shown on the About page from `data/release.json`. v1.0.1 (e-3W on Compare):
       10.5281/zenodo.24973759.
 - [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, warms every demo view in about
-      20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Bundle built on 8 Dec
-      (`dist/`, git-ignored). Left: the clean-laptop test with Wi-Fi off (team).
-- [ ] **Final checks.** Full test suite, web build, validation report and register regenerated on the release
-      commit.
+      20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Bundle rebuilt on 8 Dec
+      with the logistics stage and e-3W on Compare (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored). Left: the clean-laptop test with Wi-Fi off (team).
+- [x] **Final checks.** 8 Dec, after the e-3W Compare change and the page-selection fix: 236 tests pass, ruff
+      clean, web build, sources (99) and documents (80) checks pass, register (190) and validation report
+      regenerated. Re-run them if anything changes before the Finale.
 - [ ] **Demo script.** It must cover:
   - switch states live;
   - move the purchase year and charging time and watch the break-even update;

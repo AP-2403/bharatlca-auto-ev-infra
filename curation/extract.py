@@ -16,6 +16,14 @@ Assumptions register:
            cache the next day; with no key it falls back to the rule parser and says so in the run record.
   A-N3-05  Cache key = document SHA-256 + page + table + SHA-256 of the text sent + model + prompt version: a document,
            page or prompt change re-extracts; nothing else does.
+  A-N3-10  A page is inside Principle 6 if it lies within 8 pages of the section heading ("PRINCIPLE 6", "Principle
+           6:") or is, or follows, a page that asks the SEBI BRSR format's own numbered question Q1 or Q7 at the start
+           of a line ("1. Details of total energy consumption", "7. Provide details of greenhouse gas emissions").
+           Reports whose section heading is a graphic (Uno Minda FY 2025-26: the heading text appears only in the
+           index, p.248, 56 pages before the tables) are found by the question. Value-chain-partner tables reuse the
+           rows but not the question, and assurance annexes list the questions as "P6 E1- Details of ..." with no
+           figures (Tata Motors FY 2024-25 p.245): both stay out. A report with no BRSR inside (Endurance FY 2025-26
+           annual report: "placed on the Company's website", p.63) yields no units, and the run record says so.
 """
 from __future__ import annotations
 
@@ -36,6 +44,9 @@ CACHE = ROOT / "curation" / "cache"
 GEMINI_URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 P6_MARKER = re.compile(r"PRINCIPLE 6|Principle 6\s*:")    # the BRSR heading (title may wrap), not mentions
 P6_WINDOW = 8     # pages after the Principle 6 heading
+P6_QUESTION = re.compile(r"^\s*1\s*[.)]\s*Details\s+of\s+total\s+energy\s+consumption"
+                         r"|^\s*7\s*[.)]\s*Provide\s+details\s+of\s+greenhouse\s+gas\s+emissions",
+                         re.IGNORECASE | re.MULTILINE)     # the BRSR format's numbered Q1 / Q7 (A-N3-10)
 
 
 class QuotaExhausted(RuntimeError):
@@ -66,7 +77,9 @@ def page_texts(path: Path) -> tuple[str, ...]:
 def select_units(pages: tuple[str, ...] | list[str]) -> list[dict]:
     """Pages inside the Principle 6 section that carry a target table's rows -> one unit per (page, table)."""
     starts = [i for i, t in enumerate(pages) if P6_MARKER.search(t)]
-    window = sorted({j for i in starts for j in range(i, min(i + P6_WINDOW, len(pages)))})
+    asked = [i for i, t in enumerate(pages) if P6_QUESTION.search(t)]
+    window = sorted({j for i in starts for j in range(i, min(i + P6_WINDOW, len(pages)))}
+                    | {j for i in asked for j in (i, i + 1) if j < len(pages)})
     units = []
     for j in window:
         for ref, q in spec.QUESTIONS.items():

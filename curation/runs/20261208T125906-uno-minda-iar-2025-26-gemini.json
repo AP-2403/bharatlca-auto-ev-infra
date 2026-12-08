@@ -1,0 +1,749 @@
+{
+ "run_id": "20261208T125906-uno-minda-iar-2025-26-gemini",
+ "at": "2026-12-08T12:59:06.453729+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/Integrated Annual Report 2025-26.pdf",
+  "sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+  "source_id": "uno-minda-iar-2025-26",
+  "entity": "Uno Minda Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 608
+ },
+ "units": [
+  {
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Essential Indicators:\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 2025-26 (GJ) FY 2024-25 (GJ)\nFrom renewable sources\nTotal electricity consumption (A) 2,46,571.58 1,52,674\nTotal fuel consumption (B) 13,601.20 19,675\nEnergy consumption through other sources (C) 0 0\nTotal energy consumption from renewable sources (A + B + C) 2,60,172.78 1,72,349\nFrom non-renewable sources\nTotal electricity consumption (D) 6,03,786.28 5,91,868\nTotal fuel consumption (E) 12,30,088.93 11,54,527\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non-renewable sources (D + E + F) 18,33,875.21 17,46,396\nTotal energy consumed (A + B + C + D + E + F) 20,94,047.98 19,18,745\nEnergy intensity per Million rupee of turnover (GJ/Million `) (Total energy\n14.25 15.40\nconsumption/Million `turnover in rupees)\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity\n(GJ/Million US$) (Total energy consumed (GJ)/revenue from operations 289.75 318\nadjusted for PPP (Million US$))\nEnergy intensity in terms of physical output (total energy consumed in GJ/\n0.004 0.005\nUnit of products during the FY) (GJ/product)\nNote: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name\nof the external agency.\nYes, independent assurance has been carried out by BDO India Services Private Limited on BRSR Core indicators.\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the Performance,\nAchieve and Trade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under\nthe PAT scheme have been achieved. In case targets have not been achieved, provide the remedial action taken,\nif any.\nNo. Based on current energy consumption levels and industrial classification, none of Uno Minda Limited’s facilities qualify\nas a Designated Consumer (DC) under the Bureau of Energy Efficiency (BEE) Perform, Achieve and Trade (PAT) Scheme.\nAccordingly, the scheme does not mandate any specific energy reduction targets for the Company.\nNote: The Company continues to monitor its energy intensity and implement internal efficiency measures to maintain\ncompliance with general energy conservation standards.\n302"
+  },
+  {
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Business Responsibility & Sustainability Report\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity, in the following\nformat:\nParameter Unit FY 2025–26 FY 2024–25\nTotal Scope 1 emissions (Break-up of the GHG into Metric tonnes of CO\n2 74,542.34 73,662\nCO, CH, NO, HFCs, PFCs, SF, NF, if available) equivalent\n2 4 2 6 3\nTotal Scope 2 emissions (Break-up of the GHG into Metric tonnes of CO\n2 1,19,080.07 1,19,525\nCO, CH, NO, HFCs, PFCs, SF, NF, if available) equivalent\n2 4 2 6 3\nTotal Scope 1 and Scope 2 emissions intensity per Metric tonnes of CO\n2 1.32 1.54\nMillion rupees of turnover equivalent per Million `\nTotal Scope 1 and Scope 2 emissions per rupee of\nMetric tonnes of CO\nturnover adjusted for Purchasing Power Parity (PPP) 2\nequivalent per Million 26.79 31.81\n(Total Scope 1 & 2 emissions/Revenue from operations\nUS$\nadjusted for PPP)\nTotal Scope 1 and Scope 2 emission intensity in terms\nMetric tonnes of CO\nof physical output (Total Scope 1 & 2 emissions Unit 2 0.00039 0.00049\nequivalent per product\nof products during the FY)\nNote: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency? (Y/N) If yes, name\nof the external agency.\nYes, independent assurance has been carried out by BDO India Services Private Limited on BRSR Core indicators.\n8. Does the entity have any project related to reducing Green House Gas emission? If yes, then provide details.\nY es, we are actively implementing a comprehensive decarbonisation strategy to significantly reduce Scope 1 and Scope 2\ngreenhouse gas emissions across our operations. The roadmap is built on five key pillars:\nF ossil Fuel Optimisation: Enhancing process efficiency to reduce dependence on conventional fuels\nC lean Fuel Transition: Shifting from traditional fuels such as HSD to cleaner alternatives such as biodiesel, Bio-CNG, and Piped\nNatural Gas (PNG).\nE nergy Conservation: Deploying energy-efficient technologies, including high-efficiency motors, LED lighting, and automated\nenergy management systems.\nR enewable Energy Integration: Increasing the share of green power through rooftop solar installations and renewable energy\nopen access.\nWaste Heat Recovery (WHR): Capturing and reusing waste heat to reduce overall energy and fuel consumption.\nT hrough this structured, multi-pronged approach, the Company aims to reduce emissions, improve energy efficiency, and\ntransition towards cleaner energy sources.\n305"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 2094047.98,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A + B + C + D + E + F) 20,94,047.98"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 1918745,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A + B + C + D + E + F) 20,94,047.98 19,18,745"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": 0.004,
+     "unit": "GJ/product",
+     "quoted_span": "Energy intensity in terms of physical output (total energy consumed in GJ/\n0.004"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": 0.005,
+     "unit": "GJ/product",
+     "quoted_span": "0.004 0.005"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025–26",
+     "value": 74542.34,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of CO\n2 74,542.34 73,662"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024–25",
+     "value": 73662,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of CO\n2 74,542.34 73,662"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025–26",
+     "value": 119080.07,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of CO\n2 1,19,080.07 1,19,525"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024–25",
+     "value": 119525,
+     "unit": "Metric tonnes of CO2 equivalent",
+     "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of CO\n2 1,19,080.07 1,19,525"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2025–26",
+     "value": 0.00039,
+     "unit": "Metric tonnes of CO2 equivalent per product",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms\nMetric tonnes of CO\nof physical output (Total Scope 1 & 2 emissions Unit 2 0.00039 0.00049",
+     "output": "product"
+    },
+    {
+     "quantity": "ghg_intensity_physical",
+     "period": "FY 2024–25",
+     "value": 0.00049,
+     "unit": "Metric tonnes of CO2 equivalent per product",
+     "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms\nMetric tonnes of CO\nof physical output (Total Scope 1 & 2 emissions Unit 2 0.00039 0.00049",
+     "output": "product"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 2094047.98,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A + B + C + D + E + F) 20,94,047.98",
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 2094047.98,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "2.09405e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 523,511,995, from GHG 496,467,718 (5.17%, tolerance 14.08%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1918745,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A + B + C + D + E + F) 20,94,047.98 19,18,745",
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 1918745.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.91874e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 383,749,000, from GHG 394,259,184 (2.67%, tolerance 11.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26",
+   "value": 0.004,
+   "unit": "GJ/product",
+   "quoted_span": "Energy intensity in terms of physical output (total energy consumed in GJ/\n0.004",
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "output": null,
+   "value_canonical": 0.004,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/product -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'product' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 523,511,995, from GHG 496,467,718 (5.17%, tolerance 14.08%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25",
+   "value": 0.005,
+   "unit": "GJ/product",
+   "quoted_span": "0.004 0.005",
+   "page": 304,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "output": null,
+   "value_canonical": 0.005,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ/product -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for energy_intensity_physical per 'product' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 383,749,000, from GHG 394,259,184 (2.67%, tolerance 11.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 74542.34,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of CO\n2 74,542.34 73,662",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 74542.34,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "74542.3 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 523,511,995, from GHG 496,467,718 (5.17%, tolerance 14.08%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 73662,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 1 emissions (Break-up of the GHG into Metric tonnes of CO\n2 74,542.34 73,662",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 73662.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "73662 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 383,749,000, from GHG 394,259,184 (2.67%, tolerance 11.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 119080.07,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of CO\n2 1,19,080.07 1,19,525",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 119080.07,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "119080 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 523,511,995, from GHG 496,467,718 (5.17%, tolerance 14.08%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 119525,
+   "unit": "Metric tonnes of CO2 equivalent",
+   "quoted_span": "Total Scope 2 emissions (Break-up of the GHG into Metric tonnes of CO\n2 1,19,080.07 1,19,525",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 119525.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "119525 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 383,749,000, from GHG 394,259,184 (2.67%, tolerance 11.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26",
+   "value": 0.00039,
+   "unit": "Metric tonnes of CO2 equivalent per product",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms\nMetric tonnes of CO\nof physical output (Total Scope 1 & 2 emissions Unit 2 0.00039 0.00049",
+   "output": "product",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 0.00039,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent per product -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'product' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 523,511,995, from GHG 496,467,718 (5.17%, tolerance 14.08%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25",
+   "value": 0.00049,
+   "unit": "Metric tonnes of CO2 equivalent per product",
+   "quoted_span": "Total Scope 1 and Scope 2 emission intensity in terms\nMetric tonnes of CO\nof physical output (Total Scope 1 & 2 emissions Unit 2 0.00039 0.00049",
+   "output": "product",
+   "page": 307,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "uno-minda-iar-2025-26",
+   "entity": "Uno Minda Ltd",
+   "doc_sha256": "0aa0518b9dd348ecd84138c2fc1f329c4390fdaf0f5a83942b71faf02afcf80d",
+   "doc_fy": "2025-26",
+   "publisher": "Uno Minda Ltd",
+   "value_canonical": 0.00049,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO2 equivalent per product -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": false,
+     "message": "no plausibility range for ghg_intensity_physical per 'product' (A-N3-03): add one first",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "balance",
+     "passed": true,
+     "message": "output from energy 383,749,000, from GHG 394,259,184 (2.67%, tolerance 11.32%)",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": true,
+     "message": "corroborated: in-report balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [],
+ "second": [],
+ "summary": {
+  "units": 2,
+  "calls": 2,
+  "values": 10,
+  "hard_failed": 4,
+  "flagged": 0,
+  "clean": 6,
+  "abstained": 0
+ },
+ "rechecked_at": "2026-12-08T13:01:17.813748+00:00"
+}

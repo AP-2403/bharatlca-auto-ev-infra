@@ -8,7 +8,7 @@ Round 1 PDF §4.5 sets four checks. Status:
 |---|---|
 | 1 Consistency: units, mass, energy and carbon balance in CI | passed (below) |
 | 2 Benchmarks: ICCT and GREET, explain deviations above ±15 % | all within, or reconciled (below) |
-| 3 AI extraction: gold set ≥ 300 values, precision / recall / abstention with 95 % CI | **not run**: pipeline built; gold set and Gemini runs pending |
+| 3 AI extraction: gold set ≥ 300 values, precision / recall / abstention with 95 % CI | **not scored**: pipeline built, 23 Gemini runs recorded; gold set pending |
 | 4 Method sensitivity: allocation, end-of-life formula, grid basis | reported (below) |
 
 Base case unless stated: Maharashtra, purchase 2026, planned grid, consumption-based factors, home-night charging, 15 years / 1.5 lakh km, end of life cut-off. Values are deterministic (median inputs).
@@ -104,12 +104,14 @@ Both differences are deliberate: Indian imported cells come from China (A-M-20),
 
 ## 3 AI extraction
 
-The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared with the rule-based parser, triangulated, and queued for human approval (`/review`). Nothing reaches the engine without approval and the five Contribute steps (A-N3-01..09).
+The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared with the rule-based parser, triangulated, and queued for human approval (`/review`). Nothing reaches the engine without approval and the five Contribute steps (A-N3-01..10).
 
 ### 3.1 Recorded runs
 
 | Run | Document | Extractor | Tables | Values | Clean | Flagged | Failed | Abstained |
 |---|---|---|---|---|---|---|---|---|
+| `20261208T130100-endurance-ar-2025-26-gemini` | Endurance Technologies Ltd FY 2025-26 | gemini | 0 | 0 | 0 | 0 | 0 | 0 |
+| `20261208T125906-uno-minda-iar-2025-26-gemini` | Uno Minda Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 6 | 0 | 4 | 0 |
 | `20261208T083654-tata-motors-integrated-report-2024-25-gemini` | Tata Motors Ltd (standalone BRSR: commercial vehicles) FY 2024-25 | gemini (gemini-3.5-flash-lite) | 3 | 10 | 10 | 0 | 0 | 0 |
 | `20261208T083432-msil-integrated-report-2025-26-gemini` | Maruti Suzuki India Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 8 | 0 | 2 | 0 |
 | `20261208T083258-tata-steel-iar-2025-26-gemini` | Tata Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 22 | 6 | 0 | 16 | 0 |
@@ -120,12 +122,10 @@ The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR 
 | `20261208T082406-tata-steel-brsr-2025-26-gemini` | Tata Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 28 | 6 | 0 | 22 | 0 |
 | `20261208T082339-bharat-forge-iar-2025-26-gemini` | Bharat Forge Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 4 | 10 | 6 | 0 | 4 | 0 |
 | `20261208T082150-sona-comstar-ar-2025-26-gemini` | Sona BLW Precision Forgings Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 4 | 10 | 6 | 0 | 4 | 0 |
-| `20261208T082002-endurance-ar-2025-26-gemini` | Endurance Technologies Ltd FY 2025-26 | gemini | 0 | 0 | 0 | 0 | 0 | 0 |
 | `20261208T081736-motherson-ar-2025-26-gemini` | Samvardhana Motherson International Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 6 | 0 | 6 | 0 | 4 |
 | `20261208T081551-sail-brsr-2025-26-gemini` | Steel Authority of India Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 3 | 10 | 0 | 0 | 10 | 0 |
 | `20261208T081525-jindal-stainless-brsr-2025-26-gemini` | Jindal Stainless Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 0 | 8 | 2 | 0 |
 | `20261208T081503-jsw-steel-iar-2025-26-gemini` | JSW Steel Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 10 | 10 | 0 | 0 | 0 |
-| `20261208T081309-uno-minda-iar-2025-26-gemini` | Uno Minda Ltd FY 2025-26 | gemini | 0 | 0 | 0 | 0 | 0 | 0 |
 | `20261208T081127-amara-raja-brsr-2025-26-gemini` | Amara Raja Energy & Mobility Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 5 | 6 | 0 | 6 | 0 | 4 |
 | `20261208T081049-minda-corp-ar-2025-26-gemini` | Minda Corporation Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 2 | 6 | 0 | 4 | 2 | 4 |
 | `20261208T080958-amara-raja-iar-2025-26-gemini` | Amara Raja Energy & Mobility Ltd FY 2025-26 | gemini (gemini-3.5-flash-lite) | 5 | 6 | 0 | 6 | 0 | 4 |
@@ -138,7 +138,7 @@ The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR 
 
 ### 3.2 Accuracy before human review
 
-**Not run yet.** The gold set (`curation/gold/gold.csv`: ≥ 300 values from ≥ 20 documents, double-labelled; procedure in `curation/gold/README.md`) and the Gemini runs on the BRSR reports are still to be done. The runs above are the rule-based parser on the two OEM reports already used for vehicle assembly; they show the checks working, not the LLM's accuracy.
+**Not scored yet.** 23 Gemini runs (241 values) are recorded above; the check counts there are not accuracy. Accuracy needs the gold set (`curation/gold/gold.csv`: ≥ 300 values from ≥ 20 documents, double-labelled; procedure in `curation/gold/README.md`), which is still to be labelled.
 
 ## 4 Method sensitivity
 

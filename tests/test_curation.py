@@ -78,6 +78,14 @@ def test_page_selection_only_principle6_tables():
     assert spec.output("Alumina Hydrate production") == "t alumina" and spec.output("tonne of aluminium") == "t aluminium"
     wrapped = ("x", "Principle 6:\nBusinesses should respect and make efforts to protect the environment\n" + Q1.split("\n", 1)[1])
     assert [u["table_ref"] for u in ex.select_units(wrapped)] == ["BRSR P6 Q1"]
+    # heading only in the index, tables 50 pages on: found by the BRSR question itself (A-N3-10); a value-chain
+    # table with the same rows but no question stays out
+    index = ("PRINCIPLE 6: Businesses should respect ... 301",) + ("filler",) * 50
+    annex = "BRSR Core attributes\nP6 E1- Details of total energy consumption (in Joules or multiples) Reasonable"
+    late = index + (Q1.split("\n", 1)[1], Q7, "x", "Value chain partners\n" + Q7.split("\n", 1)[1], annex,
+                    "Total Scope 1 emissions tCO2e 1 2")
+    assert [(x["page"], x["table_ref"]) for x in ex.select_units(late)] == [(52, "BRSR P6 Q1"), (53, "BRSR P6 Q7")]
+    assert ex.select_units(("annual report", "BRSR placed on the website", "Scope 1 targets")) == []
 
 
 def test_clean_extraction_passes_every_check_and_balances():

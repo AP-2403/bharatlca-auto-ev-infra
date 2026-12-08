@@ -166,7 +166,7 @@ def _ai_section(a: dict | None) -> list[str]:
            "Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, "
            "plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared "
            "with the rule-based parser, triangulated, and queued for human approval (`/review`). Nothing reaches "
-           "the engine without approval and the five Contribute steps (A-N3-01..09)."), ""]
+           "the engine without approval and the five Contribute steps (A-N3-01..10)."), ""]
     runs = a["runs"]
     if runs:
         L += ["### 3.1 Recorded runs", "",
@@ -181,11 +181,13 @@ def _ai_section(a: dict | None) -> list[str]:
     L += ["### 3.2 Accuracy before human review", ""]
     rows = [(k, a[k]) for k in ("gemini", "rule") if a.get(k) and a[k]["documents"]]
     if not rows:
-        L += [(f"**Not run yet.** The gold set (`curation/gold/gold.csv`: ≥ {a['target']['values']} values from "
-               f"≥ {a['target']['documents']} documents, double-labelled; procedure in `curation/gold/README.md`) "
-               "and the Gemini runs on the BRSR reports are still to be done. The runs above are the rule-based "
-               "parser on the two OEM reports already used for vehicle assembly; they show the checks working, "
-               "not the LLM's accuracy."), ""]
+        gem = [r for r in runs if r["extractor"] == "gemini"]
+        done = (f"{len(gem)} Gemini runs ({sum(r['summary']['values'] for r in gem)} values) are recorded above"
+                if gem else "No Gemini run is recorded yet")
+        L += [(f"**Not scored yet.** {done}; the check counts there are not accuracy. Accuracy needs the gold set "
+               f"(`curation/gold/gold.csv`: ≥ {a['target']['values']} values from ≥ {a['target']['documents']} "
+               "documents, double-labelled; procedure in `curation/gold/README.md`), which is still to be "
+               "labelled."), ""]
         return L
     L += ["Point estimate with 95 % interval (document-level bootstrap, A-N3-09).", "",
           ("| Extractor | Documents | Gold values | Precision | Recall | Abstention | Precision after checks | "
@@ -204,7 +206,9 @@ def _ai_section(a: dict | None) -> list[str]:
 
 def render(c: dict, b: dict, m: dict, a: dict | None = None) -> str:
     sc = (a or {}).get("gemini")
-    ai_status = ("**not run**: pipeline built; gold set and Gemini runs pending" if not (sc and sc["documents"])
+    n_gem = sum(1 for r in (a or {}).get("runs", []) if r["extractor"] == "gemini")
+    ai_status = (f"**not scored**: pipeline built, {n_gem} Gemini runs recorded; gold set pending"
+                 if not (sc and sc["documents"])
                  else f"precision {sc['point']['precision']:.1%}, recall {sc['point']['recall']:.1%} on "
                       f"{sc['values']} values ({sc['documents']} documents)")
     L = ["# BharatLCA-Auto: validation report", "",
