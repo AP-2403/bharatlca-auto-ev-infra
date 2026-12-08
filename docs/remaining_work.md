@@ -82,7 +82,10 @@ Deadlines from PDF §6.1:
 - [x] **Raw data under DVC.** Done (`data/raw.dvc`).
 - [x] **DuckDB.** The engine reads the grid Parquet through DuckDB (grid/store.py; SQL over every processed table).
 - [ ] **v1.0 release.** Contribute → release, git tag, GitHub release, Zenodo DOI shown on the About page.
-- [ ] **Offline Docker image.** Includes cached results; test on a clean laptop with no network.
+- [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, warms every demo view in about
+      20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Left: run
+      `scripts/offline_bundle.sh` once Docker can pull `python:3.12-slim` (the pull timed out on 8 Dec), then the
+      clean-laptop test with Wi-Fi off (team).
 - [ ] **Final checks.** Full test suite, web build, validation report and register regenerated on the release
       commit.
 - [ ] **Demo script.** It must cover:

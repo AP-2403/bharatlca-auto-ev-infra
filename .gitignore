@@ -11,3 +11,5 @@ web/dist/
 # data/raw is versioned with DVC (data/raw.dvc), not git; DVC writes data/.gitignore
 # data/processed is small, derived from public sources and read at run time: committed so a clean clone runs
 curation/cache/
+/dist/
+web/dist-offline/

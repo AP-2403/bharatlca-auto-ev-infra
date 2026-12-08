@@ -1,0 +1,17 @@
+# Keep secrets, local environments and large raw data out of every image (the offline image is shared).
+.git
+.dvc/config.local
+.dvc/tmp
+.dvc/cache
+.env
+.env.*
+.venv
+**/__pycache__
+**/.pytest_cache
+**/.ruff_cache
+web/node_modules
+web/dist
+data/raw
+data/contrib
+dist
+*.tar.gz

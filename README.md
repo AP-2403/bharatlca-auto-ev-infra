@@ -21,6 +21,17 @@ The first `docker compose up` creates `bharatlca_test` via `db/init/`. If your `
 volume already existed, create it once:
 `docker compose exec db psql -U bharatlca -c "CREATE DATABASE bharatlca_test OWNER bharatlca;"`
 
+### Offline demo image (one laptop, no network)
+
+```bash
+scripts/offline_bundle.sh                                   # once, with network: dashboard, image, dist/ bundle
+docker compose -f docker-compose.offline.yml up -d          # http://localhost:8080 (dashboard), /api/docs (API)
+```
+
+On another laptop: `docker load -i bharatlca-auto-offline.tar.gz`, then the `up` command above. The first start
+seeds the CS-A catalogue and warms the results (about a minute; the app log prints "warm-up done").
+The image contains no raw documents and no credentials (`.dockerignore`); results come from `data/processed`.
+
 ## Frozen contracts (Day 1)
 
 The three workstreams meet at two contracts (PDF §6.1). Change them only when all three agree.
