@@ -1849,11 +1849,24 @@ export interface components {
                 luc?: components["schemas"]["Distribution"];
             };
             stages: components["schemas"]["StageResult"][];
-            /** @description EF 3.1 PM, acidification, mineral resources, water (representative) */
-            other_indicators?: {
-                [key: string]: components["schemas"]["Distribution"];
-            };
+            /** @description EF 3.1 particulate matter, acidification, water use, minerals and metals, deterministic, by stage (representative, A-IND-01..08); last item: the air-pollutant and water inventory. Null if not built. */
+            other_indicators?: components["schemas"]["OtherIndicator"][] | null;
             sankey?: components["schemas"]["Sankey"];
+        };
+        OtherIndicator: {
+            /** @enum {string} */
+            indicator: "pm" | "acidification" | "water" | "resources" | "inventory";
+            name: string;
+            unit: string;
+            method: string;
+            total?: number | null;
+            stages: {
+                stage: string;
+                value: number;
+            }[];
+            inventory?: {
+                [key: string]: number;
+            };
         };
         Alternative: {
             label: string;

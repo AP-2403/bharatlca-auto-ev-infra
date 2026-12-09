@@ -18,6 +18,7 @@ Sources are listed in [data/sources.csv](../data/sources.csv) (68 entries, tier 
 | Cut-off | Flows below 1 % of mass, energy and GWP, summing to under 5 %. Unidentified 'other' mass must stay below 1 % per vehicle (A-M-18). |
 | Allocation | System expansion where defensible, otherwise physical. End of life: cut-off by default, Circular Footprint Formula (CFF) as an option (A-U-08, A-N7-06). |
 | Impact method | GWP100, IPCC AR6 (CH4 29.8, N2O 273, HFC-134a 1,530, CF4 7,380, SF6 25,200), headline indicator. |
+| Other indicators | EF 3.1 particulate matter, acidification, water use (AWARE, India factor) and minerals and metals, representative (PDF Table 4): pollutant-to-CO2 ratios from Indian BRSRs (power, steel, aluminium, assembly) and EXIOBASE 3, BS VI and GREET vehicle operation, BOM element content; deterministic (A-IND-01..08, [ef31_indicators.md](ef31_indicators.md)). |
 
 ## 2 Calculation engine (PDF §4.3)
 
@@ -156,5 +157,7 @@ chain contains a level-5 estimate is refused as a headline result (integration/g
 - Charging profiles are design assumptions (A-N1-13); the time-of-day shape is held at the base year (A-N1-11).
 - The openLCA export keeps BharatLCA flow UUIDs until EF 3.1 reference flows are loaded (A-X-01); it has been
   checked by rebuilding the LCA from the zip, and must still be test-imported in openLCA 2.x.
-- In progress: AI-assisted curation (N3) with its precision and recall on a double-labelled gold set, and stretch
-  items N5, N8 and N9.
+- AI-assisted curation (N3) is built; its precision and recall wait for the double-labelled gold set.
+- The EF 3.1 indicators beyond GWP100 are representative: ratios to CO2, not measured process inventories; no Monte
+  Carlo; magnet rare earths, graphite and electronics metals are not characterised (A-IND-01..08).
+- N5 (input-output closure) is spend-based and grows with price; it is an option, off by default (A-N5-01..06).

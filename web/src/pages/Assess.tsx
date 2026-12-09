@@ -196,6 +196,33 @@ export default function Assess() {
               </table>
             </details>
           </div>
+          {res.other_indicators && (() => {
+            const rows = res.other_indicators.filter((o) => o.indicator !== 'inventory')
+            const inv = res.other_indicators.find((o) => o.indicator === 'inventory')?.inventory ?? {}
+            const cols = (rows[0]?.stages ?? []).map((x) => x.stage)
+              .filter((st) => rows.some((o) => Math.abs(o.stages.find((x) => x.stage === st)?.value ?? 0) > 0))
+            const sig = (x: number) => (x === 0 ? '0' : Math.abs(x) >= 1000 ? fmt(x, 0) : Math.abs(x) < 0.001 ? x.toExponential(2) : x.toPrecision(3))
+            return (
+              <div className="card">
+                <h2>Other impacts (EF 3.1)</h2>
+                <p className="sub">Particulate matter, acidification, water use and minerals and metals · deterministic, representative data
+                  (Indian BRSR ratios, EXIOBASE, GREET, BS VI) · method and limits: <a href={api.url('/files/ef31_indicators.md')}>EF 3.1 indicators</a></p>
+                <table className="data">
+                  <thead><tr><th>Indicator</th><th>Unit</th><th>Total</th>{cols.map((c) => <th key={c}>{STAGE_LABEL[c] ?? c}</th>)}</tr></thead>
+                  <tbody>
+                    {rows.map((o) => (
+                      <tr key={o.indicator}>
+                        <td>{o.name}</td><td className="txt">{o.unit}</td><td><strong>{sig(o.total ?? 0)}</strong></td>
+                        {cols.map((c) => <td key={c}>{sig(o.stages.find((x) => x.stage === c)?.value ?? 0)}</td>)}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+                <p className="muted">Inventory{perKm ? ' per km' : ''}: NOx {sig(inv.nox_kg ?? 0)} kg · SO2 {sig(inv.sox_kg ?? 0)} kg ·
+                  PM2.5 {sig(inv.pm25_kg ?? 0)} kg · NH3 {sig(inv.nh3_kg ?? 0)} kg · water consumed {sig(inv.water_m3 ?? 0)} m³</p>
+              </div>
+            )
+          })()}
           <div className="card">
             <h2>Production hotspots</h2>
             <p className="sub">Largest processes in vehicle production, {unit} · deterministic</p>

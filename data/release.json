@@ -1,8 +1,8 @@
 {
- "version": "v1.0.1",
- "git_tag": "v1.0.1",
- "date": "2026-12-08",
- "data_hash": "032ce6c013cc5f6a56428a93c3b3b38511067d50fe511cbcad56217a94a7f1dd",
- "doi": "10.5281/zenodo.24973759",
+ "version": "v1.0.2",
+ "git_tag": "v1.0.2",
+ "date": "2026-12-09",
+ "data_hash": "cb9e520ea4e53d568f5178cecf42abd0b696f16ab899a083af4892b71f8950f0",
+ "doi": null,
  "repository": "https://github.com/AP-2403/bharatlca-auto-ev-infra"
 }

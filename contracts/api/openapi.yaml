@@ -721,10 +721,32 @@ components:
             luc: { $ref: "#/components/schemas/Distribution" }
         stages: { type: array, items: { $ref: "#/components/schemas/StageResult" } }
         other_indicators:
-          type: object
-          description: EF 3.1 PM, acidification, mineral resources, water (representative)
-          additionalProperties: { $ref: "#/components/schemas/Distribution" }
+          description: "EF 3.1 particulate matter, acidification, water use, minerals and metals, deterministic, by stage
+            (representative, A-IND-01..08); last item: the air-pollutant and water inventory. Null if not built."
+          type: [array, "null"]
+          items: { $ref: "#/components/schemas/OtherIndicator" }
         sankey: { $ref: "#/components/schemas/Sankey" }
+
+    OtherIndicator:
+      type: object
+      required: [indicator, name, unit, method, stages]
+      properties:
+        indicator: { type: string, enum: [pm, acidification, water, resources, inventory] }
+        name: { type: string }
+        unit: { type: string }
+        method: { type: string }
+        total: { type: [number, "null"] }
+        stages:
+          type: array
+          items:
+            type: object
+            required: [stage, value]
+            properties:
+              stage: { type: string }
+              value: { type: number }
+        inventory:
+          type: object
+          additionalProperties: { type: number }
 
     Alternative:
       type: object

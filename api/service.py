@@ -219,7 +219,58 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED, temp
             total_demand[p] = total_demand.get(p, 0.0) + a
     use_dq = (scn.grid_dq(scenario["state"], scenario["grid_scenario"], int(scenario["purchase_year"]),
                           annual_use(veh, u)) if veh["powertrain"] == "BEV" else _fuel_dq(veh["powertrain"]))
-    return {"veh": veh, "lc": lc, "parts": parts, "demand": total_demand, "use_dq": use_dq, "system": system}
+    return {"veh": veh, "lc": lc, "parts": parts, "demand": total_demand, "use_dq": use_dq, "system": system,
+            "u": u, "repl": repl, "bom": bom, "dist_parts": dist["parts"],
+            "battery_replacements": float(prof.get("battery_replacements", 0.0))}
+
+
+def other_indicators(r1: dict, scenario: dict, div: float, unit_suffix: str) -> list[dict] | None:
+    """EF 3.1 particulate matter, acidification, water use and minerals and metals by stage, from a deterministic run
+    (engine/indicators.py, A-IND-01..08). None if the factors are not built."""
+    from engine import indicators as ind
+    from engine.lifecycle import maintenance_demand
+    from engine.vehicle import producers
+    if not ind.available():
+        return None
+    system, veh, lc, parts = r1["system"], r1["veh"], r1["lc"], r1["parts"]
+    f = ind.factors()
+    st = {k: float(np.asarray(v).ravel()[0]) for k, v in lc["stages"].items()}
+    groups: dict[str, dict[str, float]] = {"materials": {}, "components_battery": {}, "assembly": {}}
+    for comp, d in parts.items():
+        g = "components_battery" if comp in BATTERY else "assembly" if comp == "assembly" else "materials"
+        for p, a in d.items():
+            groups[g][p] = groups[g].get(p, 0.0) + a
+    inv: dict[str, dict] = {}
+    els: dict[str, dict] = {}
+    for g, d in groups.items():
+        inv[g], _ = ind.supply_chain(system, d)
+        els[g] = ind.elements(system, d)
+    inv["distribution"] = ind._empty()
+    for part, arr in r1["dist_parts"].items():
+        ind._add(inv["distribution"], float(np.asarray(arr).ravel()[0]), f["logistics_class"][part])
+    inv["use_energy"] = ind.use_phase(veh, r1["u"], st["use"], scenario)
+    # replaced parts through the matrix (not the refrigerant, which has no air-pollutant or water inventory)
+    maint = maintenance_demand(r1["bom"], r1["repl"], r1["u"].lifetime_km, producers(system))
+    for p, a in groups["components_battery"].items():                          # e-3W battery replacements
+        maint[p] = maint.get(p, 0.0) + a * r1["battery_replacements"]
+    inv["maintenance"], _ = ind.supply_chain(system, maint)
+    els["maintenance"] = ind.elements(system, maint)
+    inv["end_of_life"] = ind._empty()
+    ind._add(inv["end_of_life"], st["end_of_life"], "electricity")
+    scores = {stage: ind.characterise(inv[stage], els.get(stage)) for stage in ind.STAGES}
+    totals_inv = {k: sum(inv[sg][k] for sg in ind.STAGES) for k in ind.POLLUTANTS}
+    water_m3 = sum(sum(inv[sg]["water"].values()) for sg in ind.STAGES)
+    out = []
+    for key, name in ind.INDICATORS.items():
+        c = f["characterisation"][key]
+        out.append({"indicator": key, "name": name, "unit": c["unit"] + unit_suffix,
+                    "method": f"EF 3.1 {c['method']}",
+                    "total": sum(scores[sg][key] for sg in ind.STAGES) / div,
+                    "stages": [{"stage": sg, "value": scores[sg][key] / div} for sg in ind.STAGES]})
+    return [*out, {"indicator": "inventory", "name": "Air pollutants and water consumed",
+                   "unit": "kg, m3" + unit_suffix, "method": "inventory (A-IND-01..08)",
+                   "total": None, "stages": [],
+                   "inventory": {**{f"{k}_kg": v / div for k, v in totals_inv.items()}, "water_m3": water_m3 / div}}]
 
 
 def _n(uncertainty: bool, n_runs: int) -> int:
@@ -293,8 +344,9 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         links.append({"source": "production-other", "target": "production", "value": rest / div})
     links.append({"source": "production", "target": "total", "value": prod_det / div})
     det = {k: float(np.median(x)) if x.size == 1 else None for k, (x, _) in values.items()}
+    r1 = r if lc["total"].size == 1 else _run(vehicle_id, s, 1)
     if lc["total"].size > 1:                                   # Sankey values are the deterministic run
-        d1 = _run(vehicle_id, s, 1)["lc"]["stages"]
+        d1 = r1["lc"]["stages"]
         det.update(distribution=float(d1["distribution"][0]), use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
                    end_of_life=float(d1["end_of_life"][0]))
         if "io_closure" in d1:
@@ -304,6 +356,8 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
     return {"vehicle_id": vehicle_id, "scenario": s, "indicator": "gwp100",
             "total": _dist(lc["total"] / div, unit, total_dq), "stages": stages,
             "ghg_split": _ghg_split(r, s, div, unit),
+            "other_indicators": other_indicators(r1, s, div, {"vehicle_km": "/km", "vehicle": "",
+                                                               "battery_kwh": "/kWh"}[fu]),
             "sankey": {"nodes": nodes, "links": links}}
 
 

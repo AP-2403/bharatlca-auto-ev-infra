@@ -1,0 +1,694 @@
+{
+ "characterisation": {
+  "acidification": {
+   "factors": {
+    "nh3": {
+     "cf": 3.02,
+     "ef31_name": "ammonia",
+     "ef31_uuid": "08a91e70-3ddc-11dd-a2a9-0050c2490048"
+    },
+    "nox": {
+     "cf": 0.74,
+     "ef31_name": "Nitrogen oxides",
+     "ef31_uuid": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625"
+    },
+    "sox": {
+     "cf": 1.31,
+     "ef31_name": "sulfur dioxide",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ac48-0050c2490048"
+    }
+   },
+   "method": "Acidification",
+   "unit": "mol H+ eq"
+  },
+  "pm": {
+   "factors": {
+    "nh3": {
+     "cf": 2.1e-05,
+     "ef31_name": "ammonia",
+     "ef31_uuid": "08a91e70-3ddc-11dd-a2a9-0050c2490048"
+    },
+    "nox": {
+     "cf": 1.6e-06,
+     "ef31_name": "Nitrogen oxides",
+     "ef31_uuid": "f79d0f8f-2b0e-49cb-bed0-b1ea0fbd8625"
+    },
+    "pm25": {
+     "cf": 0.000238497,
+     "ef31_name": "particles (PM2.5)",
+     "ef31_uuid": "08a91e70-3ddc-11dd-9293-0050c2490048"
+    },
+    "sox": {
+     "cf": 8e-06,
+     "ef31_name": "sulfur dioxide",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ac48-0050c2490048"
+    }
+   },
+   "method": "EF-particulate Matter",
+   "unit": "disease incidence"
+  },
+  "resources": {
+   "factors": {
+    "aluminium": {
+     "cf": 1.09e-09,
+     "ef31_name": "aluminium",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ab5f-0050c2490048"
+    },
+    "boron": {
+     "cf": 0.00427,
+     "ef31_name": "boron",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ae95-0050c2490048"
+    },
+    "chromium": {
+     "cf": 0.000443,
+     "ef31_name": "chromium",
+     "ef31_uuid": "08a91e70-3ddc-11dd-9f78-0050c2490048"
+    },
+    "cobalt": {
+     "cf": 1.57e-05,
+     "ef31_name": "cobalt",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-a4f3-0050c2490048"
+    },
+    "copper": {
+     "cf": 0.00137,
+     "ef31_name": "copper",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ae5c-0050c2490048"
+    },
+    "gold": {
+     "cf": 52.0,
+     "ef31_name": "gold",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-a2bf-0050c2490048"
+    },
+    "iron": {
+     "cf": 5.24e-08,
+     "ef31_name": "iron",
+     "ef31_uuid": "08a91e70-3ddc-11dd-959a-0050c2490048"
+    },
+    "lead": {
+     "cf": 0.00634,
+     "ef31_name": "lead",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-ae5d-0050c2490048"
+    },
+    "lithium": {
+     "cf": 1.15e-05,
+     "ef31_name": "lithium",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-aa34-0050c2490048"
+    },
+    "magnesium": {
+     "cf": 2.02e-09,
+     "ef31_name": "magnesium",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-aac3-0050c2490048"
+    },
+    "manganese": {
+     "cf": 2.54e-06,
+     "ef31_name": "manganese",
+     "ef31_uuid": "fe0acd60-3ddc-11dd-9e5c-0050c2490048"
+    },
+    "nickel": {
+     "cf": 6.53e-05,
+     "ef31_name": "nickel",
+     "ef31_uuid": "08a91e70-3ddc-11dd-96d1-0050c2490048"
+    },
+    "palladium": {
+     "cf": 0.571,
+     "ef31_name": "palladium",
+     "ef31_uuid": "e2fb2bc2-6555-11dd-ad8b-0800200c9a66"
+    },
+    "phosphorus": {
+     "cf": 5.52e-06,
+     "ef31_name": "phosphorus",
+     "ef31_uuid": "041f5cea-6556-11dd-ad8b-0800200c9a66"
+    },
+    "platinum": {
+     "cf": 2.22,
+     "ef31_name": "platinum",
+     "ef31_uuid": "041fab30-6556-11dd-ad8b-0800200c9a66"
+    },
+    "silver": {
+     "cf": 1.18,
+     "ef31_name": "silver",
+     "ef31_uuid": "172ab2d8-6556-11dd-ad8b-0800200c9a66"
+    },
+    "tin": {
+     "cf": 0.0162,
+     "ef31_name": "tin",
+     "ef31_uuid": "29068976-6556-11dd-ad8b-0800200c9a66"
+    },
+    "zinc": {
+     "cf": 0.000538,
+     "ef31_name": "zinc",
+     "ef31_uuid": "64b1ce4a-6556-11dd-ad8b-0800200c9a66"
+    }
+   },
+   "method": "Resource use, minerals and metals",
+   "unit": "kg Sb eq"
+  },
+  "water": {
+   "factors": {
+    "CN": {
+     "cf": 42.4,
+     "ef31_name": "water",
+     "ef31_uuid": "419682fe-60fb-4b43-be89-bf2824b51104"
+    },
+    "IN": {
+     "cf": 29.4,
+     "ef31_name": "water",
+     "ef31_uuid": "419682fe-60fb-4b43-be89-bf2824b51104"
+    },
+    "US": {
+     "cf": 33.8,
+     "ef31_name": "water",
+     "ef31_uuid": "419682fe-60fb-4b43-be89-bf2824b51104"
+    },
+    "default": {
+     "cf": 42.95,
+     "ef31_name": "water",
+     "ef31_uuid": "419682fe-60fb-4b43-be89-bf2824b51104"
+    }
+   },
+   "method": "Water use",
+   "unit": "m3 world eq"
+  }
+ },
+ "composition": {
+  "aluminium-cast": {
+   "aluminium": 1.0
+  },
+  "aluminium-wrought": {
+   "aluminium": 1.0
+  },
+  "battery-lead-acid": {
+   "lead": 0.69
+  },
+  "cast-iron": {
+   "iron": 1.0
+  },
+  "cathode-lfp": {
+   "iron": 0.3539982884853095,
+   "lithium": 0.04399226648917626,
+   "phosphorus": 0.1963424297169662
+  },
+  "cathode-nmc622": {
+   "cobalt": 0.12160160118851106,
+   "lithium": 0.07159953780125454,
+   "manganese": 0.11335836909871246,
+   "nickel": 0.36331916474083853
+  },
+  "cathode-nmc811": {
+   "cobalt": 0.060581109072312254,
+   "lithium": 0.0713408272040872,
+   "manganese": 0.056474385661932885,
+   "nickel": 0.4826751782235723
+  },
+  "copper": {
+   "copper": 1.0
+  },
+  "copper-wire": {
+   "copper": 1.0
+  },
+  "gold": {
+   "gold": 1.0
+  },
+  "magnesium": {
+   "magnesium": 1.0
+  },
+  "ndfeb-magnet": {
+   "boron": 0.009998890039958562,
+   "iron": 0.723166715998224
+  },
+  "nickel": {
+   "nickel": 1.0
+  },
+  "pgm": {
+   "platinum": 1.0
+  },
+  "steel": {
+   "iron": 1.0
+  },
+  "steel-stainless": {
+   "chromium": 0.18,
+   "iron": 0.74,
+   "nickel": 0.08
+  },
+  "zinc": {
+   "zinc": 1.0
+  }
+ },
+ "fuel_class": {
+  "cng": "natural-gas",
+  "ethanol": "ethanol",
+  "petrol": "petrol"
+ },
+ "logistics_class": {
+  "import_shipping": "sea",
+  "inbound": "road",
+  "oem_disclosure": "road",
+  "outbound": "road"
+ },
+ "process_class": [
+  [
+   "^electricity-",
+   "electricity"
+  ],
+  [
+   "^steel-(crude|automotive)",
+   "steel"
+  ],
+  [
+   "^(alumina|aluminium)-",
+   "aluminium"
+  ],
+  [
+   "^vehicle-assembly-",
+   "assembly"
+  ],
+  [
+   "^copper",
+   "copper"
+  ],
+  [
+   "^glass",
+   "glass"
+  ],
+  [
+   "^rubber",
+   "rubber"
+  ],
+  [
+   "^(plastic|adhesives)",
+   "plastics"
+  ],
+  [
+   "^li-ion-cells",
+   "cells"
+  ],
+  [
+   "^(cathode|graphite|electrolyte)",
+   "cell-chemicals"
+  ],
+  [
+   "^electronics",
+   "electronics"
+  ],
+  [
+   "^ndfeb",
+   "magnets"
+  ],
+  [
+   "^(pgm|gold)",
+   "precious"
+  ],
+  [
+   "^(magnesium|nickel)",
+   "nonferrous-us"
+  ],
+  [
+   "^zinc",
+   "zinc-us"
+  ],
+  [
+   "^steel-stainless",
+   "steel-us"
+  ],
+  [
+   "^cast-iron",
+   "foundry-us"
+  ],
+  [
+   "^(brake|coolant|engine|power|transmission|washer)",
+   "chemicals-us"
+  ],
+  [
+   "^(cfrp|gfrp)",
+   "composites-us"
+  ],
+  [
+   "^battery-lead-acid",
+   "battery-us"
+  ]
+ ],
+ "ratios": {
+  "aluminium": {
+   "basis": "BRSR FY 2025-26 site emissions / Scope 1",
+   "company": "Hindalco Industries Ltd",
+   "nh3": 0.0,
+   "nox": 0.0016061822561220394,
+   "page": [
+    19,
+    20
+   ],
+   "pm25": 0.0004219189080690486,
+   "quoted": {
+    "NOx": "40.01",
+    "Particulate matter (PM)": "10.51",
+    "SOx": "81.99",
+    "Total Scope 1 emissions": "24.91",
+    "Total volume of water consumption": "72,503,499.70"
+   },
+   "region": "IN",
+   "source_id": "hindalco-brsr-2025-26",
+   "sox": 0.0032914492171818546,
+   "water": 0.002910618213568848
+  },
+  "assembly": {
+   "basis": "BRSR FY 2025-26 site emissions + Scope 2 at the NTPC ratio, / (Scope 1 + Scope 2)",
+   "company": "Maruti Suzuki India Ltd",
+   "nh3": 0.0,
+   "nox": 0.0016870655800483678,
+   "page": [
+    163,
+    164
+   ],
+   "pm25": 0.0006249727770458782,
+   "quoted": {
+    "NOx": "482",
+    "Particulate matter (PM)": "331",
+    "SOx": "3",
+    "Total Scope 1 emissions": "297,556",
+    "Total Scope 2 emissions": "350,024",
+    "Total volume of water consumption": "3,519,504"
+   },
+   "region": "IN",
+   "source_id": "msil-integrated-report-2025-26",
+   "sox": 0.0021866116822333225,
+   "water": 0.0071272742093412686
+  },
+  "battery-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0004299136013244348,
+   "nox": 0.002709728042492283,
+   "pm25": 0.002458507941435149,
+   "product": "Electrical machinery and apparatus n.e.c. (31)",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.002013649611119734,
+   "water": 0.010744822115301707
+  },
+  "cell-chemicals": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0010757490657740034,
+   "nox": 0.0012386001962061814,
+   "pm25": 0.0027073981712385704,
+   "product": "Chemicals nec",
+   "region": "CN",
+   "source_id": "exiobase3",
+   "sox": 0.0012048856836886764,
+   "water": 0.033896939333348315
+  },
+  "cells": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0004961803486293207,
+   "nox": 0.0017056391537544696,
+   "pm25": 0.0033747020262216926,
+   "product": "Electrical machinery and apparatus n.e.c. (31)",
+   "region": "CN",
+   "source_id": "exiobase3",
+   "sox": 0.0018263185339690107,
+   "water": 0.009896081644815256
+  },
+  "chemicals-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0028246100684757797,
+   "nox": 0.0035524941351762615,
+   "pm25": 0.002071273459294953,
+   "product": "Chemicals nec",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0014693404450925689,
+   "water": 0.04801150773522698
+  },
+  "composites-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00017305329611824822,
+   "nox": 0.004291390756293697,
+   "pm25": 0.001531900594559289,
+   "product": "Plastics, basic",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0014984952252541737,
+   "water": 0.005068329164487736
+  },
+  "copper": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0002824805876912876,
+   "nox": 0.002021008916575058,
+   "pm25": 0.0046782878779947305,
+   "product": "Copper products",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.010491929714355511,
+   "water": 0.006977821982585632
+  },
+  "electricity": {
+   "basis": "BRSR FY 2025-26 site emissions / Scope 1",
+   "company": "NTPC Ltd",
+   "nh3": 0.0,
+   "nox": 0.0017441944790292153,
+   "page": [
+    21
+   ],
+   "pm25": 0.00021061376065461166,
+   "quoted": {
+    "NOx": "5,38,969.99",
+    "Particulate matter (PM)": "65,081.33",
+    "SOx": "12,47,429.06",
+    "Total Scope 1 emissions": "30,90,07,966.99",
+    "Total volume of water consumption": "96,75,49,046.55"
+   },
+   "region": "IN",
+   "source_id": "ntpc-brsr-2025-26",
+   "sox": 0.004036883165670511,
+   "water": 0.00313114595709214
+  },
+  "electronics": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0007486271601082657,
+   "nox": 0.002025253313901034,
+   "pm25": 0.0025660394545075995,
+   "product": "Radio, television and communication equipment and apparatus (32)",
+   "region": "CN",
+   "source_id": "exiobase3",
+   "sox": 0.0012740626518148378,
+   "water": 0.012920201783607468
+  },
+  "ethanol": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.015928685594273843,
+   "nox": 0.0037405316922886856,
+   "pm25": 0.007072835512041448,
+   "product": "Biogasoline",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.002290369157832153,
+   "water": 0.28787670545359084
+  },
+  "foundry-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0001841427113666343,
+   "nox": 0.0024872147141541605,
+   "pm25": 0.001850155553896314,
+   "product": "Foundry work services",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0017353841559023372,
+   "water": 0.0043323875656437446
+  },
+  "glass": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0006252268919296287,
+   "nox": 0.002328202085078656,
+   "pm25": 0.009381283161128176,
+   "product": "Glass and glass products",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.0027122719445220145,
+   "water": 0.009893651680163828
+  },
+  "magnets": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0004318809050223769,
+   "nox": 0.001258035351023914,
+   "pm25": 0.0011857002395913386,
+   "product": "Other non-ferrous metal products",
+   "region": "CN",
+   "source_id": "exiobase3",
+   "sox": 0.0008578726097373537,
+   "water": 0.01278434519235116
+  },
+  "natural-gas": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00019982037551684404,
+   "nox": 0.0026090879821053345,
+   "pm25": 0.0015089642784518404,
+   "product": "Natural gas and services related to natural gas extraction, excluding surveying",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.001669906120788992,
+   "water": 0.0045062360197925845
+  },
+  "nonferrous-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00034171235287216984,
+   "nox": 0.002089703984671333,
+   "pm25": 0.0022782074844562624,
+   "product": "Other non-ferrous metal products",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0014039455675908183,
+   "water": 0.0125011144566535
+  },
+  "petrol": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.000534554317232613,
+   "nox": 0.00237035250590158,
+   "pm25": 0.0012063169602324314,
+   "product": "Motor Gasoline",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.0020541072725621936,
+   "water": 0.008218914563283095
+  },
+  "plastics": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.002269907578025435,
+   "nox": 0.0025140671227715473,
+   "pm25": 0.004031463413127667,
+   "product": "Plastics, basic",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.001941470886769184,
+   "water": 0.051397447432299716
+  },
+  "precious": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00031560777457114163,
+   "nox": 0.003913301454221174,
+   "pm25": 0.0020214025404984093,
+   "product": "Precious metals",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0022919817713270554,
+   "water": 0.007457781241881007
+  },
+  "rail": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0002386975348897874,
+   "nox": 0.0071982522499021775,
+   "pm25": 0.001521014738489631,
+   "product": "Railway transportation services",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.0014722942480761706,
+   "water": 0.006632163818964393
+  },
+  "road": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0005246701310480659,
+   "nox": 0.003027410840278025,
+   "pm25": 0.0018833404232592047,
+   "product": "Other land transportation services",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.0021988639877366144,
+   "water": 0.013451344680962705
+  },
+  "rubber": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0012475309609656685,
+   "nox": 0.0034869624288028428,
+   "pm25": 0.014877014608947515,
+   "product": "Rubber and plastic products (25)",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.002607476914578341,
+   "water": 0.026340522100045533
+  },
+  "sea": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00026539118836230256,
+   "nox": 0.018152286274019425,
+   "pm25": 0.002206118961277146,
+   "product": "Sea and coastal water transportation services",
+   "region": "IN",
+   "source_id": "exiobase3",
+   "sox": 0.012809199283064484,
+   "water": 0.004729565253636781
+  },
+  "steel": {
+   "basis": "BRSR FY 2025-26 site emissions / Scope 1",
+   "company": "Tata Steel Ltd (standalone)",
+   "nh3": 0.0,
+   "nox": 0.000421875,
+   "page": [
+    45,
+    46,
+    47
+   ],
+   "pm25": 0.000140625,
+   "quoted": {
+    "NOx": "27",
+    "Particulate matter (PM)": "9",
+    "SOx": "67",
+    "Total Scope 1 emissions": "64",
+    "Total volume of water consumption": "99,055"
+   },
+   "region": "IN",
+   "source_id": "tata-steel-brsr-2025-26",
+   "sox": 0.001046875,
+   "water": 0.001547734375
+  },
+  "steel-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.0001287626736734131,
+   "nox": 0.002548164964522185,
+   "pm25": 0.002639543247201896,
+   "product": "Basic iron and steel and of ferro-alloys and first products thereof",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.0017742603718894343,
+   "water": 0.003998096349951253
+  },
+  "zinc-us": {
+   "basis": "EXIOBASE 3 IOT 2024 cradle-to-gate intensity / fossil CO2",
+   "nh3": 0.00026259634165654857,
+   "nox": 0.005053317848281687,
+   "pm25": 0.002650292984215805,
+   "product": "Lead, zinc and tin and products thereof",
+   "region": "US",
+   "source_id": "exiobase3",
+   "sox": 0.06671824684580055,
+   "water": 0.026797662725017157
+  }
+ },
+ "ttw": {
+  "cng": 0.06,
+  "petrol": 0.073
+ },
+ "vehicle_operation": {
+  "nox": {
+   "cng": 0.024414832807829193,
+   "locator": "GREET1 Vehicles row 82 (NOx), cols B and F, g/mile",
+   "petrol": 0.024414832807829193
+  },
+  "nox_bs6": {
+   "cng": 0.06,
+   "locator": "ICCT (2016) India BS VI policy update, Fig. 2: M1 SI NOx 0.06 g/km",
+   "petrol": 0.06
+  },
+  "pm25_exhaust": {
+   "cng": 0.0024663685165336132,
+   "locator": "GREET1 Vehicles row 85 (PM2.5: exhaust), cols B and F, g/mile",
+   "petrol": 0.0024663685165336132
+  },
+  "pm25_wear": {
+   "cng": 0.0025174702072746904,
+   "locator": "GREET1 Vehicles row 86 (PM2.5: brake and tire wear), cols B and F, g/mile",
+   "petrol": 0.0025174702072746904
+  },
+  "sox": {
+   "cng": 0.0,
+   "locator": "GREET1 Vehicles row 87 (SOx), cols B and F, g/mile",
+   "petrol": 0.0010666738544372575
+  }
+ }
+}

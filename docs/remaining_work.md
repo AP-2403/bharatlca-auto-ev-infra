@@ -78,9 +78,12 @@ Deadlines from PDF §6.1:
 - [x] **Diesel powertrain fuel pathway.** 95 g CO2e/MJ WTW, B0, 36 MJ/L (fuels/diesel.py, A-N2-15/16); any diesel
       BOM uploaded through Contribute now runs. No diesel car in CS-A (the PDF's four powertrains).
 - [x] **Separate gas reporting.** Fossil, biogenic and land-use GHGs in every Assess result (`ghg_split`, A-U-20).
-- [ ] **Other EF 3.1 indicators.** PM, acidification, mineral resources and water. The EF 3.1 factors are loaded;
-      the inventories carry only greenhouse gases, so this needs non-GHG inventories (GREET criteria pollutants,
-      mineral and water flows) first.
+- [x] **Other EF 3.1 indicators.** Particulate matter, acidification, water use and minerals and metals on the
+      Assess page and in docs/ef31_indicators.md (engine/indicators.py, ingestion/etl/indicators.py, A-IND-01..08).
+      Representative: pollutant-to-CO2 ratios from NTPC, Tata Steel, Hindalco and Maruti BRSRs (FY 2025-26, each
+      figure checked on its page) and EXIOBASE 3; BS VI NOx limit and GREET exhaust and brake/tyre PM; EF 3.1
+      factors incl. India's AWARE water factor. Finding: E20 ethanol drives water and acidification for the petrol
+      and hybrid cars; coal power drives the BEV's acidification.
 - [x] **CAFE III cross-check.** docs/cafe_cross_check.md (validation/cafe_check.py, A-CAFE-01..04): the BEV is
       credited as 2.24 petrol cars against a 5-44% life-cycle saving; E20's 8% neutrality factor vs 4.7-6.8% modelled.
 - [x] **Cut-off rule check.** All 4 cars pass: cut-off lines total about 0.2% of mass and GWP, no energy flow cut off

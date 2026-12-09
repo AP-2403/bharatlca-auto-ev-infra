@@ -55,7 +55,8 @@ export default function About() {
             {' · '}<a href={api.url('/files/cafe_cross_check.md')}>CAFE III cross-check</a>
             {' · '}<a href={api.url('/files/cs_c_body_materials.md')}>CS-C body materials</a>
             {' · '}<a href={api.url('/files/cs_e3w.md')}>e-3W vs CNG auto</a>
-            {' · '}<a href={api.url('/files/n5_io_closure.md')}>N5 input-output closure</a></li>
+            {' · '}<a href={api.url('/files/n5_io_closure.md')}>N5 input-output closure</a>
+            {' · '}<a href={api.url('/files/ef31_indicators.md')}>EF 3.1 indicators</a></li>
           <li>Assumptions register: <a href={api.url('/files/assumptions_register.md')}>Markdown</a> · <a href={api.url('/files/assumptions_register.csv')}>CSV</a></li>
           <li>Blank templates: <a href={api.templateUrl('process')}>process data</a> · <a href={api.templateUrl('bom')}>vehicle and bill of materials</a> · <a href={api.templateUrl('grid')}>grid layer</a></li>
         </ul>

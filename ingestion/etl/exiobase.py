@@ -32,7 +32,10 @@ Assumptions register:
   A-N5-02  GWP100 IPCC AR6 (CH4 fossil 29.8, biogenic 27.0, N2O 273, SF6 25,200); biogenic CO2 not counted, as in
            the process model (A-U-20).
 
-Run:  python -m ingestion.etl.exiobase     (about 2 minutes, ~1 GB memory)
+For the EF 3.1 indicators the same series runs for fossil CO2, NOx, SOx, PM2.5, PM10, NH3 and blue water
+consumption: data/processed/exiobase2024_pollutant_intensities.csv (India, China and US products, per EUR).
+
+Run:  python -m ingestion.etl.exiobase     (about 3 minutes, ~1.5 GB memory)
 """
 from __future__ import annotations
 
@@ -48,6 +51,12 @@ ZIP = ROOT / "data" / "raw" / "exiobase" / "IOT_2024_pxp.zip"
 OUT_M = ROOT / "data" / "processed" / "exiobase2024_in_multipliers.csv"
 OUT_MV = ROOT / "data" / "processed" / "exiobase2024_in_motor_vehicles.csv"
 COVERAGE = ROOT / "data" / "n5_coverage.csv"
+OUT_P = ROOT / "data" / "processed" / "exiobase2024_pollutant_intensities.csv"
+POLLUTANT_REGIONS = ("IN", "CN", "US")
+# EF 3.1 indicators (engine/indicators.py): stressor groups summed over every source row (combustion, process, waste)
+STRESSORS = {"nox": ("air_emissions", "NOx - "), "sox": ("air_emissions", ("SO2 - ", "SOx - ")),
+             "pm25": ("air_emissions", "PM2.5 - "), "pm10": ("air_emissions", "PM10 - "),
+             "nh3": ("air_emissions", "NH3 - "), "water_blue": ("water", "Water Consumption Blue - ")}
 SOURCE_ID = "exiobase3"
 MV = ("IN", "Motor vehicles, trailers and semi-trailers (34)")
 GWP = {"CH4": 29.8, "CH4_bio": 27.0, "N2O": 273.0, "N2O_bio": 273.0, "SF6": 25_200.0}
@@ -73,8 +82,9 @@ def _labels(z: zipfile.ZipFile) -> list[tuple[str, str]]:
         return [(row[0], row[1]) for row in r]
 
 
-def read(path: Path = ZIP) -> tuple[list[tuple[str, str]], np.ndarray, np.ndarray, np.ndarray]:
-    """(labels, x, A float32, f) with f in kg CO2e per EUR."""
+def read(path: Path = ZIP) -> tuple[list[tuple[str, str]], np.ndarray, np.ndarray, np.ndarray, dict]:
+    """(labels, x, A float32, f, S): f in kg CO2e per EUR; S = direct intensities per EUR of fossil CO2 (kg), NOx,
+    SOx, PM2.5, PM10, NH3 (kg) and blue water consumed (m3), for the EF 3.1 indicators."""
     with zipfile.ZipFile(path) as z:
         lab = _labels(z)
         n = len(lab)
@@ -87,14 +97,24 @@ def read(path: Path = ZIP) -> tuple[list[tuple[str, str]], np.ndarray, np.ndarra
             for row in r:
                 units[row[0]] = row[1]
         ghg = np.zeros(n)
-        with z.open("air_emissions/F.txt") as f:
-            for line in io.TextIOWrapper(f):
-                parts = line.rstrip("\n").split("\t")
-                if len(parts) != n + 1 or parts[0] in ("region", "sector", "stressor"):
-                    continue
-                k = gwp(parts[0], units.get(parts[0], ""))
-                if k:
-                    ghg += k * np.array(parts[1:], dtype=float)
+        raw = {k: np.zeros(n) for k in (*STRESSORS, "co2_fossil")}
+        for ext in ("air_emissions", "water"):
+            with z.open(f"{ext}/F.txt") as f:
+                for line in io.TextIOWrapper(f):
+                    parts = line.rstrip("\n").split("\t")
+                    if len(parts) != n + 1 or parts[0] in ("region", "sector", "stressor"):
+                        continue
+                    vals = None
+                    if ext == "air_emissions":
+                        k = gwp(parts[0], units.get(parts[0], ""))
+                        if k:
+                            vals = np.array(parts[1:], dtype=float)
+                            ghg += k * vals
+                        if parts[0] in FOSSIL_CO2:
+                            raw["co2_fossil"] += vals
+                    for key, (e, prefix) in STRESSORS.items():
+                        if e == ext and parts[0].startswith(prefix):
+                            raw[key] += np.array(parts[1:], dtype=float) if vals is None else vals
         A = np.zeros((n, n), dtype=np.float32)
         i = 0
         with z.open("Z.txt") as f:
@@ -112,7 +132,8 @@ def read(path: Path = ZIP) -> tuple[list[tuple[str, str]], np.ndarray, np.ndarra
         inv = np.where(x > 0, 1.0 / (x * 1e6), 0.0)          # M EUR -> EUR
     A *= (inv * 1e6).astype(np.float32)[None, :]               # Z and x both in M EUR: A is unitless
     f = ghg * inv                                              # kg per M EUR -> kg CO2e per EUR
-    return lab, x, A, f
+    S = {k: v * inv * (1e6 if k == "water_blue" else 1.0) for k, v in raw.items()}   # water: Mm3 -> m3
+    return lab, x, A, f, S
 
 
 def coverage() -> dict[str, bool]:
@@ -135,7 +156,7 @@ def multipliers(A: np.ndarray, f: np.ndarray, tol: float = 1e-9, max_iter: int =
 
 
 def main() -> int:
-    lab, x, A, f = read()
+    lab, x, A, f, S = read()
     m = multipliers(A, f)
     cov = coverage()
     missing = {s for _, s in lab} - set(cov)
@@ -166,7 +187,17 @@ def main() -> int:
     print(f"India motor vehicles: truncated {m[j] - m_cov[j]:.4f} kg CO2e/EUR ({1 - m_cov[j] / m[j]:.1%} of {m[j]:.4f})")
     print(f"India motor vehicles: direct {f[j]:.4f}, total {m[j]:.4f} kg CO2e/EUR; purchases {col.sum():.3f} EUR/EUR "
           f"({(col > 0).sum()} inputs); residual {res:.1e}")
-    print(f"-> {OUT_M.relative_to(ROOT)}, {OUT_MV.relative_to(ROOT)}")
+    tot = {k: multipliers(A, v) for k, v in S.items()}
+    with open(OUT_P, "w", newline="") as fh:
+        w = csv.writer(fh)
+        w.writerow(["region", "product", *(f"{k}_per_eur" for k in tot)])
+        for k, (r, s) in enumerate(lab):
+            if r in POLLUTANT_REGIONS:
+                w.writerow([r, s, *(f"{tot[q][k]:.6g}" for q in tot)])
+    c = lab.index(("IN", "Electricity by coal"))
+    print("India electricity by coal, per kg fossil CO2 (cradle-to-gate): "
+          + ", ".join(f"{q} {tot[q][c] / tot['co2_fossil'][c]:.3g}" for q in STRESSORS))
+    print(f"-> {OUT_M.relative_to(ROOT)}, {OUT_MV.relative_to(ROOT)}, {OUT_P.relative_to(ROOT)}")
     return 0
 
 

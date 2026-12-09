@@ -13,6 +13,7 @@ runs). Re-read them on the demo laptop after the last data change and correct th
 |---|---|---|
 | Before 12 Dec | Load `dist/bharatlca-auto-offline.tar.gz` on the demo laptop: `docker load -i ...`, then `docker compose -f docker-compose.offline.yml up -d`; open http://localhost:8080. Wait ~20 s for the warm-up | Presenter |
 | Morning of | Wi-Fi off. Open the six tabs below in order, each already loaded once | Presenter |
+| Morning of | Plug in the charger and run `caffeinate -d` in a Terminal (or set the display never to sleep), so the laptop cannot sleep mid-demo | Presenter |
 | Morning of | Backup video on the laptop desktop and on a USB stick | Presenter |
 
 Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?case=e-3W` (spare, for questions).
@@ -42,6 +43,9 @@ Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?
 ## Likely questions
 
 - **Why does the BEV lose in Jharkhand?** Coal-heavy consumption mix, A-N1 assumptions; see `/map` for every state.
+- **Only carbon?** No: Assess → "Other impacts (EF 3.1)" shows particulate matter, acidification, water and
+  minerals. E20's ethanol drives the petrol car's water use; coal power drives the BEV's acidification
+  (docs/ef31_indicators.md).
 - **Three-wheelers?** `/compare?case=e-3W`: e-3W 82 vs CNG 147 g CO2e/km in Maharashtra (docs/cs_e3w.md).
 - **How accurate is the AI?** 23 runs recorded. The accuracy on a held-out gold set is still being labelled
   (validation report §3).
