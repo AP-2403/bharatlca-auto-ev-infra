@@ -60,8 +60,9 @@ Deadlines from PDF §6.1:
         numbered Q1 / Q7 question. Uno Minda: p.304 and p.307, 10 values (6 clean; the 4 intensities are per
         "product", which has no range). Endurance: the annual report has no BRSR in it ("placed on the Company's
         website", p.63), so 0 tables is correct.
-    - [ ] **Endurance BRSR FY 2025-26** (input): download the separate BRSR PDF from endurancegroup.com into
-          `data/raw/brsr/`, then run it through the pipeline.
+    - [x] **Endurance BRSR FY 2025-26** (`endurance-brsr-2025-26`, 9 Dec): 5 tables on 4 pages of 70, 6 values
+          (energy, Scope 1 and 2, both years) in the review queue and 26 rows in the gold set; the physical
+          intensities are abstained because the report says "Not Applicable".
   - [ ] **Review the queue** (team): approve or reject the 241 values on `/review`.
 - [x] **Review queue page** (`/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
@@ -97,8 +98,11 @@ Deadlines from PDF §6.1:
 - [x] **e-3W case.** docs/cs_e3w.md (validation/cs_e3w.py, A-E3W-01..08): Mahindra Treo-class e-3W vs CNG auto,
       ITF and WRI inputs; 82 vs 147 g CO2e/km in Maharashtra (ITF: 75 vs 128). Bills of materials scaled from the
       CS-A cars (no 3W BOM published). On the Compare page: Case → Three-wheelers (`/compare?case=e-3W`).
-- [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE loaded). Needs component prices or
-      vehicle cost shares to turn truncated mass into spend.
+- [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE loaded). Cost shares are in:
+      IEEFA 2026 Fig. 1 for the EV (battery 35–45 %, chassis 15–20 %, interior 10–15 %, motor 10–12 %, power
+      electronics 5–8 %, thermal 5–10 %) and ICRA 2020 for the ICE car (engine, gearbox and exhaust 30–35 % of
+      raw-material cost; raw material ~80 % of ex-factory price). **Input left: the ex-showroom price of the four
+      CS-A cars** (the brochures carry none) from the makers' price pages, into `data/raw/vehicles/prices/`.
 - [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the
       Contribute checks (ingestion/vault.py, Contribute page, A-N8-01..04).
 - [x] **N9.** PCF summary export (PACT-style fields) per vehicle and per component (`/export/pcf/{vehicle}`, A-X-05).

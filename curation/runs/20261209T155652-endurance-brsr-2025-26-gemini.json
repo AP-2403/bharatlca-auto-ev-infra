@@ -1,0 +1,532 @@
+{
+ "run_id": "20261209T155652-endurance-brsr-2025-26-gemini",
+ "at": "2026-12-09T15:56:52.893495+00:00",
+ "extractor": "gemini",
+ "second_extractor": "rule:brsr-p6-v1",
+ "model_version": "gemini-3.5-flash-lite",
+ "prompt_version": "n3-brsr-p6-v1",
+ "doc": {
+  "path": "data/raw/brsr/Business-Responsibility-and-Sustainability-Report-for-FY-2025-26.pdf",
+  "sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+  "source_id": "endurance-brsr-2025-26",
+  "entity": "Endurance Technologies Ltd",
+  "fy": "2025-26",
+  "output": null,
+  "pages": 70
+ },
+ "units": [
+  {
+   "page": 19,
+   "table_ref": "BRSR P6 Q7",
+   "text": "01-70\nBusiness Responsibility and Sustainability Reporting\nDisclosure Questions P1 P2 P3 P4 P5 P6 P7 P8 P9\n6. Performance of the entity against the The Company’s performance in FY 2025-26 against 2030 goals on a baseline year,\nspecific commitments, goals, and targets, FY 2019-20, is presented below:\nalong with reasons in case the same are\nAchieved 51.67% Carbon Neutrality (Increase of 6.67% YOY).\nnot met.\n- 11.08% Y-o-Y reduction in Scope 1 and 2 emissions intensity per rupee.\n13.98% of total energy from renewable sources (increase of 1.47%).\n- 22.62% Y-o-Y increase in total renewable electrical energy.\nAchieved 8.63% reduction in total energy intensity over FY 2024-25.\nAchieved the highest level of ZWTL certification at a total of 14 plants.\n- 8 plants achieved ZWTL certification in FY2025-26.\n- 36,824.90 MT of waste redirected from landfill, resulting in an increase in\nrecycling rate from 96% in FY 2024-25 to more than 98% in FY 2025-26.\n6.12% Y-o-Y reduction in water intensity per million rupees for FY 2025-26.\n~14% female representation in the workforce across categories, with ~10%\ngender diversity among permanent employees.\n- 2.04% increase in gender diversity among employees.\n- 3.01% increase in gender diversity among workers.\nPlanted 4,14,000 trees under afforestation and ecological restoration.\nAwarded GreenCo Gold for two of its plants.\nNote 1: The Company is a member of various industry associations and trade bodies (Principle 7, Essential Indicator 1). However, the Company does not take\npublic policy positions (Principle 7, Leadership Indicator 1). Hence, the Company currently does not need a policy on Responsible Public Policy Advocacy.\n*The policies have been approved either by the Board of Directors or, in cases where Board approval is not mandated, by the Managing Director in accordance\nwith his delegated authority and implementation responsibilities.\n$ The Company has defined Standard Operating Procedures (SOPs) and guidelines which are internally available and accessible to all employees and relevant\nexternal stakeholders of the Company.\n#IATF 16949:2016 is the global standard for quality management in the automotive industry, and it incorporates all ISO 9001:2015 requirements besides addressing\nproduct safety. Two newly operational plants in the reporting year have implemented internal systems compliant with IATF 16949:2016 requirements and will\nundergo external certification in FY 2026-27.\n@Long-term and short-term diversity targets for workers have been revised to reflect the workforce strategy.\nNote 2: The Company has identified the key principle-wise policies from a compliance and materiality perspective, and these are tabulated below:\nPrinciple 1: Businesses should conduct and govern themselves with integrity, and in a manner that is ethical, transparent and\naccountable\nCode of Conduct for Directors and Senior Management Personnel (SMP): https://www.endurancegroup.com/wp-content/\nuploads/2022/11/code-of-conduct-for-directors-and-smp-april-2024-1.pdf\nVigil Mechanism-Cum-Whistle Blower Policy:\nhttps://www.endurancegroup.com/wp-content/uploads/2022/11/vigil-mechanism-cum-whistle-blower-policy.pdf\nEndurance Code of Conduct (ECOC): For Employees\nhttps://www.endurancegroup.com/wp-content/uploads/2023/06/endurance-code-of-conduct-ECOC.pdf\nAnti-Corruption and Anti-Bribery Policy:\nhttps://www.endurancegroup.com/wp-content/uploads/2025/07/anti-corruption-and-anti-bribery-policy.pdf\n| 19"
+  },
+  {
+   "page": 51,
+   "table_ref": "BRSR P6 Q1",
+   "text": "01-70\nBusiness Responsibility and Sustainability Reporting\nEssential Indicators\n1. Details of total energy consumption (in Joules or multiples) and energy intensity, in the following format:\nParameter FY 2025-26 FY 2024-25\nFrom Renewable Sources\nTotal electricity consumption (A) (GJ) 2,67,263 2,17,969\nTotal fuel consumption (B) (GJ) 0 0\nEnergy consumption through other sources (GJ) 0 0\nTotal energy consumption (A+B+C) (GJ) 2,67,263 2,17,969\nFrom Non-renewable Sources\nTotal electricity consumption (D) 6,84,870 6,40,173\nTotal fuel consumption (E) 9,58,325 8,82,277\nEnergy consumption through other sources (F) 0 0\nTotal energy consumed from non- renewable sources (D+E+F) 16,43,195 15,22,450\nTotal energy consumed (A+B+C+D+E+F) 19,10,458 17,40,418\nEnergy intensity per rupee of turnover 1.80 x 10-5 1.97 x 10-5\nEnergy intensity per rupee of turnover adjusted for Purchasing Power Parity (PPP) 3.71x 10-4 4.06x 10-4\nEnergy intensity in terms of physical output Not Applicable\nEnergy intensity (optional) – per Million INR MVA (Manufacturing Value Added) 31.17 32.27\nNote: Calorific values for fuels are based on factors and equations from WRI’s GHG Protocol, EPA.gov, DEFRA and the 2016\nIPCC Protocol. Renewable sources include solar and wind energy, both captive and through Power Purchase Agreements (PPA).\nNon-renewable fuel sources include diesel, High Speed Diesel (HSD), Furnace Oil, PNG, Liquified Petroleum Gas (LPG) and Low\nSulphur Heavy Stock (LSHS).\nEnergy intensity has decreased during the reporting period primarily due to the execution of 37 energy conservation CAPEX\nprojects, along with the horizontal deployment of initiatives such as Intelligent Flow Control (IFC), Intelligent Resource Information\nSystem (IRIS), and Magnetic Resonators across operations, resulting in improved energy efficiency.\nNote: Indicate if any independent assessment/evaluation/assurance has been carried out by an external agency. (Y / N) If yes,\nname of the external agency.\nYes, SGS India Private Limited has provided reasonable assurance on the data reported under this indicator.\n2. Does the entity have any sites/facilities identified as designated consumers (DCs) under the Performance, Achieve, and\nTrade (PAT) Scheme of the Government of India? (Y/N) If yes, disclose whether targets set under the PAT scheme have\nbeen achieved. In case targets have not been achieved, provide the remedial action taken, if any.\nNo, the Company does not have any sites/facilities that are identified as designated consumers under the PAT scheme.\n3. Provide details of the following disclosures related to water, in the following format:\nParameter FY 2025-26 FY 2024-25\nWater withdrawal by source (in kilolitres)\n(i) Surface water 0 0\n(ii) Groundwater 1,47,387 1,38,404\n(iii) Third-party water 8,86,127 8,16,112\n(iv) Seawater / desalinated water 0 0\n(v) Others 0 0\nTotal volume of water withdrawal (in kilolitres) (i + ii + iii + iv + v) 10,33,514 9,54,516\nTotal volume of water consumption (in kilolitres) 8,46,167 7,48,608\nWater intensity per rupee of turnover 7.95 x 10-6 8.46 x 10-6\n| 51"
+  },
+  {
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "text": "01-70\nBusiness Responsibility and Sustainability Reporting\nlife and reduce both wastewater generation and freshwater use. The Company has also re-evaluated its water balance exercise\nacross plants based on current water usage. This has improved measurement, standardised data tracking, and increased visibility\nof water use, enabling identification of leaks, losses, and high-consumption areas. It also supports better planning of water-\nsaving initiatives and enhances data quality for management review.\nFurther details on water management are available on Page 53 of the “Sustainability” section of the Annual Report.\n6. Please provide details of air emissions (other than GHG emissions) by the entity, in the following format:\nParameter Unit FY 2025-26 FY 2024-25\nNox MT/Annum 33.92 27.76\nSox MT/Annum 13.76 9.66\nParticulate matter (PM) MT/Annum 13.71 11.52\nPersistent organic pollutants (POP) MT/Annum NA NA\nVolatile organic compounds (VOC) MT/Annum 893.54 568.89\nHazardous air pollutants (HAP) MT/Annum NA NA\nOthers – please specify MT/Annum NA NA\nNote: SOx, NOx and Particulate Matter calculations have been calculated based on actual fuel consumption based on benchmark\ndata from manufacturer specification sheets, EPA.Gov and as per EP Rules 1,986. VOC data is estimated based on the indicated\nnumbers provided by the paint manufacturers. Though absolute volumes have increased, other than GHG air emissions are\nsignificantly lower (based on revenue intensity) due to investments in Retrofit Emission Control Devices (RECD), scrubbers and\ndust collectors, to reduce particulate matter and fugitive emissions (SOx and NOx). VOC emissions have increased primarily due\nto higher production volumes and the expansion in the number of paint sheds, which has led to increased flushing frequency.\nNote: Indicate if any independent assessment/ evaluation/ assurance has been carried out by an external agency? (Y/N) If yes,\nname of the external agency.\nYes, the Company conducts regular monitoring of air emissions other than GHG. These are carried out quarterly by the Pollution\nControl Board (PCB) approved third-party agencies at each of the Company’s plants. This rigorous testing supports effective\nmanagement of industrial operations and ensures compliance with all applicable air pollution control standards.\n7. Provide details of greenhouse gas emissions (Scope 1 and Scope 2 emissions) and its intensity, in the following format:\nParameter Unit FY 2025-26 FY 2024-25\nTotal Scope 1 emissions Metric tonnes of CO 60,696 53,761\n2\nequivalent\nTotal Scope 2 emissions Metric tonnes of CO 1,35,072 1,29,279\n2\nequivalent\nTotal Scope 1 and Scope 2 emission intensity per Metric tonnes of CO 1.84 x 10-6 2.07 x 10-6\n2\nrupee of Turnover equivalent / INR\nTotal Scope 1 and Scope 2 emission intensity per Metric tonnes of CO 3.8 x 10-5 4.27 x 10-5\n2\nrupee of turnover adjusted for Purchasing Power equivalent / USD\nParity (PPP) PPP\nTotal Scope 1 and Scope 2 emission intensity in terms Not Applicable\nof physical output\nTotal Scope 1 and Scope 2 emission intensity Metric tonnes of CO 6.41 6.88\n2\n(optional) equivalent / Million\nINR MVA\nNote: Scope 1 emissions calculations are based on factors and equations from WRI’s GHG Protocol, EPA.gov, DEFRA, and IPCC’s fifth\nassessment report. Factors as per Stationary Combustion (2006 IPCC guidelines) have been used for fuels including diesel for DG sets,\nHSD, Furnace Oil, PNG, and LPG. Scope 2 emissions Scope 2 emissions are reported on a market-based basis. Renewable electricity\nsourced through captive and group captive solar and wind arrangements, with retained environmental attributes, has been accounted for\nusing a zero-emission factor, whereas grid electricity consumption has been calculated using the Grid Electricity Emission Factors released\nby the Central Electricity Authority, Government of India, CO baseline database for Indian Power Sector, Version 21, November 2025.\n2\n| 53"
+  },
+  {
+   "page": 54,
+   "table_ref": "BRSR P6 Q1",
+   "text": "Endurance Technologies Limited\nThe absolute increase in Scope 1 and Scope 2 is influenced by the production increases. Use of cleaner fuels for thermal\nenergy and resource efficiency projects has reduced Scope 1 intensity, while expansion in renewable energy sources has led to\nimprovements in Scope 2 intensity. Please refer to Principle 6, Essential Indicator 8 and Page 96 in the ‘Conservation of Energy’\nsection of Annexure I to the Board’s Report.\nNote: Indicate if any independent assessment / evaluation / assurance has been carried out by an external agency? (Y / N). If yes,\nname of the external agency.\nYes, SGS India Private Limited has provided reasonable assurance on the data reported under this indicator.\n8. Does the entity have any projects related to reducing Green House Gas emission? If yes, then provide details.\nThe Board and leadership of the Company recognise climate action and GHG mitigation as key pillars of its ESG strategy. The\nCorporate Sustainability team leads strategic long-term initiatives supporting the Company’s carbon neutrality ambitions. The\nCompany continues to invest in the financial, material and human resources required to achieve time-bound goals under its\nESG roadmap, supported by a plant-level ownership and accountability framework. GHG emissions performance and progress\non improvement initiatives are monitored and reviewed monthly at the senior-most levels. To accelerate implementation, the\nCompany conducts awareness and capability-building programmes to enable rapid horizontal deployment of initiatives across\nfacilities. Workshops focused on ideation and improvement opportunities, along with continuous improvement Kaizens, are\nsupported through appropriate rewards and recognition programmes. Several new projects were launched during FY 2025–26\nalongside the scale-up of existing programmes across facilities.\nNet Zero Roadmap: The Company is in the process of developing a Net-Zero Roadmap in line with the SBTi guidelines.\nThe roadmap will be anchored on verified Scope 1 and Scope 2 emissions data, supplemented by assessed Scope 3\nemissions for applicable categories and insights from product LCAs. This roadmap sets the foundation for the Company’s\ndecarbonisation journey and will culminate in the formal submission of SBTi targets, reinforcing its long-term sustainability\ncommitments. Key current focus areas include:\nEnergy efficiency improvements across operations.\nExpansion of renewable energy capacity to reduce dependence on non-renewable sources.\nEnhanced circularity in material use, promoting re-use, recycling and resource efficiency.\nProduct redesigns guided by carbon hotspot analysis, ensuring targeted emission reductions.\nAcceleration of Renewable Transition: In addition to the Company’s existing solar and wind assets, a comprehensive\ntechno-commercial assessment of renewable energy potential has been undertaken across all facilities. Based on this\nevaluation, solar capacity has been expanded at Company sites, complemented by new group captive arrangements and\nlong-term Power Purchase Agreements (PPAs) for a reliable supply of green energy. Further, the Company has strengthened\nits renewable portfolio by enhancing its in-house wind power infrastructure, resulting in increased wind energy generation.\nThese initiatives enabled the Company to increase the share of renewable energy to 13.98% of total energy consumption\nand 28.08% of electrical energy in FY 2025-26, reinforcing its commitment to transitioning towards clean energy and\nreducing dependence on fossil fuels.\nLife Cycle Assessments (LCA): As part of its progressive sustainability plan, the Company has undertaken cradle-to-grave\nproduct LCA for its braking systems, along with four products from the braking division and one product each from the\ncastings and transmission divisions. This ensures coverage of at least one representative product from each product family.\nThe objective of these assessments is to evaluate process- and product-level environmental impacts, including embodied\ncarbon across the lifecycle, enabling informed decision-making for the design and manufacture of more sustainable\nproducts. Further details of these initiatives are provided under Principle 2, Leadership Indicators 1 and 2, demonstrating\nthe Company’s commitment to integrating environmental considerations into product stewardship and innovation.\nEnergy Efficiency Improvements: Energy audits were conducted in select facilities to identify opportunities for energy\nefficiency, and Energy Management System (EMS) solutions were selectively deployed. Broader use of waste heat recovery\nfrom air compressors has been implemented, channelling the captured energy into water pre-treatment processes,\nsignificantly reducing the need for thermal energy. Automatic Power Factor Correction (APFC) panels and IRIS systems for\nenhancing power factor and electrical load distribution were used to reduce energy losses. Initiatives to optimise the usage\nof motor energy were expanded through rightsizing motor power, wider Variable Frequency Drives (VFDs), and upgrades\nto energy-efficient IE4 motors. Key machinery and equipment were upgraded or retrofitted with advanced, energy-efficient\n54 |"
+  },
+  {
+   "page": 54,
+   "table_ref": "BRSR P6 Q7",
+   "text": "Endurance Technologies Limited\nThe absolute increase in Scope 1 and Scope 2 is influenced by the production increases. Use of cleaner fuels for thermal\nenergy and resource efficiency projects has reduced Scope 1 intensity, while expansion in renewable energy sources has led to\nimprovements in Scope 2 intensity. Please refer to Principle 6, Essential Indicator 8 and Page 96 in the ‘Conservation of Energy’\nsection of Annexure I to the Board’s Report.\nNote: Indicate if any independent assessment / evaluation / assurance has been carried out by an external agency? (Y / N). If yes,\nname of the external agency.\nYes, SGS India Private Limited has provided reasonable assurance on the data reported under this indicator.\n8. Does the entity have any projects related to reducing Green House Gas emission? If yes, then provide details.\nThe Board and leadership of the Company recognise climate action and GHG mitigation as key pillars of its ESG strategy. The\nCorporate Sustainability team leads strategic long-term initiatives supporting the Company’s carbon neutrality ambitions. The\nCompany continues to invest in the financial, material and human resources required to achieve time-bound goals under its\nESG roadmap, supported by a plant-level ownership and accountability framework. GHG emissions performance and progress\non improvement initiatives are monitored and reviewed monthly at the senior-most levels. To accelerate implementation, the\nCompany conducts awareness and capability-building programmes to enable rapid horizontal deployment of initiatives across\nfacilities. Workshops focused on ideation and improvement opportunities, along with continuous improvement Kaizens, are\nsupported through appropriate rewards and recognition programmes. Several new projects were launched during FY 2025–26\nalongside the scale-up of existing programmes across facilities.\nNet Zero Roadmap: The Company is in the process of developing a Net-Zero Roadmap in line with the SBTi guidelines.\nThe roadmap will be anchored on verified Scope 1 and Scope 2 emissions data, supplemented by assessed Scope 3\nemissions for applicable categories and insights from product LCAs. This roadmap sets the foundation for the Company’s\ndecarbonisation journey and will culminate in the formal submission of SBTi targets, reinforcing its long-term sustainability\ncommitments. Key current focus areas include:\nEnergy efficiency improvements across operations.\nExpansion of renewable energy capacity to reduce dependence on non-renewable sources.\nEnhanced circularity in material use, promoting re-use, recycling and resource efficiency.\nProduct redesigns guided by carbon hotspot analysis, ensuring targeted emission reductions.\nAcceleration of Renewable Transition: In addition to the Company’s existing solar and wind assets, a comprehensive\ntechno-commercial assessment of renewable energy potential has been undertaken across all facilities. Based on this\nevaluation, solar capacity has been expanded at Company sites, complemented by new group captive arrangements and\nlong-term Power Purchase Agreements (PPAs) for a reliable supply of green energy. Further, the Company has strengthened\nits renewable portfolio by enhancing its in-house wind power infrastructure, resulting in increased wind energy generation.\nThese initiatives enabled the Company to increase the share of renewable energy to 13.98% of total energy consumption\nand 28.08% of electrical energy in FY 2025-26, reinforcing its commitment to transitioning towards clean energy and\nreducing dependence on fossil fuels.\nLife Cycle Assessments (LCA): As part of its progressive sustainability plan, the Company has undertaken cradle-to-grave\nproduct LCA for its braking systems, along with four products from the braking division and one product each from the\ncastings and transmission divisions. This ensures coverage of at least one representative product from each product family.\nThe objective of these assessments is to evaluate process- and product-level environmental impacts, including embodied\ncarbon across the lifecycle, enabling informed decision-making for the design and manufacture of more sustainable\nproducts. Further details of these initiatives are provided under Principle 2, Leadership Indicators 1 and 2, demonstrating\nthe Company’s commitment to integrating environmental considerations into product stewardship and innovation.\nEnergy Efficiency Improvements: Energy audits were conducted in select facilities to identify opportunities for energy\nefficiency, and Energy Management System (EMS) solutions were selectively deployed. Broader use of waste heat recovery\nfrom air compressors has been implemented, channelling the captured energy into water pre-treatment processes,\nsignificantly reducing the need for thermal energy. Automatic Power Factor Correction (APFC) panels and IRIS systems for\nenhancing power factor and electrical load distribution were used to reduce energy losses. Initiatives to optimise the usage\nof motor energy were expanded through rightsizing motor power, wider Variable Frequency Drives (VFDs), and upgrades\nto energy-efficient IE4 motors. Key machinery and equipment were upgraded or retrofitted with advanced, energy-efficient\n54 |"
+  }
+ ],
+ "status": "complete",
+ "notes": [],
+ "calls": [
+  {
+   "page": 19,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 51,
+   "table_ref": "BRSR P6 Q1",
+   "values": [
+    {
+     "quantity": "energy_total",
+     "period": "FY 2025-26",
+     "value": 1910458,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 19,10,458"
+    },
+    {
+     "quantity": "energy_total",
+     "period": "FY 2024-25",
+     "value": 1740418,
+     "unit": "GJ",
+     "quoted_span": "Total energy consumed (A+B+C+D+E+F) 19,10,458 17,40,418"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2025-26",
+     "value": null,
+     "unit": "Not Applicable",
+     "quoted_span": "Energy intensity in terms of physical output Not Applicable",
+     "output": "Not Applicable"
+    },
+    {
+     "quantity": "energy_intensity_physical",
+     "period": "FY 2024-25",
+     "value": null,
+     "unit": "Not Applicable",
+     "quoted_span": "Energy intensity in terms of physical output Not Applicable",
+     "output": "Not Applicable"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "values": [
+    {
+     "quantity": "scope1",
+     "period": "FY 2025-26",
+     "value": 60696,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO 60,696 53,761\n2\nequivalent"
+    },
+    {
+     "quantity": "scope1",
+     "period": "FY 2024-25",
+     "value": 53761,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 1 emissions Metric tonnes of CO 60,696 53,761\n2\nequivalent"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2025-26",
+     "value": 135072,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO 1,35,072 1,29,279\n2\nequivalent"
+    },
+    {
+     "quantity": "scope2",
+     "period": "FY 2024-25",
+     "value": 129279,
+     "unit": "Metric tonnes of CO 2 equivalent",
+     "quoted_span": "Total Scope 2 emissions Metric tonnes of CO 1,35,072 1,29,279\n2\nequivalent"
+    }
+   ],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 54,
+   "table_ref": "BRSR P6 Q1",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  },
+  {
+   "page": 54,
+   "table_ref": "BRSR P6 Q7",
+   "values": [],
+   "model_version": "gemini-3.5-flash-lite",
+   "cached": false
+  }
+ ],
+ "items": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1910458,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 19,10,458",
+   "page": 51,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 1910458.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.91046e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.91046e+06",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 1910458.0
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1740418,
+   "unit": "GJ",
+   "quoted_span": "Total energy consumed (A+B+C+D+E+F) 19,10,458 17,40,418",
+   "page": 51,
+   "table_ref": "BRSR P6 Q1",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 1740418.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "GJ -> GJ x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "1.74042e+06 GJ, range 100-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "extractor_agreement",
+     "passed": true,
+     "message": "rule:brsr-p6-v1: 1.74042e+06",
+     "severity": "flag"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ],
+   "second_value": 1740418.0
+  },
+  {
+   "quantity": "scope1",
+   "period": "2025-26",
+   "value": 60696,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO 60,696 53,761\n2\nequivalent",
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 60696.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "60696 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope1",
+   "period": "2024-25",
+   "value": 53761,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 1 emissions Metric tonnes of CO 60,696 53,761\n2\nequivalent",
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 53761.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "53761 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2025-26",
+   "value": 135072,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO 1,35,072 1,29,279\n2\nequivalent",
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 135072.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "135072 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  },
+  {
+   "quantity": "scope2",
+   "period": "2024-25",
+   "value": 129279,
+   "unit": "Metric tonnes of CO 2 equivalent",
+   "quoted_span": "Total Scope 2 emissions Metric tonnes of CO 1,35,072 1,29,279\n2\nequivalent",
+   "page": 53,
+   "table_ref": "BRSR P6 Q7",
+   "extractor": "gemini",
+   "model_version": "gemini-3.5-flash-lite",
+   "source_id": "endurance-brsr-2025-26",
+   "entity": "Endurance Technologies Ltd",
+   "doc_sha256": "654aedf36230711036c091c6590f9476c4804562a76c9d03f8bb0a7cadebbab0",
+   "doc_fy": "2025-26",
+   "publisher": "Endurance Technologies Ltd",
+   "value_canonical": 129279.0,
+   "checks": [
+    {
+     "check": "schema",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "unit",
+     "passed": true,
+     "message": "Metric tonnes of CO 2 equivalent -> t x 1",
+     "severity": "hard"
+    },
+    {
+     "check": "range",
+     "passed": true,
+     "message": "129279 t, range 0-1e+09",
+     "severity": "hard"
+    },
+    {
+     "check": "verbatim_span",
+     "passed": true,
+     "message": "found on the cited page",
+     "severity": "hard"
+    },
+    {
+     "check": "value_in_span",
+     "passed": true,
+     "message": "",
+     "severity": "hard"
+    },
+    {
+     "check": "triangulation",
+     "passed": false,
+     "message": "single source: no second document and no balance",
+     "severity": "flag"
+    }
+   ]
+  }
+ ],
+ "abstained": [
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "energy_intensity_physical",
+   "period": "2025-26"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2024-25"
+  },
+  {
+   "quantity": "ghg_intensity_physical",
+   "period": "2025-26"
+  }
+ ],
+ "second": [
+  {
+   "quantity": "energy_total",
+   "period": "2025-26",
+   "value": 1910458.0,
+   "unit": "GJ",
+   "page": 51
+  },
+  {
+   "quantity": "energy_total",
+   "period": "2024-25",
+   "value": 1740418.0,
+   "unit": "GJ",
+   "page": 51
+  }
+ ],
+ "summary": {
+  "units": 5,
+  "calls": 5,
+  "values": 6,
+  "hard_failed": 0,
+  "flagged": 6,
+  "clean": 0,
+  "abstained": 4
+ }
+}
