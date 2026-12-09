@@ -10,7 +10,8 @@ Deadlines from PDF §6.1:
 
 ## A. Team actions (no code)
 
-- [ ] **Sign off every source.** Provenance page → Reviewer (your name) → **Approve all** on each of the 11 real
+- [x] **Sign off every source.** Done on 9 Dec: 11 sources, 353 values, recorded in `data/signoffs.csv`.
+      How: Provenance page → Reviewer (your name) → **Approve all** on each of the 11 real
       sources (353 values); never `synthetic-day1` (the API refuses it). The automatic check
       (`python -m ingestion.provenance_check`, A-PV-01) passes all 353: every value equals its template, and every
       quoted number of the 16 page-cited records is on its page; the GREET templates rebuild byte-for-byte from the
@@ -128,7 +129,7 @@ Deadlines from PDF §6.1:
       changes before the Finale.
 - [x] **Demo script.** docs/demo_script.md: minute-by-minute, with the clicks, the numbers to say and fallbacks.
       Compare now has a BEV charging control, so the break-even moves with the charging time as the PDF promises.
-      Step 3 (approver) needs the source sign-off first.
+      Step 3 shows the approver (sign-off done 9 Dec).
 
 ## Done (for reference)
 

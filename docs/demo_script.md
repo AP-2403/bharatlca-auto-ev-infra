@@ -11,7 +11,6 @@ runs). Re-read them on the demo laptop after the last data change and correct th
 
 | When | What | Who |
 |---|---|---|
-| Before 12 Dec | Sign off the sources on **Provenance** (step 3 needs an approver on the steel value) | Approver |
 | Before 12 Dec | Load `dist/bharatlca-auto-offline.tar.gz` on the demo laptop: `docker load -i ...`, then `docker compose -f docker-compose.offline.yml up -d`; open http://localhost:8080. Wait ~20 s for the warm-up | Presenter |
 | Morning of | Wi-Fi off. Open the six tabs below in order, each already loaded once | Presenter |
 | Morning of | Backup video on the laptop desktop and on a USB stick | Presenter |
