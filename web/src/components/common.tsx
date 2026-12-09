@@ -19,6 +19,7 @@ export const PT_LABEL: Record<string, string> = {
 export const STAGE_LABEL: Record<string, string> = {
   materials: 'Materials',
   components_battery: 'Traction battery',
+  supply_chain_io: 'Supply chain (input-output, N5)',
   assembly: 'Assembly (OEM plant)',
   distribution: 'Distribution',
   use_energy: 'Use: fuel / electricity',

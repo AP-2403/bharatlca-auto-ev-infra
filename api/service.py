@@ -206,6 +206,13 @@ def _run(vehicle_id: str, scenario: dict, n: int = 1, seed: int = unc.SEED, temp
         lc["total"] = lc["total"] + extra
         lc["cumulative"] = lc["cumulative"] + extra[:, None]
         parts["assembly"] = {p: a * k for p, a in parts["assembly"].items()}
+    if scenario.get("io_closure"):                       # N5: truncated supply chain, EXIOBASE India (A-N5-01..06)
+        from engine import io_closure
+        t = io_closure.closure(veh["id"], veh["powertrain"], n, seed)["total"]
+        lc["stages"]["production"] = lc["stages"]["production"] + t
+        lc["total"] = lc["total"] + t
+        lc["cumulative"] = lc["cumulative"] + t[:, None]
+        lc["io_closure"] = t
     total_demand: dict[str, float] = {}
     for d in parts.values():
         for p, a in d.items():
@@ -265,6 +272,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         "materials": (sum((x for c, x in bc.items() if c not in BATTERY | {"assembly"}), zero), _dq(_contrib(mat_d, r.get("system")))),
         "components_battery": (sum((x for c, x in bc.items() if c in BATTERY), zero), _dq(_contrib(bat_d, r.get("system")))),
         "assembly": (bc.get("assembly", zero), _dq(_contrib(parts["assembly"], r.get("system")))),
+        **({"supply_chain_io": (lc["io_closure"], None)} if "io_closure" in lc else {}),
         "distribution": (st["distribution"], None),
         "use_energy": (st["use"], r["use_dq"]),
         "maintenance": (st["maintenance"] + st["battery_replacement"], None),
@@ -289,6 +297,8 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         d1 = _run(vehicle_id, s, 1)["lc"]["stages"]
         det.update(distribution=float(d1["distribution"][0]), use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
                    end_of_life=float(d1["end_of_life"][0]))
+        if "io_closure" in d1:
+            det["supply_chain_io"] = float(d1["io_closure"][0])
     links += [{"source": k, "target": "total", "value": det[k] / div} for k in list(values)[3:]
               if det[k] and det[k] > 0]                     # a CFF end-of-life credit is not a flow into the total
     return {"vehicle_id": vehicle_id, "scenario": s, "indicator": "gwp100",

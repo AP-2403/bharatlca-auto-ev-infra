@@ -75,10 +75,11 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (192 entries)
+- [Assumptions register](docs/assumptions_register.md) (198 entries)
 - [CAFE III cross-check](docs/cafe_cross_check.md)
 - [CS-C body materials](docs/cs_c_body_materials.md)
 - [e-3W vs CNG auto](docs/cs_e3w.md)
+- [N5 input-output closure](docs/n5_io_closure.md)
 - [Demo script](docs/demo_script.md) (8 minutes, Grand Finale)
 
 Built:
@@ -90,7 +91,8 @@ Built:
 - Insight generator.
 - Five-step Contribute flow, confidential supplier vault (N8).
 - N3 verified AI curation: BRSR page selection, Gemini extraction, checks, triangulation, review queue, recorded runs.
-- Provenance with document hashes and per-source sign-off.
+- Provenance with document hashes, an automatic pre-sign-off check and per-source sign-off kept in data/signoffs.csv.
+- N5 spend-based input-output closure of the truncated supply chain (EXIOBASE 3 India), as an option.
 - Conflicting-sources and gap-filling rules.
 - openLCA JSON-LD export, with EF 3.1 elementary-flow UUIDs.
 - CAFE III cross-check: life-cycle results vs super-credits and carbon neutrality factors.

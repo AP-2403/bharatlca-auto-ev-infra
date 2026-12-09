@@ -1,0 +1,12 @@
+vehicle_id,variant,price_inr,kind,source_id,ref,observed_on,note
+compact-dzire-petrol,LXi MT,633600,official,vehicle-prices-mumbai-2026-12,dzire-petrol-price-2026-12-09-a.png,2026-12-09,"marutisuzuki.com price list, petrol tab, Metallic, 'Starting at'; city not shown"
+compact-dzire-petrol,LXI MT,626000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,"team price survey (secondary, ~6.26 lakh)"
+compact-dzire-cng,VXi S-CNG MT,821100,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,team price survey (secondary)
+compact-dzire-cng,VXI S-CNG MT,821000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,"team price survey (secondary, ~8.21 lakh)"
+compact-tigor-bev,XE 26 kWh,1249000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,team price survey (secondary)
+compact-tigor-bev,XT 26 kWh,1299000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,team price survey (secondary)
+compact-tigor-bev,XZ+ 26 kWh,1349000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,team price survey (secondary)
+compact-tigor-bev,XZ+ LUX 26 kWh,1375000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,team price survey (secondary)
+compact-city-ehev,ZX+ e:HEV CVT,2145600,official,vehicle-prices-mumbai-2026-12,New Honda City 2026 Price in India for December 2026 _ Honda Cars India.pdf,2026-12-09,"hondacarindia.com check-price, MUMBAI, 21,53,600 incl. 8,000 for Crystal Black Pearl"
+compact-city-ehev,ZX e:HEV,2039000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,"team price survey (secondary, ~20.39 lakh)"
+compact-city-ehev,ZX e:HEV,2146000,survey,vehicle-prices-mumbai-2026-12,team survey,2026-12-09,"team price survey (secondary, ~21.46 lakh)"

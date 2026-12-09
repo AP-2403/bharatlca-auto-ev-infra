@@ -1753,6 +1753,11 @@ export interface components {
             /** @default true */
             include_luc: boolean;
             /**
+             * @description N5: add the supply chain the process model truncates (services, capital goods), priced from the Mumbai ex-showroom price with EXIOBASE India (A-N5-01..06)
+             * @default false
+             */
+            io_closure: boolean;
+            /**
              * @default mix
              * @enum {string}
              */
@@ -1815,7 +1820,7 @@ export interface components {
         };
         StageResult: {
             /** @enum {string} */
-            stage: "materials" | "components_battery" | "assembly" | "distribution" | "use_energy" | "maintenance" | "end_of_life";
+            stage: "materials" | "components_battery" | "assembly" | "supply_chain_io" | "distribution" | "use_energy" | "maintenance" | "end_of_life";
             value: components["schemas"]["Distribution"];
         };
         /** @description Hotspot Sankey (PDF §1.2). Node ids are process or stage ids. */

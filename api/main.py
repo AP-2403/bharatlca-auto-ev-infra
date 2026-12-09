@@ -47,7 +47,7 @@ DOCS = {"methodology.md": "text/markdown", "validation_report.md": "text/markdow
         "assumptions_register.md": "text/markdown", "assumptions_register.csv": "text/csv",
         "data_collection_framework.md": "text/markdown", "scalability_roadmap.md": "text/markdown",
         "cafe_cross_check.md": "text/markdown", "cs_c_body_materials.md": "text/markdown",
-        "cs_e3w.md": "text/markdown"}
+        "cs_e3w.md": "text/markdown", "n5_io_closure.md": "text/markdown", "demo_script.md": "text/markdown"}
 
 
 @app.get("/sources")

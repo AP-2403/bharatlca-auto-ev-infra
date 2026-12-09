@@ -1,0 +1,201 @@
+product,covered,basis
+Paddy rice,no,not in the process inventory (truncated)
+Wheat,no,not in the process inventory (truncated)
+Cereal grains nec,no,not in the process inventory (truncated)
+"Vegetables, fruit, nuts",no,not in the process inventory (truncated)
+Oil seeds,no,not in the process inventory (truncated)
+"Sugar cane, sugar beet",no,not in the process inventory (truncated)
+Plant-based fibers,no,not in the process inventory (truncated)
+Crops nec,no,not in the process inventory (truncated)
+Cattle,no,not in the process inventory (truncated)
+Pigs,no,not in the process inventory (truncated)
+Poultry,no,not in the process inventory (truncated)
+Meat animals nec,no,not in the process inventory (truncated)
+Animal products nec,no,not in the process inventory (truncated)
+Raw milk,no,not in the process inventory (truncated)
+"Wool, silk-worm cocoons",no,not in the process inventory (truncated)
+Manure (conventional treatment),no,not in the process inventory (truncated)
+Manure (biogas treatment),no,not in the process inventory (truncated)
+"Products of forestry, logging and related services (02)",no,not in the process inventory (truncated)
+Fish and other fishing products; services incidental of fishing (05),no,not in the process inventory (truncated)
+Anthracite,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Coking Coal,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Other Bituminous Coal,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Sub-Bituminous Coal,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Patent Fuel,no,not in the process inventory (truncated)
+Lignite/Brown Coal,yes,fuels: process energy in the inventories (well-to-wheel factors)
+BKB/Peat Briquettes,no,not in the process inventory (truncated)
+Peat,no,not in the process inventory (truncated)
+"Crude petroleum and services related to crude oil extraction, excluding surveying",yes,fuels: process energy in the inventories (well-to-wheel factors)
+"Natural gas and services related to natural gas extraction, excluding surveying",yes,fuels: process energy in the inventories (well-to-wheel factors)
+Natural Gas Liquids,no,not in the process inventory (truncated)
+Other Hydrocarbons,no,not in the process inventory (truncated)
+Uranium and thorium ores (12),no,not in the process inventory (truncated)
+Iron ores,yes,ores and minerals: upstream of the BOM materials
+Copper ores and concentrates,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Nickel ores and concentrates,yes,ores and minerals: upstream of the BOM materials
+Aluminium ores and concentrates,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Precious metal ores and concentrates,yes,ores and minerals: upstream of the BOM materials
+"Lead, zinc and tin ores and concentrates",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Other non-ferrous metal ores and concentrates,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Stone,yes,ores and minerals: upstream of the BOM materials
+Sand and clay,yes,ores and minerals: upstream of the BOM materials
+"Chemical and fertilizer minerals, salt and other mining and quarrying products n.e.c.",yes,ores and minerals: upstream of the BOM materials
+Products of meat cattle,no,not in the process inventory (truncated)
+Products of meat pigs,no,not in the process inventory (truncated)
+Products of meat poultry,no,not in the process inventory (truncated)
+Meat products nec,no,not in the process inventory (truncated)
+products of Vegetable oils and fats,no,not in the process inventory (truncated)
+Dairy products,no,not in the process inventory (truncated)
+Processed rice,no,not in the process inventory (truncated)
+Sugar,no,not in the process inventory (truncated)
+Food products nec,no,not in the process inventory (truncated)
+Beverages,no,not in the process inventory (truncated)
+Fish products,no,not in the process inventory (truncated)
+Tobacco products (16),no,not in the process inventory (truncated)
+Textiles (17),yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+Wearing apparel; furs (18),no,not in the process inventory (truncated)
+Leather and leather products (19),no,not in the process inventory (truncated)
+Wood and products of wood and cork (except furniture); articles of straw and plaiting materials (20),no,not in the process inventory (truncated)
+"Wood material for treatment, Re-processing of secondary wood material into new wood material",no,not in the process inventory (truncated)
+Pulp,no,not in the process inventory (truncated)
+"Secondary paper for treatment, Re-processing of secondary paper into new pulp",no,not in the process inventory (truncated)
+Paper and paper products,no,not in the process inventory (truncated)
+Printed matter and recorded media (22),no,not in the process inventory (truncated)
+Coke Oven Coke,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Gas Coke,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Coal Tar,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Motor Gasoline,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Aviation Gasoline,no,not in the process inventory (truncated)
+Gasoline Type Jet Fuel,no,not in the process inventory (truncated)
+Kerosene Type Jet Fuel,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Kerosene,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Gas/Diesel Oil,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Heavy Fuel Oil,no,not in the process inventory (truncated)
+Refinery Gas,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Liquefied Petroleum Gases (LPG),yes,fuels: process energy in the inventories (well-to-wheel factors)
+Refinery Feedstocks,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Ethane,no,not in the process inventory (truncated)
+Naphtha,yes,fuels: process energy in the inventories (well-to-wheel factors)
+White Spirit & SBP,no,not in the process inventory (truncated)
+Lubricants,no,not in the process inventory (truncated)
+Bitumen,no,not in the process inventory (truncated)
+Paraffin Waxes,no,not in the process inventory (truncated)
+Petroleum Coke,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Non-specified Petroleum Products,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Nuclear fuel,no,not in the process inventory (truncated)
+"Plastics, basic",yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+"Secondary plastic for treatment, Re-processing of secondary plastic into new plastic",yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+N-fertiliser,no,not in the process inventory (truncated)
+P- and other fertiliser,no,not in the process inventory (truncated)
+Chemicals nec,yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+Charcoal,no,not in the process inventory (truncated)
+Additives/Blending Components,no,not in the process inventory (truncated)
+Biogasoline,no,not in the process inventory (truncated)
+Biodiesels,no,not in the process inventory (truncated)
+Other Liquid Biofuels,no,not in the process inventory (truncated)
+Rubber and plastic products (25),yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+Glass and glass products,yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+"Secondary glass for treatment, Re-processing of secondary glass into new glass",yes,"plastics, rubber, glass, fluids, paints, trim fabric: BOM materials and GREET"
+Ceramic goods,no,not in the process inventory (truncated)
+"Bricks, tiles and construction products, in baked clay",no,not in the process inventory (truncated)
+"Cement, lime and plaster",no,not in the process inventory (truncated)
+"Ash for treatment, Re-processing of ash into clinker",no,not in the process inventory (truncated)
+Other non-metallic mineral products,no,not in the process inventory (truncated)
+Basic iron and steel and of ferro-alloys and first products thereof,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary steel for treatment, Re-processing of secondary steel into new steel",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Precious metals,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary preciuos metals for treatment, Re-processing of secondary preciuos metals into new preciuos metals",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Aluminium and aluminium products,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary aluminium for treatment, Re-processing of secondary aluminium into new aluminium",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Lead, zinc and tin and products thereof",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary lead for treatment, Re-processing of secondary lead into new lead",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Copper products,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary copper for treatment, Re-processing of secondary copper into new copper",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Other non-ferrous metal products,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Secondary other non-ferrous metals for treatment, Re-processing of secondary other non-ferrous metals into new other non-ferrous metals",yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+Foundry work services,yes,"metals: BOM materials (steel routes, GREET/LSE aluminium, copper)"
+"Fabricated metal products, except machinery and equipment (28)",yes,metal parts: BOM materials + GREET component processing
+Machinery and equipment n.e.c. (29),no,not in the process inventory (truncated)
+Office machinery and computers (30),no,not in the process inventory (truncated)
+Electrical machinery and apparatus n.e.c. (31),yes,"e-drive, battery, electronics, wiring: GREET components"
+"Radio, television and communication equipment and apparatus (32)",yes,"e-drive, battery, electronics, wiring: GREET components"
+"Medical, precision and optical instruments, watches and clocks (33)",yes,"e-drive, battery, electronics, wiring: GREET components"
+"Motor vehicles, trailers and semi-trailers (34)",yes,parts bought within the industry: BOM + component processing + OEM assembly (BRSR)
+Other transport equipment (35),no,not in the process inventory (truncated)
+Furniture; other manufactured goods n.e.c. (36),no,not in the process inventory (truncated)
+Secondary raw materials,no,not in the process inventory (truncated)
+"Bottles for treatment, Recycling of bottles by direct reuse",no,not in the process inventory (truncated)
+Electricity by coal,yes,electricity: Indian grid factors (N1) in every process
+Electricity by gas,yes,electricity: Indian grid factors (N1) in every process
+Electricity by nuclear,yes,electricity: Indian grid factors (N1) in every process
+Electricity by hydro,yes,electricity: Indian grid factors (N1) in every process
+Electricity by wind,yes,electricity: Indian grid factors (N1) in every process
+Electricity by petroleum and other oil derivatives,yes,electricity: Indian grid factors (N1) in every process
+Electricity by biomass and waste,yes,electricity: Indian grid factors (N1) in every process
+Electricity by solar photovoltaic,yes,electricity: Indian grid factors (N1) in every process
+Electricity by solar thermal,yes,electricity: Indian grid factors (N1) in every process
+"Electricity by tide, wave, ocean",yes,electricity: Indian grid factors (N1) in every process
+Electricity by Geothermal,yes,electricity: Indian grid factors (N1) in every process
+Electricity nec,yes,electricity: Indian grid factors (N1) in every process
+Transmission services of electricity,yes,electricity: Indian grid factors (N1) in every process
+Distribution and trade services of electricity,yes,electricity: Indian grid factors (N1) in every process
+Coke oven gas,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Blast Furnace Gas,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Oxygen Steel Furnace Gas,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Gas Works Gas,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Biogas,no,not in the process inventory (truncated)
+Distribution services of gaseous fuels through mains,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Steam and hot water supply services,yes,electricity: Indian grid factors (N1) in every process
+"Collected and purified water, distribution services of water (41)",no,not in the process inventory (truncated)
+Construction work (45),no,not in the process inventory (truncated)
+"Secondary construction material for treatment, Re-processing of secondary construction material into aggregates",no,not in the process inventory (truncated)
+"Sale, maintenance, repair of motor vehicles, motor vehicles parts, motorcycles, motor cycles parts and accessoiries",no,not in the process inventory (truncated)
+Retail trade services of motor fuel,yes,fuels: process energy in the inventories (well-to-wheel factors)
+"Wholesale trade and commission trade services, except of motor vehicles and motorcycles (51)",no,not in the process inventory (truncated)
+"Retail  trade services, except of motor vehicles and motorcycles; repair services of personal and household goods (52)",no,not in the process inventory (truncated)
+Hotel and restaurant services (55),no,not in the process inventory (truncated)
+Railway transportation services,yes,"freight: logistics stage (inbound, outbound, import shipping)"
+Other land transportation services,yes,"freight: logistics stage (inbound, outbound, import shipping)"
+Transportation services via pipelines,yes,fuels: process energy in the inventories (well-to-wheel factors)
+Sea and coastal water transportation services,yes,"freight: logistics stage (inbound, outbound, import shipping)"
+Inland water transportation services,yes,"freight: logistics stage (inbound, outbound, import shipping)"
+Air transport services (62),no,not in the process inventory (truncated)
+Supporting and auxiliary transport services; travel agency services (63),no,not in the process inventory (truncated)
+Post and telecommunication services (64),no,not in the process inventory (truncated)
+"Financial intermediation services, except insurance and pension funding services (65)",no,not in the process inventory (truncated)
+"Insurance and pension funding services, except compulsory social security services (66)",no,not in the process inventory (truncated)
+Services auxiliary to financial intermediation (67),no,not in the process inventory (truncated)
+Real estate services (70),no,not in the process inventory (truncated)
+Renting services of machinery and equipment without operator and of personal and household goods (71),no,not in the process inventory (truncated)
+Computer and related services (72),no,not in the process inventory (truncated)
+Research and development services (73),no,not in the process inventory (truncated)
+Other business services (74),no,not in the process inventory (truncated)
+Public administration and defence services; compulsory social security services (75),no,not in the process inventory (truncated)
+Education services (80),no,not in the process inventory (truncated)
+Health and social work services (85),no,not in the process inventory (truncated)
+Food waste for treatment: incineration,no,not in the process inventory (truncated)
+Paper waste for treatment: incineration,no,not in the process inventory (truncated)
+Plastic waste for treatment: incineration,no,not in the process inventory (truncated)
+Intert/metal waste for treatment: incineration,no,not in the process inventory (truncated)
+Textiles waste for treatment: incineration,no,"waste treatment, not production (truncated)"
+Wood waste for treatment: incineration,no,not in the process inventory (truncated)
+Oil/hazardous waste for treatment: incineration,no,not in the process inventory (truncated)
+Food waste for treatment: biogasification and land application,no,not in the process inventory (truncated)
+Paper waste for treatment: biogasification and land application,no,not in the process inventory (truncated)
+Sewage sludge for treatment: biogasification and land application,no,not in the process inventory (truncated)
+Food waste for treatment: composting and land application,no,not in the process inventory (truncated)
+Paper and wood waste for treatment: composting and land application,no,not in the process inventory (truncated)
+Food waste for treatment: waste water treatment,no,not in the process inventory (truncated)
+Other waste for treatment: waste water treatment,no,not in the process inventory (truncated)
+Food waste for treatment: landfill,no,not in the process inventory (truncated)
+Paper for treatment: landfill,no,not in the process inventory (truncated)
+Plastic waste for treatment: landfill,no,not in the process inventory (truncated)
+Inert/metal/hazardous waste for treatment: landfill,no,not in the process inventory (truncated)
+Textiles waste for treatment: landfill,no,"waste treatment, not production (truncated)"
+Wood waste for treatment: landfill,no,not in the process inventory (truncated)
+Membership organisation services n.e.c. (91),no,not in the process inventory (truncated)
+"Recreational, cultural and sporting services (92)",no,not in the process inventory (truncated)
+Other services (93),no,not in the process inventory (truncated)
+Private households with employed persons (95),no,not in the process inventory (truncated)
+Extra-territorial organizations and bodies,no,not in the process inventory (truncated)

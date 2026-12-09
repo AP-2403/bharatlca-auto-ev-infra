@@ -173,7 +173,7 @@ export default function Compare() {
                 <tbody>
                   {rows.map((r) => {
                     const st = Object.fromEntries((r.result?.stages ?? []).map((s) => [s.stage, s.value.median]))
-                    const prod = (st.materials ?? 0) + (st.components_battery ?? 0) + (st.assembly ?? 0)
+                    const prod = (st.materials ?? 0) + (st.components_battery ?? 0) + (st.assembly ?? 0) + (st.supply_chain_io ?? 0)
                     return (
                       <tr key={r.label}>
                         <td>{r.label}</td>

@@ -144,6 +144,11 @@ export default function Assess() {
             <option value="vehicle_km">km</option><option value="vehicle">vehicle (lifetime)</option>
           </select>
         </label>
+        <label title="N5: adds the services, machinery and other purchases a process LCA leaves out, priced from the Mumbai ex-showroom price with EXIOBASE India (spend-based, so it grows with price)">Truncated supply chain (N5)
+          <select value={String(sc.io_closure ?? false)} onChange={(e) => set('io_closure', e.target.value === 'true')}>
+            <option value="false">not included</option><option value="true">add (input-output)</option>
+          </select>
+        </label>
       </div>
       {err && <p className="err">{err}</p>}
       {res && (

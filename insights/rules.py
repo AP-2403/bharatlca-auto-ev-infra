@@ -32,7 +32,7 @@ from __future__ import annotations
 
 from integration.geo import STATES
 
-STAGE_WORDS = {"materials": "materials", "components_battery": "the traction battery", "assembly": "vehicle assembly",
+STAGE_WORDS = {"supply_chain_io": "the truncated supply chain (services and capital goods)", "materials": "materials", "components_battery": "the traction battery", "assembly": "vehicle assembly",
                "distribution": "logistics", "use_energy": "fuel or electricity in use", "maintenance": "maintenance", "end_of_life": "end of life"}
 
 

@@ -98,11 +98,13 @@ Deadlines from PDF §6.1:
 - [x] **e-3W case.** docs/cs_e3w.md (validation/cs_e3w.py, A-E3W-01..08): Mahindra Treo-class e-3W vs CNG auto,
       ITF and WRI inputs; 82 vs 147 g CO2e/km in Maharashtra (ITF: 75 vs 128). Bills of materials scaled from the
       CS-A cars (no 3W BOM published). On the Compare page: Case → Three-wheelers (`/compare?case=e-3W`).
-- [ ] **N5.** Spend-based input–output closure for truncated flows (EXIOBASE loaded). Cost shares are in:
-      IEEFA 2026 Fig. 1 for the EV (battery 35–45 %, chassis 15–20 %, interior 10–15 %, motor 10–12 %, power
-      electronics 5–8 %, thermal 5–10 %) and ICRA 2020 for the ICE car (engine, gearbox and exhaust 30–35 % of
-      raw-material cost; raw material ~80 % of ex-factory price). **Input left: the ex-showroom price of the four
-      CS-A cars** (the brochures carry none) from the makers' price pages, into `data/raw/vehicles/prices/`.
+- [x] **N5.** Spend-based input–output closure of the truncated supply chain (engine/io_closure.py,
+      ingestion/etl/exiobase.py, A-N5-01..06; docs/n5_io_closure.md). EXIOBASE 3 IOT 2024: India's motor-vehicle
+      industry truncates 0.274 kg CO2e per € (paths through services, capital goods, packaging, at every tier).
+      Priced from Mumbai ex-showroom averages (data/prices/vehicle_prices_mumbai.csv; update when prices change),
+      GST 2.0 and the RBI 2024 rate: +1.5 t (Dzire petrol) to +4.3 t (City e:HEV) per car, 37–75 % of production.
+      Off by default; Assess → "Truncated supply chain (N5)". Prices for the Dzire CNG and Tigor EV are survey
+      values; a maker's page for them would firm them up.
 - [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the
       Contribute checks (ingestion/vault.py, Contribute page, A-N8-01..04).
 - [x] **N9.** PCF summary export (PACT-style fields) per vehicle and per component (`/export/pcf/{vehicle}`, A-X-05).

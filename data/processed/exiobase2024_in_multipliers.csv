@@ -1,0 +1,201 @@
+region,product,output_meur,direct_kgco2e_per_eur,total_kgco2e_per_eur,covered_paths_kgco2e_per_eur,covered
+IN,Paddy rice,125166,2.46904,4.22279,2.70274,no
+IN,Wheat,54053.2,0.812514,1.34443,1.0333,no
+IN,Cereal grains nec,19968.1,0.821975,1.22653,0.954153,no
+IN,"Vegetables, fruit, nuts",159125,0.37896,0.524684,0.396786,no
+IN,Oil seeds,28571.4,1.38088,1.87825,1.44038,no
+IN,"Sugar cane, sugar beet",11327.4,0.522592,0.826685,0.562705,no
+IN,Plant-based fibers,23964.9,0.551785,0.879896,0.618499,no
+IN,Crops nec,25111.8,0.35674,0.566331,0.402983,no
+IN,Cattle,1991.39,90.6167,91.1561,90.6608,no
+IN,Pigs,447.905,1.87141,2.20391,1.88355,no
+IN,Poultry,15913.5,1.28006,1.70022,1.29024,no
+IN,Meat animals nec,2045.17,2.27268,2.50336,2.28973,no
+IN,Animal products nec,11968,7.26253e-05,0.30168,0.0344136,no
+IN,Raw milk,109760,1.70779,1.7976,1.71577,no
+IN,"Wool, silk-worm cocoons",1247.78,0.000879874,0.185544,0.00880688,no
+IN,Manure (conventional treatment),0,0,0,0,no
+IN,Manure (biogas treatment),0,0,0,0,no
+IN,"Products of forestry, logging and related services (02)",57226.7,0.139147,0.234958,0.173442,no
+IN,Fish and other fishing products; services incidental of fishing (05),52833,0.0647991,0.171007,0.110151,no
+IN,Anthracite,0,0,0,0,yes
+IN,Coking Coal,8203.51,1.81498,2.34212,2.2446,yes
+IN,Other Bituminous Coal,55329.2,1.81498,2.34212,2.2446,yes
+IN,Sub-Bituminous Coal,0,0,0,0,yes
+IN,Patent Fuel,0,0,0,0,no
+IN,Lignite/Brown Coal,777.772,1.81498,2.34212,2.2446,yes
+IN,BKB/Peat Briquettes,57.4751,1.81498,2.34212,2.2446,no
+IN,Peat,0,0,0,0,no
+IN,"Crude petroleum and services related to crude oil extraction, excluding surveying",31185.4,0.587386,1.30251,1.14183,yes
+IN,"Natural gas and services related to natural gas extraction, excluding surveying",11487.1,1.03677,1.79407,1.65783,yes
+IN,Natural Gas Liquids,907.569,1.03677,1.79407,1.65783,no
+IN,Other Hydrocarbons,0,0,0,0,no
+IN,Uranium and thorium ores (12),2.30076,0.0340688,2.27148,1.00717,no
+IN,Iron ores,10315.2,0.0433407,1.2314,1.01865,yes
+IN,Copper ores and concentrates,170.263,0.0941686,0.59883,0.381843,yes
+IN,Nickel ores and concentrates,0,0,0,0,yes
+IN,Aluminium ores and concentrates,35.5303,0.0922804,7.58407,2.62495,yes
+IN,Precious metal ores and concentrates,272.799,0.071907,0.604701,0.498826,yes
+IN,"Lead, zinc and tin ores and concentrates",112.69,0.128337,0.902066,0.782131,yes
+IN,Other non-ferrous metal ores and concentrates,298.763,0.0536967,1.24502,0.918199,yes
+IN,Stone,1948.01,0.672402,1.66239,1.34032,yes
+IN,Sand and clay,776.9,2.68861,3.40304,3.26681,yes
+IN,"Chemical and fertilizer minerals, salt and other mining and quarrying products n.e.c.",4396.14,0.0512193,0.624948,0.329032,yes
+IN,Products of meat cattle,2097.76,1.44716,14.8846,1.61846,no
+IN,Products of meat pigs,500.45,0.188297,1.71579,0.232934,no
+IN,Products of meat poultry,976.101,0.0188393,1.42938,0.0862612,no
+IN,Meat products nec,4024.21,0.178204,0.642477,0.32391,no
+IN,products of Vegetable oils and fats,18136.8,0.0784352,1.23705,0.109977,no
+IN,Dairy products,16216.1,0.0265561,1.69426,0.0328149,no
+IN,Processed rice,42021.6,0.354208,1.50555,0.943228,no
+IN,Sugar,5968.83,0.0265031,0.704691,0.0802242,no
+IN,Food products nec,103876,0.147042,0.8197,0.206807,no
+IN,Beverages,44176.1,0.150283,0.824523,0.339107,no
+IN,Fish products,49589.6,0.0113633,0.373789,0.148505,no
+IN,Tobacco products (16),20869.3,0.041938,0.289761,0.095724,no
+IN,Textiles (17),141879,0.0896037,1.01485,0.639628,yes
+IN,Wearing apparel; furs (18),49873.7,0.0602242,1.02836,0.780452,no
+IN,Leather and leather products (19),21016.3,0.0733376,2.12122,0.231079,no
+IN,Wood and products of wood and cork (except furniture); articles of straw and plaiting materials (20),18287,0.14276,0.718896,0.453193,no
+IN,"Wood material for treatment, Re-processing of secondary wood material into new wood material",0,0,0,0,no
+IN,Pulp,310.929,1.7515,3.15133,2.8067,no
+IN,"Secondary paper for treatment, Re-processing of secondary paper into new pulp",0,0,0,0,no
+IN,Paper and paper products,29497.4,0.105176,1.09584,0.693072,no
+IN,Printed matter and recorded media (22),26225.9,0.232003,1.05993,0.596973,no
+IN,Coke Oven Coke,12963.5,0.301547,1.55969,1.2084,yes
+IN,Gas Coke,0,0,0,0,yes
+IN,Coal Tar,0,0,0,0,yes
+IN,Motor Gasoline,30653,0.423397,2.08403,1.71344,yes
+IN,Aviation Gasoline,12.5125,0.423975,2.0869,1.71607,no
+IN,Gasoline Type Jet Fuel,0,0,0,0,no
+IN,Kerosene Type Jet Fuel,46927.3,0.424119,2.08703,1.71619,yes
+IN,Kerosene,620.813,0.434698,2.09284,1.72214,yes
+IN,Gas/Diesel Oil,56746.6,0.424985,2.08781,1.71698,yes
+IN,Heavy Fuel Oil,8102.79,0.423868,2.08665,1.71584,no
+IN,Refinery Gas,11335,0.423968,2.08689,1.71604,yes
+IN,Liquefied Petroleum Gases (LPG),8407.72,0.425275,2.08806,1.71725,yes
+IN,Refinery Feedstocks,121.368,0.423981,2.08691,1.71608,yes
+IN,Ethane,0,0,0,0,no
+IN,Naphtha,9801.79,0.424711,2.08608,1.71517,yes
+IN,White Spirit & SBP,0,0,0,0,no
+IN,Lubricants,1095.06,0.423928,2.0868,1.71596,no
+IN,Bitumen,1712.77,0.423893,2.08672,1.71588,no
+IN,Paraffin Waxes,72.3234,0.404933,1.97514,1.61622,no
+IN,Petroleum Coke,1766.47,0.422713,2.07956,1.70948,yes
+IN,Non-specified Petroleum Products,13355.1,0.423967,2.08688,1.71605,yes
+IN,Nuclear fuel,319.724,0.029828,0.515416,0.379012,no
+IN,"Plastics, basic",15962.1,0.236718,0.675105,0.444748,yes
+IN,"Secondary plastic for treatment, Re-processing of secondary plastic into new plastic",0,0,0,0,yes
+IN,N-fertiliser,21574.9,0.242265,2.12854,0.444651,no
+IN,P- and other fertiliser,34520.3,0.215521,1.9354,0.544693,no
+IN,Chemicals nec,110400,0.280204,1.78706,0.676671,yes
+IN,Charcoal,341.018,0.894652,1.71997,1.12591,no
+IN,Additives/Blending Components,0,0,0,0,no
+IN,Biogasoline,1183.36,0.119354,1.73306,0.47343,no
+IN,Biodiesels,96.3502,0.894648,1.71996,1.12591,no
+IN,Other Liquid Biofuels,0,0,0,0,no
+IN,Rubber and plastic products (25),72043.4,0.396517,1.65573,1.39598,yes
+IN,Glass and glass products,15146.8,0.763461,2.00778,1.74648,yes
+IN,"Secondary glass for treatment, Re-processing of secondary glass into new glass",0,0,0,0,yes
+IN,Ceramic goods,22137.7,0.58698,2.29315,1.41484,no
+IN,"Bricks, tiles and construction products, in baked clay",2257.58,0.956516,2.87386,1.78345,no
+IN,"Cement, lime and plaster",28720.6,8.76079,10.6122,9.88731,no
+IN,"Ash for treatment, Re-processing of ash into clinker",0,0,0,0,no
+IN,Other non-metallic mineral products,23917.1,0.46545,2.6382,1.86496,no
+IN,Basic iron and steel and of ferro-alloys and first products thereof,177298,0.736817,1.61183,1.21315,yes
+IN,"Secondary steel for treatment, Re-processing of secondary steel into new steel",0,0,0,0,yes
+IN,Precious metals,9081.44,0.723333,3.69667,3.37759,yes
+IN,"Secondary preciuos metals for treatment, Re-processing of secondary preciuos metals into new preciuos metals",0,0,0,0,yes
+IN,Aluminium and aluminium products,8589.38,0.668135,3.17016,2.69125,yes
+IN,"Secondary aluminium for treatment, Re-processing of secondary aluminium into new aluminium",0,0,0,0,yes
+IN,"Lead, zinc and tin and products thereof",2566.48,1.07227,3.30767,3.02052,yes
+IN,"Secondary lead for treatment, Re-processing of secondary lead into new lead",0,0,0,0,yes
+IN,Copper products,14031.2,0.778755,3.21714,2.8869,yes
+IN,"Secondary copper for treatment, Re-processing of secondary copper into new copper",0,0,0,0,yes
+IN,Other non-ferrous metal products,836.074,0.642746,3.58748,3.17596,yes
+IN,"Secondary other non-ferrous metals for treatment, Re-processing of secondary other non-ferrous metals into new other non-ferrous metals",0,0,0,0,yes
+IN,Foundry work services,30207.6,11.432,14.85,14.6117,yes
+IN,"Fabricated metal products, except machinery and equipment (28)",65215.4,0.0696925,1.39926,1.17567,yes
+IN,Machinery and equipment n.e.c. (29),105047,0.0550574,1.04,0.810566,no
+IN,Office machinery and computers (30),2281.26,0.0458945,0.907578,0.469907,no
+IN,Electrical machinery and apparatus n.e.c. (31),64739.1,0.0179149,1.91902,1.57442,yes
+IN,"Radio, television and communication equipment and apparatus (32)",39559.2,0.00601237,2.27816,1.89009,yes
+IN,"Medical, precision and optical instruments, watches and clocks (33)",5147.93,0.242663,0.966065,0.716299,yes
+IN,"Motor vehicles, trailers and semi-trailers (34)",179011,0.0131114,1.2649,0.990887,yes
+IN,Other transport equipment (35),42266.6,0.0262187,1.29235,0.98451,no
+IN,Furniture; other manufactured goods n.e.c. (36),85184.6,0.505173,1.21137,0.990155,no
+IN,Secondary raw materials,48.5722,83.6899,86.5059,85.7034,no
+IN,"Bottles for treatment, Recycling of bottles by direct reuse",0,0,0,0,no
+IN,Electricity by coal,74326.5,20.0531,21.6999,21.57,yes
+IN,Electricity by gas,2751.97,10.0267,11.3369,11.1519,yes
+IN,Electricity by nuclear,2188.43,0.00558551,0.226568,0.116317,yes
+IN,Electricity by hydro,6643.51,0.027527,0.287915,0.177084,yes
+IN,Electricity by wind,4461.37,0.00313537,0.225469,0.11207,yes
+IN,Electricity by petroleum and other oil derivatives,259.304,10.0047,11.6921,11.3241,yes
+IN,Electricity by biomass and waste,0,0,0,0,yes
+IN,Electricity by solar photovoltaic,5431.7,0,0.183059,0.0560067,yes
+IN,Electricity by solar thermal,0,0,0,0,yes
+IN,"Electricity by tide, wave, ocean",0,0,0,0,yes
+IN,Electricity by Geothermal,0,0,0,0,yes
+IN,Electricity nec,0,0,0,0,yes
+IN,Transmission services of electricity,12191.1,0.0589517,4.08609,3.94565,yes
+IN,Distribution and trade services of electricity,47452.9,0.0155413,4.38846,4.25687,yes
+IN,Coke oven gas,2134.36,0.0139674,1.19849,0.631442,yes
+IN,Blast Furnace Gas,5928.75,0.0139674,1.19849,0.631442,yes
+IN,Oxygen Steel Furnace Gas,0,0,0,0,yes
+IN,Gas Works Gas,24.0693,0.0139674,1.19849,0.631442,yes
+IN,Biogas,0,0,0,0,no
+IN,Distribution services of gaseous fuels through mains,2537.75,0.0139674,1.19849,0.631442,yes
+IN,Steam and hot water supply services,0,0,0,0,yes
+IN,"Collected and purified water, distribution services of water (41)",19226.5,0.259267,1.6058,1.21426,no
+IN,Construction work (45),712643,0.0146398,1.13623,0.428742,no
+IN,"Secondary construction material for treatment, Re-processing of secondary construction material into aggregates",0,0,0,0,no
+IN,"Sale, maintenance, repair of motor vehicles, motor vehicles parts, motorcycles, motor cycles parts and accessoiries",31405.7,0.0295446,0.146856,0.102322,no
+IN,Retail trade services of motor fuel,2300.99,0.0319095,0.225512,0.125558,yes
+IN,"Wholesale trade and commission trade services, except of motor vehicles and motorcycles (51)",264601,0.0402365,0.20343,0.114609,no
+IN,"Retail  trade services, except of motor vehicles and motorcycles; repair services of personal and household goods (52)",100802,0.0412762,0.343598,0.267349,no
+IN,Hotel and restaurant services (55),92469.1,0.111274,0.757127,0.340052,no
+IN,Railway transportation services,58718.5,0.185293,0.428823,0.342018,yes
+IN,Other land transportation services,315820,0.122563,0.606678,0.435184,yes
+IN,Transportation services via pipelines,16901,0.234454,1.37499,1.07044,yes
+IN,Sea and coastal water transportation services,9773.36,3.90965,5.26165,4.82742,yes
+IN,Inland water transportation services,293.093,2.18482,3.09592,2.50507,yes
+IN,Air transport services (62),26452.6,1.72271,2.9709,2.30901,no
+IN,Supporting and auxiliary transport services; travel agency services (63),83260.6,0.126415,0.783849,0.433153,no
+IN,Post and telecommunication services (64),222483,0.0778154,0.5299,0.283287,no
+IN,"Financial intermediation services, except insurance and pension funding services (65)",175402,0.0409431,0.233317,0.122748,no
+IN,"Insurance and pension funding services, except compulsory social security services (66)",32193.6,0.0487161,0.252294,0.111281,no
+IN,Services auxiliary to financial intermediation (67),0,0,0,0,no
+IN,Real estate services (70),216353,0.00793551,0.0910978,0.0456988,no
+IN,Renting services of machinery and equipment without operator and of personal and household goods (71),2795.55,0.244787,0.488486,0.377483,no
+IN,Computer and related services (72),136402,0.027566,0.209075,0.121178,no
+IN,Research and development services (73),5296.79,0.0663507,0.524656,0.320656,no
+IN,Other business services (74),146699,0.0994766,0.416909,0.266154,no
+IN,Public administration and defence services; compulsory social security services (75),201497,0.0770778,0.268656,0.16372,no
+IN,Education services (80),144243,0.0401772,0.312414,0.214439,no
+IN,Health and social work services (85),64287.7,0.0310302,0.383223,0.242723,no
+IN,Food waste for treatment: incineration,0,0,0,0,no
+IN,Paper waste for treatment: incineration,0,0,0,0,no
+IN,Plastic waste for treatment: incineration,0,0,0,0,no
+IN,Intert/metal waste for treatment: incineration,0,0,0,0,no
+IN,Textiles waste for treatment: incineration,0,0,0,0,no
+IN,Wood waste for treatment: incineration,0,0,0,0,no
+IN,Oil/hazardous waste for treatment: incineration,0,0,0,0,no
+IN,Food waste for treatment: biogasification and land application,0,0,0,0,no
+IN,Paper waste for treatment: biogasification and land application,0,0,0,0,no
+IN,Sewage sludge for treatment: biogasification and land application,0,0,0,0,no
+IN,Food waste for treatment: composting and land application,0,0,0,0,no
+IN,Paper and wood waste for treatment: composting and land application,0,0,0,0,no
+IN,Food waste for treatment: waste water treatment,52.6663,1294.41,1609.33,1294.72,no
+IN,Other waste for treatment: waste water treatment,62.3851,1067.19,1383.77,1067.48,no
+IN,Food waste for treatment: landfill,0,0,0,0,no
+IN,Paper for treatment: landfill,0,0,0,0,no
+IN,Plastic waste for treatment: landfill,0,0,0,0,no
+IN,Inert/metal/hazardous waste for treatment: landfill,0,0,0,0,no
+IN,Textiles waste for treatment: landfill,0,0,0,0,no
+IN,Wood waste for treatment: landfill,0,0,0,0,no
+IN,Membership organisation services n.e.c. (91),26337.7,0.0914811,0.400303,0.226791,no
+IN,"Recreational, cultural and sporting services (92)",30872.8,0.098069,0.450299,0.300126,no
+IN,Other services (93),19298.4,0.0816751,0.327342,0.242107,no
+IN,Private households with employed persons (95),0,0,0,0,no
+IN,Extra-territorial organizations and bodies,0,0,0,0,no

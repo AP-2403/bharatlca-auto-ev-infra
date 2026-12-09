@@ -27,6 +27,7 @@ FAMILIES = {
     "X": "Exports (openLCA JSON-LD)", "GEO": "State map geometry (display only)",
     "N3": "N3 verified AI curation", "N8": "N8 confidential supplier vault", "CAFE": "CAFE III cross-check",
     "EF": "EF 3.1 reference package", "CSC": "Case study C: body materials", "L": "Logistics stage", "E3W": "e-3W case",
+    "N5": "N5 input-output closure (EXIOBASE)", "PV": "Provenance check and sign-off",
 }
 PROVISIONAL = re.compile(r"PROVISIONAL|data gap|N4 gap|gap list|\buntil\b[^.;]*\bloaded\b|not (yet )?(counted|modelled)",
                          re.IGNORECASE)

@@ -4,7 +4,8 @@ assumptions are in engine/lifecycle.py (A-U-01..09) and validation/cs_a_lifecycl
 
 Scenario fields used here: state, purchase_year, grid_scenario, grid_basis, charging_profile, lifetime_years,
 lifetime_km, real_world_factor, e20_feedstock, include_luc, cng_source. eol_mode is applied by engine/eol.py (N7),
-cell_origin by engine/battery.py (CS-B), recycled_content by engine/recycled.py (null = BWMR battery minimum).
+cell_origin by engine/battery.py (CS-B), recycled_content by engine/recycled.py (null = BWMR battery minimum),
+io_closure by engine/io_closure.py (N5, off by default).
 
 A-U-13  cng_source 'cbg' = 100 % CBG; 'mix' = PPAC FY 2025-26 domestic/LNG split with CBG 0 (A-U-05).
 A-N1-15 Grid pedigree (BEV use-stage data-quality badge): reliability 2 (CEA verified station data; the consumption
@@ -40,7 +41,8 @@ MJ_PER_L_E20 = E20_VOL * 21.0 + (1 - E20_VOL) * 32.0        # RED II Annex III, 
 DEFAULTS = {"grid_scenario": "planned", "grid_basis": "consumption", "charging_profile": "home_night",
             "lifetime_years": LIFETIME_YEARS, "lifetime_km": LIFETIME_KM, "real_world_factor": None,
             "e20_feedstock": "mix", "include_luc": True, "cng_source": "mix", "eol_mode": "cutoff",
-            "cell_origin": "imported_cells", "recycled_content": None, "functional_unit": "vehicle_km"}
+            "cell_origin": "imported_cells", "recycled_content": None, "functional_unit": "vehicle_km",
+            "io_closure": False}
 FEEDSTOCK = {"maize": "maize", "fci_rice": "fci_rice", "cane_juice": "cane_juice", "molasses": "c_heavy_molasses"}
 
 

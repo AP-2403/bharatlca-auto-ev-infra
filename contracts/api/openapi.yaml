@@ -633,6 +633,10 @@ components:
         real_world_factor: { type: [number, "null"], description: rho override; null = ICCT default for state climate zone }
         e20_feedstock: { type: string, enum: [mix, maize, fci_rice, cane_juice, molasses], default: mix }
         include_luc: { type: boolean, default: true }
+        io_closure:
+          type: boolean
+          default: false
+          description: "N5: add the supply chain the process model truncates (services, capital goods), priced from the Mumbai ex-showroom price with EXIOBASE India (A-N5-01..06)"
         cng_source: { type: string, enum: [domestic, lng, cbg, mix], default: mix }
         eol_mode: { type: string, enum: [cutoff, cff], default: cutoff }
         cell_origin: { type: string, enum: [imported_cells, domestic_assembly_imported_materials, domestic_2030], default: imported_cells }
@@ -690,7 +694,7 @@ components:
       type: object
       required: [stage, value]
       properties:
-        stage: { type: string, enum: [materials, components_battery, assembly, distribution, use_energy, maintenance, end_of_life] }
+        stage: { type: string, enum: [materials, components_battery, assembly, supply_chain_io, distribution, use_energy, maintenance, end_of_life] }
         value: { $ref: "#/components/schemas/Distribution" }
 
     Sankey:
