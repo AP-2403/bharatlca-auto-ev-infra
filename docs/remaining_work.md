@@ -122,10 +122,12 @@ Deadlines from PDF §6.1:
 - [x] **DuckDB.** The engine reads the grid Parquet through DuckDB (grid/store.py; SQL over every processed table).
 - [x] **v1.0 release.** Tag v1.0.0, GitHub release, Zenodo DOI 10.5281/zenodo.24971625 (concept DOI
       10.5281/zenodo.24971624), shown on the About page from `data/release.json`. v1.0.1 (e-3W on Compare):
-      10.5281/zenodo.24973759.
-- [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, warms every demo view in about
-      20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Bundle rebuilt on 8 Dec
-      with the logistics stage and e-3W on Compare (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored). Left: the clean-laptop test with Wi-Fi off (team).
+      10.5281/zenodo.24973759. v1.0.2 (Grand Finale build: EF 3.1 indicators, N5, sign-offs): 10.5281/zenodo.25021793.
+- [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, re-applies the sign-offs, warms
+      every demo view in about 20 s (docker-compose.offline.yml, scripts/offline_bundle.sh). Final bundle built
+      10 Dec 00:29 IST from v1.0.2 (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored); checked from an empty
+      database: v1.0.2 with its DOI, 353/353 values approved, EF 3.1 indicators, all documents. Left: the
+      clean-laptop test with Wi-Fi off (team).
 - [x] **Final checks.** 9 Dec, after N5, the provenance check and the pedigree rule (A-INT-05: a Tier 3 value
       cannot score geographic 1 or 2; seven GREET yield factors rescored 2 → 3): full test suite, ruff, web build,
       sources (105), documents (87), register (199) and every result document regenerated. Re-run them if anything
