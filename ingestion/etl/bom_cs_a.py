@@ -103,7 +103,8 @@ def build(powertrain: str) -> dict:
     vehicle = {"id": v["id"], "name": v["name"], "segment": "compact-car", "powertrain": powertrain,
                "kerb_mass_kg": v["kerb_mass_kg"], "lab_energy": round(v["lab_energy"], 6),
                "lab_energy_unit": v["lab_energy_unit"], "lab_cycle": "MIDC",
-               "provenance": _prov(v["source_id"], v["page"], v["table_ref"],
+               "provenance": _prov(v["source_id"], v["page"] + (f"; kerb mass: {kerb_prov['source_id']} p.{kerb_prov['page']}"
+                                                              if kerb_prov else ""), v["table_ref"],
                                    v["quoted_span"] + (f" | {kerb_prov['quoted_span']}" if kerb_prov else ""))}
     if "battery_kwh" in v:
         vehicle["battery_kwh"] = v["battery_kwh"]

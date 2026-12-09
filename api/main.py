@@ -165,8 +165,19 @@ def signoff_status():
                        FROM source s JOIN provenance pv ON pv.source_id = s.id
                        GROUP BY s.id ORDER BY count(pv.id) - count(pv.approver) DESC, s.id""")
         rows = cur.fetchall()
-    return [{"source_id": r[0], "title": r[1], "publisher": r[2], "tier": r[3], "n_values": r[4], "n_approved": r[5],
-             "approvers": r[6]} for r in rows]
+    from ingestion import provenance_check
+    chk = provenance_check.load()
+    out = []
+    for r in rows:
+        c = chk["sources"].get(r[0])
+        out.append({"source_id": r[0], "title": r[1], "publisher": r[2], "tier": r[3], "n_values": r[4],
+                    "n_approved": r[5], "approvers": r[6],
+                    "auto_check": None if c is None else {
+                        "records": c["records"], "passed": c["passed"], "page_checked": c["page_checked"],
+                        "checked_at": chk["checked_at"],
+                        "flags": [{"provenance_id": f["provenance_id"], "page": f["page"], "issues": f["issues"]}
+                                  for f in c["flags"]]}})
+    return out
 
 
 @app.post("/provenance/signoff")
@@ -180,9 +191,21 @@ def signoff(body: Annotated[dict, Body()]):
         cur.execute("SELECT 1 FROM source WHERE id = %s", (sid,))
         if not cur.fetchone():
             raise HTTPException(404, f"source {sid!r} not found")
+        cur.execute("""SELECT 1 FROM exchange x JOIN process p ON p.id = x.process_id
+                       JOIN provenance pv ON pv.id = x.provenance_id WHERE pv.source_id = %s AND p.is_synthetic
+                       LIMIT 1""", (sid,))
+        if cur.fetchone():
+            raise HTTPException(409, f"{sid} is synthetic: synthetic values are never approved (A-PV-02)")
         cur.execute("""UPDATE provenance SET approver = %s, approved_at = now()
-                       WHERE source_id = %s AND approver IS NULL""", (reviewer, sid))
-        n = cur.rowcount
+                       WHERE source_id = %s AND approver IS NULL RETURNING approved_at""", (reviewer, sid))
+        stamped = cur.fetchall()
+        n = len(stamped)
+        if n:                                        # kept with the data, re-applied on rebuild (ingestion/signoffs.py)
+            from ingestion import signoffs
+            from ingestion.provenance_check import fingerprint
+            signoffs.record({"source_id": sid, "reviewer": reviewer, "approved_at": stamped[0][0].isoformat(),
+                             "values_approved": n, "fingerprint": fingerprint(cur, sid),
+                             "note": body.get("note") or ""})
         cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, after)
                        VALUES (%s, 'signoff_source', 'source', %s, %s)""",
                     (reviewer, sid, Jsonb({"values_approved": n, "note": body.get("note")})))

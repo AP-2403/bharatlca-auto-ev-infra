@@ -62,18 +62,23 @@ function SignOff({ onSource, source }: { onSource: (s: string | null) => void; s
   return (
     <div className="card">
       <h2>Human approval of every value</h2>
-      <p className="sub">{fmt(ok)} of {fmt(tot)} values approved by a reviewer. Open a source, check its processes and traces, then sign it off; the action is logged.</p>
+      <p className="sub">{fmt(ok)} of {fmt(tot)} values approved by a reviewer. The automatic check compares every value with the template it was loaded from and, for documents, finds each quoted number on the cited page; look at what it flags, spot-check a few traces, then sign the source off. The sign-off is logged and kept in data/signoffs.csv, so it survives a rebuild while the values stay unchanged.</p>
       <div className="filters"><label>Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
         {source && <button className="reset" onClick={() => onSource(null)}>Show all processes</button>}
         {msg && <span className="muted">{msg}</span>}</div>
       <details className="table-view" open={!!rows && ok < tot}>
         <summary>Sources ({rows?.length ?? 0})</summary>
         <table className="data">
-          <thead><tr><th className="txt">Source</th><th>Tier</th><th>Values</th><th>Approved</th><th className="txt">By</th><th /><th /></tr></thead>
+          <thead><tr><th className="txt">Source</th><th>Tier</th><th>Values</th><th>Approved</th><th className="txt">By</th><th className="txt">Automatic check</th><th /><th /></tr></thead>
           <tbody>{(rows ?? []).map((r) => (
             <tr key={r.source_id}>
               <td>{r.title ?? r.source_id} <span className="muted">[{r.source_id}]</span></td><td>{r.tier}</td><td>{r.n_values}</td>
               <td>{r.n_approved === r.n_values ? '✓ all' : r.n_approved}</td><td className="txt">{r.approvers ?? '–'}</td>
+              <td className="txt">{!r.auto_check ? 'not run' : r.auto_check.flags.length === 0
+                ? `✓ ${r.auto_check.passed}/${r.auto_check.records} pass${r.auto_check.page_checked ? ` (${r.auto_check.page_checked} on the page)` : ''}`
+                : <details><summary>{r.auto_check.flags.length} to look at</summary>
+                  <ul>{r.auto_check.flags.map((f) => <li key={f.provenance_id}>#{f.provenance_id}{f.page ? ` p.${f.page}` : ''}: {f.issues.join('; ')}</li>)}</ul>
+                </details>}</td>
               <td><button className="reset" onClick={() => onSource(r.source_id)}>Review</button></td>
               <td><button className="reset" disabled={!reviewer || r.n_approved === r.n_values} onClick={() => approve(r.source_id)}>Approve all</button></td>
             </tr>

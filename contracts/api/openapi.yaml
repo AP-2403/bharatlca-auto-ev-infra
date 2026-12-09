@@ -195,6 +195,24 @@ paths:
                     n_values: { type: integer }
                     n_approved: { type: integer }
                     approvers: { type: [string, "null"] }
+                    auto_check:
+                      description: ingestion/provenance_check.py result (A-PV-01); null when not run
+                      type: [object, "null"]
+                      required: [records, passed, page_checked, flags]
+                      properties:
+                        records: { type: integer }
+                        passed: { type: integer }
+                        page_checked: { type: integer }
+                        checked_at: { type: [string, "null"] }
+                        flags:
+                          type: array
+                          items:
+                            type: object
+                            required: [provenance_id, issues]
+                            properties:
+                              provenance_id: { type: integer }
+                              page: { type: [string, "null"] }
+                              issues: { type: array, items: { type: string } }
     post:
       tags: [provenance]
       summary: A reviewer approves every not-yet-approved value of one source (logged)
@@ -215,6 +233,9 @@ paths:
           content:
             application/json:
               schema: { type: object, properties: { source_id: { type: string }, reviewer: { type: string }, values_approved: { type: integer } } }
+        "409":
+          description: The source is synthetic; synthetic values are never approved (A-PV-02)
+          content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /sources:
     get:

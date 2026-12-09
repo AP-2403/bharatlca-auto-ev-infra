@@ -1,0 +1,150 @@
+{
+ "checked_at": "2026-12-09T15:03:20+00:00",
+ "sources": {
+  "synthetic-day1": {
+   "records": 6,
+   "values": 6,
+   "passed": 0,
+   "page_checked": 0,
+   "flags": [
+    {
+     "provenance_id": 1,
+     "page": "n/a",
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    },
+    {
+     "provenance_id": 2,
+     "page": null,
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    },
+    {
+     "provenance_id": 3,
+     "page": null,
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    },
+    {
+     "provenance_id": 4,
+     "page": null,
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    },
+    {
+     "provenance_id": 5,
+     "page": null,
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    },
+    {
+     "provenance_id": 6,
+     "page": null,
+     "quoted_span": "toy value",
+     "issues": [
+      "synthetic: never approved for a release"
+     ]
+    }
+   ],
+   "fingerprint": "8f0593e958ecccae9d6c38689993fd7d33e670dd8d7b255896b50efd3f761c74"
+  },
+  "mos-greening-steel-roadmap-2024": {
+   "records": 5,
+   "values": 5,
+   "passed": 5,
+   "page_checked": 5,
+   "flags": [],
+   "fingerprint": "5c7c630ada3a62939dcbd962bda28eefe0973c2c82f83d27b4b99cec15b69202"
+  },
+  "cea-general-review-2025": {
+   "records": 1,
+   "values": 1,
+   "passed": 1,
+   "page_checked": 1,
+   "flags": [],
+   "fingerprint": "67728531a5828ea481686bb089c4367c00e12557e2d127d1de497f6144def9ce"
+  },
+  "ccts-gei-gsr739e-2025": {
+   "records": 2,
+   "values": 2,
+   "passed": 2,
+   "page_checked": 0,
+   "flags": [],
+   "fingerprint": "7b125a24645b756d7be6e1b27614ae30375aaeae4cdd40178cf5b71b6e598e00"
+  },
+  "lse-aluminium-india-2026": {
+   "records": 3,
+   "values": 3,
+   "passed": 3,
+   "page_checked": 3,
+   "flags": [],
+   "fingerprint": "f5205368ad4798cfe26cd879ce464aa2626fb7545086e059e4937c0919db6040"
+  },
+  "ccts-gei-gsr25e-2026": {
+   "records": 1,
+   "values": 1,
+   "passed": 1,
+   "page_checked": 0,
+   "flags": [],
+   "fingerprint": "c665d4a3884f999d07aab51810aa8765151e034179168eec79befa00f521278c"
+  },
+  "greet-2025-rev1": {
+   "records": 333,
+   "values": 333,
+   "passed": 333,
+   "page_checked": 0,
+   "flags": [],
+   "fingerprint": "8f628b9953a6c8045e64f02202bc04aac6fbb30acaf72f95619eedef9123d4e0"
+  },
+  "msil-integrated-report-2025-26": {
+   "records": 2,
+   "values": 2,
+   "passed": 2,
+   "page_checked": 1,
+   "flags": [],
+   "fingerprint": "899eb1af09c39f0020f0dc4e9bbdefd3ee6886f7337452743918361ed895204b"
+  },
+  "tata-motors-integrated-report-2024-25": {
+   "records": 1,
+   "values": 1,
+   "passed": 1,
+   "page_checked": 1,
+   "flags": [],
+   "fingerprint": "1c97967cf752462578608f13f8d2176c333739c20a5a22a2ea5487352251b92b"
+  },
+  "hcil-city-brochure-2026": {
+   "records": 1,
+   "values": 1,
+   "passed": 1,
+   "page_checked": 1,
+   "flags": [],
+   "fingerprint": "0a2841479276ed1c3bdc1116cf36038434aae06531755757481323b3c3ed8e22"
+  },
+  "msil-dzire-brochure-2024": {
+   "records": 3,
+   "values": 3,
+   "passed": 3,
+   "page_checked": 3,
+   "flags": [],
+   "fingerprint": "d8cf579414cfe3a03f210981a000274c77a0a96d5576a96c20c9707d1a5dfbb6"
+  },
+  "tml-tigor-ev-brochure-2023": {
+   "records": 1,
+   "values": 1,
+   "passed": 1,
+   "page_checked": 1,
+   "flags": [],
+   "fingerprint": "257b4a831840f6ad3026c8d0972513256332392de0c7e794ea123bf9474b3343"
+  }
+ }
+}

@@ -168,7 +168,7 @@ def read(oem: str) -> dict:
         cv = v
         v = _passenger_by_difference(oem, pages, cv) | {"standalone": cv}
         g = v["group"]
-        v["pages"] = cv["pages"] | {"group": g["pages"]["scope1_t"]}
+        v["pages"] = cv["pages"] | {"group": ", ".join(str(n) for n in sorted(set(g["pages"].values())))}
         v["spans"] = cv["spans"] | {"group": f"{g['spans']['vehicles']} | {g['spans']['scope1_t']} | {g['spans']['scope2_t']}"}
         v["energy_gj_per_vehicle"], v["ghg_t_per_vehicle"] = v["energy_gj"] / v["vehicles"], v["t_per_vehicle"]
     if not PLAUSIBLE_T_PER_VEHICLE[0] <= v["t_per_vehicle"] <= PLAUSIBLE_T_PER_VEHICLE[1]:
@@ -191,7 +191,8 @@ def build_template(oems: tuple[str, ...] | None = None) -> tuple[dict, dict]:
                         "sha256": cfg["sha256"], "notes": "BRSR Principle 6, BRSR Core (assured)"})
         span = (f"{v['spans']['scope1_t']} | {v['spans']['scope2_t']} | {v['spans']['vehicles']} | "
                 f"{v['spans']['ghg_t_per_vehicle']}" + (f" || group: {v['spans']['group']}" if "group" in v["spans"] else ""))
-        pg = f"{v['pages']['scope1_t']}, {v['pages']['vehicles']}" + (f", {v['pages']['group']}" if "group" in v["pages"] else "")
+        pg = ", ".join(dict.fromkeys(str(x) for x in (v["pages"]["scope1_t"], v["pages"]["vehicles"])))
+        pg += f"; group (ESG Databook): {v['pages']['group']}" if "group" in v["pages"] else ""
         o_ped = ped | ({"completeness": 3} if "group" in v else {})
         procs.append({
             "id": f"vehicle-assembly-{o}-in-{cfg['year']}",

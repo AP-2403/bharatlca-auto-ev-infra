@@ -7,6 +7,7 @@ type GridScenario = 'slow' | 'planned' | 'accelerated'
 const SCEN: GridScenario[] = ['slow', 'planned', 'accelerated']
 
 type CaseId = 'CS-A' | 'e-3W'
+type Charging = NonNullable<Schemas['Scenario']['charging_profile']>
 const CASES: Record<CaseId, { label: string; note: string }> = {
   'CS-A': { label: 'Compact cars (CS-A)', note: '' },
   'e-3W': {
@@ -21,6 +22,7 @@ export default function Compare() {
   const scheme = useScheme()
   const [state, setState] = useState('IN-MH')
   const [year, setYear] = useState(2026)
+  const [charging, setCharging] = useState<Charging>('home_night')
   const [shown, setShown] = useState<GridScenario>('planned')
   const [res, setRes] = useState<Schemas['CompareResult'] | null>(null)
   const [ins, setIns] = useState<Schemas['Insight'][] | null>(null)
@@ -35,7 +37,8 @@ export default function Compare() {
     if (alts.length < 2) return
     setLoading(true)
     const body = {
-      alternatives: alts.slice(0, 4).map((v) => ({ label: v.name, vehicle_id: v.id, scenario: { state, purchase_year: year } })),
+      alternatives: alts.slice(0, 4).map((v) => ({ label: v.name, vehicle_id: v.id,
+        scenario: { state, purchase_year: year, ...(v.powertrain === 'BEV' ? { charging_profile: charging } : {}) } })),
       grid_scenarios: SCEN,
     }
     api.compare(body)
@@ -44,7 +47,7 @@ export default function Compare() {
       .finally(() => setLoading(false))
     setIns(null)
     api.insights(body).then(setIns).catch(() => setIns([]))
-  }, [alts, state, year])
+  }, [alts, state, year, charging])
 
   const curves = (res?.cumulative_curves ?? []).filter((c) => c.grid_scenario === shown)
   const rows = (res?.results ?? []).filter((r) => r.grid_scenario === shown)
@@ -122,6 +125,12 @@ export default function Compare() {
         <label>Purchase year
           <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
             {[2025, 2026, 2027, 2028, 2029, 2030].map((y) => <option key={y}>{y}</option>)}
+          </select>
+        </label>
+        <label>BEV charging
+          <select value={charging} onChange={(e) => setCharging(e.target.value as Charging)}>
+            <option value="home_night">Home, night</option><option value="workplace_solar_noon">Workplace, solar noon</option>
+            <option value="depot">Depot</option>
           </select>
         </label>
         <label>Grid scenario

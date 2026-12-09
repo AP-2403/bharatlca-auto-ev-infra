@@ -420,3 +420,14 @@ def test_balance_picks_the_combination_that_balances():
     ck.balance(items)
     assert total["checks"][0]["passed"] and not sub["checks"][0]["passed"]
     assert "2.52953e+06" in sub["checks"][0]["message"]
+
+
+def test_blank_gold_rows_are_not_scored():
+    rec = pipeline.process(DOC, _units(), FakeLLM(GOOD), ex.RuleExtractor()) | {"run_id": "r", "doc": DOC, "extractor": "gemini"}
+    blank = [r | {"period": spec.period(r["period"]), "value_a": None, "value_b": None, "value": None}
+             for r in gold.template({"doc": DOC, "units": _units()})]
+    assert gold.score(blank, [rec])["documents"] == 0
+    done = [r | {"value": 7738000.0} if (r["quantity"], r["period"]) == ("energy_total", "2025-26") else r
+            for r in blank]
+    sc = gold.score(done, [rec])
+    assert sc["documents"] == 1 and sc["values"] == 1

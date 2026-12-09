@@ -618,6 +618,18 @@ export interface paths {
                             n_values: number;
                             n_approved: number;
                             approvers?: string | null;
+                            /** @description ingestion/provenance_check.py result (A-PV-01); null when not run */
+                            auto_check?: {
+                                records: number;
+                                passed: number;
+                                page_checked: number;
+                                checked_at?: string | null;
+                                flags: {
+                                    provenance_id: number;
+                                    page?: string | null;
+                                    issues: string[];
+                                }[];
+                            } | null;
                         }[];
                     };
                 };
@@ -656,6 +668,15 @@ export interface paths {
                     };
                 };
                 404: components["responses"]["NotFound"];
+                /** @description The source is synthetic; synthetic values are never approved (A-PV-02) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
             };
         };
         delete?: never;

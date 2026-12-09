@@ -10,15 +10,23 @@ Deadlines from PDF §6.1:
 
 ## A. Team actions (no code)
 
-- [ ] **Sign off every source.** Provenance page, 12 sources (359 values); 0 approved so far (PDF §3, approver on
-      every value).
+- [ ] **Sign off every source.** Provenance page → Reviewer (your name) → **Approve all** on each of the 11 real
+      sources (353 values); never `synthetic-day1` (the API refuses it). The automatic check
+      (`python -m ingestion.provenance_check`, A-PV-01) passes all 353: every value equals its template, and every
+      quoted number of the 16 page-cited records is on its page; the GREET templates rebuild byte-for-byte from the
+      workbook. It found two wrong citations, now fixed (Tata Motors production on p.582, not 583; Tigor kerb mass
+      from the owner's manual p.235, not the brochure). Sign-offs are kept in `data/signoffs.csv` and re-applied on
+      every rebuild while the source's values are unchanged (A-PV-02): sign off on this Mac, commit, rebuild the
+      offline bundle.
 - [ ] **Test the openLCA import.** Open openLCA 2.x, go to File → Import → Linked Data, and load the zip from
       About → "Database for openLCA 2.x". Report any error (PDF §7 demo: "export an openLCA package").
+      Checked on 9 Dec without the app: all 133 entities parse with GreenDelta's olca-schema 2.7.0 and every
+      reference resolves; the GUI import is the part left (about 5 minutes).
 - [ ] **Review the assumptions register.** Get an external read of docs/assumptions_register.md from faculty or
       ICAT (PDF §6.3 risk mitigation).
 - [ ] **Double-label the N3 gold set.** Two people independently label at least 300 values from at least 20
-      documents (PDF §4.5 check 3). Procedure and blank rows: `curation/gold/README.md`,
-      `python -m curation.gold template <run>`; then `python -m curation.gold score`.
+      documents (PDF §4.5 check 3). The sheet is ready: `curation/gold/gold.csv`, 324 blank rows from 20 held-out
+      reports (procedure in `curation/gold/README.md`); then `python -m curation.gold score`.
 - [ ] **Record the demo.** Record the demo video and a backup, then do three timed rehearsals of the 8-minute demo
       (Week 7).
 
@@ -111,13 +119,9 @@ Deadlines from PDF §6.1:
 - [x] **Final checks.** 8 Dec, after the e-3W Compare change and the page-selection fix: 236 tests pass, ruff
       clean, web build, sources (99) and documents (80) checks pass, register (190) and validation report
       regenerated. Re-run them if anything changes before the Finale.
-- [ ] **Demo script.** It must cover:
-  - switch states live;
-  - move the purchase year and charging time and watch the break-even update;
-  - trace a value to its page and approver;
-  - replay the AI run;
-  - show ICAT's top-3 data gaps;
-  - export openLCA.
+- [x] **Demo script.** docs/demo_script.md: minute-by-minute, with the clicks, the numbers to say and fallbacks.
+      Compare now has a BEV charging control, so the break-even moves with the charging time as the PDF promises.
+      Step 3 (approver) needs the source sign-off first.
 
 ## Done (for reference)
 

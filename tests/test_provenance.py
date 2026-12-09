@@ -20,7 +20,7 @@ def test_document_register():
 
 
 @pytest.fixture
-def client(monkeypatch):
+def client(monkeypatch, tmp_path):
     url = os.environ.get("TEST_DATABASE_URL")
     if not url:
         pytest.skip("TEST_DATABASE_URL not set")
@@ -36,7 +36,9 @@ def client(monkeypatch):
     from fastapi.testclient import TestClient
 
     from api import main
+    from ingestion import signoffs
     monkeypatch.setattr(main, "connect", lambda: psycopg.connect(url, autocommit=True))
+    monkeypatch.setattr(signoffs, "FILE", tmp_path / "signoffs.csv")       # never the real data/signoffs.csv
     yield TestClient(main.app), c, t
     c.close()
 
@@ -68,3 +70,43 @@ def test_hash_stamped_browse_trace_signoff(client):
     with c.cursor() as cur:
         cur.execute("SELECT actor, after->>'values_approved' FROM audit_log WHERE action = 'signoff_source'")
         assert cur.fetchone() == ("Ravi", str(r["values_approved"]))
+
+
+def test_signoff_survives_rebuild_until_values_change(client):
+    """A-PV-02: the sign-off is kept in data/signoffs.csv and re-applied on rebuild while the values are unchanged."""
+    cl, c, t = client
+    from db.connect import reset_schema
+    from ingestion import signoffs
+    from ingestion.templates_loader import load_process_template
+    src = t["processes"][0]["exchanges"][0]["provenance"]["source_id"]
+    n = cl.post("/provenance/signoff", json={"source_id": src, "reviewer": "Ravi"}).json()["values_approved"]
+    rows = signoffs.read()
+    assert [(r["source_id"], r["reviewer"], int(r["values_approved"])) for r in rows] == [(src, "Ravi", n)]
+
+    def rebuild(payload):
+        reset_schema(c)
+        load_process_template(c, payload)
+        return signoffs.apply(c)
+    assert rebuild(t)["applied"] == [(src, "Ravi", n)]
+    with c.cursor() as cur:
+        cur.execute("SELECT count(*), count(approver) FROM provenance WHERE source_id = %s", (src,))
+        assert cur.fetchone() == (n, n)
+    changed = json.loads(json.dumps(t))
+    changed["processes"][0]["exchanges"][0]["amount"] *= 1.01
+    assert rebuild(changed) == {"applied": [], "stale": [src]}
+    with c.cursor() as cur:
+        cur.execute("SELECT count(approver) FROM provenance WHERE source_id = %s", (src,))
+        assert cur.fetchone() == (0,)
+
+
+def test_span_numbers_and_pages():
+    from ingestion import provenance_check as pc
+    assert pc.span_numbers("Aluminium: self-consumed 46098.77 of 52316.70 GWh (captive share 0.881)") == \
+        ["46098.77", "52316.70"]
+    assert pc.span_numbers("A-M-05: stoichiometric 1.889 t Al2O3/t Al | refining ~2.0 tCO2e/t") == ["2.0"]
+    assert pc.span_numbers("Total Scope 1 1,31,407 in FY 2024") == ["1,31,407"]
+    assert pc._pages("231; group (ESG Databook): 582, 583, 584") == [231, 582, 583, 584]
+    assert pc._pages("91-92") == [91, 92]
+    assert pc._pages("24-25; kerb mass: tml-tigor-ev-owner-manual-2024 p.235 (printed 226)") == [24, 25]
+    assert pc._other_doc("24-25; kerb mass: tml-tigor-ev-owner-manual-2024 p.235") == ("tml-tigor-ev-owner-manual-2024",
+                                                                                      [235])

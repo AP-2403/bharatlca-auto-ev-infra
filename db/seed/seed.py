@@ -94,6 +94,10 @@ def main() -> int:
             for v in csp.vehicles():
                 load_bom_template(conn, v)
             print(f"CS-A vehicles: {len(csp.vehicles())} BOMs")
+            from ingestion import signoffs
+            so = signoffs.apply(conn)                # human sign-offs kept in data/signoffs.csv (A-PV-02)
+            print(f"sign-offs re-applied: {sum(n for *_, n in so['applied'])} values of {len(so['applied'])} sources"
+                  + (f"; changed since sign-off, approve again: {', '.join(so['stale'])}" if so["stale"] else ""))
     return 0
 
 

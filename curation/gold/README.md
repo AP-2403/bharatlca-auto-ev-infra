@@ -14,3 +14,14 @@ The held-out gold set for the AI-extraction accuracy figures (PDF §4.3 item 3):
    `python -m validation.report` writes them into the validation report, section 3.
 
 Documents in the gold set must not be used to tune the prompt or the rules (held out).
+
+## Current sheet (9 Dec 2026)
+
+`gold.csv` holds 324 blank rows from the 20 FY 2025-26 reports with a Gemini run (paths in `curation/batch.csv`;
+`page` is the PDF page). Left out: Maruti Suzuki and Tata Motors, whose tables were used to build the rule parser
+and the tests (not held out), and Endurance, whose annual report has no BRSR. Some rows are on a continuation page
+of the same table and stay empty. Label one document completely before adjudicating it: a document enters the
+score once any of its rows has a `value`.
+
+Labellers can work in separate copies of the sheet (A fills only `value_a`, B only `value_b`) and paste the
+columns back before adjudication.

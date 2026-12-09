@@ -1,6 +1,6 @@
 // Typed API client. Types are generated from the frozen contract:
 //   npm run api:types   (contracts/api/openapi.yaml -> src/api/schema.d.ts)
-import type { components } from './schema'
+import type { components, paths } from './schema'
 
 export type Schemas = components['schemas']
 export type Distribution = Schemas['Distribution']
@@ -56,7 +56,7 @@ export const api = {
   processes: (q: string, source?: string) =>
     request<Schemas['ProcessSummary'][]>(`/provenance/processes?q=${encodeURIComponent(q)}${source ? `&source=${encodeURIComponent(source)}` : ''}&limit=200`),
   process: (id: string) => request<Schemas['ProcessDetail']>(`/provenance/process/${encodeURIComponent(id)}`),
-  signoffStatus: () => request<{ source_id: string; title?: string; publisher?: string; tier?: number; n_values: number; n_approved: number; approvers?: string | null }[]>('/provenance/signoff'),
+  signoffStatus: () => request<paths['/provenance/signoff']['get']['responses']['200']['content']['application/json']>('/provenance/signoff'),
   signoff: (body: { source_id: string; reviewer: string; note?: string | null }) =>
     request<{ values_approved: number }>('/provenance/signoff', { method: 'POST', body: JSON.stringify(body) }),
   trace: (exchangeId: number) => request<Trace>(`/provenance/exchange/${exchangeId}`),

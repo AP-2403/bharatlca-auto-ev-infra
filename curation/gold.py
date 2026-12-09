@@ -15,6 +15,8 @@ Scored against the recorded runs (curation/runs) of the same documents and extra
 
 95 % intervals: document-level (cluster) bootstrap, 2000 resamples, because values from one report are not
 independent (A-N3-09). Inter-labeller agreement = share of rows where value_a = value_b before adjudication.
+A document enters the score once one of its rows has an adjudicated value; label a document completely (every row,
+empty where the table does not report it) before filling its `value` column.
 
 Assumptions register:
   A-N3-09  A value is correct when it is within 0.1 % of the adjudicated value for the same document, quantity and
@@ -78,6 +80,8 @@ def score(gold: list[dict], runs: list[dict], n_boot: int = 2000, seed: int = 0)
     by_doc_gold: dict[str, list[dict]] = {}
     for r in gold:
         by_doc_gold.setdefault(r["doc_sha256"], []).append(r)
+    # a document is scored once it is adjudicated (any row has a value): blank template rows are not labels
+    by_doc_gold = {d: rows for d, rows in by_doc_gold.items() if any(r["value"] is not None for r in rows)}
     latest = {}
     for run in sorted(runs, key=lambda x: x["run_id"]):
         latest[run["doc"]["sha256"]] = run
