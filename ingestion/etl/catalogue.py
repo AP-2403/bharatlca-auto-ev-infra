@@ -347,7 +347,8 @@ def build_template() -> tuple[dict, dict]:
     x_us, x_in = greet.us_electricity(), greet.india_electricity()
     ped_rerun = {"reliability": 3, "completeness": 2, "temporal": 2, "geographic": 4, "technological": 3}
     ped_asis = {"reliability": 3, "completeness": 2, "temporal": 2, "geographic": 5, "technological": 3}
-    ped_link = {"reliability": 2, "completeness": 2, "temporal": 2, "geographic": 2, "technological": 2}
+    # yield and mapping factors from GREET (US) applied to an Indian input: geographic 3 at best (A-INT-05)
+    ped_link = {"reliability": 2, "completeness": 2, "temporal": 2, "geographic": 3, "technological": 2}
     procs, info = [], {}
 
     def gas_exchanges(r: dict, ped: dict, prov: dict) -> list[dict]:

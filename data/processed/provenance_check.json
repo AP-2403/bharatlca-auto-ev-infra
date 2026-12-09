@@ -1,63 +1,6 @@
 {
- "checked_at": "2026-12-09T15:03:20+00:00",
+ "checked_at": "2026-12-09T17:39:50+00:00",
  "sources": {
-  "synthetic-day1": {
-   "records": 6,
-   "values": 6,
-   "passed": 0,
-   "page_checked": 0,
-   "flags": [
-    {
-     "provenance_id": 1,
-     "page": "n/a",
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    },
-    {
-     "provenance_id": 2,
-     "page": null,
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    },
-    {
-     "provenance_id": 3,
-     "page": null,
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    },
-    {
-     "provenance_id": 4,
-     "page": null,
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    },
-    {
-     "provenance_id": 5,
-     "page": null,
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    },
-    {
-     "provenance_id": 6,
-     "page": null,
-     "quoted_span": "toy value",
-     "issues": [
-      "synthetic: never approved for a release"
-     ]
-    }
-   ],
-   "fingerprint": "8f0593e958ecccae9d6c38689993fd7d33e670dd8d7b255896b50efd3f761c74"
-  },
   "mos-greening-steel-roadmap-2024": {
    "records": 5,
    "values": 5,

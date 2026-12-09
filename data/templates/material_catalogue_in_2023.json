@@ -290,7 +290,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -376,7 +376,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -395,7 +395,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -517,7 +517,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -536,7 +536,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -689,7 +689,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {
@@ -721,7 +721,7 @@
             "reliability": 2,
             "completeness": 2,
             "temporal": 2,
-            "geographic": 2,
+            "geographic": 3,
             "technological": 2
           },
           "provenance": {

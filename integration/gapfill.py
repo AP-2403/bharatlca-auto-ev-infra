@@ -10,7 +10,8 @@ Every process carries its level (`process.gapfill_level`). This module
 
   * select_provider(): when several processes supply the same product and the exchange names none, picks one in this
     order, then by same state, then by nearest year (A-INT-03); level 5 only when explicitly allowed;
-  * min_level() / check(): the integration check that a declared level is not better than its data allow (A-INT-04);
+  * min_level() / check(): the integration check that a declared level is not better than its data allow (A-INT-04)
+    and that a pedigree does not claim more than its source (A-INT-05);
   * headline_guard(): refuses a headline result whose supply chain uses a level-5 process.
 
 Assumptions register:
@@ -21,6 +22,10 @@ Assumptions register:
           with a value extracted by N3 (extractor 'n3-*') is level 3 or worse; a process marked ML-estimated
           (`ml_estimate`) is level 5 and must also be flagged synthetic or estimated in every view. Synthetic test
           data (is_synthetic) is exempt from the tier rule: it is already flagged everywhere and never real data.
+  A-INT-05  The pedigree must agree with the source: a value taken from a Tier 3 (international proxy) source cannot
+          score geographic 1 or 2 (data from the area under study or a larger area containing it). It scores 3 at
+          best (a technical ratio such as a yield or loss factor, applied to an Indian input), 4 for a proxy re-run
+          with Indian energy, 5 as published. Synthetic test data is exempt (flagged, never approved, A-PV-02).
 """
 from __future__ import annotations
 
@@ -82,6 +87,12 @@ def check(process: dict, tiers: dict[str, int]) -> str | None:
                 f"({LEVELS[need]}; A-INT-04)")
     if declared == 5 and not process.get("is_synthetic") and not process.get("ml_estimate"):
         return f"{process['id']}: level 5 must be flagged ml_estimate (A-INT-04)"
+    if not process.get("is_synthetic"):
+        for e in process["exchanges"]:
+            geo = int((e.get("pedigree") or {}).get("geographic", 5))
+            if tiers.get(e["provenance"]["source_id"], 3) >= 3 and geo < 3:
+                return (f"{process['id']} / {e['flow_id']}: geographic pedigree {geo} with a Tier 3 (international "
+                        f"proxy) source; 3 at best (A-INT-05)")
     return None
 
 

@@ -122,9 +122,10 @@ Deadlines from PDF §6.1:
 - [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, warms every demo view in about
       20 s (docker-compose.offline.yml, scripts/offline_bundle.sh; tested on this Mac). Bundle rebuilt on 8 Dec
       with the logistics stage and e-3W on Compare (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored). Left: the clean-laptop test with Wi-Fi off (team).
-- [x] **Final checks.** 8 Dec, after the e-3W Compare change and the page-selection fix: 236 tests pass, ruff
-      clean, web build, sources (99) and documents (80) checks pass, register (190) and validation report
-      regenerated. Re-run them if anything changes before the Finale.
+- [x] **Final checks.** 9 Dec, after N5, the provenance check and the pedigree rule (A-INT-05: a Tier 3 value
+      cannot score geographic 1 or 2; seven GREET yield factors rescored 2 → 3): full test suite, ruff, web build,
+      sources (105), documents (87), register (199) and every result document regenerated. Re-run them if anything
+      changes before the Finale.
 - [x] **Demo script.** docs/demo_script.md: minute-by-minute, with the clicks, the numbers to say and fallbacks.
       Compare now has a BEV charging control, so the break-even moves with the charging time as the PDF promises.
       Step 3 (approver) needs the source sign-off first.

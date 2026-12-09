@@ -50,7 +50,7 @@ def _steel_provider() -> str:
 
 
 def _process_payload() -> dict:
-    ped = {"reliability": 2, "completeness": 3, "temporal": 2, "geographic": 1, "technological": 2}
+    ped = {"reliability": 2, "completeness": 2, "temporal": 1, "geographic": 3, "technological": 2}   # A-INT-05
     src = {"id": "greet-2025-rev1", "title": "GREET 2025 Rev1", "publisher": "Argonne National Laboratory", "tier": 3,
            "licence": "GREET-public"}
     return {"template_version": "1.0", "submitter": "x", "sources": [src], "flows": [

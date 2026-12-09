@@ -23,7 +23,7 @@ function TraceCard({ t }: { t: Trace }) {
       <table className="data">
         <tbody>
           <tr><th className="txt">Source</th><td className="txt">{pv.source?.url ? <a href={pv.source.url} target="_blank" rel="noreferrer">{pv.source?.title}</a> : pv.source?.title}
-            {' '}<span className="muted">({pv.source?.publisher}; {TIER[pv.source?.tier ?? 0]})</span></td></tr>
+            {' '}<span className="muted">({pv.source?.publisher}; {t.process?.synthetic ? 'synthetic test data, not real' : TIER[pv.source?.tier ?? 0]})</span></td></tr>
           <tr><th className="txt">Page / table</th><td className="txt">{[pv.page, pv.table_ref].filter(Boolean).join(' · ') || '–'}</td></tr>
           <tr><th className="txt">Quoted span</th><td className="txt"><q>{pv.quoted_span ?? '–'}</q></td></tr>
           <tr><th className="txt">Document SHA-256</th><td className="txt src">{pv.doc_sha256 ?? '– (checked by the ETL connector at load)'}</td></tr>

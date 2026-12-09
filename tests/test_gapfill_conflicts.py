@@ -62,7 +62,19 @@ def _failed(res, check):
 def test_gapfill_check():
     assert not _failed(check_process_payload(_payload()), "gapfill")
     assert _failed(check_process_payload(_payload(src_tier=3)), "gapfill")           # proxy claims level 1
-    assert not _failed(check_process_payload(_payload(level=4, src_tier=3)), "gapfill")
+    proxy = _payload(level=4, src_tier=3)
+    assert not _failed(check_process_payload(proxy), "gapfill")                       # pedigree P3: geographic 3
+    proxy["processes"][0]["exchanges"][0]["pedigree"] = P1
+    msg = _failed(check_process_payload(proxy), "gapfill")                            # A-INT-05: pedigree vs source
+    assert msg and "geographic pedigree" in msg[0]["message"]
+    proxy["processes"][0]["exchanges"][0]["pedigree"] = P1 | {"geographic": 3}
+    assert not _failed(check_process_payload(proxy), "gapfill")
+    proxy["processes"][0]["exchanges"][0]["pedigree"] = P1 | {"geographic": 2}
+    assert _failed(check_process_payload(proxy), "gapfill")
+    toy = _payload(level=1, src_tier=3)
+    toy["processes"][0]["exchanges"][0]["pedigree"] = P1
+    toy["processes"][0]["is_synthetic"] = True                                        # flagged test data: exempt
+    assert not _failed(check_process_payload(toy), "gapfill")
     assert _failed(check_process_payload(_payload(state="RoW")), "gapfill")
     p = _payload(level=2)
     p["processes"][0]["exchanges"][0]["provenance"]["extractor"] = "n3-gemini"

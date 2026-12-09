@@ -75,7 +75,7 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (198 entries)
+- [Assumptions register](docs/assumptions_register.md) (199 entries)
 - [CAFE III cross-check](docs/cafe_cross_check.md)
 - [CS-C body materials](docs/cs_c_body_materials.md)
 - [e-3W vs CNG auto](docs/cs_e3w.md)
