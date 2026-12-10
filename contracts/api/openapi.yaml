@@ -26,6 +26,7 @@ tags:
   - { name: insights }
   - { name: export }
   - { name: vault, description: N8 confidential supplier vault (aggregates of >= 5 contributors only) }
+  - { name: database, description: "Database explorer: browse, search, query and chart every table (read-only login; api/dbexplorer.py)" }
 
 paths:
   /health:
@@ -558,10 +559,181 @@ paths:
       responses:
         "200": { description: OK, content: { application/zip: { schema: { type: string, format: binary } } } }
 
+  # ---- Database explorer (api/dbexplorer.py). Read-only: every route runs as the login bharatlca_reader,
+  # so what is visible is decided by PostgreSQL grants (db/migrations/001_explorer.sql), A-DB-01 to A-DB-05.
+  /db/info:
+    get:
+      tags: [database]
+      summary: Limits of the explorer (page size, query time and row caps, filter operators)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbInfo" } } } }
+  /db/tables:
+    get:
+      tags: [database]
+      summary: Every table the public may read, with row counts
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DbTableSummary" } } } } }
+        "503": { $ref: "#/components/responses/DbUnavailable" }
+  /db/tables/{table}:
+    get:
+      tags: [database]
+      summary: Columns, keys, rules and links of one table, read from the PostgreSQL catalogue
+      parameters: [{ $ref: "#/components/parameters/DbTable" }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbTable" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/schema:
+    get:
+      tags: [database]
+      summary: All tables and the links between them
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [tables, relations]
+                properties:
+                  tables: { type: array, items: { $ref: "#/components/schemas/DbTable" } }
+                  relations: { type: array, items: { $ref: "#/components/schemas/DbRelation" } }
+  /db/tables/{table}/rows:
+    get:
+      tags: [database]
+      summary: Rows of a table (filter, free-text search, sort, page) as JSON, or as a CSV or JSON download
+      parameters:
+        - { $ref: "#/components/parameters/DbTable" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10000 }, description: "default 50, at most 500; a download returns up to 10,000" }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: sort, in: query, schema: { type: string }, description: "columns, comma separated; prefix - for descending. The primary key is always the last sort key." }
+        - { name: q, in: query, schema: { type: string, maxLength: 200 }, description: text anywhere in the row (case-insensitive) }
+        - { $ref: "#/components/parameters/DbFilter" }
+        - { name: columns, in: query, schema: { type: string }, description: "columns to return, comma separated (default all)" }
+        - { name: format, in: query, schema: { type: string, enum: [json, csv], default: json } }
+        - { name: download, in: query, schema: { type: boolean, default: false } }
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json: { schema: { $ref: "#/components/schemas/DbRows" } }
+            text/csv: { schema: { type: string } }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/tables/{table}/rows/{pk}:
+    get:
+      tags: [database]
+      summary: One record with the records it links to, the records that refer to it, and its audit history
+      parameters:
+        - { $ref: "#/components/parameters/DbTable" }
+        - { name: pk, in: path, required: true, schema: { type: string }, description: "primary key; the parts of a composite key are joined with |" }
+        - { name: related, in: query, schema: { type: integer, minimum: 0, maximum: 100, default: 10 }, description: referring rows listed per link }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbRecord" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/tables/{table}/profile:
+    get:
+      tags: [database]
+      summary: "Per column: rows filled, distinct values, range and most frequent values"
+      parameters:
+        - { $ref: "#/components/parameters/DbTable" }
+        - { name: top, in: query, schema: { type: integer, minimum: 1, maximum: 25, default: 8 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbProfile" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/search:
+    get:
+      tags: [database]
+      summary: Text search across all tables (substring, all words, fuzzy), grouped by table
+      parameters:
+        - { name: q, in: query, required: true, schema: { type: string, minLength: 2, maxLength: 200 } }
+        - { name: tables, in: query, schema: { type: string }, description: "limit to these tables, comma separated" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 8 }, description: results per table }
+        - { name: fuzzy, in: query, schema: { type: boolean, default: true } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbSearch" } } } }
+        "400": { $ref: "#/components/responses/Invalid" }
+  /db/stats:
+    get:
+      tags: [database]
+      summary: Grouped counts, sums and averages of a table, for charts
+      parameters:
+        - { name: table, in: query, required: true, schema: { type: string } }
+        - { name: group_by, in: query, required: true, schema: { type: string }, description: "one or two columns, comma separated" }
+        - { name: measure, in: query, schema: { type: string, enum: [count, count_distinct, sum, avg, min, max], default: count } }
+        - { name: column, in: query, schema: { type: string }, description: the column the measure is taken of (not needed for count) }
+        - { name: bucket, in: query, schema: { type: string, enum: [day, week, month, quarter, year] }, description: round date columns of group_by to this }
+        - { name: q, in: query, schema: { type: string, maxLength: 200 } }
+        - { $ref: "#/components/parameters/DbFilter" }
+        - { name: order, in: query, schema: { type: string, enum: [value, key], default: value } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 50 } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbStats" } } } }
+        "400": { $ref: "#/components/responses/Invalid" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/graph:
+    get:
+      tags: [database]
+      summary: Records linked to one record, in both directions, as nodes and edges
+      parameters:
+        - { name: table, in: query, required: true, schema: { type: string } }
+        - { name: pk, in: query, required: true, schema: { type: string } }
+        - { name: depth, in: query, schema: { type: integer, minimum: 1, maximum: 3, default: 1 } }
+        - { name: fanout, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 }, description: rows shown per incoming link }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbGraph" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /db/activity:
+    get:
+      tags: [database]
+      summary: The audit log, newest first, with the records each entry is about
+      parameters:
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: object_type, in: query, schema: { type: string } }
+        - { name: object_id, in: query, schema: { type: string } }
+        - { name: actor, in: query, schema: { type: string } }
+        - { name: action, in: query, schema: { type: string } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbActivity" } } } }
+  /db/query/examples:
+    get:
+      tags: [database]
+      summary: Ready-made queries for the console
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DbQueryExample" } } } } }
+  /db/query:
+    post:
+      tags: [database]
+      summary: Run one read-only SQL query (SELECT, WITH, VALUES or TABLE; 5 s; at most 1,000 rows)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [sql]
+              properties:
+                sql: { type: string, maxLength: 20000 }
+                limit: { type: integer, minimum: 1, default: 1000, description: "capped at 1,000" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryResult" } } } }
+        "400": { description: "The query was refused, failed or timed out", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
+        "503": { $ref: "#/components/responses/DbUnavailable" }
+
 components:
+  parameters:
+    DbTable: { name: table, in: path, required: true, schema: { type: string } }
+    DbFilter:
+      name: filter
+      in: query
+      description: "column:op:value, repeatable (ANDed). Operators: eq, ne, gt, gte, lt, lte, contains, starts, in (comma list or JSON array), null, notnull. Values are compared in the column's own type."
+      schema: { type: array, items: { type: string } }
+      style: form
+      explode: true
   responses:
     NotFound: { description: Not found, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Invalid: { description: Invalid request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    DbUnavailable: { description: "The read-only database login is not configured or cannot connect (the explorer never falls back to the read-write login)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   schemas:
     Error:
@@ -1141,3 +1313,238 @@ components:
           type: object
           description: the exact numbers the sentence was filled from (traceability)
           additionalProperties: true
+
+    # ---- database explorer
+    DbValue: { description: "A cell: number, string, boolean, null, object or array. Numbers JavaScript cannot hold exactly, NaN and Infinity come as strings; dates as ISO 8601." }
+    DbInfo:
+      type: object
+      required: [page, query, search, filter_ops, pk_separator, stats, graph]
+      properties:
+        page: { type: object, required: [default, max, export_max], properties: { default: { type: integer }, max: { type: integer }, export_max: { type: integer } } }
+        query:
+          type: object
+          required: [timeout_s, max_rows, max_chars, max_cell_chars, read_only]
+          properties: { timeout_s: { type: number }, max_rows: { type: integer }, max_chars: { type: integer }, max_cell_chars: { type: integer }, read_only: { type: boolean } }
+        search: { type: object, required: [min_chars, fuzzy_min_chars, min_similarity], properties: { min_chars: { type: integer }, fuzzy_min_chars: { type: integer }, min_similarity: { type: number } } }
+        filter_ops: { type: array, items: { type: string } }
+        pk_separator: { type: string }
+        stats: { type: object, required: [measures, buckets, max_groups], properties: { measures: { type: array, items: { type: string } }, buckets: { type: array, items: { type: string } }, max_groups: { type: integer } } }
+        graph: { type: object, required: [max_nodes], properties: { max_nodes: { type: integer } } }
+    DbTableSummary:
+      type: object
+      required: [name, kind, rows, columns, primary_key, links_out, links_in]
+      properties:
+        name: { type: string }
+        kind: { type: string, enum: [table, view] }
+        description: { type: [string, "null"] }
+        rows: { type: integer }
+        columns: { type: integer }
+        primary_key: { type: array, items: { type: string } }
+        label_column: { type: [string, "null"], description: "the column that names a record (name, title or description)" }
+        links_out: { type: array, items: { type: string }, description: tables this table refers to }
+        links_in: { type: array, items: { type: string }, description: tables that refer to this table }
+    DbColumn:
+      type: object
+      required: [name, type, nullable, category]
+      properties:
+        name: { type: string }
+        type: { type: string, description: PostgreSQL type }
+        nullable: { type: boolean }
+        default: { type: [string, "null"] }
+        category: { type: string, enum: [number, text, boolean, datetime, array, json, other] }
+        description: { type: [string, "null"], description: the note after the column in db/schema.sql }
+    DbLink:
+      type: object
+      required: [name, columns, table, ref_columns]
+      properties: { name: { type: string }, columns: { type: array, items: { type: string } }, table: { type: string }, ref_columns: { type: array, items: { type: string } } }
+    DbTable:
+      type: object
+      required: [name, kind, columns, primary_key, foreign_keys, referenced_by, checks, unique, indexes, rows]
+      properties:
+        name: { type: string }
+        kind: { type: string, enum: [table, view] }
+        description: { type: [string, "null"] }
+        columns: { type: array, items: { $ref: "#/components/schemas/DbColumn" } }
+        primary_key: { type: array, items: { type: string } }
+        label_column: { type: [string, "null"] }
+        foreign_keys: { type: array, items: { $ref: "#/components/schemas/DbLink" }, description: "columns of this table -> table.ref_columns" }
+        referenced_by: { type: array, items: { $ref: "#/components/schemas/DbLink" }, description: "table.columns -> ref_columns of this table" }
+        checks: { type: array, items: { type: object, required: [name, definition], properties: { name: { type: string }, definition: { type: string } } } }
+        unique: { type: array, items: { type: array, items: { type: string } } }
+        indexes: { type: array, items: { type: object, required: [name, unique, primary, definition], properties: { name: { type: string }, unique: { type: boolean }, primary: { type: boolean }, definition: { type: string } } } }
+        rows: { type: integer }
+    DbRelation:
+      type: object
+      required: [name, from_table, from_columns, to_table, to_columns]
+      properties: { name: { type: string }, from_table: { type: string }, from_columns: { type: array, items: { type: string } }, to_table: { type: string }, to_columns: { type: array, items: { type: string } } }
+    DbRows:
+      type: object
+      required: [table, total, limit, offset, columns, primary_key, rows]
+      properties:
+        table: { type: string }
+        total: { type: integer, description: rows matching the filters (not only this page) }
+        limit: { type: integer }
+        offset: { type: integer }
+        columns: { type: array, items: { type: string } }
+        primary_key: { type: array, items: { type: string } }
+        label_column: { type: [string, "null"] }
+        rows:
+          type: array
+          items:
+            type: object
+            description: one property per column, plus _pk
+            required: [_pk]
+            properties: { _pk: { type: [string, "null"], description: "address of the record for /db/tables/{table}/rows/{pk}" } }
+            additionalProperties: { $ref: "#/components/schemas/DbValue" }
+    DbRef:
+      type: object
+      required: [pk]
+      properties: { pk: { type: [string, "null"] }, label: { type: [string, "null"] } }
+    DbAuditEntry:
+      type: object
+      required: [id, actor, action, object_type, object_id, at]
+      properties:
+        id: { type: integer }
+        actor: { type: string }
+        action: { type: string }
+        object_type: { type: string }
+        object_id: { type: string }
+        before: { $ref: "#/components/schemas/DbValue" }
+        after: { $ref: "#/components/schemas/DbValue" }
+        at: { type: string, format: date-time }
+        targets:
+          type: array
+          description: records named by object_id that exist (activity route only)
+          items: { type: object, required: [table, pk], properties: { table: { type: string }, pk: { type: string }, label: { type: [string, "null"] } } }
+    DbRecord:
+      type: object
+      required: [table, pk, record, links, referenced_by, history]
+      properties:
+        table: { type: string }
+        pk: { type: [string, "null"] }
+        label: { type: [string, "null"] }
+        record: { type: object, additionalProperties: { $ref: "#/components/schemas/DbValue" } }
+        links:
+          type: array
+          description: records this record refers to
+          items: { type: object, required: [columns, table], properties: { columns: { type: array, items: { type: string } }, table: { type: string }, pk: { type: [string, "null"] }, label: { type: [string, "null"] } } }
+        referenced_by:
+          type: array
+          description: records that refer to this one, by table and column
+          items:
+            type: object
+            required: [table, columns, count, rows]
+            properties: { table: { type: string }, columns: { type: array, items: { type: string } }, count: { type: integer }, rows: { type: array, items: { $ref: "#/components/schemas/DbRef" } } }
+        history: { type: array, items: { $ref: "#/components/schemas/DbAuditEntry" } }
+    DbProfile:
+      type: object
+      required: [table, rows, columns]
+      properties:
+        table: { type: string }
+        rows: { type: integer }
+        columns:
+          type: array
+          items:
+            type: object
+            required: [name, type, category, filled]
+            properties:
+              name: { type: string }
+              type: { type: string }
+              category: { type: string }
+              filled: { type: integer, description: rows with a value }
+              distinct: { type: integer }
+              min: { $ref: "#/components/schemas/DbValue" }
+              max: { $ref: "#/components/schemas/DbValue" }
+              mean: { type: [number, "null"] }
+              top: { type: array, items: { type: object, required: [value, count], properties: { value: { $ref: "#/components/schemas/DbValue" }, count: { type: integer } } } }
+    DbSearch:
+      type: object
+      required: [q, fuzzy, total, groups]
+      properties:
+        q: { type: string }
+        fuzzy: { type: boolean }
+        total: { type: integer }
+        groups:
+          type: array
+          items:
+            type: object
+            required: [table, hits, truncated, results]
+            properties:
+              table: { type: string }
+              hits: { type: integer }
+              truncated: { type: boolean }
+              results:
+                type: array
+                items:
+                  type: object
+                  required: [pk, score, matches]
+                  properties:
+                    pk: { type: [string, "null"] }
+                    label: { type: [string, "null"] }
+                    score: { type: number, description: "1 substring, 0.9 every word present, below that trigram word similarity" }
+                    matches: { type: array, items: { type: object, required: [column, snippet, score], properties: { column: { type: string }, snippet: { type: string }, score: { type: number } } } }
+    DbStats:
+      type: object
+      required: [table, group_by, measure, groups, truncated, rows]
+      properties:
+        table: { type: string }
+        group_by: { type: array, items: { type: string } }
+        measure: { type: string }
+        column: { type: [string, "null"] }
+        bucket: { type: [string, "null"] }
+        groups: { type: integer, description: number of groups before the limit }
+        truncated: { type: boolean }
+        rows: { type: array, items: { type: object, required: [keys, value], properties: { keys: { type: array, items: { $ref: "#/components/schemas/DbValue" } }, value: { $ref: "#/components/schemas/DbValue" } } } }
+    DbGraph:
+      type: object
+      required: [root, depth, fanout, truncated, nodes, edges]
+      properties:
+        root: { type: string }
+        depth: { type: integer }
+        fanout: { type: integer }
+        truncated: { type: boolean, description: the node cap was reached }
+        nodes:
+          type: array
+          items:
+            type: object
+            required: [id, table, pk, depth, expanded, more]
+            properties:
+              id: { type: string, description: "table/pk" }
+              table: { type: string }
+              pk: { type: [string, "null"] }
+              label: { type: [string, "null"] }
+              depth: { type: integer }
+              expanded: { type: boolean, description: its links were followed }
+              more: { type: object, additionalProperties: { type: integer }, description: "referring rows not shown, by table.column" }
+        edges:
+          type: array
+          description: from the record that holds the reference to the record it refers to
+          items: { type: object, required: [source, target, column], properties: { source: { type: string }, target: { type: string }, column: { type: string } } }
+    DbActivity:
+      type: object
+      required: [total, limit, offset, entries]
+      properties: { total: { type: integer }, limit: { type: integer }, offset: { type: integer }, entries: { type: array, items: { $ref: "#/components/schemas/DbAuditEntry" } } }
+    DbQueryExample:
+      type: object
+      required: [id, title, description, sql]
+      properties: { id: { type: string }, title: { type: string }, description: { type: string }, sql: { type: string } }
+    DbQueryResult:
+      type: object
+      required: [columns, rows, row_count, truncated, limit, elapsed_ms]
+      properties:
+        columns: { type: array, items: { type: object, required: [name, type], properties: { name: { type: string }, type: { type: string } } } }
+        rows: { type: array, items: { type: array, items: { $ref: "#/components/schemas/DbValue" } }, description: "arrays, in column order (two columns may share a name)" }
+        row_count: { type: integer }
+        truncated: { type: boolean, description: more rows exist than were returned }
+        limit: { type: integer }
+        elapsed_ms: { type: number }
+    DbQueryError:
+      type: object
+      required: [detail]
+      properties:
+        detail: { type: string }
+        hint: { type: string }
+        sqlstate: { type: string }
+        position: { type: integer, description: 0-based character offset of the error in the submitted sql }
+        line: { type: integer }
+        column: { type: integer }

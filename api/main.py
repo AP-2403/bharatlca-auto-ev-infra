@@ -12,12 +12,13 @@ from typing import Annotated
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import service
+from api import dbexplorer, service
 from db.connect import connect
 from integration.geo import STATES
 
 app = FastAPI(title="BharatLCA-Auto API", version="1.0.0")
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+app.include_router(dbexplorer.router)          # /db/...: browse, search, query (read-only login; api/dbexplorer.py)
 
 
 @app.get("/health")

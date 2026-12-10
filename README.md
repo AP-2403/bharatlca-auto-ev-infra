@@ -19,6 +19,10 @@ docker compose up -d api                                    # http://localhost:8
 cd web && npm install && npm run dev                        # dashboard on http://localhost:5173
 ```
 
+The database explorer API (`/db/...`: browse, search, chart and query every table; `api/dbexplorer.py`) reads
+through a separate read-only login that `--reset` creates. On a database seeded before that existed, run
+`docker compose run --rm api python -m db.migrate` once (safe to repeat); until then `/db/...` answers 503.
+
 The first `docker compose up` creates `bharatlca_test` via `db/init/`. If your `pgdata`
 volume already existed, create it once:
 `docker compose exec db psql -U bharatlca -c "CREATE DATABASE bharatlca_test OWNER bharatlca;"`

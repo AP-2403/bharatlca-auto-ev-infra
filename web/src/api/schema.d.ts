@@ -1668,6 +1668,572 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/db/info": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Limits of the explorer (page size, query time and row caps, filter operators) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbInfo"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/tables": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every table the public may read, with row counts */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbTableSummary"][];
+                    };
+                };
+                503: components["responses"]["DbUnavailable"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/tables/{table}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Columns, keys, rules and links of one table, read from the PostgreSQL catalogue */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    table: components["parameters"]["DbTable"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbTable"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/schema": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** All tables and the links between them */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            tables: components["schemas"]["DbTable"][];
+                            relations: components["schemas"]["DbRelation"][];
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/tables/{table}/rows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Rows of a table (filter, free-text search, sort, page) as JSON, or as a CSV or JSON download */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description default 50, at most 500; a download returns up to 10,000 */
+                    limit?: number;
+                    offset?: number;
+                    /** @description columns, comma separated; prefix - for descending. The primary key is always the last sort key. */
+                    sort?: string;
+                    /** @description text anywhere in the row (case-insensitive) */
+                    q?: string;
+                    /** @description column:op:value, repeatable (ANDed). Operators: eq, ne, gt, gte, lt, lte, contains, starts, in (comma list or JSON array), null, notnull. Values are compared in the column's own type. */
+                    filter?: components["parameters"]["DbFilter"];
+                    /** @description columns to return, comma separated (default all) */
+                    columns?: string;
+                    format?: "json" | "csv";
+                    download?: boolean;
+                };
+                header?: never;
+                path: {
+                    table: components["parameters"]["DbTable"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbRows"];
+                        "text/csv": string;
+                    };
+                };
+                400: components["responses"]["Invalid"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/tables/{table}/rows/{pk}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One record with the records it links to, the records that refer to it, and its audit history */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description referring rows listed per link */
+                    related?: number;
+                };
+                header?: never;
+                path: {
+                    table: components["parameters"]["DbTable"];
+                    /** @description primary key; the parts of a composite key are joined with | */
+                    pk: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbRecord"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/tables/{table}/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Per column: rows filled, distinct values, range and most frequent values */
+        get: {
+            parameters: {
+                query?: {
+                    top?: number;
+                };
+                header?: never;
+                path: {
+                    table: components["parameters"]["DbTable"];
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbProfile"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/search": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Text search across all tables (substring, all words, fuzzy), grouped by table */
+        get: {
+            parameters: {
+                query: {
+                    q: string;
+                    /** @description limit to these tables, comma separated */
+                    tables?: string;
+                    /** @description results per table */
+                    limit?: number;
+                    fuzzy?: boolean;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbSearch"];
+                    };
+                };
+                400: components["responses"]["Invalid"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/stats": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Grouped counts, sums and averages of a table, for charts */
+        get: {
+            parameters: {
+                query: {
+                    table: string;
+                    /** @description one or two columns, comma separated */
+                    group_by: string;
+                    measure?: "count" | "count_distinct" | "sum" | "avg" | "min" | "max";
+                    /** @description the column the measure is taken of (not needed for count) */
+                    column?: string;
+                    /** @description round date columns of group_by to this */
+                    bucket?: "day" | "week" | "month" | "quarter" | "year";
+                    q?: string;
+                    /** @description column:op:value, repeatable (ANDed). Operators: eq, ne, gt, gte, lt, lte, contains, starts, in (comma list or JSON array), null, notnull. Values are compared in the column's own type. */
+                    filter?: components["parameters"]["DbFilter"];
+                    order?: "value" | "key";
+                    limit?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbStats"];
+                    };
+                };
+                400: components["responses"]["Invalid"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/graph": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Records linked to one record, in both directions, as nodes and edges */
+        get: {
+            parameters: {
+                query: {
+                    table: string;
+                    pk: string;
+                    depth?: number;
+                    /** @description rows shown per incoming link */
+                    fanout?: number;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbGraph"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/activity": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The audit log, newest first, with the records each entry is about */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    offset?: number;
+                    object_type?: string;
+                    object_id?: string;
+                    actor?: string;
+                    action?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbActivity"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/query/examples": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Ready-made queries for the console */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbQueryExample"][];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/db/query": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Run one read-only SQL query (SELECT, WITH, VALUES or TABLE; 5 s; at most 1,000 rows) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        sql: string;
+                        /**
+                         * @description capped at 1,000
+                         * @default 1000
+                         */
+                        limit?: number;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbQueryResult"];
+                    };
+                };
+                /** @description The query was refused, failed or timed out */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["DbQueryError"];
+                    };
+                };
+                503: components["responses"]["DbUnavailable"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -2256,6 +2822,276 @@ export interface components {
                 [key: string]: unknown;
             };
         };
+        /** @description A cell: number, string, boolean, null, object or array. Numbers JavaScript cannot hold exactly, NaN and Infinity come as strings; dates as ISO 8601. */
+        DbValue: unknown;
+        DbInfo: {
+            page: {
+                default: number;
+                max: number;
+                export_max: number;
+            };
+            query: {
+                timeout_s: number;
+                max_rows: number;
+                max_chars: number;
+                max_cell_chars: number;
+                read_only: boolean;
+            };
+            search: {
+                min_chars: number;
+                fuzzy_min_chars: number;
+                min_similarity: number;
+            };
+            filter_ops: string[];
+            pk_separator: string;
+            stats: {
+                measures: string[];
+                buckets: string[];
+                max_groups: number;
+            };
+            graph: {
+                max_nodes: number;
+            };
+        };
+        DbTableSummary: {
+            name: string;
+            /** @enum {string} */
+            kind: "table" | "view";
+            description?: string | null;
+            rows: number;
+            columns: number;
+            primary_key: string[];
+            /** @description the column that names a record (name, title or description) */
+            label_column?: string | null;
+            /** @description tables this table refers to */
+            links_out: string[];
+            /** @description tables that refer to this table */
+            links_in: string[];
+        };
+        DbColumn: {
+            name: string;
+            /** @description PostgreSQL type */
+            type: string;
+            nullable: boolean;
+            default?: string | null;
+            /** @enum {string} */
+            category: "number" | "text" | "boolean" | "datetime" | "array" | "json" | "other";
+            /** @description the note after the column in db/schema.sql */
+            description?: string | null;
+        };
+        DbLink: {
+            name: string;
+            columns: string[];
+            table: string;
+            ref_columns: string[];
+        };
+        DbTable: {
+            name: string;
+            /** @enum {string} */
+            kind: "table" | "view";
+            description?: string | null;
+            columns: components["schemas"]["DbColumn"][];
+            primary_key: string[];
+            label_column?: string | null;
+            /** @description columns of this table -> table.ref_columns */
+            foreign_keys: components["schemas"]["DbLink"][];
+            /** @description table.columns -> ref_columns of this table */
+            referenced_by: components["schemas"]["DbLink"][];
+            checks: {
+                name: string;
+                definition: string;
+            }[];
+            unique: string[][];
+            indexes: {
+                name: string;
+                unique: boolean;
+                primary: boolean;
+                definition: string;
+            }[];
+            rows: number;
+        };
+        DbRelation: {
+            name: string;
+            from_table: string;
+            from_columns: string[];
+            to_table: string;
+            to_columns: string[];
+        };
+        DbRows: {
+            table: string;
+            /** @description rows matching the filters (not only this page) */
+            total: number;
+            limit: number;
+            offset: number;
+            columns: string[];
+            primary_key: string[];
+            label_column?: string | null;
+            rows: ({
+                /** @description address of the record for /db/tables/{table}/rows/{pk} */
+                _pk: string | null;
+            } & {
+                [key: string]: components["schemas"]["DbValue"];
+            })[];
+        };
+        DbRef: {
+            pk: string | null;
+            label?: string | null;
+        };
+        DbAuditEntry: {
+            id: number;
+            actor: string;
+            action: string;
+            object_type: string;
+            object_id: string;
+            before?: components["schemas"]["DbValue"];
+            after?: components["schemas"]["DbValue"];
+            /** Format: date-time */
+            at: string;
+            /** @description records named by object_id that exist (activity route only) */
+            targets?: {
+                table: string;
+                pk: string;
+                label?: string | null;
+            }[];
+        };
+        DbRecord: {
+            table: string;
+            pk: string | null;
+            label?: string | null;
+            record: {
+                [key: string]: components["schemas"]["DbValue"];
+            };
+            /** @description records this record refers to */
+            links: {
+                columns: string[];
+                table: string;
+                pk?: string | null;
+                label?: string | null;
+            }[];
+            /** @description records that refer to this one, by table and column */
+            referenced_by: {
+                table: string;
+                columns: string[];
+                count: number;
+                rows: components["schemas"]["DbRef"][];
+            }[];
+            history: components["schemas"]["DbAuditEntry"][];
+        };
+        DbProfile: {
+            table: string;
+            rows: number;
+            columns: {
+                name: string;
+                type: string;
+                category: string;
+                /** @description rows with a value */
+                filled: number;
+                distinct?: number;
+                min?: components["schemas"]["DbValue"];
+                max?: components["schemas"]["DbValue"];
+                mean?: number | null;
+                top?: {
+                    value: components["schemas"]["DbValue"];
+                    count: number;
+                }[];
+            }[];
+        };
+        DbSearch: {
+            q: string;
+            fuzzy: boolean;
+            total: number;
+            groups: {
+                table: string;
+                hits: number;
+                truncated: boolean;
+                results: {
+                    pk: string | null;
+                    label?: string | null;
+                    /** @description 1 substring, 0.9 every word present, below that trigram word similarity */
+                    score: number;
+                    matches: {
+                        column: string;
+                        snippet: string;
+                        score: number;
+                    }[];
+                }[];
+            }[];
+        };
+        DbStats: {
+            table: string;
+            group_by: string[];
+            measure: string;
+            column?: string | null;
+            bucket?: string | null;
+            /** @description number of groups before the limit */
+            groups: number;
+            truncated: boolean;
+            rows: {
+                keys: components["schemas"]["DbValue"][];
+                value: components["schemas"]["DbValue"];
+            }[];
+        };
+        DbGraph: {
+            root: string;
+            depth: number;
+            fanout: number;
+            /** @description the node cap was reached */
+            truncated: boolean;
+            nodes: {
+                /** @description table/pk */
+                id: string;
+                table: string;
+                pk: string | null;
+                label?: string | null;
+                depth: number;
+                /** @description its links were followed */
+                expanded: boolean;
+                /** @description referring rows not shown, by table.column */
+                more: {
+                    [key: string]: number;
+                };
+            }[];
+            /** @description from the record that holds the reference to the record it refers to */
+            edges: {
+                source: string;
+                target: string;
+                column: string;
+            }[];
+        };
+        DbActivity: {
+            total: number;
+            limit: number;
+            offset: number;
+            entries: components["schemas"]["DbAuditEntry"][];
+        };
+        DbQueryExample: {
+            id: string;
+            title: string;
+            description: string;
+            sql: string;
+        };
+        DbQueryResult: {
+            columns: {
+                name: string;
+                type: string;
+            }[];
+            /** @description arrays, in column order (two columns may share a name) */
+            rows: components["schemas"]["DbValue"][][];
+            row_count: number;
+            /** @description more rows exist than were returned */
+            truncated: boolean;
+            limit: number;
+            elapsed_ms: number;
+        };
+        DbQueryError: {
+            detail: string;
+            hint?: string;
+            sqlstate?: string;
+            /** @description 0-based character offset of the error in the submitted sql */
+            position?: number;
+            line?: number;
+            column?: number;
+        };
     };
     responses: {
         /** @description Not found */
@@ -2276,8 +3112,21 @@ export interface components {
                 "application/json": components["schemas"]["Error"];
             };
         };
+        /** @description The read-only database login is not configured or cannot connect (the explorer never falls back to the read-write login) */
+        DbUnavailable: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
     };
-    parameters: never;
+    parameters: {
+        DbTable: string;
+        /** @description column:op:value, repeatable (ANDed). Operators: eq, ne, gt, gte, lt, lte, contains, starts, in (comma list or JSON array), null, notnull. Values are compared in the column's own type. */
+        DbFilter: string[];
+    };
     requestBodies: never;
     headers: never;
     pathItems: never;

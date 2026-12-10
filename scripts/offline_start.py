@@ -83,6 +83,9 @@ def main() -> int:
     if not seeded():
         print("first start: seeding the CS-A catalogue", flush=True)
         subprocess.run([sys.executable, "-m", "db.seed.seed", "--reset", "--cs-a"], check=True)
+    # reader login, grants and search index for the database explorer; repeatable, and needed on a database
+    # that was seeded by an older image
+    subprocess.run([sys.executable, "-m", "db.migrate"], check=True)
     threading.Thread(target=warm, daemon=True).start()
     import uvicorn
     uvicorn.run("api.offline:app", host="0.0.0.0", port=PORT)
