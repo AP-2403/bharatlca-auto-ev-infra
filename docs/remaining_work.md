@@ -26,8 +26,10 @@ Deadlines from PDF §6.1:
 - [ ] **Review the assumptions register.** Get an external read of docs/assumptions_register.md from faculty or
       ICAT (PDF §6.3 risk mitigation).
 - [ ] **Double-label the N3 gold set.** Two people independently label at least 300 values from at least 20
-      documents (PDF §4.5 check 3). The sheet is ready: `curation/gold/gold.csv`, 324 blank rows from 20 held-out
-      reports (procedure in `curation/gold/README.md`); then `python -m curation.gold score`.
+      documents (PDF §4.5 check 3). Part done on 10 Dec: one person labelled all 350 rows (62 pages, 21 reports)
+      with the labelling page (`python -m curation.label_tool build`); 182 values, each checked against the page
+      text. Left: about 13 more reports to pass 300 values, and a second labeller. Steps and report links:
+      `handover/05_ai_extraction_and_gold_set.md` section 8.
 - [ ] **Record the demo.** Record the demo video and a backup, then do three timed rehearsals of the 8-minute demo
       (Week 7).
 
@@ -67,8 +69,9 @@ Deadlines from PDF §6.1:
   - [ ] **Review the queue** (team): approve or reject the 241 values on `/review`.
 - [x] **Review queue page** (`/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
-- [ ] **AI-extraction validation.** Scorer built (`curation/gold.py`: precision, recall, abstention, 95% CIs by
-      document bootstrap) and wired into validation report section 3. Needs the gold set and the Gemini runs.
+- [x] **AI-extraction validation.** Scored on 10 Dec (`python -m curation.gold score`): Gemini precision 80.2 %
+      (95 % interval 67–94), recall 100 %, precision after the checks 95.0 % on 182 gold values; in validation
+      report section 3. Below the 300-value target and single-labelled (see A).
 - [x] **Recorded AI extraction run.** 23 Gemini runs recorded in `curation/runs/`, replayable on `/review`.
 - [x] **Recycled-content override.** Scenarios slider "at least r recycled": battery from the BWMR minimum, steel and
       aluminium from the as-built share (engine/recycled.py, A-N7-15..19).

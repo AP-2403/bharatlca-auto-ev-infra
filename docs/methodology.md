@@ -157,7 +157,8 @@ chain contains a level-5 estimate is refused as a headline result (integration/g
 - Charging profiles are design assumptions (A-N1-13); the time-of-day shape is held at the base year (A-N1-11).
 - The openLCA export keeps BharatLCA flow UUIDs until EF 3.1 reference flows are loaded (A-X-01); it has been
   checked by rebuilding the LCA from the zip, and must still be test-imported in openLCA 2.x.
-- AI-assisted curation (N3) is built; its precision and recall wait for the double-labelled gold set.
+- AI-assisted curation (N3) is scored on 182 gold values from 21 reports labelled by one person (precision 80.2 %,
+  recall 100 %); the target of 300 double-labelled values is not yet met.
 - The EF 3.1 indicators beyond GWP100 are representative: ratios to CO2, not measured process inventories; no Monte
   Carlo; magnet rare earths, graphite and electronics metals are not characterised (A-IND-01..08).
 - N5 (input-output closure) is spend-based and grows with price; it is an option, off by default (A-N5-01..06).

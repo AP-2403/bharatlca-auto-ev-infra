@@ -47,6 +47,7 @@ Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?
   minerals. E20's ethanol drives the petrol car's water use; coal power drives the BEV's acidification
   (docs/ef31_indicators.md).
 - **Three-wheelers?** `/compare?case=e-3W`: e-3W 82 vs CNG 147 g CO2e/km in Maharashtra (docs/cs_e3w.md).
-- **How accurate is the AI?** 23 runs recorded. The accuracy on a held-out gold set is still being labelled
-  (validation report §3).
+- **How accurate is the AI?** On 182 values that a person read from 21 reports: precision 80 %, recall 100 %;
+  95 % precision for values that pass the automatic checks. Single-labelled and below the 300-value target, and we
+  say so (validation report §3).
 - **Licensed data?** None redistributed: GREET, EF 3.1, CEA and Indian public reports only.
