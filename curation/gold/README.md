@@ -15,13 +15,18 @@ The held-out gold set for the AI-extraction accuracy figures (PDF §4.3 item 3):
 
 Documents in the gold set must not be used to tune the prompt or the rules (held out).
 
-## Current sheet (9 Dec 2026)
+## Labelling page (one labeller)
 
-`gold.csv` holds 324 blank rows from the 20 FY 2025-26 reports with a Gemini run (paths in `curation/batch.csv`;
+`python -m curation.label_tool build` renders the 62 gold pages into `curation/gold/label/` (git-ignored) and writes
+`curation/gold/label/index.html`. Open it in Chrome or Safari: each report page sits beside its blank fields; clicking
+a number on the page copies its printed text into the active field, ⚠ marks a typed value that is not on the page.
+The page never shows a pipeline run. Progress stays in the browser; **Export CSV** downloads `gold_labels.csv`, and
+`python -m curation.label_tool apply <path>/gold_labels.csv` writes `value_a`, `unit`, `note` and (no second
+labeller) `value` into `gold.csv`, for documents whose pages are all marked done. The validation report then states
+that the set is single-labelled.
+
+## Current sheet (10 Dec 2026)
+
+`gold.csv` holds 350 blank rows on 62 pages of 21 FY 2025-26 reports with a Gemini run (paths in `curation/batch.csv`;
 `page` is the PDF page). Left out: Maruti Suzuki and Tata Motors, whose tables were used to build the rule parser
-and the tests (not held out), and Endurance, whose annual report has no BRSR. Some rows are on a continuation page
-of the same table and stay empty. Label one document completely before adjudicating it: a document enters the
-score once any of its rows has a `value`.
-
-Labellers can work in separate copies of the sheet (A fills only `value_a`, B only `value_b`) and paste the
-columns back before adjudication.
+and the tests (not held out). Some rows are on a continuation page of the same table and stay empty.

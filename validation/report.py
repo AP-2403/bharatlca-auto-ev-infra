@@ -197,6 +197,14 @@ def _ai_section(a: dict | None) -> list[str]:
         L.append(f"| {k} | {sc['documents']} | {sc['values']} | {_ci(sc, 'precision')} | {_ci(sc, 'recall')} | "
                  f"{_ci(sc, 'abstention')} | {_ci(sc, 'precision_after_checks')} | "
                  f"{'n/a' if ag is None else f'{ag:.1%}'} |")
+    if any(sc["labeller_agreement"] is None for _, sc in rows):
+        L.append("")
+        L.append("Single-labelled: one person read every value from the PDF page (labelling page "
+                 "`curation/label_tool.py`, which shows the report only, never a run), so there is no inter-labeller "
+                 "agreement. The PDF asks for double labelling; a second independent pass fills `value_b`. Every labelled value "
+                 "was then checked against the page text (number on the page, row, year column, unit), never against "
+                 "a run; corrections are explained in the `note` column, the raw export is "
+                 "`curation/gold/labeller_a_raw.csv`.")
     if not all(sc["meets_target"] for _, sc in rows):
         L.append("")
         L.append(f"Below the PDF target of ≥ {a['target']['values']} values from ≥ {a['target']['documents']} "

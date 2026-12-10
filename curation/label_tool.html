@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Gold-set labelling</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 14px/1.4 -apple-system, system-ui, sans-serif; color: #1d1d1f; display: grid;
+         grid-template-columns: 220px 1fr 430px; height: 100vh; }
+  nav { overflow: auto; border-right: 1px solid #ddd; background: #fafafa; }
+  nav h2 { font-size: 12px; margin: 10px 10px 2px; color: #555; }
+  nav a { display: block; padding: 3px 10px 3px 18px; color: #1d1d1f; text-decoration: none; font-size: 13px; }
+  nav a.cur { background: #dbe8ff; font-weight: 600; }
+  nav a.done::after { content: " ✓"; color: #1a7f37; }
+  #view { overflow: auto; background: #e9e9ec; padding: 12px; }
+  #pg { position: relative; margin: 0 auto; background: #fff; box-shadow: 0 1px 4px #0003; }
+  #pg img { width: 100%; display: block; }
+  .w { position: absolute; cursor: pointer; border-radius: 2px; }
+  .w.n:hover { background: #ffd60a88; outline: 1px solid #b38f00; }
+  .w.t:hover { background: #7ab8ff44; }
+  .w.used { background: #34c75933; }
+  aside { overflow: auto; border-left: 1px solid #ddd; padding: 10px 12px; }
+  h1 { font-size: 15px; margin: 0 0 4px; }
+  .sub { color: #666; font-size: 12px; margin-bottom: 8px; }
+  .q { border: 1px solid #ddd; border-radius: 6px; padding: 6px 8px; margin-bottom: 8px; }
+  .q b { display: block; font-size: 13px; }
+  .q .row { display: grid; grid-template-columns: 92px 1fr 22px; gap: 6px; align-items: center; margin-top: 4px; }
+  .q label { font-size: 12px; color: #555; }
+  input { font: inherit; padding: 4px 6px; border: 1px solid #bbb; border-radius: 4px; width: 100%; }
+  input.act { outline: 2px solid #0a66ff; border-color: #0a66ff; }
+  input.empty { background: #f2f2f2; }
+  .flag { font-size: 13px; text-align: center; }
+  button { font: inherit; padding: 5px 10px; border: 1px solid #aaa; border-radius: 5px; background: #fff; cursor: pointer; }
+  button.pri { background: #0a66ff; color: #fff; border-color: #0a66ff; }
+  .bar { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0; }
+  .help { font-size: 12px; color: #555; border-top: 1px solid #eee; margin-top: 10px; padding-top: 6px; }
+  .help kbd { border: 1px solid #bbb; border-radius: 3px; padding: 0 4px; font-size: 11px; background: #f6f6f6; }
+  #prog { font-size: 12px; color: #555; }
+</style>
+</head>
+<body>
+<nav id="nav"></nav>
+<div id="view"><div id="pg"><img id="img" alt="report page"></div></div>
+<aside>
+  <h1 id="title"></h1>
+  <div class="sub" id="sub"></div>
+  <div class="bar">
+    <button id="prev">◀ Prev</button>
+    <button id="zoomout">−</button><button id="zoomin">+</button>
+    <a id="pdf" target="_blank"><button>Open PDF</button></a>
+  </div>
+  <div id="form"></div>
+  <div class="bar">
+    <button id="blank" title="Alt+N">Not on page (Alt+N)</button>
+    <button class="pri" id="done" title="Alt+Enter">Done → next page (Alt+Enter)</button>
+  </div>
+  <div class="bar"><button id="export">Export CSV</button><span id="prog"></span></div>
+  <div class="help">
+    <b>How:</b> the blue box is the active field. Click the number on the page: its exact text goes in and the next
+    field becomes active. Click a word while a <i>Unit</i> field is active to add it to the unit. Type if the click
+    misses (<kbd>Enter</kbd> moves on). ⚠ = the typed value is not on this page (check for a typo).
+    <i>Not on page</i> leaves the field empty on purpose. Progress is saved in this browser; <b>Export CSV</b> when
+    finished (or any time as a backup).
+  </div>
+</aside>
+<datalist id="units"><option>GJ</option><option>MJ</option><option>TJ</option><option>MWh</option><option>kWh</option>
+<option>tCO2e</option><option>t CO2e</option><option>GJ/t</option><option>GJ/tonne</option><option>tCO2e/t</option>
+<option>tCO2e/tonne</option><option>GJ/unit</option><option>tCO2e/unit</option></datalist>
+<script src="data.js"></script>
+<script>
+const D = window.LABEL, KEY = "gold-label-v1";
+const S = Object.assign({vals: {}, units: {}, notes: {}, done: {}, cur: 0, zoom: 1}, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const save = () => localStorage.setItem(KEY, JSON.stringify(S));
+const pk = p => p.doc_sha256 + "|" + p.page;
+const vk = (p, r) => pk(p) + "|" + r.quantity + "|" + r.period;
+const uk = (p, q) => pk(p) + "|" + q;
+const num = s => { let t = String(s).trim().replace(/[*#^@%]+$/, "").replace(/^[-–—]+/, "").replace(/,/g, ""); // leading dash = separator, never a sign
+  const neg = /^\(.*\)$/.test(t); t = t.replace(/[()]/g, ""); if (t === "" || isNaN(+t)) return null; return neg ? -t : +t; };
+let fields = [], act = 0;
+
+function nav() {
+  const el = document.getElementById("nav"); el.innerHTML = ""; let src = null;
+  D.pages.forEach((p, i) => {
+    if (p.source_id !== src) { src = p.source_id; const h = document.createElement("h2"); h.textContent = src; el.append(h); }
+    const a = document.createElement("a"); a.href = "#"; a.textContent = "p. " + p.page;
+    a.className = (i === S.cur ? "cur " : "") + (S.done[pk(p)] ? "done" : "");
+    a.onclick = e => { e.preventDefault(); show(i); }; el.append(a);
+  });
+  const n = D.pages.filter(p => S.done[pk(p)]).length;
+  document.getElementById("prog").textContent = `${n} / ${D.pages.length} pages done`;
+}
+
+function show(i) {
+  S.cur = Math.max(0, Math.min(D.pages.length - 1, i)); save();
+  const p = D.pages[S.cur];
+  document.getElementById("title").textContent = p.source_id;
+  document.getElementById("sub").textContent = `PDF page ${p.page} · ${p.rows.length} values · ` +
+    (S.done[pk(p)] ? "done ✓" : "not done");
+  document.getElementById("pdf").href = encodeURI(p.pdf) + "#page=" + p.page;
+  const pg = document.getElementById("pg"); pg.querySelectorAll(".w").forEach(w => w.remove());
+  pg.style.width = (S.zoom * 100) + "%";
+  document.getElementById("img").src = p.img;
+  p.words.forEach(([x, y, w, h, t, n]) => {
+    const d = document.createElement("div"); d.className = "w " + (n === null ? "t" : "n");
+    Object.assign(d.style, {left: x + "%", top: y + "%", width: w + "%", height: h + "%"});
+    d.title = t; d.onclick = () => pick(t, n, d); pg.append(d);
+  });
+  form(p); nav(); document.getElementById("view").scrollTop = 0;
+}
+
+function form(p) {
+  const el = document.getElementById("form"); el.innerHTML = ""; fields = [];
+  const qs = [...new Set(p.rows.map(r => r.quantity))];
+  qs.forEach(q => {
+    const box = document.createElement("div"); box.className = "q";
+    box.innerHTML = `<b>${D.rows_text[q] || q}</b>`;
+    const unit = mk(box, "Unit", S.units[uk(p, q)] || "", v => { S.units[uk(p, q)] = v; });
+    unit.setAttribute("list", "units"); unit.dataset.kind = "unit";
+    p.rows.filter(r => r.quantity === q).sort((a, b) => b.period.localeCompare(a.period)).forEach((r, j) => {
+      const k = vk(p, r), st = S.vals[k];
+      const inp = mk(box, r.period + (j === 0 ? " (this yr)" : " (prev yr)"), st ? st.v : "", v => {
+        S.vals[k] = {v, touched: true}; });
+      inp.dataset.kind = "val"; inp.dataset.key = k;
+      if (st && st.touched && st.v === "") { inp.classList.add("empty"); inp.placeholder = "— not on page"; }
+      flag(inp);
+    });
+    mk(box, "Note", S.notes[uk(p, q)] || "", v => { S.notes[uk(p, q)] = v; }).dataset.kind = "note";
+    el.append(box);
+  });
+  const first = fields.findIndex(f => f.dataset.kind === "val" && !(S.vals[f.dataset.key] || {}).touched);
+  focus(first >= 0 ? first : 0);
+}
+
+function mk(box, label, val, set) {
+  const row = document.createElement("div"); row.className = "row";
+  const l = document.createElement("label"); l.textContent = label;
+  const inp = document.createElement("input"); inp.value = val;
+  const f = document.createElement("span"); f.className = "flag";
+  row.append(l, inp, f); box.append(row);
+  const i = fields.length; fields.push(inp);
+  inp.onfocus = () => { act = i; mark(); };
+  inp.oninput = () => { set(inp.value); inp.classList.remove("empty"); flag(inp); save(); };
+  inp.onkeydown = e => { if (e.key === "Enter" && !e.altKey) { e.preventDefault(); focus(i + 1); } };
+  return inp;
+}
+
+function flag(inp) {
+  if (inp.dataset.kind !== "val") return;
+  const f = inp.nextSibling, n = num(inp.value), p = D.pages[S.cur];
+  if (inp.value.trim() === "") { f.textContent = ""; return; }
+  if (n === null) { f.textContent = "⚠"; f.title = "not a number"; return; }
+  const hit = p.words.some(w => w[5] !== null && Math.abs(w[5] - n) <= 1e-9 + 1e-6 * Math.abs(n));
+  f.textContent = hit ? "✓" : "⚠"; f.title = hit ? "found on page" : "not on this page: check for a typo";
+}
+
+function focus(i) { if (i >= fields.length) i = fields.length - 1; act = Math.max(0, i); fields[act].focus(); mark(); }
+function mark() { fields.forEach((f, i) => f.classList.toggle("act", i === act)); }
+
+function pick(t, n, el) {
+  const f = fields[act]; if (!f) return;
+  if (f.dataset.kind === "unit" || f.dataset.kind === "note") {
+    f.value = (f.value ? f.value + " " : "") + t; f.oninput(); return; }
+  if (n === null) return;
+  f.value = t; f.oninput(); el.classList.add("used");
+  let j = act + 1; while (j < fields.length && fields[j].dataset.kind !== "val") j++;
+  focus(j < fields.length ? j : act);
+}
+
+function blank() {
+  const f = fields[act]; if (!f || f.dataset.kind !== "val") return;
+  f.value = ""; S.vals[f.dataset.key] = {v: "", touched: true}; save();
+  f.classList.add("empty"); f.placeholder = "— not on page"; flag(f);
+  let j = act + 1; while (j < fields.length && fields[j].dataset.kind !== "val") j++;
+  focus(j < fields.length ? j : act);
+}
+
+function done() {
+  const p = D.pages[S.cur];
+  const open = p.rows.filter(r => !(S.vals[vk(p, r)] || {}).touched);
+  if (open.length && !confirm(`${open.length} value(s) not filled. Mark them "not on page" and finish this page?`)) return;
+  open.forEach(r => { S.vals[vk(p, r)] = {v: "", touched: true}; });
+  S.done[pk(p)] = true; save();
+  const nxt = D.pages.findIndex((q, i) => i > S.cur && !S.done[pk(q)]);
+  show(nxt >= 0 ? nxt : S.cur);
+}
+
+function exportCsv() {
+  const cols = ["doc_sha256", "source_id", "page", "quantity", "period", "unit", "value_a", "value_b", "value", "note", "labelled"];
+  const q = s => /[",\n]/.test(s) ? '"' + String(s).replace(/"/g, '""') + '"' : String(s);
+  const L = [cols.join(",")];
+  D.pages.forEach(p => p.rows.forEach(r => {
+    const st = S.vals[vk(p, r)] || {}, n = num(st.v || "");
+    L.push([p.doc_sha256, p.source_id, p.page, r.quantity, r.period, S.units[uk(p, r.quantity)] || "",
+            n === null ? "" : n, "", "", S.notes[uk(p, r.quantity)] || "", S.done[pk(p)] ? 1 : 0].map(q).join(","));
+  }));
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([L.join("\n") + "\n"], {type: "text/csv"}));
+  a.download = "gold_labels.csv"; a.click();
+}
+
+document.getElementById("prev").onclick = () => show(S.cur - 1);
+document.getElementById("blank").onclick = blank;
+document.getElementById("done").onclick = done;
+document.getElementById("export").onclick = exportCsv;
+document.getElementById("zoomin").onclick = () => { S.zoom = Math.min(3, S.zoom + 0.2); show(S.cur); };
+document.getElementById("zoomout").onclick = () => { S.zoom = Math.max(0.6, S.zoom - 0.2); show(S.cur); };
+document.addEventListener("keydown", e => {
+  if (e.altKey && e.key === "Enter") { e.preventDefault(); done(); }
+  else if (e.altKey && (e.key === "n" || e.key === "N" || e.code === "KeyN")) { e.preventDefault(); blank(); }
+});
+show(S.cur);
+</script>
+</body>
+</html>

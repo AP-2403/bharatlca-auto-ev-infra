@@ -13,3 +13,4 @@ web/dist/
 curation/cache/
 /dist/
 web/dist-offline/
+curation/gold/label/
