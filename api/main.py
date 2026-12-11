@@ -7,17 +7,23 @@ through ingestion/ and curation/. Every contract endpoint is implemented.
 """
 from __future__ import annotations
 
+import os
 from typing import Annotated
 
 from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import dbexplorer, service
+from api import auth, dbexplorer, service
 from db.connect import connect
 from integration.geo import STATES
 
 app = FastAPI(title="BharatLCA-Auto API", version="1.0.0")
-app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
+# The web app signs in with a cookie, so CORS names the origins that may send it: this machine on any port, plus
+# BHARATLCA_ALLOWED_ORIGINS (comma separated) for a deployment on another address.
+_ORIGINS = [o.strip() for o in os.environ.get("BHARATLCA_ALLOWED_ORIGINS", "").split(",") if o.strip()]
+app.add_middleware(CORSMiddleware, allow_origins=_ORIGINS, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+                   allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
+app.include_router(auth.router)                # /auth/...: sign in, guest, sign out; who may write (api/auth.py)
 app.include_router(dbexplorer.router)          # /db/...: browse, search, query (read-only login; api/dbexplorer.py)
 
 
@@ -182,7 +188,7 @@ def signoff_status():
 
 
 @app.post("/provenance/signoff")
-def signoff(body: Annotated[dict, Body()]):
+def signoff(body: Annotated[dict, Body()], _admin: auth.Admin):
     """Reviewer signs off every not-yet-approved value of one source after checking them on this page."""
     from psycopg.types.json import Jsonb
     sid, reviewer = body.get("source_id"), (body.get("reviewer") or "").strip()
@@ -370,7 +376,7 @@ def template_file(kind: str):
 
 
 @app.post("/contribute", status_code=201)
-async def contribute(kind: Annotated[str, Form()], file: Annotated[UploadFile, File()],
+async def contribute(_admin: auth.Admin, kind: Annotated[str, Form()], file: Annotated[UploadFile, File()],
                      submitter: Annotated[str, Form()] = ""):
     from ingestion import contribute as ct
     data = await file.read()
@@ -394,7 +400,7 @@ def contribution(submission_id: int):
 
 
 @app.post("/contribute/{submission_id}/decision")
-def contribution_decision(submission_id: int, body: Annotated[dict, Body()]):
+def contribution_decision(submission_id: int, body: Annotated[dict, Body()], _admin: auth.Admin):
     from ingestion import contribute as ct
     if body.get("decision") not in ("approve", "reject"):
         raise HTTPException(422, "decision must be 'approve' or 'reject'")
@@ -409,7 +415,7 @@ def releases():
 
 
 @app.post("/releases", status_code=201)
-def make_release(body: Annotated[dict, Body()]):
+def make_release(body: Annotated[dict, Body()], _admin: auth.Admin):
     from ingestion import contribute as ct
     return _contrib(ct.release, body.get("actor", ""), body.get("version"), body.get("notes"))
 
@@ -427,7 +433,7 @@ def _vault(fn, *a):
 
 
 @app.post("/vault/entries", status_code=201)
-def vault_submit(body: dict):
+def vault_submit(body: dict, _admin: auth.Admin):
     """Store one confidential supplier value; only a receipt comes back. No route returns individual entries."""
     from ingestion import vault
     keys = ("contributor", "product", "product_unit", "metric", "value", "year")
@@ -444,7 +450,7 @@ def vault_aggregates():
 
 
 @app.post("/vault/aggregates/contribute", status_code=201)
-def vault_to_contribute(body: dict):
+def vault_to_contribute(body: dict, _admin: auth.Admin):
     """Send one publishable aggregate into the five-step Contribute flow as a process template."""
     from ingestion import contribute as ct
     from ingestion import vault
@@ -476,7 +482,7 @@ def review_queue(status: str = "pending"):
 
 
 @app.post("/review/{item_id}/decision")
-def review_decision(item_id: int, body: dict):
+def review_decision(item_id: int, body: dict, _admin: auth.Admin):
     """Human sign-off: approve (pedigree required; not on a failed check; a flag needs a note), reject, re_extract."""
     from curation import queue
     if not body.get("decision") or not body.get("reviewer"):
@@ -512,7 +518,7 @@ def review_ready():
 
 
 @app.post("/review/contribute", status_code=201)
-def review_to_contribute(body: dict):
+def review_to_contribute(body: dict, _admin: auth.Admin):
     """Approved values of one company-year -> process template -> the five Contribute steps."""
     from curation import queue
     from ingestion import contribute as ct

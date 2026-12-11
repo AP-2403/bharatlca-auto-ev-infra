@@ -1058,7 +1058,8 @@ def query(body: Annotated[dict, Body()]):
         pos = None
         if cause.diag and cause.diag.statement_position:
             p = int(cause.diag.statement_position) - 1 - len(_DECLARE)
-            pos = p + lead if 0 <= p <= len(text) else None
+            # "at end of input" is reported one past the newline added after the query: point at the end of the text
+            pos = min(p, len(text)) + lead if 0 <= p <= len(text) + 1 else None
         line, col = _line_col(submitted, pos) if pos is not None else (None, None)
         return _query_error(e.status_code, e.detail, hint=cause.diag.message_hint if cause.diag else None,
                             sqlstate=cause.sqlstate, position=pos, line=line, column=col)

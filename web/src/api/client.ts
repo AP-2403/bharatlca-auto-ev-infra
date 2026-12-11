@@ -28,9 +28,11 @@ export class ApiError extends Error {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+export async function request<T>(path: string, init?: RequestInit): Promise<T> {
+  // credentials: the session cookie (api/auth.py) goes with every request, so the API knows who may write
   const res = await fetch(`${API_BASE}${path}`, {
     headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
     ...init,
   })
   if (!res.ok) {
@@ -77,7 +79,7 @@ export const api = {
     fd.append('kind', kind)
     fd.append('submitter', submitter)
     fd.append('file', file)
-    const res = await fetch(`${API_BASE}/contribute`, { method: 'POST', body: fd })
+    const res = await fetch(`${API_BASE}/contribute`, { method: 'POST', body: fd, credentials: 'include' })
     if (!res.ok) {
       const body = await res.json().catch(() => ({ detail: res.statusText }))
       throw new ApiError(res.status, body.detail ?? res.statusText)

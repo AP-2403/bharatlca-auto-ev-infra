@@ -23,6 +23,20 @@ The database explorer API (`/db/...`: browse, search, chart and query every tabl
 through a separate read-only login that `--reset` creates. On a database seeded before that existed, run
 `docker compose run --rm api python -m db.migrate` once (safe to repeat); until then `/db/...` answers 503.
 
+**Sign-in and roles** (`api/auth.py`, accounts in the local database, schema `auth`). The web app opens on the
+landing page; the database and calculator ask for a sign-in: email and password, Google, or "Continue as guest".
+Guests and ordinary accounts read everything; only an admin can change data (sign-offs, reviews, contributions,
+releases). Sign-up never makes an admin; make the first one from the command line (the password is read from stdin):
+
+```bash
+docker compose exec api python -m api.auth create-admin --email you@example.org --name "Your name"
+docker compose exec api python -m api.auth set-role --email someone@example.org --role admin   # or user
+```
+
+Google sign-in stays switched off until `GOOGLE_CLIENT_ID` (a Google Cloud "Web application" OAuth client id,
+with `http://localhost:5173` and `http://localhost:4173` as authorised JavaScript origins) is set in `.env`.
+A deployment on another address lists its web origin in `BHARATLCA_ALLOWED_ORIGINS`.
+
 The first `docker compose up` creates `bharatlca_test` via `db/init/`. If your `pgdata`
 volume already existed, create it once:
 `docker compose exec db psql -U bharatlca -c "CREATE DATABASE bharatlca_test OWNER bharatlca;"`

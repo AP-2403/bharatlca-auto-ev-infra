@@ -488,7 +488,7 @@ def test_reader_cannot_write_even_when_it_tries_to_lift_its_own_limits(owner):
 
 def test_migrations_are_repeatable_and_grant_nothing_new(owner):
     from db.migrate import apply
-    assert apply(owner) == ["001_explorer.sql"] == apply(owner)
+    assert apply(owner) == ["001_explorer.sql", "002_auth.sql"] == apply(owner)
     owner.execute("CREATE TABLE secret_later (a int)")                       # a table added after the migration
     try:
         with dbc.reader_connect(os.environ["TEST_DATABASE_URL"]) as c, pytest.raises(
@@ -711,7 +711,7 @@ def test_rows_repeated_column_names_are_returned_once(cl):
 def test_migrations_apply_inside_a_transaction_too(owner):
     from db.migrate import apply
     with psycopg.connect(os.environ["TEST_DATABASE_URL"]) as c:                    # not autocommit
-        assert apply(c) == ["001_explorer.sql"]
+        assert apply(c) == ["001_explorer.sql", "002_auth.sql"]
         c.commit()
     with dbc.reader_connect(os.environ["TEST_DATABASE_URL"]) as c:
         assert c.execute("SELECT count(*) FROM process").fetchone()[0] > 0

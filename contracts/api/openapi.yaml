@@ -26,9 +26,88 @@ tags:
   - { name: insights }
   - { name: export }
   - { name: vault, description: N8 confidential supplier vault (aggregates of >= 5 contributors only) }
+  - { name: auth, description: "Sign in (email and password, Google, guest) and sign out. Reading needs no sign-in; every route that writes needs an admin (401 without a session, 403 for guest and user). api/auth.py" }
   - { name: database, description: "Database explorer: browse, search, query and chart every table (read-only login; api/dbexplorer.py)" }
 
 paths:
+  /auth/config:
+    get:
+      tags: [auth]
+      summary: Which ways of signing in this server offers
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [google_client_id, guest, sign_up, password_min]
+                properties:
+                  google_client_id: { type: [string, "null"], description: "null when Google sign-in is not set up" }
+                  guest: { type: boolean }
+                  sign_up: { type: boolean }
+                  password_min: { type: integer }
+  /auth/me:
+    get:
+      tags: [auth]
+      summary: Who is signed in (user is null when nobody is)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+  /auth/register:
+    post:
+      tags: [auth]
+      summary: Create an account (always role user) and sign in; sets the session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties: { email: { type: string }, password: { type: string, minLength: 8 }, name: { type: string } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+        "409": { description: An account with this email exists }
+        "422": { description: Invalid email or too short a password }
+  /auth/login:
+    post:
+      tags: [auth]
+      summary: Sign in with email and password; sets the session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [email, password], properties: { email: { type: string }, password: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+        "401": { description: Wrong email or password }
+        "429": { description: Too many failed sign-ins }
+  /auth/google:
+    post:
+      tags: [auth]
+      summary: Sign in with a Google ID token from Google Identity Services; sets the session cookie
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, required: [credential], properties: { credential: { type: string } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+        "401": { description: Google did not accept the token }
+        "503": { description: Google sign-in is not set up (no GOOGLE_CLIENT_ID) }
+  /auth/guest:
+    post:
+      tags: [auth]
+      summary: Continue as a guest (read-only, one day); sets the session cookie
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+  /auth/logout:
+    post:
+      tags: [auth]
+      summary: Sign out (deletes the session)
+      responses:
+        "204": { description: Signed out }
+
   /health:
     get:
       tags: [meta]
@@ -736,6 +815,21 @@ components:
     DbUnavailable: { description: "The read-only database login is not configured or cannot connect (the explorer never falls back to the read-write login)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   schemas:
+    AuthUser:
+      type: object
+      required: [id, email, name, role, provider, can_write]
+      properties:
+        id: { type: [integer, "null"] }
+        email: { type: [string, "null"] }
+        name: { type: string }
+        role: { type: string, enum: [guest, user, admin] }
+        provider: { type: string, enum: [password, google, guest] }
+        can_write: { type: boolean, description: "true for admin only" }
+    AuthSession:
+      type: object
+      required: [user]
+      properties: { user: { oneOf: [{ $ref: "#/components/schemas/AuthUser" }, { type: "null" }] } }
+
     Error:
       type: object
       required: [detail]

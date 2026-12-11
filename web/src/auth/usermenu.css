@@ -1,0 +1,22 @@
+.um { position: relative; flex: none; }
+.um-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 12.5px; color: inherit; cursor: pointer;
+  border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); background: transparent; border-radius: 99px; padding: 3px 10px 3px 3px; }
+.um-btn:hover { border-color: rgba(127, 127, 127, 0.6); }
+.um-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; background: #6b7488; }
+.um-admin .um-dot { background: linear-gradient(135deg, #ff9d3d, #e0662a); }
+.um-user .um-dot { background: linear-gradient(135deg, #35d6c0, #1d8f80); }
+.um-admin .um-tag { color: #c2620f; font-weight: 600; }
+.um-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 270px; padding: 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px;
+  background: var(--surface, #fff); color: var(--ink, #1a1d24); border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
+  animation: um-in 0.16s ease-out; text-align: left; }
+.um-mail { font-size: 12.5px; color: var(--muted, #6b7488); word-break: break-all; }
+.um-pop p { margin: 8px 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b7488); }
+.um-out, .um-link { font: inherit; font-size: 13.5px; border-radius: 10px; padding: 7px 10px; cursor: pointer; text-align: center; }
+.um-out { border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); background: transparent; color: inherit; }
+.um-out:hover { background: rgba(127, 127, 127, 0.1); }
+.um-link { border: 0; background: rgba(53, 214, 192, 0.14); color: inherit; margin-bottom: 6px; }
+@keyframes um-in { from { opacity: 0; transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .um-pop { animation: none; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); } }
+:root[data-theme="dark"] .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); }
+@media (max-width: 640px) { .um-tag { display: none; } .um-btn { padding: 3px; } }

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useAuth } from '../auth/AuthContext'
 import { useSearchParams } from 'react-router-dom'
 import { api, type Schemas, type Trace } from '../api/client'
 import { fmt } from '../components/common'
@@ -51,7 +52,9 @@ function TraceCard({ t }: { t: Trace }) {
 
 function SignOff({ onSource, source }: { onSource: (s: string | null) => void; source: string | null }) {
   const [rows, setRows] = useState<Awaited<ReturnType<typeof api.signoffStatus>> | null>(null)
-  const [reviewer, setReviewer] = useState('')
+  const { user } = useAuth()
+  const admin = user?.role === 'admin'
+  const [reviewer, setReviewer] = useState(admin ? user.name : '')
   const [msg, setMsg] = useState<string | null>(null)
   const load = () => api.signoffStatus().then(setRows).catch((e: Error) => setMsg(e.message))
   useEffect(() => { load() }, [])
@@ -63,7 +66,9 @@ function SignOff({ onSource, source }: { onSource: (s: string | null) => void; s
     <div className="card">
       <h2>Human approval of every value</h2>
       <p className="sub">{fmt(ok)} of {fmt(tot)} values approved by a reviewer. The automatic check compares every value with the template it was loaded from and, for documents, finds each quoted number on the cited page; look at what it flags, spot-check a few traces, then sign the source off. The sign-off is logged and kept in data/signoffs.csv, so it survives a rebuild while the values stay unchanged.</p>
-      <div className="filters"><label>Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
+      <div className="filters">{admin
+          ? <label>Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
+          : <span className="muted">Signing off needs an admin account; you can still look at every source and trace.</span>}
         {source && <button className="reset" onClick={() => onSource(null)}>Show all processes</button>}
         {msg && <span className="muted">{msg}</span>}</div>
       <details className="table-view" open={!!rows && ok < tot}>
@@ -80,7 +85,7 @@ function SignOff({ onSource, source }: { onSource: (s: string | null) => void; s
                   <ul>{r.auto_check.flags.map((f) => <li key={f.provenance_id}>#{f.provenance_id}{f.page ? ` p.${f.page}` : ''}: {f.issues.join('; ')}</li>)}</ul>
                 </details>}</td>
               <td><button className="reset" onClick={() => onSource(r.source_id)}>Review</button></td>
-              <td><button className="reset" disabled={!reviewer || r.n_approved === r.n_values} onClick={() => approve(r.source_id)}>Approve all</button></td>
+              <td>{admin && <button className="reset" disabled={!reviewer || r.n_approved === r.n_values} onClick={() => approve(r.source_id)}>Approve all</button>}</td>
             </tr>
           ))}</tbody>
         </table>

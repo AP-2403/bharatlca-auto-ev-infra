@@ -26,6 +26,8 @@ services:
       TEST_DATABASE_URL: postgresql://bharatlca:bharatlca@db:5432/bharatlca_test
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}        # from .env (git-ignored); N3 extraction only
       GEMINI_MODEL: ${GEMINI_MODEL:-}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}    # optional: a Google "Web application" OAuth client id for sign-in
+      BHARATLCA_ALLOWED_ORIGINS: ${BHARATLCA_ALLOWED_ORIGINS:-}  # extra web origins, comma-separated
     ports: ["8000:8000"]
     volumes: [".:/app"]
     depends_on:

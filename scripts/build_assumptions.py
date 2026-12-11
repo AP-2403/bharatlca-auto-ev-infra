@@ -29,7 +29,7 @@ FAMILIES = {
     "EF": "EF 3.1 reference package", "CSC": "Case study C: body materials", "L": "Logistics stage", "E3W": "e-3W case",
     "N5": "N5 input-output closure (EXIOBASE)", "PV": "Provenance check and sign-off",
     "IND": "EF 3.1 indicators beyond GWP100 (PM, acidification, water, minerals and metals)",
-    "DB": "Database explorer and query console",
+    "DB": "Database explorer and query console", "AUTH": "Sign-in and roles",
 }
 PROVISIONAL = re.compile(r"PROVISIONAL|data gap|N4 gap|gap list|\buntil\b[^.;]*\bloaded\b|not (yet )?(counted|modelled)",
                          re.IGNORECASE)
