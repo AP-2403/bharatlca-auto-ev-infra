@@ -6,6 +6,9 @@
 #                               docker compose -f docker-compose.offline.yml up -d
 #                               open http://localhost:8080 (first start seeds the database and warms the results;
 #                               wait for "warm-up done" in `docker compose -f docker-compose.offline.yml logs app`)
+# Sign-in: every page asks for it. "Continue as a guest" works offline and reads everything. The Review queue needs
+# an admin: set BHARATLCA_DEMO_ADMIN_EMAIL and BHARATLCA_DEMO_ADMIN_PASSWORD (in the shell or an .env file next to
+# this file) before `up`, and the presenter account is made on start. Google sign-in needs a network.
 name: bharatlca-offline
 services:
   db:
@@ -26,6 +29,10 @@ services:
     pull_policy: never
     environment:
       DATABASE_URL: postgresql://bharatlca:bharatlca@db:5432/bharatlca
+      BHARATLCA_DEMO_ADMIN_EMAIL: ${BHARATLCA_DEMO_ADMIN_EMAIL:-}
+      BHARATLCA_DEMO_ADMIN_PASSWORD: ${BHARATLCA_DEMO_ADMIN_PASSWORD:-}
+      BHARATLCA_SNAPSHOT_MODE: serve    # committed snapshots, no re-reading of source documents (A-DEP-09)
+      MALLOC_ARENA_MAX: "2"
     ports: ["8080:8080"]
     depends_on:
       db: { condition: service_healthy }

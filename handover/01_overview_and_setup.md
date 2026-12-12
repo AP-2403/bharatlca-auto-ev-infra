@@ -55,9 +55,9 @@ Grand Finale 16–18 Dec.
 | Uncertainty | Monte Carlo, paired comparison, break-even distance, Sobol sensitivity | Done | `engine/` |
 | EF 3.1 indicators | Particulate matter, acidification, water use, minerals and metals | Done | `engine/indicators.py`, [../docs/ef31_indicators.md](../docs/ef31_indicators.md) |
 | Validation | Four checks of proposal §4.5 | 1, 2, 4 passed; 3 scored but below target | [../docs/validation_report.md](../docs/validation_report.md) |
-| Contribute | Add a dataset in five steps (template → checks → score → approval → release) | Done | `ingestion/contribute.py`, Contribute page |
+| Add data | Add a dataset in five steps (template → checks → score → approval → release) | Done | `ingestion/contribute.py`, Database > Add data and Submissions, Calculator > Add data (templates) |
 | Exports | openLCA 2.x JSON-LD package with EF 3.1 flow ids | Done; desktop import test left | `exports/` |
-| Dashboard | Ten pages: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, Review queue, About | Done | `web/` |
+| Web app | Sign-in, then Database (Tables, Search, Query, Charts, How tables connect, Data changes, Add data, Submissions), Calculator (ten pages: Assess, Compare, Battery, Scenarios, State map, Data quality, Add data (templates), Provenance, Review queue, About), Docs and Settings | Done | `web/` |
 | Offline image | One Docker image, no network needed | Built; clean-laptop test left | `scripts/offline_bundle.sh` |
 | Release with DOI | GitHub release + Zenodo | Done: v1.0.2 | `CITATION.cff`, `data/release.json` |
 | Documents | Methodology, validation report, data-collection framework, scalability roadmap, demo script | Done | `docs/` |
@@ -75,7 +75,7 @@ Grand Finale 16–18 Dec.
 
 | Path | Holds |
 |---|---|
-| `api/` | FastAPI app (`main.py` endpoints, `service.py` calculations behind them, `offline.py` for the offline image) |
+| `api/` | FastAPI app: `main.py` builds the app; the routes are in `api/routers/` and in `auth.py`, `dbexplorer.py`, `settings.py`, `account.py`, `admin.py`; `service.py` holds the calculations behind them, `offline.py` the offline image |
 | `db/` | `schema.sql`, connection helper, `seed/seed.py` (creates and fills the database) |
 | `engine/` | LCA calculation: life cycle stages, uncertainty, sensitivity, logistics, end of life, N5, EF 3.1 indicators |
 | `grid/` | N1: state grid factors, losses, scenarios, time-of-day profiles |
@@ -90,7 +90,7 @@ Grand Finale 16–18 Dec.
 | `contracts/` | Frozen API contract (`api/openapi.yaml`) and JSON schemas |
 | `data/` | Registers, processed tables, templates, prices, sign-offs; `raw/` (DVC, not in git) |
 | `docs/` | Methodology, validation report, registers, case studies, demo script |
-| `tests/` | 251 tests |
+| `tests/` | the Python tests (`pytest -q --co` counts them) |
 | `web/` | Dashboard source |
 | `handover/` | This folder |
 
@@ -113,7 +113,9 @@ cd web && npm install && npm run dev                      # dashboard at http://
   already existed: `docker compose exec db psql -U bharatlca -c "CREATE DATABASE bharatlca_test OWNER bharatlca;"`.
 - Exact seed options are in the docstring of `db/seed/seed.py`; the quick start in `../README.md` is the reference.
 - Offline image: `scripts/offline_bundle.sh` (needs network once), then
-  `docker compose -f docker-compose.offline.yml up -d` and open http://localhost:8080.
+  `docker compose -f docker-compose.offline.yml up -d` and open http://localhost:8080. Every page asks for a sign-in:
+  "Continue as a guest" works offline; for the Review queue make an admin (set `BHARATLCA_DEMO_ADMIN_EMAIL` and
+  `BHARATLCA_DEMO_ADMIN_PASSWORD` before `up`, or `python -m api.auth create-admin`, see the README).
 - Environment: the only secret is the Gemini key, needed only to run new AI extractions. Put
   `GEMINI_API_KEY=<your key>` in a file `.env` in the repository root. The file is git-ignored; never commit it.
 

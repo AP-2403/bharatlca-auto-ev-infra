@@ -9,7 +9,9 @@ read-only login needs one session from start to end, which a transaction-mode po
 
 Steps, all reused from the code the local database is built with:
   1. db/schema.sql, then db/migrations (db.connect.reset_schema -> db.migrate.apply): tables, the read-only login
-     bharatlca_reader with BHARATLCA_READER_PASSWORD, its grants, the search index, the auth schema (002_auth).
+     bharatlca_reader with BHARATLCA_READER_PASSWORD, its grants, the search index, the auth schema (002_auth),
+     and the help text, indexes and rules of 004_upgrade. The `python -m db.migrate` after the seed ends with ANALYZE,
+     so the planner and the admin Database page have row counts from the start.
   2. The seed of the offline image (scripts/offline_start.py): python -m db.seed.seed --reset --cs-a, i.e. the CS-A
      process templates and vehicle BOMs, reference data, sources and the human sign-offs of data/signoffs.csv.
      --sample adds the synthetic sample processes as well (python -m db.seed.seed --sample), as the local test
@@ -117,6 +119,11 @@ def run(argv: list[str] | None = None) -> int:
             cur.execute(f"SELECT count(*) FROM {t}")                     # fixed table names above
             counts[t] = cur.fetchone()[0]
         print("rows: " + ", ".join(f"{t} {n}" for t, n in counts.items()))
+        from api.admin import reader_open_functions
+        still_open = reader_open_functions(cur)
+        if still_open:                       # a managed database may refuse 005_reader_functions.sql's REVOKEs
+            print("warning: the read-only login can still run " + ", ".join(still_open) + ": one explorer visitor "
+                  "could see or stop another's queries (db/migrations/005_reader_functions.sql)", file=sys.stderr)
     reader = conninfo_to_dict(url)
     reader.update(user=READER_ROLE, password=password or None)
     if not password:                                                    # local database: development password

@@ -365,7 +365,7 @@ Run: `docker compose run --rm -T api python -m pytest -q` (about 10 minutes).
 
 ## 5 Recorded AI extraction runs (26)
 
-Files in `curation/runs/`. Replay any run on the Review page or via `/review/runs/{run_id}/replay`.
+Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/review`) or via `/review/runs/{run_id}/replay`.
 
 | Run id | Document | Extractor | Tables (pages) | Summary |
 |---|---|---|---|---|

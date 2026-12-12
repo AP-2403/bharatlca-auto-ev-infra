@@ -1,0 +1,71 @@
+/*
+Base: the page itself, the one focus ring, the one reduced-motion rule, the shared keyframes and the few helpers
+every screen may use. Colours and sizes come from tokens.css; classes for controls live in components.css.
+Load order (main.tsx): tokens.css, base.css, components.css, print.css, then each area's own layout CSS.
+*/
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--bg); -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+html:has(.skin-night) { background: var(--night-bg); color-scheme: dark; }
+body {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--fs-md);
+  line-height: var(--lh-ui);
+  color: var(--text);
+  background: var(--bg);
+  text-align: left;
+  -webkit-font-smoothing: antialiased;
+}
+html:has(.skin-night) body { background: var(--night-bg); }
+#root { min-height: 100vh; }
+
+a { color: var(--accent); }
+code, kbd, pre, samp { font-family: var(--font-mono); }
+img, svg, canvas, video { max-width: 100%; }
+button, input, select, textarea { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* one focus ring everywhere; fields add their own soft ring (components.css .input) */
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+/* a page heading or <main> that takes the focus after a move between pages shows no ring: nobody tabbed to it */
+[tabindex="-1"]:focus { outline: none; }
+
+/* ---- helpers */
+.sr-only {
+  position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important;
+  overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; border: 0 !important;
+}
+.text-muted { color: var(--text-muted); }
+.nowrap { white-space: nowrap; }
+.num { font-variant-numeric: tabular-nums; }
+.stack { display: flex; flex-direction: column; gap: var(--s-4); }
+.stack--sm { gap: var(--s-2); }
+.stack--lg { gap: var(--s-5); }
+.cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); }
+.cluster--end { justify-content: flex-end; }
+.cluster--between { justify-content: space-between; }
+.is-stale { opacity: 0.55; transition: opacity var(--t-base); }
+
+/* the first thing a keyboard reaches on every page */
+.skip-link {
+  position: absolute; left: var(--s-3); top: var(--s-2); z-index: var(--z-toast); transform: translateY(-200%);
+  display: inline-flex; align-items: center; min-height: var(--h-lg); padding: 0 var(--s-4);
+  background: var(--accent); color: var(--accent-ink); border-radius: var(--r-sm); font-weight: var(--fw-semibold); text-decoration: none;
+}
+.skip-link:focus { transform: none; }
+
+/* ---- motion */
+@keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.enter { animation: rise var(--t-slow) var(--ease) both; }
+
+/* People who ask for less motion get none: nothing drifts, slides or fades. Written once, for every screen. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
+  }
+}

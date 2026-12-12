@@ -1,126 +1,115 @@
+// Data quality (/tools/quality): how good the data behind the results is, and which data to collect next. The
+// ranking of gaps is a sensitivity analysis on the engine (can take a while the first time), so it can be cancelled
+// and its parameters are named in words rather than ids.
 import ReactECharts from 'echarts-for-react'
-import { useEffect, useMemo, useState } from 'react'
-import { api, type QualitySummary, type Schemas } from '../api/client'
-import { cssVar, fmt, useScheme } from '../components/common'
+import { useMemo, useState } from 'react'
+import { api } from '../api/client'
+import { Button, Card, ChartFrame, DataTable, ErrorNote, Loading, PageShell, Segmented, Stat } from '../components'
+import { useLoad, type ChartTheme } from '../hooks'
+import { fmtInt, fmtNum, fmtPct, fmtSig } from '../lib/format'
+import { labelOf } from '../lib/labels'
+import { calc } from '../tools/calc'
+import { base, categoryAxis, labelWidth, muted, tooltip } from '../tools/chart'
+import { CalcStatus, RefLine } from '../tools/parts'
+import { useCalc } from '../tools/useCalc'
+import { esc } from '../tools/words'
 
-type Gap = Schemas['DataGap']
+type CaseStudy = 'CS-A' | 'CS-B'
 
-const COST = ['', 'public, in pipeline', 'public, not yet extracted', 'supplier / association', 'commissioned study', 'measurement campaign']
+const COST = ['', 'Public, being added', 'Public, not yet read', 'From a supplier or association', 'A commissioned study', 'A measurement campaign']
+const FUEL: Record<string, string> = { cng: 'CNG', lng: 'LNG', cbg: 'compressed biogas', e20: 'petrol E20', petrol: 'petrol', diesel: 'diesel' }
+const TIER: Record<string, string> = { 1: 'Official Indian', 2: 'Indian disclosure or literature', 3: 'International stand-in' }
 
-/** 'lci:steel-automotive-in-2023' -> 'steel automotive (IN, 2023)'; fixed names for the use-phase groups. */
-function gapLabel(p: string): string {
-  if (p === 'use:rho') return 'Real-world energy factor ρ'
-  if (p === 'eol:second-life') return 'Second-life displacement D (assumption)'
-  if (p.startsWith('fuel:')) return `Fuel pathway: ${p.slice(5)}`
-  const m = p.slice(4).match(/^(.*?)-(?:greet-)?([a-z]{2}|avg|msil|tml)-(?:[a-z]{2}-)?(\d{4})$/)
-  const id = p.slice(4)
-  return m ? `${m[1].replace(/-/g, ' ')} (${id.includes('greet') ? 'GREET proxy, ' : ''}${m[3]})` : id
+/** A parameter id in words: a process by its catalogue name, the use-phase groups by fixed names. */
+function gapLabel(p: string, names: Map<string, string>): string {
+  if (p === 'use:rho') return 'Real-world energy use factor'
+  if (p === 'eol:second-life') return 'Second-life displacement (team assumption)'
+  if (p.startsWith('fuel:')) return `Fuel pathway: ${FUEL[p.slice(5)] ?? p.slice(5)}`
+  const id = p.replace(/^[a-z]+:/, '')
+  const known = names.get(id)
+  if (known) return known
+  const m = id.match(/^(.*?)-(?:greet-)?([a-z]{2}|avg|msil|tml)-(?:[a-z]{2}-)?(\d{4})$/)
+  return m ? `${labelOf({}, m[1])} (${id.includes('greet') ? 'international stand-in, ' : ''}${m[3]})` : labelOf({}, id)
 }
 
-function bar(names: string[], values: number[], fmtV: (v: number) => string, ink2: string) {
+function barOption(t: ChartTheme, names: string[], values: number[], show: (v: number) => string) {
   return {
-    animation: false,
-    grid: { left: 8, right: 56, top: 4, bottom: 4, containLabel: true },
-    tooltip: { trigger: 'item', formatter: (p: { name: string; value: number }) => `<strong>${fmtV(p.value)}</strong><br/><span style="color:${ink2}">${p.name}</span>` },
+    ...base(t),
+    grid: { left: 8, right: 64, top: 4, bottom: 4, containLabel: true },
+    tooltip: { ...tooltip(t), formatter: (p: { name: string; value: number }) => `<strong>${show(p.value)}</strong><br/>${muted(t, esc(p.name))}` },
     xAxis: { type: 'value', show: false },
-    yAxis: { type: 'category', inverse: true, data: names, axisTick: { show: false },
-      axisLabel: { color: cssVar('--text-primary') }, axisLine: { lineStyle: { color: cssVar('--axis') } } },
-    series: [{ type: 'bar', barMaxWidth: 18, data: values, itemStyle: { color: cssVar('--series-1'), borderRadius: [0, 4, 4, 0] },
-      label: { show: true, position: 'right', color: cssVar('--text-secondary'), formatter: (p: { value: number }) => fmtV(p.value) } }],
+    yAxis: categoryAxis(t, names, { axisLabel: { color: t.text, width: labelWidth(380, 0.4), overflow: 'truncate' } }), // full names in the tooltip and the table
+    series: [{ type: 'bar', barMaxWidth: 18, data: values, itemStyle: { color: t.series[0], borderRadius: [0, 4, 4, 0] },
+      label: { show: true, position: 'right', color: t.muted, formatter: (p: { value: number }) => show(p.value) } }],
   }
 }
 
 export default function Quality() {
-  const scheme = useScheme()
-  const [q, setQ] = useState<QualitySummary | null>(null)
-  const [gaps, setGaps] = useState<Gap[] | null>(null)
-  const [err, setErr] = useState<string | null>(null)
-  const [cs, setCs] = useState<'CS-A' | 'CS-B'>('CS-A')
-  useEffect(() => {
-    api.qualitySummary().then(setQ).catch((e: Error) => setErr(e.message))
-  }, [])
-  useEffect(() => {
-    setGaps(null)
-    api.qualityGaps({ case_study: cs, top: 15 }).then(setGaps).catch((e: Error) => setErr(e.message))
-  }, [cs])
-
-  const hist = useMemo(() => ['1', '2', '3', '4', '5'].map((k) => q?.dqi_histogram?.[k] ?? 0), [q])
-  const histOpt = useMemo(() => bar(['1 best', '2', '3', '4', '5 worst'], hist, (v) => fmt(v), cssVar('--text-secondary')),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [hist, scheme])
-  const gapOpt = useMemo(() => bar((gaps ?? []).map((g) => gapLabel(g.parameter)), (gaps ?? []).map((g) => g.priority),
-    (v) => v.toFixed(3), cssVar('--text-secondary')),
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  [gaps, scheme])
+  const sum = useLoad('quality-summary', (signal) => api.qualitySummary(signal))
+  const [cs, setCs] = useState<CaseStudy>('CS-A')
+  const gaps = useCalc(`gaps:${cs}`, (signal) => calc.gaps(cs, 15, { signal }))
+  const procs = useLoad('process-names', (signal) => calc.processes('', null, { signal }))
+  const names = useMemo(() => new Map((procs.data ?? []).map((p) => [p.id, p.name])), [procs.data])
+  const s = sum.data
+  const hist = ['1', '2', '3', '4', '5'].map((k) => s?.dqi_histogram?.[k] ?? 0)
   const total = hist.reduce((a, b) => a + b, 0)
+  const rows = gaps.data ?? []
 
   return (
-    <section className="viz-root">
-      <h1>Data quality</h1>
-      {err && <p className="err">{err}</p>}
-      {q && (
-        <div className="tiles">
-          <div className="card tile"><span className="value">{fmt(q.n_processes ?? 0)}</span><span className="label">processes</span></div>
-          <div className="card tile"><span className="value">{fmt(q.n_exchanges ?? 0)}</span><span className="label">exchanges</span></div>
-          <div className="card tile"><span className="value">{fmt(q.by_gapfill_level?.['4'] ?? 0)}</span><span className="label">processes from international proxies (gap-fill level 4)</span></div>
-          <div className="card tile"><span className="value">{fmt(q.synthetic_count ?? 0)}</span><span className="label">synthetic processes (flagged in every result)</span></div>
+    <PageShell title="Data quality" intro="How good the data behind every result is, and which data would improve the results most.">
+      {sum.error ? <ErrorNote error={sum.error} onRetry={sum.reload} /> : !s ? <Loading label="Loading the summary" /> : (
+        <div className="stack">
+          <div className="stats">
+            <Stat label="Processes" value={s.n_processes ?? 0} />
+            <Stat label="Exchanges (inputs and outputs)" value={s.n_exchanges ?? 0} />
+            <Stat label="Processes from international stand-ins" value={s.by_gapfill_level?.['4'] ?? 0} note="Gap-filling level 4 of 5" />
+            <Stat label="Synthetic processes" value={s.synthetic_count ?? 0} note="Flagged in every result" />
+          </div>
+          <Card title="Data quality score of each exchange" intro="The rounded mean of five quality indicators (pedigree): 1 best, 5 worst.">
+            <ChartFrame height={180}
+              summary={`Exchanges by data quality score: ${hist.map((n, i) => `${fmtInt(n)} score ${i + 1}`).join(', ')}.`}
+              table={<div className="stack">
+                <DataTable caption="Exchanges by data quality score" plain rows={hist} rowKey={(_, i) => i} columns={[
+                  { key: 'k', header: 'Score', rowHeader: true, render: (_, i) => String(i + 1) },
+                  { key: 'n', header: 'Exchanges', numeric: true, render: (n) => fmtInt(n) },
+                  { key: 'p', header: 'Share', numeric: true, render: (n) => (total ? fmtPct(n / total) : '0%') },
+                ]} />
+                <DataTable caption="Exchanges by source tier" plain rows={Object.entries(s.by_tier ?? {})} rowKey={([k]) => k} columns={[
+                  { key: 'k', header: 'Source', rowHeader: true, render: ([k]) => TIER[k] ?? k },
+                  { key: 'n', header: 'Exchanges', numeric: true, render: ([, n]) => fmtInt(n) },
+                ]} />
+              </div>}>
+              {(t) => <ReactECharts option={barOption(t, ['1 (best)', '2', '3', '4', '5 (worst)'], hist, (v) => fmtInt(v))} style={{ height: 180 }} notMerge />}
+            </ChartFrame>
+            <RefLine>pedigree matrix, Ciroth et al. 2016</RefLine>
+          </Card>
         </div>
       )}
-      {q && (
-        <div className="card">
-          <h2>Exchanges by mean pedigree score</h2>
-          <p className="sub">Rounded mean of the five pedigree indicators (Ciroth et al. 2016); 1 = best, 5 = worst</p>
-          <ReactECharts option={histOpt} style={{ height: 180 }} notMerge />
-          <details className="table-view">
-            <summary>Table view</summary>
-            <table className="data">
-              <thead><tr><th>Pedigree score</th><th>Exchanges</th><th>Share</th></tr></thead>
-              <tbody>{hist.map((n, i) => <tr key={i}><td>{i + 1}</td><td>{fmt(n)}</td><td>{total ? fmt((n / total) * 100) : 0}%</td></tr>)}</tbody>
-            </table>
-            <table className="data">
-              <thead><tr><th>Source tier</th><th>Exchanges</th></tr></thead>
-              <tbody>{Object.entries(q.by_tier ?? {}).map(([k, n]) => <tr key={k}><td>{k}</td><td>{fmt(n)}</td></tr>)}</tbody>
-            </table>
-          </details>
-        </div>
-      )}
-      <div className="card">
-        <h2>What to collect next: {cs} data gaps</h2>
-        <div className="filters">
-          <label>Case study
-            <fieldset>
-              {(['CS-A', 'CS-B'] as const).map((c) => (
-                <label key={c}><input type="radio" name="cs" checked={cs === c} onChange={() => setCs(c)} />
-                  {c === 'CS-A' ? ' CS-A compact car (life cycle)' : ' CS-B battery pack (per kWh)'}</label>
-              ))}
-            </fieldset>
-          </label>
-        </div>
-        <p className="sub"><a href={api.url(`/quality/gaps.csv?case_study=${cs}&top=20`)}>Download the ranked list (CSV, top 20)</a> for the data-collection plan.</p>
-        <p className="sub">Priority = S<sub>T</sub> × (DQI − 1)/4 ÷ κ (Eq. 2): total Sobol index after Morris screening, times the data-quality gap, divided by the collection-cost class. A screening heuristic, not a value-of-information estimate.</p>
-        {!gaps && !err && <p className="muted">Running Morris screening and Sobol analysis (about 15 s on first load)…</p>}
-        {gaps && (
-          <>
-            <ReactECharts option={gapOpt} style={{ height: 24 + gaps.length * 26 }} notMerge />
-            <table className="data">
-              <thead><tr><th>#</th><th className="txt">Parameter group</th><th>S<sub>T</sub></th><th>DQI</th><th>κ</th><th>Priority</th><th className="txt">Suggested source</th></tr></thead>
-              <tbody>
-                {gaps.map((g) => (
-                  <tr key={g.parameter}>
-                    <td>{g.rank}</td>
-                    <td className="txt" title={g.parameter}>{gapLabel(g.parameter)}</td>
-                    <td>{g.sobol_total.toFixed(3)}</td>
-                    <td>{g.dqi.toFixed(1)}</td>
-                    <td title={COST[g.cost_class]}>{g.cost_class}</td>
-                    <td>{g.priority.toFixed(4)}</td>
-                    <td className="txt src">{g.suggested_source}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </>
+
+      <Card title="What to collect next"
+        intro="Data that drives the result most, has poor quality now, and is cheap to collect comes first. A screening rule, not a full value-of-information estimate."
+        actions={<Button size="sm" href={api.url(`/quality/gaps.csv?case_study=${cs}&top=20`)} download>Download the top 20 (CSV)</Button>}>
+        <Segmented label="Case study" value={cs} onChange={setCs}
+          options={[{ value: 'CS-A', label: 'Compact car, whole life' }, { value: 'CS-B', label: 'Battery pack, per kWh' }]} />
+        <CalcStatus q={gaps} label="Ranking the data gaps" note="The first time takes about 15 seconds." />
+        {gaps.data && (
+          <ChartFrame className={gaps.stale ? 'is-stale' : undefined} height={24 + rows.length * 26}
+            summary={rows[0] ? `The ${rows.length} data gaps that matter most; first is ${gapLabel(rows[0].parameter, names)}.` : 'No data gaps ranked.'}
+            table={<DataTable caption="Data gaps, most important first" plain rows={rows} rowKey={(g) => g.parameter} columns={[
+              { key: 'r', header: 'Rank', numeric: true, render: (g) => fmtInt(g.rank) },
+              { key: 'p', header: 'Data', rowHeader: true, render: (g) => gapLabel(g.parameter, names) },
+              { key: 's', header: 'Influence (Sobol index)', numeric: true, render: (g) => fmtNum(g.sobol_total, 3) },
+              { key: 'q', header: 'Data quality score', numeric: true, render: (g) => fmtNum(g.dqi, 1) },
+              { key: 'c', header: 'Cost to collect', render: (g) => COST[g.cost_class] ?? String(g.cost_class) },
+              { key: 'pr', header: 'Priority', numeric: true, render: (g) => fmtSig(g.priority, 3) },
+              { key: 'src', header: 'Where to get it', render: (g) => g.suggested_source ?? '–' },
+            ]} />}>
+            {(t) => <ReactECharts option={barOption(t, rows.map((g) => gapLabel(g.parameter, names)), rows.map((g) => g.priority), (v) => fmtSig(v, 3))}
+              style={{ height: 24 + rows.length * 26 }} notMerge />}
+          </ChartFrame>
         )}
-      </div>
-    </section>
+        <RefLine>priority = S_T × (DQI − 1)/4 ÷ κ, brief Eq. 2 · Morris screening then Sobol indices</RefLine>
+      </Card>
+    </PageShell>
   )
 }

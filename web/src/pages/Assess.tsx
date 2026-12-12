@@ -1,241 +1,232 @@
+// Assess (/tools): the life-cycle greenhouse gases of one vehicle, in one state, bought in one year, with the stages,
+// other impacts, production hotspots and the footprint of each component. The calculation can take a minute when
+// the engine is busy: the page says so, can cancel it, and never lets an older answer overwrite a newer one.
 import ReactECharts from 'echarts-for-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { api, type ScenarioIn, type Schemas } from '../api/client'
-import { cssVar, DQ, fmt, PT_LABEL, STAGE_LABEL, useCatalogue, useScheme } from '../components/common'
+import { Button, Card, ChartFrame, DataTable, ErrorNote, Field, Loading, PageShell, Segmented, Select, Stat, type Column } from '../components'
+import { useLoad, type ChartTheme } from '../hooks'
+import { fmtNum, fmtPct, fmtRange, fmtSig, fmtUnit, MISSING } from '../lib/format'
+import { labelOf, STAGE_LABEL } from '../lib/labels'
+import { calc } from '../tools/calc'
+import { useCatalogue, vehicleLabel } from '../tools/catalogue'
+import { base, categoryAxis, muted, tooltip, valueAxis } from '../tools/chart'
+import { CalcStatus, DqBadge, RefLine } from '../tools/parts'
+import { useCalc } from '../tools/useCalc'
+import { CHARGING_OPTIONS, esc, GRID_LABEL, GRID_SCENARIOS, massIn, PURCHASE_YEARS, scaleOf, tenTo, yearOptions } from '../tools/words'
 
 type Result = Schemas['AssessResult']
+type Stage = Schemas['StageResult']
 
-const COMP_LABEL: Record<string, string> = { 'battery-pack': 'Traction battery (pack + cells)' }
+const COMP_LABEL: Record<string, string> = { 'battery-pack': 'Traction battery (pack and cells)' }
+const compLabel = (c: string) => COMP_LABEL[c] ?? labelOf({}, c)
+
+/** The bar chart of stages with a 90% whisker over each bar. */
+function stageOption(t: ChartTheme, stages: Stage[], scale: number, unit: string, digits: number) {
+  const names = stages.map((s) => labelOf(STAGE_LABEL, s.stage))
+  return {
+    ...base(t),
+    grid: { left: 8, right: 24, top: 8, bottom: 24, containLabel: true },
+    tooltip: {
+      ...tooltip(t),
+      formatter: (p: { name: string; value: number; dataIndex: number }) => {
+        const v = stages[p.dataIndex]?.value
+        const band = v && v.n > 1 ? ` ${muted(t, `(90%: ${fmtRange(v.p5 * scale, v.p95 * scale, '', digits)})`)}` : ''
+        return `<strong>${fmtNum(p.value, digits)}</strong> ${esc(unit)}${band}<br/>${muted(t, esc(p.name))}`
+      },
+    },
+    xAxis: valueAxis(t),
+    yAxis: categoryAxis(t, names),
+    series: [{
+      type: 'bar', barMaxWidth: 20, data: stages.map((s) => s.value.median * scale),
+      itemStyle: { color: t.series[0], borderRadius: [0, 4, 4, 0] },
+      emphasis: { itemStyle: { opacity: 0.85 } },
+    }, {
+      // 90 % interval whisker (p5-p95) over each bar
+      type: 'custom', silent: true, z: 3,
+      data: stages.map((s, i) => [s.value.p5 * scale, s.value.p95 * scale, i]),
+      renderItem: (_: unknown, a: { value: (i: number) => number; coord: (v: number[]) => number[] }) => {
+        const lo = a.coord([a.value(0), a.value(2)])
+        const hi = a.coord([a.value(1), a.value(2)])
+        const st = { stroke: t.text, lineWidth: 1.5 }
+        return { type: 'group', children: [
+          { type: 'line', shape: { x1: lo[0], y1: lo[1], x2: hi[0], y2: hi[1] }, style: st },
+          { type: 'line', shape: { x1: lo[0], y1: lo[1] - 5, x2: lo[0], y2: lo[1] + 5 }, style: st },
+          { type: 'line', shape: { x1: hi[0], y1: hi[1] - 5, x2: hi[0], y2: hi[1] + 5 }, style: st },
+        ] }
+      },
+    }],
+  }
+}
 
 function SupplierFootprints({ vehicleId }: { vehicleId: string }) {
-  const [rows, setRows] = useState<Schemas['ComponentFootprint'][] | null>(null)
-  useEffect(() => { setRows(null); api.components(vehicleId).then(setRows).catch(() => setRows([])) }, [vehicleId])
+  const q = useLoad(`components:${vehicleId}`, (signal) => calc.components(vehicleId, { signal }))
+  const cols: Column<Schemas['ComponentFootprint']>[] = [
+    { key: 'component', header: 'Component', rowHeader: true, render: (r) => compLabel(r.component) },
+    { key: 'mass', header: 'Mass, kg', numeric: true, render: (r) => fmtNum(r.mass_kg, 1) },
+    { key: 'co2', header: 'kg CO₂e', numeric: true, render: (r) => fmtNum(r.kg_co2e, 0) },
+    { key: 'per', header: 'kg CO₂e per kg', numeric: true, render: (r) => fmtNum(r.kg_co2e_per_kg, 2) },
+    { key: 'in', header: 'Indian data', numeric: true, render: (r) => fmtPct(r.indian_data_share ?? 0) },
+    { key: 'dq', header: 'Data quality', nowrap: true, render: (r) => (r.dq ? `${fmtNum(r.dq.mean_dqi, 1)} of 5${r.dq.synthetic ? ' · synthetic' : ''}` : MISSING) },
+    { key: 'pcf', header: <span className="sr-only">Download</span>, render: (r) => (
+      <Button size="sm" variant="ghost" href={api.pcfUrl(vehicleId, r.component)} download aria-label={`Download the footprint summary of ${compLabel(r.component)}`}>Footprint file</Button>
+    ) },
+  ]
   return (
-    <div className="card">
-      <h2>Supplier footprints, cradle to gate</h2>
-      <p className="sub">Each component's materials and their processing (PDF §4.1), reference year 2026 · PCF summary downloads use
-        PACT-style fields; they are summaries from open reference data, not verified PCFs ·{' '}
-        <a href={api.pcfUrl(vehicleId)}>whole vehicle at the factory gate (JSON)</a></p>
-      {!rows ? <p className="muted">Loading…</p> : (
-        <table className="data">
-          <thead><tr><th className="txt">Component</th><th>Mass, kg</th><th>kg CO2e</th><th>kg CO2e per kg</th>
-            <th>Indian data</th><th className="txt">Data quality</th><th /></tr></thead>
-          <tbody>{rows.map((r) => (
-            <tr key={r.component}>
-              <td>{COMP_LABEL[r.component] ?? (r.component[0].toUpperCase() + r.component.slice(1)).replace('-', ' ')}</td><td>{fmt(r.mass_kg, 1)}</td>
-              <td>{fmt(r.kg_co2e, 0)}</td><td>{r.kg_co2e_per_kg != null ? fmt(r.kg_co2e_per_kg, 2) : '–'}</td>
-              <td>{fmt((r.indian_data_share ?? 0) * 100, 0)}%</td><td className="txt"><DQ dq={r.dq} /></td>
-              <td><a href={api.pcfUrl(vehicleId, r.component)}>PCF</a></td>
-            </tr>
-          ))}</tbody>
-        </table>
-      )}
-    </div>
+    <Card title="Footprint of each component, cradle to gate"
+      intro="Each component's materials and their processing, reference year 2026. The files use PACT-style fields; they summarise open reference data and are not verified product footprints."
+      actions={<Button size="sm" href={api.pcfUrl(vehicleId)} download>Whole vehicle (JSON)</Button>}>
+      {q.error ? <ErrorNote error={q.error} onRetry={q.reload} />
+        : <DataTable caption="Footprint of each component" rows={q.data} loading={q.loading} rowKey={(r) => r.component} columns={cols}
+            empty="No component footprints for this vehicle." plain />}
+      <RefLine>brief §4.1</RefLine>
+    </Card>
   )
 }
 
 export default function Assess() {
-  const { vehicles, states, err: catErr } = useCatalogue()
-  const scheme = useScheme()
+  const cat = useCatalogue()
   const [vehicleId, setVehicleId] = useState('compact-tigor-bev')
   const [sc, setSc] = useState<ScenarioIn>({
-    state: 'IN-MH', purchase_year: 2026, grid_scenario: 'planned', charging_profile: 'home_night',
-    functional_unit: 'vehicle_km',
+    state: 'IN-MH', purchase_year: 2026, grid_scenario: 'planned', charging_profile: 'home_night', functional_unit: 'vehicle_km',
   })
-  const [res, setRes] = useState<Result | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
+  const set = <K extends keyof ScenarioIn>(k: K, v: ScenarioIn[K]) => setSc((s) => ({ ...s, [k]: v }))
+  const vehicles = cat.data?.vehicles ?? []
   const isBev = vehicles.find((v) => v.id === vehicleId)?.powertrain === 'BEV'
+  // charging only matters for a BEV: not sent otherwise, so another vehicle does not run again for nothing
+  const scenario = useMemo<ScenarioIn>(() => {
+    const { charging_profile, ...rest } = sc
+    return isBev ? { ...rest, charging_profile } : rest
+  }, [sc, isBev])
+  // nothing is sent until the vehicles are known (whether charging applies), so the first run is not thrown away
+  const key = cat.data ? JSON.stringify([vehicleId, scenario]) : null
+  const q = useCalc<Result>(key, (signal) => calc.assess({ vehicle_id: vehicleId, scenario }, { signal }))
+  const names = useLoad('process-names', (signal) => calc.processes('', null, { signal }))
+  const nameOf = useMemo(() => new Map((names.data ?? []).map((p) => [p.id, p.name])), [names.data])
+  const res = q.data
 
-  useEffect(() => {
-    setLoading(true)
-    api.assess({ vehicle_id: vehicleId, scenario: sc })
-      .then((r) => { setRes(r); setErr(null) })
-      .catch((e: Error) => setErr(e.message))
-      .finally(() => setLoading(false))
-  }, [vehicleId, sc])
-
-  // per km: show g CO2e/km (kg x 1000); per vehicle: tonnes
+  // per km: g CO2e/km (kg x 1000); per vehicle: tonnes
   const perKm = res?.total.unit === 'kg CO2e/km'
   const scale = perKm ? 1000 : 1 / 1000
-  const unit = perKm ? 'g CO2e/km' : 't CO2e per vehicle'
+  const unit = perKm ? 'g CO₂e/km' : 't CO₂e per vehicle'
+  const d = perKm ? 1 : 2
   const stages = useMemo(() => (res?.stages ?? []).filter((s) => s.value.median !== 0), [res])
-
-  const option = useMemo(() => {
-    const ink2 = cssVar('--text-secondary')
-    const names = stages.map((s) => STAGE_LABEL[s.stage] ?? s.stage)
-    return {
-      animation: false,
-      grid: { left: 8, right: 24, top: 8, bottom: 24, containLabel: true },
-      tooltip: {
-        trigger: 'item',
-        formatter: (p: { name: string; value: number; dataIndex: number }) => {
-          const v = stages[p.dataIndex]?.value
-          const band = v && v.n > 1 ? ` <span style="color:${ink2}">(90%: ${fmt(v.p5 * scale, perKm ? 1 : 2)}–${fmt(v.p95 * scale, perKm ? 1 : 2)})</span>` : ''
-          return `<strong>${fmt(p.value, perKm ? 1 : 2)}</strong> ${unit}${band}<br/><span style="color:${ink2}">${p.name}</span>`
-        },
-      },
-      xAxis: {
-        type: 'value', axisLabel: { color: ink2 }, splitLine: { lineStyle: { color: cssVar('--grid'), width: 1 } },
-        axisLine: { show: true, lineStyle: { color: cssVar('--axis') } },
-      },
-      yAxis: { type: 'category', inverse: true, data: names, axisLabel: { color: cssVar('--text-primary') },
-        axisTick: { show: false }, axisLine: { lineStyle: { color: cssVar('--axis') } } },
-      series: [{
-        type: 'bar', barMaxWidth: 20, data: stages.map((s) => s.value.median * scale),
-        itemStyle: { color: cssVar('--series-1'), borderRadius: [0, 4, 4, 0] },
-        emphasis: { itemStyle: { opacity: 0.85 } },
-      }, {
-        // 90 % interval whisker (p5-p95) over each bar
-        type: 'custom', silent: true, z: 3,
-        data: stages.map((s, i) => [s.value.p5 * scale, s.value.p95 * scale, i]),
-        renderItem: (_: unknown, api: { value: (i: number) => number; coord: (v: number[]) => number[] }) => {
-          const lo = api.coord([api.value(0), api.value(2)])
-          const hi = api.coord([api.value(1), api.value(2)])
-          const st = { stroke: cssVar('--text-primary'), lineWidth: 1.5 }
-          return { type: 'group', children: [
-            { type: 'line', shape: { x1: lo[0], y1: lo[1], x2: hi[0], y2: hi[1] }, style: st },
-            { type: 'line', shape: { x1: lo[0], y1: lo[1] - 5, x2: lo[0], y2: lo[1] + 5 }, style: st },
-            { type: 'line', shape: { x1: hi[0], y1: hi[1] - 5, x2: hi[0], y2: hi[1] + 5 }, style: st },
-          ] }
-        },
-      }],
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [stages, scale, unit, perKm, scheme])
-
-  const hotspots = (res?.sankey?.links ?? []).filter((l) => l.target === 'production' && l.source !== 'production-other')
-  const set = (k: keyof ScenarioIn, v: unknown) => setSc((s) => ({ ...s, [k]: v }))
+  const top = [...stages].sort((a, b) => b.value.median - a.value.median)[0]
 
   return (
-    <section className="viz-root">
-      <h1>Assess</h1>
-      {catErr && <p className="err">API unreachable: {catErr}</p>}
-      <div className="filters">
-        <label>Vehicle
-          <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
-            {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name} ({PT_LABEL[v.powertrain] ?? v.powertrain})</option>)}
-          </select>
-        </label>
-        <label>State
-          <select value={sc.state} onChange={(e) => set('state', e.target.value)}>
-            {states.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-          </select>
-        </label>
-        <label>Purchase year
-          <select value={sc.purchase_year} onChange={(e) => set('purchase_year', Number(e.target.value))}>
-            {[2025, 2026, 2027, 2028, 2029, 2030].map((y) => <option key={y}>{y}</option>)}
-          </select>
-        </label>
-        <label>Grid scenario
-          <select value={sc.grid_scenario} onChange={(e) => set('grid_scenario', e.target.value)}>
-            <option value="slow">Slow</option><option value="planned">Planned (NEP)</option>
-            <option value="accelerated">Accelerated</option>
-          </select>
-        </label>
-        <label>Charging
-          <select value={sc.charging_profile} disabled={!isBev} onChange={(e) => set('charging_profile', e.target.value)}>
-            <option value="home_night">Home, night</option><option value="workplace_solar_noon">Workplace, solar noon</option>
-            <option value="depot">Depot</option>
-          </select>
-        </label>
-        <label>Per
-          <select value={sc.functional_unit} onChange={(e) => set('functional_unit', e.target.value)}>
-            <option value="vehicle_km">km</option><option value="vehicle">vehicle (lifetime)</option>
-          </select>
-        </label>
-        <label title="N5: adds the services, machinery and other purchases a process LCA leaves out, priced from the Mumbai ex-showroom price with EXIOBASE India (spend-based, so it grows with price)">Truncated supply chain (N5)
-          <select value={String(sc.io_closure ?? false)} onChange={(e) => set('io_closure', e.target.value === 'true')}>
-            <option value="false">not included</option><option value="true">add (input-output)</option>
-          </select>
-        </label>
-      </div>
-      {err && <p className="err">{err}</p>}
-      {res && (
-        <div className={loading ? 'loading' : ''}>
-          <div className="card">
-            <h2>Life-cycle greenhouse gases</h2>
-            <p className="sub">{fmt(sc.lifetime_km ?? 150000)} km over {sc.lifetime_years ?? 15} years · GWP100 (IPCC AR6) · median of {fmt(res.total.n)} Monte Carlo runs</p>
-            <div className="hero">
-              <span className="value">{fmt(res.total.median * scale, perKm ? 0 : 1)}</span>
-              <span className="unit">{unit}</span>
-              <DQ dq={res.total.dq} />
-            </div>
-            <div className="band">
-              90% interval {fmt(res.total.p5 * scale, perKm ? 0 : 1)}–{fmt(res.total.p95 * scale, perKm ? 0 : 1)} {unit}
-            </div>
-            {res.ghg_split && (
-              <p className="muted" title="PDF §4.1: fossil, biogenic and land-use GHGs reported separately (A-U-20)">
-                of which fossil {fmt((res.ghg_split.fossil?.median ?? 0) * scale, perKm ? 0 : 1)} · biogenic methane{' '}
-                {fmt((res.ghg_split.biogenic?.median ?? 0) * scale, perKm ? 1 : 1)} · land-use change{' '}
-                {fmt((res.ghg_split.luc?.median ?? 0) * scale, perKm ? 1 : 1)} {unit}
-              </p>
+    <PageShell title="Assess" intro="The life-cycle greenhouse gases of one vehicle, in one Indian state, bought in one year.">
+      <Card flat className="calc-filters">
+        {cat.error ? <ErrorNote error={cat.error} onRetry={cat.reload} title="The vehicles could not be loaded." /> : (
+          <div className="calc-grid">
+            <Field label="Vehicle" className="calc-wide">
+              <Select value={vehicleId} onChange={setVehicleId} disabled={!cat.data}
+                options={vehicles.length ? vehicles.map((v) => ({ value: v.id, label: vehicleLabel(v) })) : [{ value: vehicleId, label: 'Loading…' }]} />
+            </Field>
+            <Field label="State">
+              <Select value={sc.state} onChange={(v) => set('state', v)} disabled={!cat.data}
+                options={cat.data ? cat.data.states.map((s) => ({ value: s.code, label: s.name })) : [{ value: sc.state, label: 'Loading…' }]} />
+            </Field>
+            <Field label="Purchase year">
+              <Select value={String(sc.purchase_year)} onChange={(v) => set('purchase_year', Number(v))} options={yearOptions(PURCHASE_YEARS)} />
+            </Field>
+            <Field label="Grid scenario" help="How fast India's electricity gets cleaner; Planned follows the National Electricity Plan.">
+              <Select value={sc.grid_scenario ?? 'planned'} onChange={(v) => set('grid_scenario', v as ScenarioIn['grid_scenario'])}
+                options={GRID_SCENARIOS.map((g) => ({ value: g, label: GRID_LABEL[g] }))} />
+            </Field>
+            {isBev && (
+              <Field label="Charging">
+                <Select value={sc.charging_profile ?? 'home_night'} onChange={(v) => set('charging_profile', v as ScenarioIn['charging_profile'])} options={CHARGING_OPTIONS} />
+              </Field>
             )}
+            <Field label="Show results">
+              <Segmented label="Show results" value={sc.functional_unit === 'vehicle' ? 'vehicle' : 'vehicle_km'}
+                onChange={(v) => set('functional_unit', v as ScenarioIn['functional_unit'])}
+                options={[{ value: 'vehicle_km', label: 'Per km' }, { value: 'vehicle', label: 'Per vehicle' }]} />
+            </Field>
+            <Field label="Supply chain beyond the factory" help="Adds services, machinery and other purchases, estimated from the showroom price.">
+              <Select value={String(sc.io_closure ?? false)} onChange={(v) => set('io_closure', v === 'true')}
+                options={[{ value: 'false', label: 'Not included' }, { value: 'true', label: 'Add an estimate from price' }]} />
+            </Field>
           </div>
-          <div className="card">
-            <h2>By life-cycle stage</h2>
-            <p className="sub">{unit} · bar = median, whisker = 90% interval</p>
-            <ReactECharts option={option} style={{ height: 40 + stages.length * 36 }} notMerge />
-            <details className="table-view">
-              <summary>Table view</summary>
-              <table className="data">
-                <thead><tr><th>Stage</th><th>{unit}, median</th><th>p5</th><th>p95</th><th>Share</th><th>Pedigree</th><th>Proxy share</th></tr></thead>
-                <tbody>
-                  {stages.map((s) => (
-                    <tr key={s.stage}>
-                      <td>{STAGE_LABEL[s.stage] ?? s.stage}</td>
-                      <td>{fmt(s.value.median * scale, perKm ? 1 : 2)}</td>
-                      <td>{fmt(s.value.p5 * scale, perKm ? 1 : 2)}</td>
-                      <td>{fmt(s.value.p95 * scale, perKm ? 1 : 2)}</td>
-                      <td>{fmt(((s.value.mean ?? s.value.median) / (res.total.mean ?? res.total.median)) * 100, 0)}%</td>
-                      <td>{s.value.dq ? s.value.dq.mean_dqi.toFixed(1) : '–'}</td>
-                      <td>{s.value.dq ? `${fmt(s.value.dq.proxy_share * 100)}%` : '–'}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </details>
-          </div>
-          {res.other_indicators && (() => {
-            const rows = res.other_indicators.filter((o) => o.indicator !== 'inventory')
-            const inv = res.other_indicators.find((o) => o.indicator === 'inventory')?.inventory ?? {}
-            const cols = (rows[0]?.stages ?? []).map((x) => x.stage)
-              .filter((st) => rows.some((o) => Math.abs(o.stages.find((x) => x.stage === st)?.value ?? 0) > 0))
-            const sig = (x: number) => (x === 0 ? '0' : Math.abs(x) >= 1000 ? fmt(x, 0) : Math.abs(x) < 0.001 ? x.toExponential(2) : x.toPrecision(3))
-            return (
-              <div className="card">
-                <h2>Other impacts (EF 3.1)</h2>
-                <p className="sub">Particulate matter, acidification, water use and minerals and metals · deterministic, representative data
-                  (Indian BRSR ratios, EXIOBASE, GREET, BS VI) · method and limits: <a href={api.url('/files/ef31_indicators.md')}>EF 3.1 indicators</a></p>
-                <table className="data">
-                  <thead><tr><th>Indicator</th><th>Unit</th><th>Total</th>{cols.map((c) => <th key={c}>{STAGE_LABEL[c] ?? c}</th>)}</tr></thead>
-                  <tbody>
-                    {rows.map((o) => (
-                      <tr key={o.indicator}>
-                        <td>{o.name}</td><td className="txt">{o.unit}</td><td><strong>{sig(o.total ?? 0)}</strong></td>
-                        {cols.map((c) => <td key={c}>{sig(o.stages.find((x) => x.stage === c)?.value ?? 0)}</td>)}
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-                <p className="muted">Inventory{perKm ? ' per km' : ''}: NOx {sig(inv.nox_kg ?? 0)} kg · SO2 {sig(inv.sox_kg ?? 0)} kg ·
-                  PM2.5 {sig(inv.pm25_kg ?? 0)} kg · NH3 {sig(inv.nh3_kg ?? 0)} kg · water consumed {sig(inv.water_m3 ?? 0)} m³</p>
-              </div>
-            )
-          })()}
-          <div className="card">
-            <h2>Production hotspots</h2>
-            <p className="sub">Largest processes in vehicle production, {unit} · deterministic</p>
-            <table className="data">
-              <thead><tr><th>Process</th><th>{unit}</th></tr></thead>
-              <tbody>
-                {hotspots.map((h) => <tr key={h.source}><td>{h.source}</td><td>{fmt((h.value ?? 0) * scale, perKm ? 1 : 2)}</td></tr>)}
-              </tbody>
-            </table>
-          </div>
+        )}
+      </Card>
+
+      <CalcStatus q={q} />
+
+      {res && (
+        <div className={q.stale ? 'stack is-stale' : 'stack'} aria-busy={q.loading || undefined}>
+          <Card title="Life-cycle greenhouse gases"
+            intro={`${fmtUnit(sc.lifetime_km ?? 150000, 'km')} over ${sc.lifetime_years ?? 15} years · 100-year warming (IPCC AR6) · middle value of ${fmtNum(res.total.n)} simulation runs`}>
+            <div className="stats">
+              <Stat size="lg" label="Middle value (median)" value={res.total.median * scale} digits={perKm ? 0 : 1} unit={unit} />
+              <Stat label="9 runs in 10 fall between" value={fmtRange(res.total.p5 * scale, res.total.p95 * scale, unit, perKm ? 0 : 1)} />
+              {res.ghg_split && (
+                <Stat label="Of which fossil" value={(res.ghg_split.fossil?.median ?? 0) * scale} digits={perKm ? 0 : 1} unit={unit}
+                  note={`Biogenic methane ${fmtNum((res.ghg_split.biogenic?.median ?? 0) * scale, 1)} · land-use change ${fmtNum((res.ghg_split.luc?.median ?? 0) * scale, 1)}`} />
+              )}
+            </div>
+            <DqBadge dq={res.total.dq} />
+            <RefLine>brief §4.1 · assumption A-U-20</RefLine>
+          </Card>
+
+          <Card title="By life-cycle stage" intro={`${unit} · bar: middle value · line: 9 runs in 10`}>
+            <ChartFrame height={40 + stages.length * 36}
+              summary={top ? `Life-cycle emissions by stage; the largest is ${labelOf(STAGE_LABEL, top.stage)} at ${fmtUnit(top.value.median * scale, unit, d)}.` : 'Life-cycle emissions by stage.'}
+              table={<DataTable caption="Emissions by life-cycle stage" plain rowKey={(s) => s.stage} rows={stages} columns={[
+                { key: 'stage', header: 'Stage', rowHeader: true, render: (s) => labelOf(STAGE_LABEL, s.stage) },
+                { key: 'median', header: `${unit}, median`, numeric: true, render: (s) => fmtNum(s.value.median * scale, d) },
+                { key: 'band', header: '9 runs in 10', numeric: true, nowrap: true, render: (s) => fmtRange(s.value.p5 * scale, s.value.p95 * scale, '', d) },
+                { key: 'share', header: 'Share', numeric: true, render: (s) => fmtPct((s.value.mean ?? s.value.median) / (res.total.mean ?? res.total.median)) },
+                { key: 'dq', header: 'Data quality (1 best, 5 worst)', numeric: true, render: (s) => (s.value.dq ? fmtNum(s.value.dq.mean_dqi, 1) : MISSING) },
+                { key: 'proxy', header: 'Stand-in data', numeric: true, render: (s) => (s.value.dq ? fmtPct(s.value.dq.proxy_share) : MISSING) },
+              ]} />}>
+              {(t) => <ReactECharts option={stageOption(t, stages, scale, unit, d)} style={{ height: 40 + stages.length * 36 }} notMerge />}
+            </ChartFrame>
+          </Card>
+
+          {res.other_indicators && <OtherImpacts res={res} perKm={perKm} />}
+
+          <Card title="Production hotspots" intro={`The largest processes in making the vehicle, ${unit}, without uncertainty.`}>
+            <DataTable caption="Largest processes in vehicle production" plain
+              rows={(res.sankey?.links ?? []).filter((l) => l.target === 'production' && l.source !== 'production-other')}
+              rowKey={(h, i) => h.source ?? i} empty="No production processes to show."
+              columns={[
+                { key: 'p', header: 'Process', rowHeader: true, render: (h) => nameOf.get(h.source ?? '') ?? (names.loading ? <Loading inline label="Naming" /> : labelOf({}, h.source)) },
+                { key: 'v', header: unit, numeric: true, render: (h) => fmtNum((h.value ?? 0) * scale, d) },
+              ]} />
+          </Card>
         </div>
       )}
       <SupplierFootprints vehicleId={vehicleId} />
-    </section>
+    </PageShell>
+  )
+}
+
+/** Particulate matter, acidification, water use and minerals: very small numbers, so each row is shown in a power
+ *  of a thousand that reads well (10⁻⁹ disease incidence) rather than in exponent notation. */
+function OtherImpacts({ res, perKm }: { res: Result; perKm: boolean }) {
+  const all = res.other_indicators ?? []
+  const rows = all.filter((o) => o.indicator !== 'inventory')
+  const inv = all.find((o) => o.indicator === 'inventory')?.inventory ?? {}
+  const cols = (rows[0]?.stages ?? []).map((x) => x.stage)
+    .filter((st) => rows.some((o) => Math.abs(o.stages.find((x) => x.stage === st)?.value ?? 0) > 0))
+  const scaled = rows.map((o) => ({ o, k: scaleOf([o.total ?? 0, ...o.stages.map((s) => s.value)]) }))
+  const show = (x: number, k: number) => (x === 0 ? '0' : fmtSig(x / 10 ** k, 3))
+  const mass = (kg: number | undefined) => { const [v, u] = massIn(kg ?? 0); return `${fmtSig(v, 3)} ${u}` }
+  return (
+    <Card title="Other impacts" intro="Particulate matter, acidification, water use, and minerals and metals. Without uncertainty, from representative data.">
+      <DataTable caption="Other environmental impacts by stage" plain rows={scaled} rowKey={(r) => r.o.indicator} columns={[
+        { key: 'name', header: 'Impact', rowHeader: true, render: (r) => r.o.name },
+        { key: 'unit', header: 'Unit', render: (r) => (r.k ? `${tenTo(r.k)} ${r.o.unit}` : r.o.unit) },
+        { key: 'total', header: 'Total', numeric: true, render: (r) => <strong>{show(r.o.total ?? 0, r.k)}</strong> },
+        ...cols.map((c) => ({ key: c, header: labelOf(STAGE_LABEL, c), numeric: true,
+          render: (r: (typeof scaled)[number]) => show(r.o.stages.find((x) => x.stage === c)?.value ?? 0, r.k) })),
+      ]} />
+      <p className="text-muted calc-note">
+        Air pollutants and water{perKm ? ' per km' : ''}: nitrogen oxides {mass(inv.nox_kg)} · sulphur dioxide {mass(inv.sox_kg)} ·
+        fine particles (PM2.5) {mass(inv.pm25_kg)} · ammonia {mass(inv.nh3_kg)} · water used {fmtSig((inv.water_m3 ?? 0) * 1000, 3)} litres
+      </p>
+      <RefLine to="/docs/ef31-indicators" label="Impacts beyond climate">EF 3.1 method · Indian BRSR ratios, EXIOBASE, GREET, BS VI</RefLine>
+    </Card>
   )
 }

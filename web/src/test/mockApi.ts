@@ -35,10 +35,11 @@ export function callsTo(fetchMock: ReturnType<typeof mockApi>, key: string) {
     .map(([input, init]) => ({ url: String(input), init, body: typeof init?.body === 'string' ? JSON.parse(init.body) : undefined }))
 }
 
-export const CONFIG = { google_client_id: null, guest: true, sign_up: true, password_min: 8 }
+export const CONFIG = { google_client_id: null, guest: true, sign_up: true, password_min: 8, read_only: false }
 
 export const USERS = {
-  guest: { id: null, email: null, name: 'Guest', role: 'guest', provider: 'guest', can_write: false },
-  user: { id: 2, email: 'reader@example.org', name: 'Riya Reader', role: 'user', provider: 'password', can_write: false },
-  admin: { id: 1, email: 'admin@example.org', name: 'Asha Admin', role: 'admin', provider: 'password', can_write: true },
+  guest: { id: null, email: null, name: 'Guest', role: 'guest', provider: 'guest', can_write: false, can_approve: false, prefs: {} },
+  user: { id: 2, email: 'reader@example.org', name: 'Riya Reader', role: 'user', provider: 'password', can_write: false, can_approve: false, prefs: {} },
+  editor: { id: 3, email: 'editor@example.org', name: 'Esha Editor', role: 'editor', provider: 'password', can_write: true, can_approve: false, prefs: {} },
+  admin: { id: 1, email: 'admin@example.org', name: 'Asha Admin', role: 'admin', provider: 'password', can_write: true, can_approve: true, prefs: {} },
 } as const

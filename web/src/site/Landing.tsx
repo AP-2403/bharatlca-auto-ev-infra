@@ -1,16 +1,16 @@
 // Public landing page. Every number on it is read live from the API's one public data route (GET /showcase) and
 // the release metadata; a block whose data cannot be loaded is left out rather than filled with a made-up figure.
-// The database itself needs a sign-in (a guest one is enough, A-AUTH-07), so "Try database" goes through /login.
+// The database itself needs a sign-in (a guest one is enough), so "Open the database" goes through /login.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { api, type Showcase, type Trace } from '../api/client'
-import AccessBadge from '../auth/AccessBadge'
-import { displayName } from '../auth/access'
-import { useAuth } from '../auth/AuthContext'
+import { api, request, type Showcase, type Trace } from '../api/client'
+import { AppTopBar, Brand, Button, SkipLink } from '../components'
+import { MAIN_ID, useTitle } from '../hooks'
+import { fmtInt, fmtSig } from '../lib/format'
 import './landing.css'
 
 const REPO = 'https://github.com/AP-2403/bharatlca-auto-ev-infra'
-/** Every "Try database" button: sign in first (or confirm who is signed in), then the database home. */
+/** Every "Open the database" button: sign in first (or confirm who is signed in), then the database home. */
 const TRY_DB = '/login?next=%2Fdb'
 
 // ---------------------------------------------------------------- motion helpers
@@ -51,7 +51,7 @@ function Count({ to }: { to: number }) {
     io.observe(el)
     return () => { io.disconnect(); cancelAnimationFrame(raf) }
   }, [to])
-  return <span ref={ref}>{n.toLocaleString('en-IN')}</span>
+  return <span ref={ref}>{fmtInt(n)}</span>
 }
 
 /** Fills as the section scrolls through the screen: drives the line of the "how it works" steps. */
@@ -86,12 +86,17 @@ function Network() {
     const ctx = cv?.getContext('2d')
     if (!cv || !ctx || still()) return
     let w = 0, h = 0, raf = 0, mx = -999, my = -999
+    // the colours are the page's tokens, read once (the page is always the night skin)
+    const css = getComputedStyle(cv)
+    const pick = (name: string) => css.getPropertyValue(name).trim() || 'currentColor'
+    const TEAL = pick('--teal'), SAFFRON = pick('--accent'), GOLD = pick('--accent-2'), DOT = pick('--text-muted')
     const dpr = Math.min(2, window.devicePixelRatio || 1)
     const pts = Array.from({ length: 64 }, () => ({ x: Math.random(), y: Math.random(), vx: (Math.random() - 0.5) * 0.00035, vy: (Math.random() - 0.5) * 0.00035, r: 1 + Math.random() * 1.6 }))
     const size = () => { w = cv.clientWidth; h = cv.clientHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0) }
     const move = (e: PointerEvent) => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top }
     const draw = () => {
       ctx.clearRect(0, 0, w, h)
+      ctx.globalAlpha = 1
       for (const p of pts) {
         p.x += p.vx; p.y += p.vy
         if (p.x < 0 || p.x > 1) p.vx *= -1
@@ -104,15 +109,18 @@ function Network() {
         for (let j = i + 1; j < pts.length; j++) {
           const b = pts[j], d = Math.hypot(ax - b.x * w, ay - b.y * h)
           if (d < 150) {
-            ctx.strokeStyle = `rgba(53,214,192,${(1 - d / 150) * (0.16 + near * 0.5)})`
+            ctx.globalAlpha = (1 - d / 150) * (0.16 + near * 0.5)
+            ctx.strokeStyle = TEAL
             ctx.lineWidth = 1
             ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(b.x * w, b.y * h); ctx.stroke()
           }
         }
-        if (near) { ctx.strokeStyle = `rgba(255,157,61,${near * 0.55})`; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(mx, my); ctx.stroke() }
-        ctx.fillStyle = near ? `rgba(255,194,107,${0.5 + near * 0.5})` : 'rgba(160,180,220,0.5)'
+        if (near) { ctx.globalAlpha = near * 0.55; ctx.strokeStyle = SAFFRON; ctx.beginPath(); ctx.moveTo(ax, ay); ctx.lineTo(mx, my); ctx.stroke() }
+        ctx.globalAlpha = near ? 0.5 + near * 0.5 : 0.5
+        ctx.fillStyle = near ? GOLD : DOT
         ctx.beginPath(); ctx.arc(ax, ay, a.r + near * 1.8, 0, 6.283); ctx.fill()
       }
+      ctx.globalAlpha = 1
       raf = requestAnimationFrame(draw)
     }
     size(); draw()
@@ -172,19 +180,30 @@ const STEPS = [
 export default function Landing() {
   const [show, setShow] = useState<Showcase | null>(null)
   const [doi, setDoi] = useState<{ version: string; doi?: string | null } | null>(null)
-  const [solid, setSolid] = useState(false)
-  const { user, signOut } = useAuth()
+  const [failed, setFailed] = useState(false)
+  // the landing page keeps its tagline as the tab title
+  useTitle("BharatLCA: India's open life-cycle database for vehicles", { bare: true })
 
   useEffect(() => {
-    const before = document.title
-    document.title = "BharatLCA: India's open life-cycle database for vehicles"
-    // the only two calls this page makes, signed out or in: both are public
-    api.showcase().then(setShow).catch(() => {})
+    // the only two data calls this page makes, signed out or in: both are public. When the database was too busy
+    // for part of the showcase (that part comes back null) or for all of it, the page asks again a few times,
+    // past the browser's saved copy, rather than keep the fallback for the whole visit.
+    const waits = [3_000, 10_000, 30_000]
+    let live = true
+    let timer: ReturnType<typeof setTimeout> | undefined
+    const later = (attempt: number) => { if (attempt < waits.length) timer = setTimeout(() => ask(attempt + 1), waits[attempt]) }
+    const ask = (attempt: number) => {
+      (attempt === 0 ? api.showcase() : request<Showcase>('/showcase', { cache: 'no-store' })).then((s) => {
+        if (!live) return
+        // a later answer fills in what an earlier one lacked, and never takes away what was shown
+        setShow((cur) => (cur ? { tables: s.tables ?? cur.tables, sources: s.sources ?? cur.sources, preview: s.preview ?? cur.preview, trace: s.trace ?? cur.trace } : s))
+        setFailed(false)
+        if (!s.tables || !s.sources || !s.preview) later(attempt)
+      }, () => { if (live) { setFailed(true); later(attempt) } })
+    }
+    ask(0)
     api.release_().then(setDoi).catch(() => {})
-    const on = () => setSolid(window.scrollY > 24)
-    on()
-    window.addEventListener('scroll', on, { passive: true })
-    return () => { document.title = before; window.removeEventListener('scroll', on) }
+    return () => { live = false; clearTimeout(timer) }
   }, [])
   const tables = show?.tables ?? null
   const sources = show?.sources ?? null
@@ -198,32 +217,22 @@ export default function Landing() {
   const stats: { n: number; label: string }[] = tables ? [
     { n: rows('process'), label: 'processes modelled' },
     { n: rows('provenance'), label: 'values with a recorded source' },
-    { n: sources?.length ?? rows('source'), label: 'sources on record' },
+    // the same count the database's own home page shows (the source table), not the longer list of planned sources
+    { n: rows('source'), label: 'sources on record' },
     { n: rows('vehicle'), label: 'reference vehicles' },
   ].filter((s) => s.n > 0) : []
-  const publishers = [...new Set((sources ?? []).map((s) => s.publisher).filter((p): p is string => !!p && p.length < 60))]
+  // publishers of the sources that are in the database (not the ones still to be downloaded)
+  const publishers = [...new Set((sources ?? []).filter((s) => s.status !== 'to_download').map((s) => s.publisher).filter((p): p is string => !!p && p.length < 60))]
+  const waiting = !show && !failed
 
   return (
-    <div className="lp">
+    <div className="lp skin-night">
+      <SkipLink />
       <div className="lp-read" aria-hidden="true" />
-      <header className={solid ? 'lp-nav solid' : 'lp-nav'}>
-        <a href="#top" className="lp-logo"><span className="mark" aria-hidden="true" />BharatLCA</a>
-        <nav aria-label="Site">
-          <a href="#features">Features</a>
-          <a href="#how">How it works</a>
-          <a href="#data">Data</a>
-          <Link to="/tools">Calculator</Link>
-          <Link to="/docs">Docs</Link>
-          <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
-        </nav>
-        <div className="lp-nav-end">
-          {user
-            ? <span className="lp-me"><span className="lp-who" title={user.email ?? undefined}>{displayName(user)}</span><AccessBadge role={user.role} className="lp-access" />
-                <button type="button" className="lp-btn ghost small lp-signout" onClick={() => { void signOut() }}>Sign out</button></span>
-            : <Link to="/login?next=%2F" className="lp-btn ghost small lp-signin">Sign in</Link>}
-        </div>
-      </header>
+      {/* the shared top bar in the night skin: clear over the hero, solid once the page scrolls */}
+      <AppTopBar skin="night" overlay />
 
+      <main id={MAIN_ID} tabIndex={-1} className="lp-main">
       <section className="lp-hero" id="top">
         <div className="lp-glow" aria-hidden="true" />
         <div className="lp-grid-bg" aria-hidden="true" />
@@ -233,13 +242,14 @@ export default function Landing() {
           <h1 className="lp-words" data-reveal>{'The open life-cycle database for'.split(' ').map((w, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{w} </span>)}<em style={{ '--i': 5 } as React.CSSProperties}>India’s vehicles</em></h1>
           <p className="lp-lead" data-reveal style={{ '--d': '160ms' } as React.CSSProperties}>Carbon numbers for cars, batteries and the materials inside them. Every one traced to a public source, a page and a person who checked it.</p>
           <div className="lp-cta" data-reveal style={{ '--d': '240ms' } as React.CSSProperties}>
-            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
-            <Link to="/tools" className="lp-btn ghost">Open the calculator</Link>
+            <Button to={TRY_DB} variant="primary" size="lg">Open the database</Button>
+            <Button to="/tools" size="lg">Open the calculator</Button>
           </div>
         </div>
         <HeroVisual trace={trace} />
       </section>
 
+      {waiting && <div className="lp-stats lp-stats--wait" aria-hidden="true" />}
       {stats.length > 0 && (
         <section className="lp-stats" aria-label="The database today">
           {stats.map((s, i) => (
@@ -270,7 +280,7 @@ export default function Landing() {
             <p className="lp-kicker">The database</p>
             <h2>Look inside, not just at the result</h2>
             <p className="lp-body">Open any table. Filter it, sort it, follow a material to the process that makes it and on to the document the figure was read from. Download any view.</p>
-            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
+            <Button to={TRY_DB} variant="primary" size="lg">Open the database</Button>
           </div>
           <div className="lp-window" data-spot data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
             <div className="bar"><i /><i /><i /><span>process · {rows('process')} records</span></div>
@@ -302,11 +312,17 @@ export default function Landing() {
       </section>
 
       <section className="lp-section" id="data">
-        <Heading kicker="Data" title="Built on public Indian sources">{publishers.length > 0 ? `${publishers.length} publishers so far, from ministries and regulators to company reports. International data is used only where no Indian figure exists, and is flagged.` : 'From ministries and regulators to company reports. International data is used only where no Indian figure exists, and is flagged.'}</Heading>
+        <Heading kicker="Data" title="Built on public Indian sources">From ministries and regulators to company reports. International data is used only where no Indian figure exists, and is flagged.</Heading>
         {publishers.length > 0 && (
-          <div className="lp-marquee" aria-label="Publishers">
+          <ul className="lp-publishers" aria-label="Some of the publishers">
+            {publishers.slice(0, 6).map((p) => <li key={p}>{p}</li>)}
+            {publishers.length > 6 && <li className="more">and {publishers.length - 6} more</li>}
+          </ul>
+        )}
+        {publishers.length > 0 && (
+          <div className="lp-marquee" aria-hidden="true">
             {[0, 1].map((k) => (
-              <ul key={k} aria-hidden={k === 1}>
+              <ul key={k}>
                 {publishers.map((p) => <li key={p}>{p}</li>)}
               </ul>
             ))}
@@ -319,19 +335,21 @@ export default function Landing() {
           <h2>Open source today. A desktop app next.</h2>
           <p>Everything already runs offline from one download. A desktop app is planned, so the database can be used without a browser or a server.</p>
           <div className="lp-cta">
-            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
-            <a href={REPO} target="_blank" rel="noreferrer" className="lp-btn ghost">View the code</a>
+            <Button to={TRY_DB} variant="primary" size="lg">Open the database</Button>
+            <Button href={REPO} target="_blank" rel="noreferrer" size="lg">View the code</Button>
           </div>
         </div>
       </section>
 
+      </main>
+
       <footer className="lp-foot">
-        <span className="lp-logo"><span className="mark" aria-hidden="true" />BharatLCA</span>
+        <Brand to={null} className="lp-logo" />
         <span>
           {doi && doi.version !== 'unreleased' && <>Release {doi.version}{doi.doi && <> · DOI <a href={`https://doi.org/${doi.doi}`} target="_blank" rel="noreferrer">{doi.doi}</a></>} · </>}
           Code under Apache-2.0
         </span>
-        <nav aria-label="Footer"><Link to="/db">Database</Link><Link to="/tools">Calculator</Link><Link to="/docs">Docs</Link><a href={REPO} target="_blank" rel="noreferrer">GitHub</a></nav>
+        <nav aria-label="Footer"><a href="#how">How it works</a><a href="#data">Data</a><Link to="/db">Database</Link><Link to="/tools">Calculator</Link><Link to="/docs">Docs</Link><a href={REPO} target="_blank" rel="noreferrer">GitHub</a></nav>
       </footer>
     </div>
   )
@@ -364,7 +382,7 @@ function HeroVisual({ trace }: { trace: Trace | null }) {
     return () => { el.removeEventListener('pointermove', move); el.removeEventListener('pointerleave', reset) }
   }, [])
   const pv = trace?.provenance
-  const amount = trace ? `${Number(trace.amount.toPrecision(6)).toLocaleString('en-IN')} ${trace.unit}` : null
+  const amount = trace ? `${fmtSig(trace.amount, 6)} ${trace.unit}` : null
   return (
     <div className="lp-visual" ref={box} data-reveal style={{ '--d': '200ms' } as React.CSSProperties}>
       <svg className="lp-wires" viewBox="0 0 600 420" preserveAspectRatio="none" aria-hidden="true">

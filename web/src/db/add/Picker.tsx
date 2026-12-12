@@ -60,14 +60,15 @@ export default function Picker({ table, value, onChange, label, filters, placeho
   useEffect(() => {
     if (!open) return
     let live = true
+    const ctl = new AbortController()
     const t = window.setTimeout(() => {
       setBusy(true)
-      db.rows(table, { q: text.trim() || undefined, limit: 8, columns: COLUMNS[table], filters: key ? key.split('|') : undefined, sort: text.trim() ? undefined : 'id' })
+      db.rows(table, { q: text.trim() || undefined, limit: 8, columns: COLUMNS[table], filters: key ? key.split('|') : undefined, sort: text.trim() ? undefined : 'id' }, ctl.signal)
         .then((r) => { if (live) { setItems(r.rows.map((x) => toPicked(table, x as Record<string, unknown>))); setActive(0); setFailed(false) } })
         .catch(() => { if (live) { setItems([]); setFailed(true) } })
         .finally(() => { if (live) setBusy(false) })
     }, 220)
-    return () => { live = false; window.clearTimeout(t) }
+    return () => { live = false; window.clearTimeout(t); ctl.abort() }
   }, [text, open, table, key])
 
   useEffect(() => {
@@ -81,20 +82,20 @@ export default function Picker({ table, value, onChange, label, filters, placeho
 
   if (value) {
     return (
-      <div className="db-field-block">
-        <span className="db-field-label" id={`${id}-l`}>{label}</span>
-        <div className="db-picked" aria-labelledby={`${id}-l`}>
-          <span><strong>{value.label}</strong> <code>{value.id}</code>{detail(table, value) && <span className="db-muted"> · {detail(table, value)}</span>}</span>
-          <button type="button" className="db-link" ref={changeBtn} onClick={() => { refocus.current = true; onChange(null) }} aria-label={`Change ${label.toLowerCase()}`}>Change</button>
+      <div className="field dbw-picker">
+        <span className="field__label" id={`${id}-l`}>{label}</span>
+        <div className="dbw-picked" aria-labelledby={`${id}-l`}>
+          <span><strong>{value.label}</strong> <code>{value.id}</code>{detail(table, value) && <span className="text-muted"> · {detail(table, value)}</span>}</span>
+          <button type="button" className="link" ref={changeBtn} onClick={() => { refocus.current = true; onChange(null) }} aria-label={`Change ${label.toLowerCase()}`}>Change</button>
         </div>
       </div>
     )
   }
   return (
-    <div className="db-field-block db-picker" ref={box}>
-      <label className="db-field-label" htmlFor={id}>{label}</label>
+    <div className="field dbw-picker" ref={box}>
+      <label className="field__label" htmlFor={id}>{label}</label>
       <input
-        id={id} ref={input} className={`db-input wide${invalid ? ' invalid' : ''}`} type="text" role="combobox" autoComplete="off"
+        id={id} ref={input} className={`input${invalid ? ' input--invalid' : ''}`} type="text" role="combobox" autoComplete="off"
         aria-expanded={open} aria-controls={`${id}-list`} aria-autocomplete="list"
         aria-activedescendant={open && items[active] ? `${id}-o${active}` : undefined}
         aria-describedby={hint ? `${id}-h` : undefined}
@@ -108,17 +109,17 @@ export default function Picker({ table, value, onChange, label, filters, placeho
           else if (e.key === 'Escape') setOpen(false)
         }}
       />
-      {hint && <span className="db-hint" id={`${id}-h`}>{hint}</span>}
+      {hint && <span className="field__hint" id={`${id}-h`}>{hint}</span>}
       {open && (
-        <ul className="db-picker-list" id={`${id}-list`} role="listbox" aria-label={label}>
+        <ul className="dbw-picker__list" id={`${id}-list`} role="listbox" aria-label={label}>
           {items.map((p, i) => (
             <li key={p.id} id={`${id}-o${i}`} role="option" aria-selected={i === active}
               onMouseEnter={() => setActive(i)} onMouseDown={(e) => { e.preventDefault(); choose(p) }}>
-              <span className="name">{p.label}</span>
-              <span className="db-muted"><code>{p.id}</code>{detail(table, p) && ` · ${detail(table, p)}`}</span>
+              <span className="dbw-picker__name">{p.label}</span>
+              <span className="text-muted"><code>{p.id}</code>{detail(table, p) && ` · ${detail(table, p)}`}</span>
             </li>
           ))}
-          {!items.length && <li className="db-muted none" aria-disabled="true">{busy ? 'Looking…' : failed ? 'Could not search right now.' : 'Nothing found. Try another word.'}</li>}
+          {!items.length && <li className="text-muted is-none" aria-disabled="true">{busy ? 'Looking…' : failed ? 'Could not search right now.' : 'Nothing found. Try another word.'}</li>}
         </ul>
       )}
     </div>

@@ -1,187 +1,214 @@
-import { useCallback, useEffect, useState } from 'react'
+// Review queue (/tools/review, admins): values the AI-assisted extraction read from company sustainability reports.
+// Each was checked automatically (unit, plausible range, the quoted text found word for word, the report's own
+// totals, a second rule-based reading); nothing reaches the database until a person approves it here and a second
+// person approves the resulting template in Add data. Decisions are recorded as the signed-in admin (A-C-03).
+import { useState } from 'react'
 import { api, type Schemas } from '../api/client'
-import { useAuth } from '../auth/AuthContext'
+import { useAuth } from '../auth/useAuth'
 import { recordedAs } from '../auth/recordedAs'
+import { Badge, Button, Card, DataTable, Disclosure, EmptyNote, ErrorNote, Field, Msg, PageShell, Segmented, Select, TextInput } from '../components'
+import { useAction, useLoad } from '../hooks'
+import { fmtCount, fmtInt, fmtSig, fmtWhen, MISSING } from '../lib/format'
+import { RefLine } from '../tools/parts'
+import { REVIEW_STATUS } from '../tools/words'
 
 type Item = Schemas['ReviewItem']
-type Run = Schemas['ExtractionRun']
 type Status = 'pending' | 'approved' | 'rejected' | 're_extract' | 'all'
-const PED = ['reliability', 'completeness', 'temporal', 'geographic', 'technological'] as const
-const Q_LABEL: Record<string, string> = {
-  energy_total: 'Total energy', energy_intensity_physical: 'Energy per unit output',
-  scope1: 'Scope 1', scope2: 'Scope 2', ghg_intensity_physical: 'Scope 1+2 per unit output',
-}
-const STATUS_LABEL: Record<string, string> = { pending: 'Pending', approved: '✓ Approved', rejected: '✗ Rejected', re_extract: '↻ Re-extract' }
+type Extracted = Record<string, string | number | null | undefined>
 
-function tally(checks: Schemas['CheckResult'][]) {
+const PED = ['reliability', 'completeness', 'temporal', 'geographic', 'technological'] as const
+const PED_LABEL: Record<(typeof PED)[number], string> = { reliability: 'Reliability', completeness: 'Completeness', temporal: 'Time', geographic: 'Place', technological: 'Technology' }
+const Q_LABEL: Record<string, string> = {
+  energy_total: 'Total energy', energy_intensity_physical: 'Energy per unit made',
+  scope1: 'Direct emissions (scope 1)', scope2: 'Electricity emissions (scope 2)', ghg_intensity_physical: 'Scope 1 and 2 per unit made',
+}
+const SHOW: { value: Status; label: string }[] = [
+  { value: 'pending', label: 'Waiting' }, { value: 'approved', label: 'Approved' }, { value: 're_extract', label: 'Needs another look' },
+  { value: 'rejected', label: 'Rejected' }, { value: 'all', label: 'All' },
+]
+const ex = (it: Item) => it.extracted as unknown as Extracted
+const quantity = (q: unknown) => Q_LABEL[String(q)] ?? String(q ?? MISSING)
+
+function StatusBadge({ status }: { status: string }) {
+  const s = REVIEW_STATUS[status] ?? { label: status, tone: 'neutral' as const }
+  return <Badge tone={s.tone}>{s.label}</Badge>
+}
+
+/** What the automatic checks found, in words. */
+function Tally({ checks }: { checks: Schemas['CheckResult'][] }) {
   const hard = checks.filter((c) => !c.passed && c.severity !== 'flag').length
   const flag = checks.filter((c) => !c.passed && c.severity === 'flag').length
-  return hard ? `✗ ${hard} failed` : flag ? `⚑ ${flag} flag${flag > 1 ? 's' : ''}` : `✓ ${checks.length} passed`
+  if (hard) return <Badge tone="danger">{fmtCount(hard, 'check')} failed</Badge>
+  if (flag) return <Badge tone="warning">{fmtCount(flag, 'flag')}</Badge>
+  return <Badge tone="success">All {fmtInt(checks.length)} passed</Badge>
 }
 
 function Decide({ it, reviewer, onDone }: { it: Item; reviewer: string; onDone: () => void }) {
-  // reviewer: who the API records (the signed-in admin, A-C-03); shown, never sent
   const [ped, setPed] = useState<Record<string, string>>({})
   const [note, setNote] = useState('')
-  const [err, setErr] = useState<string | null>(null)
+  const act = useAction()
   const full = PED.every((k) => ped[k])
-  const go = (decision: 'approve' | 'reject' | 're_extract') => {
-    setErr(null)
+  const go = (decision: 'approve' | 'reject' | 're_extract', done: string) => {
     const pedigree = full ? (Object.fromEntries(PED.map((k) => [k, Number(ped[k])])) as Schemas['Pedigree']) : undefined
-    api.reviewDecide(it.id, { decision, pedigree: decision === 'approve' ? pedigree : undefined, note: note || undefined })
-      .then(onDone).catch((e: Error) => setErr(e.message))
+    act.run(decision, () => api.reviewDecide(it.id, { decision, pedigree: decision === 'approve' ? pedigree : undefined, note: note || undefined }), done)
+      .then((r) => { if (r) onDone() })
   }
   if (it.status !== 'pending') {
-    return <p className="muted">{STATUS_LABEL[it.status]} by {it.reviewer} {it.decided_at ? `on ${new Date(it.decided_at).toLocaleString('en-IN')}` : ''}{it.note ? ` · “${it.note}”` : ''}</p>
+    return (
+      <p className="text-muted calc-note">
+        <StatusBadge status={it.status} /> by {it.reviewer ?? MISSING}{it.decided_at ? `, ${fmtWhen(it.decided_at)}` : ''}{it.note ? ` · “${it.note}”` : ''}
+      </p>
+    )
   }
+  const why = !reviewer ? 'Deciding needs an admin account.' : it.hard_failed ? 'A value with a failed check cannot be approved.'
+    : !full ? 'Give all five data quality scores to approve.' : null
   return (
-    <>
-      <p className="sub">Approve sets the data quality (pedigree, 1 best to 5 worst). A failed check cannot be approved; a flag needs a note.</p>
-      <div className="filters">
+    <div className="stack">
+      <p className="text-muted calc-note">Approving sets the data quality of the value: five scores, 1 best to 5 worst. A flag needs a note.</p>
+      <div className="calc-grid calc-grid--tight">
         {PED.map((k) => (
-          <label key={k}>{k}<select value={ped[k] ?? ''} onChange={(e) => setPed({ ...ped, [k]: e.target.value })}>
-            <option value="">–</option>{[1, 2, 3, 4, 5].map((n) => <option key={n}>{n}</option>)}</select></label>
+          <Field key={k} label={PED_LABEL[k]}>
+            <Select value={ped[k] ?? ''} onChange={(v) => setPed({ ...ped, [k]: v })}
+              options={[{ value: '', label: 'Choose…' }, ...[1, 2, 3, 4, 5].map((n) => ({ value: String(n), label: String(n) }))]} />
+          </Field>
         ))}
-        <label>Note<input value={note} onChange={(e) => setNote(e.target.value)} style={{ width: '16rem' }} /></label>
+        <Field label="Note" className="calc-wide"><TextInput value={note} onChange={setNote} /></Field>
       </div>
-      <div className="filters">
-        <button className="reset" disabled={!reviewer || !full || it.hard_failed} onClick={() => go('approve')}>Approve</button>
-        <button className="reset" disabled={!reviewer} onClick={() => go('re_extract')}>Re-extract</button>
-        <button className="reset" disabled={!reviewer} onClick={() => go('reject')}>Reject</button>
-        <span className="muted">Recorded as {reviewer}.</span>
+      <div className="cluster">
+        <Button variant="primary" disabled={!!why} busy={act.busy === 'approve'} onClick={() => go('approve', 'Approved.')}>Approve</Button>
+        <Button disabled={!reviewer} busy={act.busy === 're_extract'} onClick={() => go('re_extract', 'Sent back for another look.')}>Needs another look</Button>
+        <Button variant="danger" disabled={!reviewer} busy={act.busy === 'reject'} onClick={() => go('reject', 'Rejected.')}>Reject</Button>
       </div>
-      {err && <p className="status bad">{err}</p>}
-    </>
+      {why && <p className="text-muted calc-note">{why}</p>}
+      <p className="text-muted calc-note">Recorded as {reviewer}.</p>
+      <Msg ok={act.ok} bad={act.bad} />
+    </div>
   )
 }
 
 function Detail({ it, reviewer, onDone }: { it: Item; reviewer: string; onDone: () => void }) {
-  const e = it.extracted as Record<string, string | number | null>
+  const e = ex(it)
   return (
-    <div className="card">
-      <h2>{String(e.entity)}: {Q_LABEL[String(e.quantity)] ?? e.quantity}, FY {String(e.period)}</h2>
-      <p className="sub">{Number(e.value).toLocaleString('en-IN')} {String(e.unit ?? '')} · {it.source_id}, page {it.page}, {it.table_ref} ·
-        extracted by {String(e.extractor ?? '')}{it.model_version && it.model_version !== e.extractor ? ` (${it.model_version})` : ''} ·
-        document sha256 {it.doc_sha256?.slice(0, 12)}…</p>
-      <blockquote className="src">“{String(e.quoted_span)}”</blockquote>
-      <table className="data">
-        <thead><tr><th className="txt">Check</th><th className="txt">Kind</th><th className="txt">Result</th><th className="txt">Detail</th></tr></thead>
-        <tbody>
-          {it.checks.map((c, i) => (
-            <tr key={i}><td className="txt">{c.check}</td><td className="txt">{c.severity === 'flag' ? 'flag' : 'check'}</td>
-              <td className="txt">{c.passed ? '✓ passed' : c.severity === 'flag' ? '⚑ flagged' : '✗ failed'}</td><td className="txt src">{c.message}</td></tr>
-          ))}
-        </tbody>
-      </table>
-      <Decide it={it} reviewer={reviewer} onDone={onDone} />
-    </div>
+    <Card title={`${String(e.entity)}: ${quantity(e.quantity)}, FY ${String(e.period)}`}
+      intro={`${typeof e.value === 'number' ? fmtSig(e.value, 6) : String(e.value)} ${String(e.unit ?? '')} · page ${it.page ?? MISSING}${it.table_ref ? `, ${it.table_ref}` : ''} · read by ${String(e.extractor ?? '')}${it.model_version && it.model_version !== e.extractor ? ` (${it.model_version})` : ''}`}>
+      <blockquote className="calc-quote">“{String(e.quoted_span)}”</blockquote>
+      <DataTable caption="Automatic checks on this value" plain rows={it.checks} rowKey={(c, i) => `${c.check}-${i}`} columns={[
+        { key: 'c', header: 'Check', rowHeader: true, render: (c) => c.check },
+        { key: 'r', header: 'Result', render: (c) => (c.passed ? <Badge tone="success">Passed</Badge> : c.severity === 'flag' ? <Badge tone="warning">Flagged</Badge> : <Badge tone="danger">Failed</Badge>) },
+        { key: 'd', header: 'Detail', render: (c) => <span className="text-muted">{c.message}</span> },
+      ]} />
+      <Decide key={it.id} it={it} reviewer={reviewer} onDone={onDone} />
+      <p className="text-muted calc-note">Document fingerprint {it.doc_sha256?.slice(0, 12) ?? MISSING}…</p>
+    </Card>
   )
 }
 
 function Runs() {
-  const [runs, setRuns] = useState<Run[] | null>(null)
+  const runs = useLoad('review-runs', (signal) => api.reviewRuns(signal))
+  const act = useAction()
   const [log, setLog] = useState<{ id: string; lines: string[] } | null>(null)
-  useEffect(() => { api.reviewRuns().then(setRuns).catch(() => setRuns([])) }, [])
+  const replay = (id: string) => act.run(`replay:${id}`, () => api.reviewReplay(id)).then((x) => { if (x) setLog({ id, lines: x.log }) })
   return (
-    <div className="card">
-      <h2>Recorded extraction runs</h2>
-      <p className="sub">Each run keeps the page text sent, every raw output and every check (curation/runs). Replay re-runs the
-        checks on the recorded outputs: no PDF, no API key, no model call.</p>
-      {!runs ? <p className="muted">Loading…</p> : runs.length === 0 ? <p className="muted">No runs yet: python -m curation.pipeline run …</p> : (
-        <table className="data">
-          <thead><tr><th className="txt">Document</th><th className="txt">Extractor</th><th>Tables</th><th>Values</th><th>Clean</th>
-            <th>Flagged</th><th>Failed</th><th>Abstained</th><th /></tr></thead>
-          <tbody>
-            {runs.map((r) => (
-              <tr key={r.run_id}>
-                <td className="txt">{r.entity}, FY {r.fy}</td>
-                <td className="txt">{r.extractor}{r.model_version ? ` (${r.model_version})` : ''}</td>
-                <td>{r.summary.units}</td><td>{r.summary.values}</td><td>{r.summary.clean}</td><td>{r.summary.flagged}</td>
-                <td>{r.summary.hard_failed}</td><td>{r.summary.abstained}</td>
-                <td><button className="reset" onClick={() => api.reviewReplay(r.run_id).then((x) => setLog({ id: r.run_id, lines: x.log }))}>Replay</button></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      {log && <pre className="log">{log.lines.join('\n')}</pre>}
-    </div>
+    <Card title="Recorded extraction runs"
+      intro="Each run keeps the page text sent, every raw answer and every check. Replay runs the checks again on the recorded answers: no document, no key, no AI call.">
+      {runs.error ? <ErrorNote error={runs.error} onRetry={runs.reload} /> : runs.data && runs.data.length === 0
+        ? <EmptyNote title="No runs yet" hint="Runs appear here once the extraction has read a report. How to start one is in Docs, Adding data." />
+        : (
+          <Disclosure summary={`Show the runs${runs.data ? ` (${runs.data.length})` : ''}`}>
+            <DataTable caption="Recorded extraction runs" plain loading={runs.loading} rows={runs.data} rowKey={(r) => r.run_id} columns={[
+              { key: 'd', header: 'Report', rowHeader: true, render: (r) => `${r.entity}, FY ${r.fy}` },
+              { key: 'e', header: 'Read by', render: (r) => `${r.extractor}${r.model_version ? ` (${r.model_version})` : ''}` },
+              { key: 'u', header: 'Tables', numeric: true, render: (r) => fmtInt(r.summary.units) },
+              { key: 'v', header: 'Values', numeric: true, render: (r) => fmtInt(r.summary.values) },
+              { key: 'c', header: 'Clean', numeric: true, render: (r) => fmtInt(r.summary.clean) },
+              { key: 'f', header: 'Flagged', numeric: true, render: (r) => fmtInt(r.summary.flagged) },
+              { key: 'x', header: 'Failed', numeric: true, render: (r) => fmtInt(r.summary.hard_failed) },
+              { key: 'a', header: 'Not answered', numeric: true, render: (r) => fmtInt(r.summary.abstained) },
+              { key: 'go', header: <span className="sr-only">Replay</span>, render: (r) => (
+                <Button size="sm" variant="ghost" busy={act.busy === `replay:${r.run_id}`} onClick={() => replay(r.run_id)}
+                  aria-label={`Replay the run on ${r.entity}, FY ${r.fy}`}>Replay</Button>
+              ) },
+            ]} />
+          </Disclosure>
+        )}
+      <Msg bad={act.bad} />
+      {log && <pre className="calc-pre calc-log" aria-label="Replay log">{log.lines.join('\n')}</pre>}
+    </Card>
   )
 }
 
 export default function Review() {
   const [status, setStatus] = useState<Status>('pending')
-  const [items, setItems] = useState<Item[] | null>(null)
   const [open, setOpen] = useState<Item | null>(null)
   const reviewer = recordedAs(useAuth().user)
-  const [ready, setReady] = useState<Awaited<ReturnType<typeof api.reviewReady>>>([])
-  const [msg, setMsg] = useState<string | null>(null)
-  const load = useCallback(() => {
-    api.reviewQueue(status).then(setItems).catch(() => setItems([]))
-    api.reviewReady().then(setReady).catch(() => setReady([]))
-  }, [status])
-  useEffect(load, [load])
-  const done = () => { setOpen(null); load() }
+  const items = useLoad(`review:${status}`, (signal) => api.reviewQueue(status, signal))
+  const ready = useLoad('review-ready', (signal) => api.reviewReady(signal))
+  const send = useAction()
+  // company-years sent from this screen, with their new submission, until the list is read again: the API names
+  // the open submission of a year already sent (and refuses a second one), so the button gives way to its number
+  const [sent, setSent] = useState<Record<string, number>>({})
+  const done = () => { setOpen(null); items.reload(); ready.reload() }
+  const words = SHOW.find((s) => s.value === status)?.label.toLowerCase()
+
   return (
-    <section>
-      <h1>Review queue</h1>
-      <p className="sub">N3 verified AI curation (PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each
-        table once with a fixed schema, and every value is checked for unit, plausibility range, verbatim quoted span and the
-        report's own balance, compared with the rule-based parser and triangulated. Nothing enters the database without a person
-        approving it here and the five Contribute steps.</p>
-      <div className="filters">
-        <label>Show<select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
-          {(['pending', 'approved', 're_extract', 'rejected', 'all'] as Status[]).map((s) => <option key={s} value={s}>{s === 'all' ? 'All' : STATUS_LABEL[s]}</option>)}
-        </select></label>
-        <span className="muted">Decisions are recorded as {reviewer}.</span>
-      </div>
-      {open && <Detail it={open} reviewer={reviewer} onDone={done} />}
-      <div className="card">
-        <h2>Values</h2>
-        {!items ? <p className="muted">Loading…</p> : items.length === 0 ? <p className="muted">Nothing {status === 'all' ? '' : status} in the queue.</p> : (
-          <table className="data">
-            <thead><tr><th className="txt">Company</th><th className="txt">Quantity</th><th className="txt">FY</th><th>Value</th>
-              <th className="txt">Unit</th><th>Page</th><th className="txt">Checks</th><th className="txt">Status</th><th /></tr></thead>
-            <tbody>
-              {items.map((it) => {
-                const e = it.extracted as Record<string, string | number>
-                return (
-                  <tr key={it.id}>
-                    <td className="txt">{e.entity}</td><td className="txt">{Q_LABEL[e.quantity] ?? e.quantity}</td><td className="txt" style={{ whiteSpace: 'nowrap' }}>{e.period}</td>
-                    <td>{Number(e.value).toLocaleString('en-IN')}</td><td className="txt">{e.unit}</td><td>{it.page}</td>
-                    <td className="txt">{tally(it.checks)}</td><td className="txt">{STATUS_LABEL[it.status]}</td>
-                    <td><button className="reset" onClick={() => setOpen(it)}>Open</button></td>
-                  </tr>
-                )
-              })}
-            </tbody>
-          </table>
-        )}
-      </div>
-      {ready.length > 0 && (
-        <div className="card">
-          <h2>Approved values → Contribute</h2>
-          <p className="sub">A company-year with approved Scope 1, Scope 2 and an intensity becomes a plant-gate process template
-            (A-N3-08) and goes to Contribute step 2, where a second reviewer approves it before release.</p>
-          <table className="data">
-            <thead><tr><th className="txt">Company</th><th className="txt">FY</th><th className="txt">Approved</th><th /></tr></thead>
-            <tbody>
-              {ready.map((r) => (
-                <tr key={`${r.entity}|${r.period}`}>
-                  <td className="txt">{r.entity}</td><td className="txt">{r.period}</td>
-                  <td className="txt">{r.quantities.map((q) => Q_LABEL[q] ?? q).join(', ')}</td>
-                  <td>{r.ready && <button className="reset" disabled={!reviewer}
-                    onClick={() => api.reviewContribute(r.entity, r.period)
-                      .then((s) => setMsg(`Submission #${s.id}: ${s.status.replace('_', ' ')}. Open Contribute for the second review.`))
-                      .catch((e: Error) => setMsg(e.message))}>Send to Contribute</button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-          {msg && <p className="muted">{msg}</p>}
+    <PageShell title="Review queue"
+      intro="Values read with AI from company sustainability reports. Each one has been checked automatically; nothing enters the database until a person approves it here and a second person approves it in Add data.">
+      <div className="stack">
+        <div className="cluster cluster--between">
+          <Segmented label="Show" value={status} onChange={(s) => { setStatus(s); setOpen(null) }} options={SHOW} />
+          <span className="text-muted">Decisions are recorded as {reviewer}.</span>
         </div>
-      )}
-      <Runs />
-    </section>
+        {open && <Detail it={open} reviewer={reviewer} onDone={done} />}
+        <Card title="Values">
+          {items.error ? <ErrorNote error={items.error} onRetry={items.reload} /> : (
+            <DataTable caption="Values read from reports" plain loading={items.loading} rows={items.data} rowKey={(it) => it.id}
+              empty={<EmptyNote title={status === 'all' ? 'Nothing in the queue' : `Nothing ${words === 'waiting' ? 'waiting for review' : `marked “${words}”`}`}
+                hint={status === 'pending' ? 'New values appear here after the next extraction run.' : undefined} />}
+              columns={[
+                { key: 'c', header: 'Company', rowHeader: true, render: (it) => String(ex(it).entity) },
+                { key: 'q', header: 'Quantity', render: (it) => quantity(ex(it).quantity) },
+                { key: 'fy', header: 'Year', nowrap: true, render: (it) => String(ex(it).period) },
+                { key: 'v', header: 'Value', numeric: true, render: (it) => { const v = ex(it).value; return typeof v === 'number' ? fmtSig(v, 6) : String(v) } },
+                { key: 'u', header: 'Unit', render: (it) => String(ex(it).unit ?? '') },
+                { key: 'p', header: 'Page', numeric: true, render: (it) => it.page ?? MISSING },
+                { key: 'k', header: 'Checks', render: (it) => <Tally checks={it.checks} /> },
+                { key: 's', header: 'Status', render: (it) => <StatusBadge status={it.status} /> },
+                { key: 'o', header: <span className="sr-only">Open</span>, render: (it) => (
+                  <Button size="sm" variant={open?.id === it.id ? 'primary' : 'ghost'} onClick={() => setOpen(it)}
+                    aria-label={`Open ${String(ex(it).entity)}, ${quantity(ex(it).quantity)}`}>Open</Button>
+                ) },
+              ]} />
+          )}
+        </Card>
+
+        {ready.error ? <ErrorNote error={ready.error} onRetry={ready.reload} /> : ready.data && ready.data.length > 0 && (
+          <Card title="Ready for a second review"
+            intro="A company and year with approved direct emissions, electricity emissions and an intensity becomes a plant-gate process template. Sending it opens a submission in Add data, where a second admin approves it before release.">
+            <DataTable caption="Company years ready for a second review" plain rows={ready.data} rowKey={(r) => `${r.entity}|${r.period}`} columns={[
+              { key: 'c', header: 'Company', rowHeader: true, render: (r) => r.entity },
+              { key: 'fy', header: 'Year', render: (r) => r.period },
+              { key: 'q', header: 'Approved', render: (r) => r.quantities.map(quantity).join(', ') },
+              { key: 'go', header: <span className="sr-only">Send</span>, render: (r) => {
+                const k = `${r.entity}|${r.period}`
+                if (!r.ready) return null
+                const sid = r.submission ?? sent[k]
+                if (sid) return <span className="text-muted">Sent as submission {sid}</span>
+                return (
+                  <Button size="sm" disabled={!reviewer || !!send.busy} busy={send.busy === k}
+                    onClick={() => void send.run(k, () => api.reviewContribute(r.entity, r.period),
+                      (s) => `Submission ${s.id} created. Open Add data (templates) for the second review.`)
+                      .then((s) => { if (s) setSent((m) => ({ ...m, [k]: s.id })) })}>Send for second review</Button>
+                )
+              } },
+            ]} />
+            <Msg ok={send.ok} bad={send.bad} />
+            <RefLine>assumption A-N3-08</RefLine>
+          </Card>
+        )}
+
+        <Runs />
+        <RefLine>brief Fig. 2, verified AI curation (N3)</RefLine>
+      </div>
+    </PageShell>
   )
 }

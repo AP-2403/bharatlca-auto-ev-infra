@@ -1,88 +1,75 @@
-// Frame of the database app: top bar, list of tables on the left, the open screen on the right.
-import { useEffect, useRef, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
-import { db, searchPath, tablePath } from '../api/db'
-import { useAuth } from '../auth/AuthContext'
-import UserMenu from '../auth/UserMenu'
-import { useTheme, type ThemeChoice } from '../theme'
+// Frame of the database app: the shared top bar (with the database's search box in its middle), the shared side
+// list (the database's sections, then its tables), and the open screen. On narrow screens the side list becomes one
+// "Go to" menu and a search box sits above the page, because the bar's search box folds away there. A screen that
+// is still downloading, or that fails, leaves the bar and the list in place.
+import { Suspense, useEffect, useRef, useState, type Ref } from 'react'
+import { Outlet, useLocation, useNavigate } from 'react-router-dom'
+import { db, searchPath, tablePath, type DbTableSummary } from '../api/db'
+import { useAuth } from '../auth/useAuth'
+import { atLeast } from '../auth/access'
+import { AppSide, AppTopBar, ErrorBoundary, ErrorNote, Loading, SkipLink, type SideGroup } from '../components'
+import { MAIN_ID, useLoad } from '../hooks'
+import { fmtInt } from '../lib/format'
 import './db.css'
-import { ErrorNote, fmtInt, Spinner, useLoad, type DbOutlet } from './shared'
+import './read.css'
+import type { DbOutlet } from './shared'
 
-/** Screens of the app besides the tables themselves. */
-const PAGES: [string, string][] = [
-  ['/db/search', 'Search'],
-  ['/db/query', 'Query'],
-  ['/db/visualize', 'Visualize'],
-  ['/db/schema', 'Schema'],
-  ['/db/activity', 'Change history'],
+/** The database's sections, in the words used everywhere (side list, headings, tab titles, home page). */
+const SECTIONS = [
+  { to: '/db', label: 'Overview', end: true },
+  { to: '/db/search', label: 'Search' },
+  { to: '/db/query', label: 'Query' },
+  { to: '/db/visualize', label: 'Charts' },
+  { to: '/db/schema', label: 'How tables connect' },
+  { to: '/db/activity', label: 'Data changes' },
 ]
-/** Screens that change data: shown to admins only (the routes also check, App.tsx; the API decides, api/auth.py). */
-const ADMIN_PAGES: [string, string][] = [
-  ['/db/add', 'Add data'],
-  ['/db/pending', 'Pending changes'],
+/** Screens that add data: shown to editors and admins (the routes also check, App.tsx; the API decides,
+ *  api/auth.py). An editor's Submissions lists only their own. */
+const CHANGE_SECTIONS = [
+  { to: '/db/add', label: 'Add data' },
+  { to: '/db/pending', label: 'Submissions' },
 ]
+/** Tables the system keeps for itself. They stay open to everyone at their address, but a guest's list leaves them
+ *  out: Data changes shows the same entries in plain words. */
+const SYSTEM_TABLES = new Set(['audit_log'])
+
+/** The side list: sections, then tables with records, then the ones still empty (greyed, last). Every group has a
+ *  title, the first one included, as in every area's side list. */
+function sideGroups(tables: DbTableSummary[] | null, writer: boolean, guest: boolean): SideGroup[] {
+  const groups: SideGroup[] = [{ title: 'Database', items: SECTIONS }]
+  if (writer) groups.push({ title: 'Your changes', items: CHANGE_SECTIONS })
+  if (!tables) return groups
+  const shown = tables.filter((t) => !(guest && SYSTEM_TABLES.has(t.name)))
+  const item = (t: DbTableSummary) => ({ to: tablePath(t.name), label: t.name, count: fmtInt(t.rows), quiet: !t.rows, title: t.description ?? undefined })
+  const full = shown.filter((t) => t.rows > 0)
+  const empty = shown.filter((t) => !t.rows)
+  if (full.length) groups.push({ title: 'Tables', items: full.map(item) })
+  if (empty.length) groups.push({ title: 'Empty for now', items: empty.map(item) })
+  return groups
+}
 
 export default function DbLayout() {
-  const tables = useLoad('tables', db.tables)
-  const { table } = useParams()
-  const go = useNavigate()
+  const tables = useLoad('tables', (signal) => db.tables(signal))
   const { pathname } = useLocation()
-  const admin = useAuth().user?.role === 'admin'
-  const pages = admin ? [...PAGES, ...ADMIN_PAGES] : PAGES
+  const role = useAuth().user?.role
+  const groups = sideGroups(tables.data, atLeast(role, 'editor'), role === 'guest')
   return (
-    <div className="db-app">
-      {/* soft colour fields and a faint grid behind every screen; decoration only */}
-      <div className="db-backdrop" aria-hidden="true"><span className="b1" /><span className="b2" /><span className="b3" /></div>
-      <header className="db-top">
-        <Link to="/db" className="db-brand">BharatLCA <span>Database</span></Link>
-        <TopSearch />
-        <nav aria-label="Site">
-          <Link to="/">Main page</Link>
-          <Link to="/tools">Calculator</Link>
-          <Link to="/docs">Docs</Link>
-        </nav>
-        <ThemeSwitch />
-        <UserMenu />
-      </header>
+    <div className="app-frame db-app">
+      <SkipLink />
+      <AppTopBar area="Database"><TopSearch /></AppTopBar>
       <div className="db-body">
-        <aside className="db-side" aria-label="Tables">
-          <NavLink to="/db" end className="db-side-item">Home</NavLink>
-          {PAGES.map(([to, label]) => <NavLink key={to} to={to} className="db-side-item">{label}</NavLink>)}
-          {admin && (
-            <nav className="db-side-group" aria-label="Changes">
-              <h2>Changes</h2>
-              {ADMIN_PAGES.map(([to, label]) => <NavLink key={to} to={to} className="db-side-item">{label}</NavLink>)}
-            </nav>
-          )}
-          <h2>Tables</h2>
-          {tables.data && (
-            <>
-              <ul>
-                {tables.data.map((t) => (
-                  <li key={t.name}>
-                    <NavLink to={tablePath(t.name)} className={`db-side-item${t.rows ? '' : ' empty'}`} title={t.description ?? undefined}>
-                      <span>{t.name}</span><span className="n">{fmtInt(t.rows)}</span>
-                    </NavLink>
-                  </li>
-                ))}
-              </ul>
-              {/* narrow screens: the list becomes one menu */}
-              <select className="db-side-select" aria-label="Go to" value={table ?? (pages.some(([to]) => to === pathname) ? pathname : '')}
-                onChange={(e) => go(e.target.value.startsWith('/') ? e.target.value : e.target.value ? tablePath(e.target.value) : '/db')}>
-                <option value="">Home</option>
-                {pages.map(([to, label]) => <option key={to} value={to}>{label}</option>)}
-                <optgroup label="Tables">
-                  {tables.data.map((t) => <option key={t.name} value={t.name}>{t.name} ({fmtInt(t.rows)})</option>)}
-                </optgroup>
-              </select>
-            </>
-          )}
-          {tables.loading && !tables.data && <Spinner />}
-        </aside>
-        <main className="db-main">
-          {tables.error ? <ErrorNote error={tables.error} />
-            : tables.data ? <div className="db-enter" key={pathname}><Outlet context={{ tables: tables.data } satisfies DbOutlet} /></div>
-              : <Spinner label="Opening the database" />}
+        <AppSide label="Database sections and tables" groups={groups}
+          foot={tables.loading && !tables.data ? <Loading inline label="Loading tables" /> : null} />
+        <main className="db-main" id={MAIN_ID} tabIndex={-1}>
+          <PhoneSearch />
+          {tables.error ? <div className="db-page"><ErrorNote error={tables.error} onRetry={tables.reload} /></div>
+            : tables.data ? (
+              <ErrorBoundary resetKey={pathname}>
+                <Suspense fallback={<Loading page label="Opening the page" />}>
+                  <div className="enter db-screen" key={pathname}><Outlet context={{ tables: tables.data } satisfies DbOutlet} /></div>
+                </Suspense>
+              </ErrorBoundary>
+            ) : <Loading page label="Opening the database" />}
         </main>
       </div>
     </div>
@@ -91,45 +78,41 @@ export default function DbLayout() {
 
 /** Search box in the top bar. Press "/" anywhere to jump to it; Enter opens the search page. */
 function TopSearch() {
-  const go = useNavigate()
-  const { pathname } = useLocation()
   const box = useRef<HTMLInputElement>(null)
-  const [text, setText] = useState('')
+  const { pathname } = useLocation()
   useEffect(() => {
     const key = (e: KeyboardEvent) => {
       const el = e.target as HTMLElement
       if (e.key !== '/' || e.metaKey || e.ctrlKey || el.closest('input, textarea, select, [contenteditable="true"]')) return
+      // on a narrow screen the bar's box is hidden: the one above the page takes the key instead
+      const target = box.current?.offsetParent ? box.current : document.querySelector<HTMLInputElement>('.db-phone-search input')
+      if (!target) return
       e.preventDefault()
-      box.current?.focus()
+      target.focus()
     }
     window.addEventListener('keydown', key)
     return () => window.removeEventListener('keydown', key)
   }, [])
-  if (pathname === '/db/search') return <span className="db-top-search-gap" />
-  return (
-    <form className="db-top-search" role="search" onSubmit={(e) => { e.preventDefault(); if (text.trim()) { go(searchPath(text.trim())); setText('') } }}>
-      <input ref={box} type="search" value={text} onChange={(e) => setText(e.target.value)} placeholder="Search everything" aria-label="Search all tables" />
-      <kbd aria-hidden="true">/</kbd>
-    </form>
-  )
+  if (pathname === '/db/search') return null
+  return <SearchForm className="db-top-search" inputRef={box} hint />
 }
 
-const THEMES: { value: ThemeChoice; label: string; icon: string }[] = [
-  { value: 'light', label: 'Light', icon: 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z' },
-  { value: 'dark', label: 'Dark', icon: 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z' },
-  { value: 'system', label: 'Same as this device', icon: 'M4 5h16v11H4zM9 20h6m-3-4v4' },
-]
+/** The same box above the page on narrow screens, where the bar has no room for it. */
+function PhoneSearch() {
+  const { pathname } = useLocation()
+  if (pathname === '/db/search') return null
+  return <SearchForm className="db-phone-search" />
+}
 
-/** Light, dark, or the device's own setting. */
-function ThemeSwitch() {
-  const [choice, setChoice] = useTheme()
+function SearchForm({ className, inputRef, hint }: { className: string; inputRef?: Ref<HTMLInputElement>; hint?: boolean }) {
+  const go = useNavigate()
+  const [text, setText] = useState('')
   return (
-    <div className="db-theme" role="radiogroup" aria-label="Colour theme">
-      {THEMES.map((t) => (
-        <button key={t.value} type="button" role="radio" aria-checked={choice === t.value} title={t.label} aria-label={t.label} onClick={() => setChoice(t.value)}>
-          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d={t.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        </button>
-      ))}
-    </div>
+    <form className={className} role="search" aria-label="Search the database"
+      onSubmit={(e) => { e.preventDefault(); if (text.trim()) { go(searchPath(text.trim())); setText('') } }}>
+      <input ref={inputRef} className="input" type="search" value={text} onChange={(e) => setText(e.target.value)}
+        placeholder="Search every table" aria-label="Search every table" maxLength={200} />
+      {hint && <kbd aria-hidden="true">/</kbd>}
+    </form>
   )
 }

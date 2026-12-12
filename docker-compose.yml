@@ -28,10 +28,25 @@ services:
       GEMINI_MODEL: ${GEMINI_MODEL:-}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}    # optional: a Google "Web application" OAuth client id for sign-in
       BHARATLCA_ALLOWED_ORIGINS: ${BHARATLCA_ALLOWED_ORIGINS:-}  # extra web origins, comma-separated
+      BHARATLCA_DEV_CORS: "on"     # the web dev server (localhost:5173) and preview (:4173) may call the API (off when hosted)
+      MALLOC_ARENA_MAX: "2"        # fewer glibc memory arenas: the API's memory falls back after a busy spell
+    # The served API reads the committed snapshots instead of re-reading the source PDFs (ingestion/snapshot.py,
+    # A-DEP-09). Set in the command, not above, so `docker compose run api pytest` and ETL scripts keep refreshing
+    # the snapshots from data/raw.
+    command: ["env", "BHARATLCA_SNAPSHOT_MODE=serve", "uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000",
+              "--no-server-header", "--no-access-log"]
     ports: ["8000:8000"]
     volumes: [".:/app"]
     depends_on:
       db: { condition: service_healthy }
+    restart: unless-stopped        # come back after a crash or an out-of-memory kill
+    mem_limit: 3g                  # one runaway calculation cannot take the whole Docker VM with it
+    healthcheck:                   # ready = the database answers to both logins (GET /health/ready)
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready', timeout=4)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
 
   # Dashboard: `npm run dev` in web/ (development), or the offline image (docker-compose.offline.yml) for the demo.
 

@@ -4,8 +4,8 @@ import { isMine, recordedAs } from './recordedAs'
 describe('recordedAs', () => {
   it('names the account by display name and number, never the email', () => {
     expect(recordedAs({ id: 12, name: 'Asha  Admin' })).toBe('Asha Admin (#12)')
-    expect(recordedAs({ id: 3, name: 'asha@example.org' })).toBe('admin (#3)')
-    expect(recordedAs({ id: 3, name: '' })).toBe('admin (#3)')
+    expect(recordedAs({ id: 3, name: 'asha@example.org' })).toBe('account (#3)')
+    expect(recordedAs({ id: 3, name: '' })).toBe('account (#3)')
     expect(recordedAs({ id: null, name: 'Guest' })).toBe('')
   })
 

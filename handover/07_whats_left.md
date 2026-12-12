@@ -40,11 +40,14 @@ commit, so the validation report inside it is old.
 2. Copy `dist/bharatlca-auto-offline.tar.gz` and `dist/docker-compose.offline.yml` to a laptop that has never had
    the project (only Docker Desktop).
 3. `docker load -i bharatlca-auto-offline.tar.gz`, turn Wi-Fi off, then
-   `docker compose -f docker-compose.offline.yml up -d`. Wait for "warm-up done" in the log (about a minute).
-4. Open http://localhost:8080 and walk the demo script ([../docs/demo_script.md](../docs/demo_script.md)) end to end.
+   `docker compose -f docker-compose.offline.yml up -d`. Wait for "warm-up done" in the log (about a minute; the
+   warm-up signs in as a guest by itself).
+4. Make a presenter admin if you did not set `BHARATLCA_DEMO_ADMIN_EMAIL` / `BHARATLCA_DEMO_ADMIN_PASSWORD`:
+   `docker compose -f docker-compose.offline.yml exec app python -m api.auth create-admin --email demo@bharatlca.local --name Presenter`.
+   Open http://localhost:8080, sign in with it (not Google: no network) and walk the demo script ([../docs/demo_script.md](../docs/demo_script.md)) end to end.
 
-Done when, with Wi-Fi off: every page loads; About shows the release and DOI; Provenance shows 353 of 353 values
-approved; Assess shows "Other impacts (EF 3.1)"; Compare updates when state, year and charging change; the openLCA
+Done when, with Wi-Fi off: sign-in works and every page loads, the Review queue included; About shows the release and DOI; Provenance shows 353 of 353 values
+approved; Assess shows "Other impacts" (the EF 3.1 indicators); Compare updates when state, year and charging change; the openLCA
 zip downloads. Record the date and laptop in `docs/remaining_work.md` (section E, "Offline Docker image").
 
 ## 3 Gold set: from 182 to 300+ values, and a second labeller
@@ -83,7 +86,7 @@ inputs, outputs and flows. Checked so far without the application: all 133 entit
 
 ## 6 Outside review of the assumptions register
 
-Send [../docs/assumptions_register.md](../docs/assumptions_register.md) (207 entries; 18 marked provisional) to a
+Send [../docs/assumptions_register.md](../docs/assumptions_register.md) (its first lines give the current count of entries and of those marked provisional) to a
 faculty member or an ICAT (International Centre for Automotive Technology) contact; proposal §6.3 lists this as a
 risk mitigation. Record who reviewed, when, and each comment; change an assumption only in the module docstring,
 then run `python scripts/build_assumptions.py`.

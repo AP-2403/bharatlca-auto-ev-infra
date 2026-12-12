@@ -36,7 +36,7 @@ describe('Login', () => {
   it('opens in sign-in mode with the button off until email and password are filled', async () => {
     renderLogin()
     expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
-    expect(document.title).toBe('Sign in · BharatLCA')
+    await waitFor(() => expect(document.title).toBe('Sign in · BharatLCA'))
     expect(submitButton('Sign in').disabled).toBe(true)
     type(email(), 'reader@example.org')
     expect(submitButton('Sign in').disabled).toBe(true)
@@ -121,34 +121,97 @@ describe('Login', () => {
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
-  it('says the server cannot be reached when the request fails outright', async () => {
+  it('says the server cannot be reached, in plain words, when the request fails outright', async () => {
     renderLogin(undefined, { 'POST /auth/login': { network: true } })
     await screen.findByRole('heading', { name: 'Welcome back' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
-    expect((await screen.findByRole('alert')).textContent).toMatch(/Cannot reach the server/)
+    const note = (await screen.findByRole('alert')).textContent ?? ''
+    expect(note).toMatch(/Cannot reach the server/)
+    expect(note).not.toMatch(/API/)
+  })
+
+  it('an email that already has an account says so and offers to sign in instead, keeping the email', async () => {
+    renderLogin('/login?mode=up', { 'POST /auth/register': { status: 409, body: { detail: 'An account with this email already exists.', code: 'duplicate' } } })
+    await screen.findByRole('heading', { name: 'Create your account' })
+    type(email(), 'taken@example.org')
+    type(password(), 'long-enough')
+    fireEvent.click(submitButton('Create account'))
+    expect((await screen.findByRole('alert')).textContent).toBe('An account with this email already exists.')
+    fireEvent.click(screen.getByRole('button', { name: 'Sign in instead' }))
+    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(email().value).toBe('taken@example.org')
+    expect(screen.queryByRole('alert')).toBeNull()
+  })
+
+  it('the button says what it is doing while it works', async () => {
+    renderLogin(undefined, { 'POST /auth/login': { pending: true } })
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    type(email(), 'a@example.org')
+    type(password(), 'x')
+    fireEvent.click(submitButton('Sign in'))
+    expect(await screen.findByRole('button', { name: /Signing in…/ })).toBeTruthy()
+    expect(screen.queryByText('One moment…')).toBeNull()
   })
 
   it('continues as a guest', async () => {
     const f = renderLogin(undefined, { 'POST /auth/guest': { user: USERS.guest } })
-    fireEvent.click(await screen.findByRole('button', { name: /Continue as guest/ }))
+    fireEvent.click(await screen.findByRole('button', { name: /Continue as a guest/ }))
     expect((await screen.findByTestId('where')).textContent).toBe('/db/t/vehicle')
     expect(callsTo(f, 'POST /auth/guest')).toHaveLength(1)
   })
 
   it('hides the guest button when the server turns guests off', async () => {
     renderLogin(undefined, { 'GET /auth/config': { ...CONFIG, guest: false } })
-    await waitFor(() => expect(screen.queryByRole('button', { name: /Continue as guest/ })).toBeNull())
+    await waitFor(() => expect(screen.queryByRole('button', { name: /Continue as a guest/ })).toBeNull())
     expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
   })
 
-  it('shows a plain, disabled Google button when Google is not set up', async () => {
+  it('shows no Google button at all when Google is not set up', async () => {
     renderLogin()
-    const g = await screen.findByRole('button', { name: /Continue with Google/ }) as HTMLButtonElement
-    expect(g.disabled).toBe(true)
-    expect(g.textContent).toMatch(/not set up yet/)
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    expect(screen.queryByRole('button', { name: /Google/ })).toBeNull()
+    expect(screen.queryByText(/or with email/)).toBeNull()
     expect(document.querySelector('script[src*="accounts.google.com"]')).toBeNull()
+  })
+
+  it('when new accounts are switched off, no create-account link: it says accounts are by invitation', async () => {
+    renderLogin('/login?mode=up', { 'GET /auth/config': { ...CONFIG, sign_up: false } })
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy() // ?mode=up is ignored
+    expect(screen.queryByRole('button', { name: 'Create an account' })).toBeNull()
+    expect(screen.getByText(/New accounts are by invitation/)).toBeTruthy()
+  })
+
+  it('explains what to do when the password is forgotten', async () => {
+    renderLogin()
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    const fold = screen.getByText('Forgot your password?').closest('details')!
+    expect(fold.textContent).toMatch(/An admin can set a new one for you/)
+  })
+
+  it('shows what each kind of access means on every screen size, in the words of the roles table', async () => {
+    renderLogin()
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    for (const name of ['Guest', 'Read-only', 'Read & write', 'Admin']) expect(screen.getAllByText(name).length).toBe(2) // beside the card, and folded under it
+    expect(screen.getByText('What can I do with each kind of access?')).toBeTruthy()
+  })
+
+  it('uses the role names of the roles table: no "Editor" level on the page', async () => {
+    renderLogin()
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    expect(screen.queryByText('Editor')).toBeNull()
+  })
+
+  it('with the server unreachable: a calm note and a retry, not a plain sign-in', async () => {
+    renderLogin(undefined, { 'GET /auth/me': { network: true } })
+    expect(await screen.findByText('We cannot reach the server right now.')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'try again now' })).toBeTruthy()
+  })
+
+  it('says why the person is here: session ended, or more access needed', async () => {
+    renderLogin('/login?next=%2Fdb&reason=ended')
+    expect(await screen.findByText(/Your session has ended/)).toBeTruthy()
   })
 
   it('ignores a next that points to another site', async () => {
@@ -189,6 +252,25 @@ describe('Login', () => {
     expect((await screen.findByTestId('where')).textContent).toBe('/db')
   })
 
+  it('a guest sent to create an account gets the sign-up form, not the "already signed in" card', async () => {
+    renderLogin('/login?mode=up', { 'GET /auth/me': { user: USERS.guest } })
+    expect(await screen.findByRole('heading', { name: 'Create your account' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'You are signed in as Guest' })).toBeNull()
+    expect(screen.queryByRole('button', { name: /Continue as a guest/ })).toBeNull() // already one
+  })
+
+  it('a guest refused a page sees why, signs in with an account and goes back to that page', async () => {
+    const f = renderLogin('/login?next=%2Fsettings%2Fusers&reason=denied',
+      { 'GET /auth/me': { user: USERS.guest }, 'POST /auth/login': { user: USERS.admin } })
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.getByText(/needs an account with more access/)).toBeTruthy()
+    type(email(), 'admin@example.org')
+    type(password(), 'a-password')
+    fireEvent.click(submitButton('Sign in'))
+    expect((await screen.findByTestId('where')).textContent).toBe('/settings/users')
+    expect(callsTo(f, 'POST /auth/login')).toHaveLength(1)
+  })
+
   it('"Use a different account" signs out (with the cookie) and shows the form', async () => {
     const f = renderLogin(undefined, { 'GET /auth/me': { user: USERS.admin }, 'POST /auth/logout': { user: null } })
     await screen.findByRole('heading', { name: 'You are signed in as Asha Admin' })
@@ -200,5 +282,23 @@ describe('Login', () => {
     expect(out).toHaveLength(1)
     expect(out[0].init?.credentials).toBe('include')
     expect(screen.queryByTestId('where')).toBeNull() // stays on the sign-in page
+  })
+
+  it('goes to the account\'s own start page after signing in when no page asked', async () => {
+    renderLogin('/login', { 'POST /auth/login': { user: { ...USERS.user, prefs: { start_page: '/db/query' } } } })
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    type(email(), 'reader@example.org')
+    type(password(), 'a-password')
+    fireEvent.click(submitButton('Sign in'))
+    expect((await screen.findByTestId('where')).textContent).toBe('/db/query')
+  })
+
+  it('a page that asked (?next=) wins over the start page', async () => {
+    renderLogin('/login?next=%2Fdb%2Ft%2Fvehicle', { 'POST /auth/login': { user: { ...USERS.user, prefs: { start_page: '/db/query' } } } })
+    await screen.findByRole('heading', { name: 'Welcome back' })
+    type(email(), 'reader@example.org')
+    type(password(), 'a-password')
+    fireEvent.click(submitButton('Sign in'))
+    expect((await screen.findByTestId('where')).textContent).toBe('/db/t/vehicle')
   })
 })

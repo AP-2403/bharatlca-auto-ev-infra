@@ -1,52 +1,59 @@
-import { useCallback, useEffect, useState } from 'react'
-import { api, type Schemas } from '../api/client'
-import { useAuth } from '../auth/AuthContext'
+// Add data (templates) (/tools/contribute): read & write access or more (A-AUTH-08). An editor uploads filled
+// templates and stores supplier-vault values, and follows their own submissions; approving, sending a vault average
+// to the checks and publishing a release stay with admins (the API refuses those to editors anyway). The database's
+// Add data page is the guided form for the same templates; this page is for whole template files.
+// The open submission is in the address (?open=12), so a link from the Review queue lands on it.
+import { useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import { api, type Schemas, type TemplateKind } from '../api/client'
+import { useAuth, useWriteBlock } from '../auth/useAuth'
 import { isMine, recordedAs } from '../auth/recordedAs'
+import { Badge, Button, Card, ConfirmButton, DataTable, EmptyNote, ErrorNote, Field, Msg, PageShell, Select, TextInput } from '../components'
+import { useAction, useLoad } from '../hooks'
+import { fmtDate, fmtInt, fmtNum, fmtPct, fmtSig, fmtWhen, MISSING } from '../lib/format'
+import { RefLine } from '../tools/parts'
+import { SUBMISSION_STATUS } from '../tools/words'
 
 type Sub = Schemas['Submission']
-type Kind = 'process' | 'bom' | 'grid'
 
-// Round 1 PDF §5: adding a new dataset follows five steps; every step is logged.
+// The brief's five steps for adding a dataset; every step is logged.
 const STEPS: { action: string; label: string }[] = [
-  { action: '1_template_submitted', label: '1 Fill the template' },
-  { action: '2_checks_run', label: '2 Automatic integration checks' },
-  { action: '3_dq_scored', label: '3 Data-quality score' },
-  { action: '4_approved', label: '4 Reviewer approval' },
-  { action: '5_released', label: '5 Published in a versioned release' },
+  { action: '1_template_submitted', label: 'Upload' },
+  { action: '2_checks_run', label: 'Automatic checks' },
+  { action: '3_dq_scored', label: 'Data quality score' },
+  { action: '4_approved', label: 'Approval' },
+  { action: '5_released', label: 'Release' },
 ]
-const KIND_LABEL: Record<Kind, string> = { process: 'Process data (LCI)', bom: 'Vehicle + bill of materials', grid: 'Grid layer (N1)' }
-const STATUS_LABEL: Record<string, string> = {
-  submitted: 'Submitted', checks_failed: '✗ Checks failed', checks_passed: '✓ Checks passed, awaiting review',
-  approved: '✓ Approved, awaiting release', rejected: '✗ Rejected', released: '✓ Released',
+const KIND_LABEL: Record<TemplateKind, string> = { process: 'Process data', bom: 'Vehicle and bill of materials', grid: 'Grid layer' }
+const kindLabel = (k: string) => KIND_LABEL[k as TemplateKind] ?? k
+const METRIC_LABEL: Record<string, string> = { gwp100_kg_co2e: 'kg CO₂e', electricity_kwh: 'kWh of electricity' }
+
+function StatusBadge({ status }: { status: string }) {
+  const s = SUBMISSION_STATUS[status] ?? { label: status, tone: 'neutral' as const }
+  return <Badge tone={s.tone}>{s.label}</Badge>
 }
 
-function Checks({ s }: { s: Sub }) {
-  const checks = s.checks ?? []
-  const failed = checks.filter((c) => !c.passed)
-  return (
-    <table className="data">
-      <thead><tr><th className="txt">Check</th><th className="txt">Result</th><th className="txt">Detail</th></tr></thead>
-      <tbody>
-        {(failed.length ? failed : checks).map((c, i) => (
-          <tr key={i}><td>{c.check}</td><td className="txt">{c.passed ? '✓ passed' : '✗ failed'}</td><td className="txt src">{c.message}</td></tr>
-        ))}
-      </tbody>
-    </table>
-  )
+/** The step a submission is at: the first one not done yet (all done: the release). */
+function currentStep(s: Sub | null): number {
+  if (!s) return 0
+  const done = new Set((s.steps ?? []).map((x) => x.action))
+  const i = STEPS.findIndex((st) => !done.has(st.action))
+  return i === -1 ? STEPS.length - 1 : i
 }
 
 function Timeline({ s }: { s: Sub }) {
   const done = new Map((s.steps ?? []).map((x) => [x.action, x]))
   const rejected = done.get('4_rejected')
   return (
-    <ol className="steps">
-      {STEPS.map((st) => {
+    <ol className="calc-timeline">
+      {STEPS.map((st, i) => {
         const d = done.get(st.action) ?? (st.action === '4_approved' ? rejected : undefined)
         const failed = (st.action === '2_checks_run' && s.status === 'checks_failed') || (st.action === '4_approved' && !!rejected)
         return (
-          <li key={st.action} className={d ? (failed ? 'failed' : 'done') : ''}>
-            <strong>{d ? (failed ? '✗ ' : '✓ ') : '○ '}{st.label}</strong>
-            {d && <span className="muted"> · {d.actor} · {new Date(d.at).toLocaleString('en-IN')}</span>}
+          <li key={st.action} className={d ? (failed ? 'is-failed' : 'is-done') : undefined}>
+            <span className="calc-timeline__step">Step {i + 1}. {st.label}</span>
+            {d ? <Badge tone={failed ? 'danger' : 'success'}>{failed ? (st.action === '4_approved' ? 'Rejected' : 'Failed') : 'Done'}</Badge> : <Badge>Not yet</Badge>}
+            {d && <span className="text-muted"> {d.actor} · {fmtWhen(d.at)}</span>}
           </li>
         )
       })}
@@ -54,207 +61,230 @@ function Timeline({ s }: { s: Sub }) {
   )
 }
 
-/** Who the API records for a change: the signed-in admin's name and account number (A-C-03). */
-function useRecordedAs(): string {
-  const { user } = useAuth()
-  return recordedAs(user)
+function Checks({ s }: { s: Sub }) {
+  const checks = s.checks ?? []
+  const failed = checks.filter((c) => !c.passed)
+  return (
+    <DataTable caption={failed.length ? 'Checks that failed' : 'Automatic checks'} plain rows={failed.length ? failed : checks} rowKey={(c, i) => `${c.check}-${i}`}
+      empty="No checks have run yet." columns={[
+        { key: 'c', header: 'Check', rowHeader: true, render: (c) => c.check },
+        { key: 'r', header: 'Result', render: (c) => (c.passed ? <Badge tone="success">Passed</Badge> : <Badge tone="danger">Failed</Badge>) },
+        { key: 'd', header: 'Detail', render: (c) => <span className="text-muted">{c.message}</span> },
+      ]} />
+  )
 }
 
-function Review({ s, onDone }: { s: Sub; onDone: () => void }) {
-  const me = useRecordedAs()
-  const own = isMine(useAuth().user, s.submitter)
+function Decide({ s, onDone }: { s: Sub; onDone: () => void }) {
+  const { user } = useAuth()
+  const me = recordedAs(user)
+  const own = isMine(user, s.submitter)
   const [dq, setDq] = useState(s.dq_proposed != null ? String(s.dq_proposed) : '')
   const [note, setNote] = useState('')
-  const [err, setErr] = useState<string | null>(null)
-  const go = (decision: 'approve' | 'reject') => {
-    setErr(null)
-    api.decide(s.id, { decision, dq_score: dq ? Number(dq) : null, note: note || null })
-      .then(onDone).catch((e: Error) => setErr(e.message))
-  }
+  const act = useAction()
+  const go = (decision: 'approve' | 'reject', done: string) =>
+    act.run(decision, () => api.decide(s.id, { decision, dq_score: dq ? Number(dq) : null, note: note || null }), done).then((r) => { if (r) onDone() })
   return (
-    <div className="filters">
-      <label>Data-quality score, 1 best – 5 worst{s.dq_proposed != null ? ` (proposed ${s.dq_proposed})` : ' (assign)'}
-        <input type="number" min={1} max={5} step={0.1} value={dq} onChange={(e) => setDq(e.target.value)} style={{ width: '6rem' }} /></label>
-      <label>Note<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <button className="reset" disabled={own} onClick={() => go('approve')}>Approve</button>
-      <button className="reset" disabled={own} onClick={() => go('reject')}>Reject</button>
-      <span className="muted">{own ? 'You submitted this, so another admin must review it (four-eyes rule).' : `Recorded as ${me}.`}</span>
-      {err && <span className="err">{err}</span>}
+    <div className="stack">
+      <div className="calc-grid calc-grid--tight">
+        <Field label="Data quality score" help={`1 best, 5 worst. ${s.dq_proposed != null ? `Proposed: ${fmtNum(s.dq_proposed, 1)}.` : 'None proposed: give one.'}`}>
+          <TextInput type="number" min={1} max={5} step={0.1} value={dq} onChange={setDq} width="xs" />
+        </Field>
+        <Field label="Note" className="calc-wide"><TextInput value={note} onChange={setNote} /></Field>
+      </div>
+      <div className="cluster">
+        <Button variant="primary" disabled={own} busy={act.busy === 'approve'} onClick={() => go('approve', 'Approved.')}>Approve</Button>
+        <ConfirmButton label="Reject" danger disabled={own} busy={act.busy === 'reject'} question={`Reject submission ${s.id}?`} yes="Reject"
+          onYes={() => go('reject', 'Rejected.')} />
+      </div>
+      <p className="text-muted calc-note">{own ? 'You sent this, so another admin must review it (two people for every change).' : `Recorded as ${me}.`}</p>
+      <Msg ok={act.ok} bad={act.bad} />
     </div>
   )
 }
 
-const METRIC_LABEL: Record<string, string> = { gwp100_kg_co2e: 'kg CO₂e', electricity_kwh: 'kWh electricity' }
-
-function Vault({ onSent }: { onSent: (id: number) => void }) {
-  const [aggs, setAggs] = useState<Schemas['VaultAggregate'][] | null>(null)
+function Vault({ approver, onSent }: { approver: boolean; onSent: (id: number) => void }) {
+  const aggs = useLoad('vault', (signal) => api.vaultAggregates(signal))
   const [f, setF] = useState({ contributor: '', product: 'steel', product_unit: 'kg', metric: 'gwp100_kg_co2e', value: '', year: '2025' })
-  const me = useRecordedAs()
-  const [msg, setMsg] = useState<string | null>(null)
-  const load = useCallback(() => { api.vaultAggregates().then(setAggs).catch(() => setAggs([])) }, [])
-  useEffect(load, [load])
-  const set = (k: keyof typeof f) => (e: { target: { value: string } }) => setF({ ...f, [k]: e.target.value })
-  const submit = () => {
-    setMsg(null)
-    api.vaultSubmit({ ...f, value: Number(f.value), year: Number(f.year) })
-      .then((r) => { setMsg(`Stored (receipt ${r.receipt}). Your value is not shown anywhere.`); setF({ ...f, value: '' }); load() })
-      .catch((e: Error) => setMsg(e.message))
-  }
+  const me = recordedAs(useAuth().user)
+  const blocked = useWriteBlock()
+  const act = useAction()
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }))
+  const submit = () => act.run('store', () => api.vaultSubmit({ ...f, value: Number(f.value), year: Number(f.year) }),
+    (r) => `Stored (receipt ${r.receipt}). Your value is not shown anywhere.`)
+    .then((r) => { if (r) { setF((x) => ({ ...x, value: '' })); aggs.reload() } })
+  const send = (key: string) => act.run(`send:${key}`, () => api.vaultContribute(key), (s) => `Sent to the checks as submission ${s.id}.`)
+    .then((s) => { if (s) onSent(s.id) })
+  const why = blocked ?? (!f.contributor ? 'Enter the company.' : !(Number(f.value) > 0) ? 'Enter a value above zero.' : null)
   return (
-    <div className="card">
-      <h2>Confidential supplier vault</h2>
-      <p className="sub">Suppliers enter one number per product. Company names are stored only as a salted hash and no single
-        value is ever shown. An average is published only when at least 5 companies reported it and none makes up more than
-        60% of the total (N8, A-N8-01..04). A published average can be sent into step 2 like any other template.</p>
-      <div className="filters">
-        <label>Company<input value={f.contributor} onChange={set('contributor')} /></label>
-        <label>Product (flow id)<input value={f.product} onChange={set('product')} style={{ width: '9rem' }} /></label>
-        <label>Per<select value={f.product_unit} onChange={set('product_unit')}>{['kg', 't', 'item', 'kWh'].map((u) => <option key={u}>{u}</option>)}</select></label>
-        <label>Metric<select value={f.metric} onChange={set('metric')}>
-          {Object.entries(METRIC_LABEL).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-        <label>Value<input type="number" min="0" step="any" value={f.value} onChange={set('value')} style={{ width: '6rem' }} /></label>
-        <label>Year<input type="number" value={f.year} onChange={set('year')} style={{ width: '5rem' }} /></label>
-        <button className="reset" disabled={!f.contributor || !(Number(f.value) > 0)} onClick={submit}>Store in vault</button>
+    <Card title="Confidential supplier vault"
+      intro="A supplier enters one number per product. Company names are kept only as a salted hash and no single value is ever shown. An average is published only when at least five companies reported and none makes up more than 60% of the total. A published average can then go to the checks like any template.">
+      <div className="calc-grid">
+        <Field label="Company"><TextInput value={f.contributor} onChange={set('contributor')} autoComplete="organization" /></Field>
+        <Field label="Product" help="The flow id, such as steel."><TextInput value={f.product} onChange={set('product')} mono /></Field>
+        <Field label="Per"><Select value={f.product_unit} onChange={set('product_unit')} options={['kg', 't', 'item', 'kWh'].map((u) => ({ value: u, label: u }))} /></Field>
+        <Field label="Metric"><Select value={f.metric} onChange={set('metric')} options={Object.entries(METRIC_LABEL).map(([value, label]) => ({ value, label }))} /></Field>
+        <Field label="Value"><TextInput type="number" min="0" step="any" value={f.value} onChange={set('value')} /></Field>
+        <Field label="Year"><TextInput type="number" value={f.year} onChange={set('year')} /></Field>
       </div>
-      {msg && <p className="muted">{msg}</p>}
-      {aggs && aggs.length > 0 && (
+      <div className="cluster calc-actions">
+        <Button variant="primary" disabled={!!why} busy={act.busy === 'store'} onClick={submit}>Store in vault</Button>
+        {why && <span className="text-muted">{why}</span>}
+      </div>
+      <Msg ok={act.ok} bad={act.bad} />
+      {aggs.error ? <ErrorNote error={aggs.error} onRetry={aggs.reload} /> : aggs.data && aggs.data.length > 0 && (
         <>
-          <p className="muted">Sending an average to the checks is recorded as {me}.</p>
-          <table className="data">
-            <thead><tr><th className="txt">Product</th><th className="txt">Metric</th><th>Year</th><th>Companies</th><th>Mean</th><th>CV</th><th className="txt">Status</th><th /></tr></thead>
-            <tbody>
-              {aggs.map((a) => (
-                <tr key={a.key}>
-                  <td className="txt">{a.product} (per {a.product_unit})</td><td className="txt">{METRIC_LABEL[a.metric] ?? a.metric}</td>
-                  <td>{a.year}</td><td>{a.n_contributors}</td>
-                  <td>{a.mean != null ? a.mean.toPrecision(3) : '–'}</td><td>{a.cv != null ? `${(100 * a.cv).toFixed(0)}%` : '–'}</td>
-                  <td className="txt">{a.publishable ? 'Publishable' : `Withheld: ${a.withheld}`}</td>
-                  <td>{a.publishable && <button className="reset"
-                    onClick={() => api.vaultContribute(a.key).then((s) => onSent(s.id)).catch((e: Error) => setMsg(e.message))}>Send to checks</button>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+          {approver && <p className="text-muted calc-note">Sending an average to the checks is recorded as {me}.</p>}
+          <DataTable caption="Averages in the vault" plain rows={aggs.data} rowKey={(a) => a.key} columns={[
+            { key: 'p', header: 'Product', rowHeader: true, render: (a) => `${a.product} (per ${a.product_unit})` },
+            { key: 'm', header: 'Metric', render: (a) => METRIC_LABEL[a.metric] ?? a.metric },
+            { key: 'y', header: 'Year', numeric: true, render: (a) => String(a.year) },
+            { key: 'n', header: 'Companies', numeric: true, render: (a) => fmtInt(a.n_contributors) },
+            { key: 'mean', header: 'Average', numeric: true, render: (a) => fmtSig(a.mean, 3) },
+            { key: 'cv', header: 'Spread', numeric: true, render: (a) => (a.cv != null ? fmtPct(a.cv) : MISSING) },
+            { key: 's', header: 'Status', render: (a) => (a.publishable ? <Badge tone="success">Publishable</Badge> : <span className="text-muted">Held back: {a.withheld}</span>) },
+            { key: 'go', header: <span className="sr-only">Send</span>, render: (a) => (approver && a.publishable ? (
+              <Button size="sm" busy={act.busy === `send:${a.key}`} onClick={() => send(a.key)}>Send to checks</Button>
+            ) : null) },
+          ]} />
         </>
       )}
-    </div>
+      <RefLine>supplier vault (N8) · assumptions A-N8-01 to 04</RefLine>
+    </Card>
   )
 }
 
 export default function Contribute() {
-  const [kind, setKind] = useState<Kind>('process')
-  const me = useRecordedAs()
+  const [params, setParams] = useSearchParams()
+  const openId = Number(params.get('open')) || null
+  const show = (id: number | null) => setParams(id ? { open: String(id) } : {}, { replace: false })
+  const [kind, setKind] = useState<TemplateKind>('process')
   const [file, setFile] = useState<File | null>(null)
-  const [subs, setSubs] = useState<Sub[] | null>(null)
-  const [rels, setRels] = useState<Schemas['Release'][]>([])
-  const [open, setOpen] = useState<Sub | null>(null)
-  const [err, setErr] = useState<string | null>(null)
-  const [busy, setBusy] = useState(false)
   const [version, setVersion] = useState('')
   const [notes, setNotes] = useState('')
+  const { user } = useAuth()
+  const me = recordedAs(user)
+  const blocked = useWriteBlock()
+  const approver = user?.role === 'admin'
+  const subs = useLoad('submissions', (signal) => api.submissions(undefined, signal))
+  const rels = useLoad(approver ? 'releases' : null, (signal) => api.releases(signal))
+  const open = useLoad(openId ? `submission:${openId}` : null, (signal) => api.submission(openId!, signal))
+  const up = useAction()
+  const pub = useAction()
 
-  const reload = useCallback((focus?: number) => {
-    api.submissions().then((x) => {
-      setSubs(x)
-      if (focus != null) api.submission(focus).then(setOpen)
-    }).catch((e: Error) => setErr(e.message))
-    api.releases().then(setRels).catch(() => setRels([]))
-  }, [])
-  useEffect(() => {
-    const id = new URLSearchParams(window.location.search).get('open')
-    reload(id ? Number(id) : undefined)
-  }, [reload])
-
+  const refresh = () => { subs.reload(); open.reload(); rels.reload() }
   const upload = () => {
     if (!file) return
-    setBusy(true)
-    setErr(null)
-    api.contribute(kind, file).then((s) => reload(s.id)).catch((e: Error) => setErr(e.message)).finally(() => setBusy(false))
+    up.run('upload', () => api.contribute(kind, file), (s) => `Uploaded as submission ${s.id}: ${SUBMISSION_STATUS[s.status]?.label.toLowerCase() ?? s.status}.`)
+      .then((s) => { if (s) { subs.reload(); show(s.id) } })
   }
-  const publish = () => {
-    setErr(null)
-    api.release({ version: version || null, notes: notes || null }).then(() => reload(open?.id)).catch((e: Error) => setErr(e.message))
-  }
-  const approved = (subs ?? []).filter((s) => s.status === 'approved').length
+  const publish = () => pub.run('publish', () => api.release({ version: version || null, notes: notes || null }), (r) => `Release ${r.version} published.`)
+    .then((r) => { if (r) { setVersion(''); setNotes(''); refresh() } })
+  const all = subs.data ?? []
+  const approved = all.filter((s) => s.status === 'approved').length
+  // the API also lists everyone's approved and published submissions; an editor's list is their own
+  const listed = subs.data ? (approver ? all : all.filter((s) => isMine(user, s.submitter))) : null
+  const s = open.data
+  const step = currentStep(s)
+  const why = blocked ?? (!file ? 'Choose a filled template first.' : null)
 
   return (
-    <section className="viz-root">
-      <h1>Contribute</h1>
-      <p className="muted">Add a dataset in five steps (PDF §5). Every step is logged, and released data is used by the engine without a code change.</p>
-      {err && <p className="err">{err}</p>}
+    <PageShell title="Add data (templates)"
+      intro="Upload a filled template and follow it through five steps. Every step is logged, and released data is used by the calculator without a change to the code."
+      actions={<Button to="/db/add">Open the guided form</Button>}>
+      <div className="stack">
+        <ol className="steps" aria-label="The five steps">
+          {STEPS.map((st, i) => (
+            <li key={st.action} aria-current={i === step ? 'step' : undefined} className={s && i < step ? 'is-done' : undefined}>{st.label}</li>
+          ))}
+        </ol>
+        <p className="text-muted calc-note">For one or two records, the guided form in the database’s Add data page is easier. Use a template file for many rows at once.</p>
 
-      <div className="card">
-        <h2>1 Fill a template and upload it</h2>
-        <p className="sub">Download a blank template:{' '}
-          {(Object.keys(KIND_LABEL) as Kind[]).map((k, i) => (
-            <span key={k}>{i ? ' · ' : ''}<a href={api.templateUrl(k)}>{KIND_LABEL[k]}</a></span>
-          ))}. Columns marked * are required; every value needs a registered source.
-        </p>
-        <div className="filters">
-          <label>Template<select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
-            {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
-          </select></label>
-          <label>Filled template (.xlsx or .json)<input type="file" accept=".xlsx,.json" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <button className="reset" disabled={!file || busy} onClick={upload}>{busy ? 'Checking…' : 'Upload and check'}</button>
-        </div>
-        <p className="muted">Submitted as {me}. The Add data page in the database app has a guided form for the same templates.</p>
-      </div>
+        <Card title="Step 1. Fill in a template and upload it" intro="Columns marked * are required, and every value needs a registered source.">
+          <div className="cluster">
+            {(Object.keys(KIND_LABEL) as TemplateKind[]).map((k) => (
+              <Button key={k} size="sm" variant="ghost" href={api.templateUrl(k)} download>Blank template: {KIND_LABEL[k].toLowerCase()}</Button>
+            ))}
+          </div>
+          <div className="calc-grid">
+            <Field label="Template">
+              <Select value={kind} onChange={setKind} options={(Object.keys(KIND_LABEL) as TemplateKind[]).map((k) => ({ value: k, label: KIND_LABEL[k] }))} />
+            </Field>
+            <Field label="Filled template" help={file ? file.name : '.xlsx or .json'} htmlFor="contribute-file" className="calc-wide">
+              <input id="contribute-file" type="file" accept=".xlsx,.json" className="calc-file" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
+            </Field>
+          </div>
+          <div className="cluster calc-actions">
+            <Button variant="primary" disabled={!!why} busy={up.busy === 'upload'} onClick={upload}>Upload and check</Button>
+            {why && <span className="text-muted">{why}</span>}
+          </div>
+          <Msg ok={up.ok} bad={up.bad} />
+          <p className="text-muted calc-note">Sent as {me}.</p>
+          <RefLine to="/docs/data-collection-framework" label="Adding data">brief §5, five steps</RefLine>
+        </Card>
 
-      {open && (
-        <div className="card">
-          <h2>Submission {open.id}: {KIND_LABEL[open.kind as Kind] ?? open.kind}</h2>
-          <p className="sub">{STATUS_LABEL[open.status]} · submitted by {open.submitter}
-            {open.dq_score != null && <> · data quality {open.dq_score} (1 best, 5 worst)</>}
-            {open.release_version && <> · in release {open.release_version}</>}</p>
-          <Timeline s={open} />
-          <Checks s={open} />
-          {open.status === 'checks_passed' && <Review s={open} onDone={() => reload(open.id)} />}
-        </div>
-      )}
+        {openId && (
+          open.error ? <ErrorNote error={open.error} onRetry={open.reload} /> : s && (
+            <Card title={`Submission ${s.id}: ${kindLabel(s.kind)}`}
+              intro={<>{<StatusBadge status={s.status} />} Sent by {s.submitter ?? MISSING}
+                {s.dq_score != null && <> · data quality {fmtNum(s.dq_score, 1)} (1 best, 5 worst)</>}
+                {s.release_version && <> · in release {s.release_version}</>}</>}
+              actions={<Button size="sm" variant="ghost" onClick={() => show(null)}>Close</Button>}>
+              <Timeline s={s} />
+              <Checks s={s} />
+              {approver && s.status === 'checks_passed' && <Decide key={s.id} s={s} onDone={refresh} />}
+              {!approver && s.status === 'checks_passed' && <p className="text-muted calc-note">An admin reviews this next. You will see the decision here.</p>}
+            </Card>
+          )
+        )}
 
-      <Vault onSent={(id) => reload(id)} />
+        <Vault approver={approver} onSent={(id) => { subs.reload(); show(id) }} />
 
-      <div className="card">
-        <h2>Submissions</h2>
-        {!subs ? <p className="muted">Loading…</p> : subs.length === 0 ? <p className="muted">No submissions yet.</p> : (
-          <table className="data">
-            <thead><tr><th>#</th><th className="txt">Template</th><th className="txt">Submitter</th><th className="txt">Status</th>
-              <th>Data quality</th><th className="txt">Reviewer</th><th className="txt">Release</th><th /></tr></thead>
-            <tbody>
-              {subs.map((s) => (
-                <tr key={s.id}>
-                  <td>{s.id}</td><td className="txt">{KIND_LABEL[s.kind as Kind] ?? s.kind}</td><td className="txt">{s.submitter}</td>
-                  <td className="txt">{STATUS_LABEL[s.status]}</td><td>{s.dq_score ?? '–'}</td><td className="txt">{s.reviewer ?? '–'}</td>
-                  <td className="txt">{s.release_version ?? '–'}</td>
-                  <td><button className="reset" onClick={() => api.submission(s.id).then(setOpen)}>Open</button></td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <Card title={approver ? 'Submissions' : 'Your submissions'}>
+          {subs.error ? <ErrorNote error={subs.error} onRetry={subs.reload} /> : (
+            <DataTable caption={approver ? 'All submissions' : 'Your submissions'} plain loading={subs.loading} rows={listed} rowKey={(x) => x.id}
+              empty={<EmptyNote title={approver ? 'No submissions yet' : 'You have not sent anything yet'} hint="Upload a filled template above to send the first one." />}
+              columns={[
+                { key: 'id', header: 'Number', numeric: true, render: (x) => String(x.id) },
+                { key: 'k', header: 'Template', rowHeader: true, render: (x) => kindLabel(x.kind) },
+                { key: 'by', header: 'Sent by', render: (x) => x.submitter ?? MISSING },
+                { key: 'st', header: 'Status', render: (x) => <StatusBadge status={x.status} /> },
+                { key: 'dq', header: 'Data quality', numeric: true, render: (x) => fmtNum(x.dq_score, 1) },
+                { key: 'rv', header: 'Reviewer', render: (x) => x.reviewer ?? MISSING },
+                { key: 'rel', header: 'Release', render: (x) => x.release_version ?? MISSING },
+                { key: 'o', header: <span className="sr-only">Open</span>, render: (x) => (
+                  <Button size="sm" variant={x.id === openId ? 'primary' : 'ghost'} onClick={() => show(x.id)} aria-label={`Open submission ${x.id}`}>Open</Button>
+                ) },
+              ]} />
+          )}
+        </Card>
+
+        {approver && (
+          <Card title="Step 5. Publish a release"
+            intro={`${fmtInt(approved)} approved submission${approved === 1 ? '' : 's'} waiting. A release writes them to the catalogue the calculator reads and records a data fingerprint.`}>
+            <div className="calc-grid">
+              <Field label="Version" help="Leave empty for the next number."><TextInput value={version} placeholder="v1.0.0" onChange={setVersion} width="sm" /></Field>
+              <Field label="Notes" className="calc-wide"><TextInput value={notes} onChange={setNotes} /></Field>
+            </div>
+            <div className="cluster calc-actions">
+              <ConfirmButton label="Publish release" disabled={approved === 0} busy={pub.busy === 'publish'}
+                question={`Publish ${fmtInt(approved)} approved submission${approved === 1 ? '' : 's'} as a new release?`} yes="Publish" onYes={publish} />
+              {approved === 0 && <span className="text-muted">Nothing approved is waiting.</span>}
+            </div>
+            <Msg ok={pub.ok} bad={pub.bad} />
+            <p className="text-muted calc-note">Published as {me}.</p>
+            {rels.error ? <ErrorNote error={rels.error} onRetry={rels.reload} /> : rels.data && rels.data.length > 0 && (
+              <DataTable caption="Releases" plain rows={rels.data} rowKey={(r) => r.version} columns={[
+                { key: 'v', header: 'Version', rowHeader: true, render: (r) => r.version },
+                { key: 'd', header: 'Date', render: (r) => fmtDate(r.created_at) },
+                { key: 's', header: 'Submissions', render: (r) => (r.submissions ?? []).join(', ') || MISSING },
+                { key: 'h', header: 'Data fingerprint', render: (r) => <span className="calc-hash">{r.data_hash.slice(0, 12)}…</span> },
+                { key: 'n', header: 'Notes', render: (r) => r.notes ?? '' },
+              ]} />
+            )}
+          </Card>
         )}
       </div>
-
-      <div className="card">
-        <h2>5 Publish a release</h2>
-        <p className="sub">{approved} approved submission{approved === 1 ? '' : 's'} waiting. A release writes them to the catalogue the engine reads and records a data hash.</p>
-        <div className="filters">
-          <label>Version (default: next)<input value={version} placeholder="v1.0.0" onChange={(e) => setVersion(e.target.value)} style={{ width: '7rem' }} /></label>
-          <label>Notes<input value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-          <button className="reset" disabled={approved === 0} onClick={publish}>Publish release</button>
-        </div>
-        <p className="muted">Published as {me}.</p>
-        {rels.length > 0 && (
-          <table className="data">
-            <thead><tr><th className="txt">Version</th><th className="txt">Date</th><th className="txt">Submissions</th><th className="txt">Data hash</th><th className="txt">Notes</th></tr></thead>
-            <tbody>
-              {rels.map((r) => (
-                <tr key={r.version}><td>{r.version}</td><td className="txt">{r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : ''}</td>
-                  <td className="txt">{(r.submissions ?? []).join(', ')}</td><td className="txt src">{r.data_hash.slice(0, 12)}…</td><td className="txt">{r.notes ?? ''}</td></tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </div>
-    </section>
+    </PageShell>
   )
 }
+

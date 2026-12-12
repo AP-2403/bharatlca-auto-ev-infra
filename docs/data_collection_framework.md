@@ -48,7 +48,7 @@ form can be uploaded.
 | BOM | a vehicle and its bill of materials (component, material flow, mass) | `bom_template.xlsx` | `bom.schema.json` |
 | Grid | state-year grid factors, time-of-day profiles, charging profiles | `grid_template.xlsx` | `grid.schema.json` |
 
-Blank templates can also be downloaded from the Contribute page (step 1) or from `GET /templates/{kind}`.
+Blank templates can also be downloaded from Calculator > Add data (templates) (step 1) or from `GET /templates/{kind}`. Who may do what: reading is open to every signed-in person; adding data needs Read & write access; approving and publishing needs Full access (admin).
 
 Required fields:
 - **Process template:** `sources` (id, title, publisher, tier, licence), `flows` (id, name, kind, unit) and
@@ -67,11 +67,11 @@ after.
 
 | Step | What happens | Dashboard | API | Command line |
 |---|---|---|---|---|
-| 1. Fill the template | Fill the template, or let AI curation propose the values (§5 below) | Contribute: upload | `POST /contribute` | `python -m ingestion.contribute add FILE --kind process --submitter NAME` |
-| 2. Automatic checks | Schema, units, references, ranges, balances, licence, unique ids, conflicting sources, gap-filling level | Contribute: check list | (part of step 1) | (part of `add`) |
-| 3. Data-quality score | Proposed as the mean pedigree (process); assigned by the reviewer (BOM, grid; A-C-01) | Contribute: review box | `POST /contribute/{id}/decision` | `decide ID --dq 2.5` |
-| 4. Reviewer approval | A second person approves or rejects; the reviewer cannot be the submitter (A-C-02) | Contribute: approve / reject | `POST /contribute/{id}/decision` | `decide ID --reviewer NAME --approve` |
-| 5. Versioned release | Approved data is written for the engine; the release records the git commit and a hash of the released data | Contribute: publish release | `POST /releases` | `release --actor NAME --version v1.0.0` |
+| 1. Fill the template | Fill the template, or let AI curation propose the values (§5 below) | Database > Add data (or Calculator > Add data (templates)): upload | `POST /contribute` | `python -m ingestion.contribute add FILE --kind process --submitter NAME` |
+| 2. Automatic checks | Schema, units, references, ranges, balances, licence, unique ids, conflicting sources, gap-filling level | Database > Add data: check list | (part of step 1) | (part of `add`) |
+| 3. Data-quality score | Proposed as the mean pedigree (process); assigned by the reviewer (BOM, grid; A-C-01) | Database > Submissions: review box (admin) | `POST /contribute/{id}/decision` | `decide ID --dq 2.5` |
+| 4. Reviewer approval | A second person approves or rejects; the reviewer cannot be the submitter (A-C-02) | Database > Submissions: approve / reject (another admin) | `POST /contribute/{id}/decision` | `decide ID --reviewer NAME --approve` |
+| 5. Versioned release | Approved data is written for the engine; the release records the git commit and a hash of the released data | Database > Submissions: publish a release (admin) | `POST /releases` | `release --actor NAME --version v1.0.0` |
 
 A submission whose checks fail stays as `checks_failed`, and the failure reasons are shown. To correct it, fix the
 template and upload it again. A released id is never overwritten: corrections come in as new ids.
@@ -123,7 +123,7 @@ BRSR PDFs. The pipeline (PDF Fig. 2) is:
      production volume.
 4. **Triangulate.** The rule-based parser reads the same pages, and any disagreement is flagged. A value must be
    corroborated by the in-report balance or by a second document; otherwise it is flagged "single source".
-5. **Approve.** On the Review queue page (`/review`) a person approves each value and sets its pedigree.
+5. **Approve.** On the Review queue page (Calculator > Review queue, `/tools/review`, admins only) a person approves each value and sets its pedigree.
    - A failed check cannot be approved; the reviewer can only reject it or send it back for re-extraction.
    - A flagged value needs a written note.
    - Every decision is in `audit_log`.
@@ -159,7 +159,7 @@ bootstrap, plus precision after the checks to show what the verification layer a
 ## 6. Confidential supplier data (N8)
 
 Suppliers can give one confidential number per product, either kg CO2e or kWh of electricity per unit:
-- **Where:** the Contribute page vault card, or `POST /vault/entries`.
+- **Where:** the vault card on Calculator > Add data (templates), or `POST /vault/entries`.
 - **How it is stored:** in the separate `vault` schema, with the company name stored only as a salted hash.
 - **What is published:** only an aggregate, and only when at least 5 companies reported it and no single company
   makes up more than 60% of the total.

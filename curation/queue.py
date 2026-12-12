@@ -17,6 +17,7 @@ Assumptions register:
 """
 from __future__ import annotations
 
+import json
 import re
 
 import psycopg
@@ -167,8 +168,32 @@ def _slug(s: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", s.lower()).strip("-")
 
 
+OPEN_STATUSES = ("submitted", "checks_passed", "approved")      # a submission still on its way to a release
+
+
+def template_id(entity: str, period: str) -> str:
+    """The id of the process a company-year becomes (to_template): one per company and reporting year."""
+    return f"vehicle-assembly-{_slug(entity)}-n3-in-{int(period[:4])}"
+
+
+def open_submission(conn: psycopg.Connection, entity: str, period: str) -> int | None:
+    """The submission this company-year was already sent as and that is still open (waiting for checks, the second
+    review or a release), or None. A rejected or failed one does not count: the year can be sent again."""
+    try:
+        pid = template_id(entity, period)
+    except (TypeError, ValueError):
+        return None
+    with conn.cursor() as cur:
+        cur.execute("SELECT id FROM submission WHERE template_kind = 'process' AND status = ANY(%s) "
+                    "AND payload->'processes' @> %s::jsonb ORDER BY id DESC LIMIT 1",
+                    (list(OPEN_STATUSES), json.dumps([{"id": pid}])))
+        row = cur.fetchone()
+    return row[0] if row else None
+
+
 def ready(conn: psycopg.Connection) -> list[dict]:
-    """Company-years whose approved values are enough for a template."""
+    """Company-years whose approved values are enough for a template; `submission` is the open submission a year
+    was already sent as (None when it can be sent)."""
     out: dict[tuple, dict] = {}
     for it in queue(conn, "approved"):
         e = it["extracted"]
@@ -179,6 +204,7 @@ def ready(conn: psycopg.Connection) -> list[dict]:
         q = set(d["quantities"])
         d["ready"] = {"scope1", "scope2"} <= q and bool(q & {"ghg_intensity_physical", "energy_intensity_physical"}) \
             and ("ghg_intensity_physical" in q or "energy_total" in q)
+        d["submission"] = open_submission(conn, d["entity"], d["period"])
     return sorted(out.values(), key=lambda d: (d["entity"], d["period"]))
 
 
@@ -234,7 +260,7 @@ def to_template(conn: psycopg.Connection, entity: str, period: str) -> dict:
                      "licence": s["licence"]}],
         "flows": [next(f for t in csp.templates() for f in t["flows"] if f["id"] == i)
                   for i in ("vehicle-assembly", "co2-fossil-air")],
-        "processes": [{"id": f"vehicle-assembly-{_slug(entity)}-n3-in-{year}",
+        "processes": [{"id": template_id(entity, period),
                        "name": f"Car manufacturing at the OEM plant gate, {entity}, FY {period} (BRSR Scope 1 + 2, N3)",
                        "reference_flow_id": "vehicle-assembly", "reference_amount": 1, "reference_unit": "item",
                        "state_code": "IN", "year": year, "tech_route": "OEM company average (A-M-23), N3 (A-N3-08): "

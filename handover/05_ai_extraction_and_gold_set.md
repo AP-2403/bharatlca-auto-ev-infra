@@ -39,7 +39,7 @@ Each for two year columns (current and previous financial year). Definitions: `c
 | Checks | `checks.py` | Unit, plausible range, quoted span really on the page, value inside the span, totals consistent within the report. "Hard" failures block a value |
 | Rule parser | `extract.py` `RuleExtractor` | A hand-written parser for standard BRSR layouts: the fallback when no key is set and the second extractor for comparison; built on the Maruti Suzuki and Tata Motors reports |
 | Orchestration | `pipeline.py` | Sub-commands `run`, `batch`, `replay`, `recheck`, `list`. A run is recorded in `curation/runs/`; `--load` puts its values in the review queue |
-| Review | `queue.py`, API `/review/*`, Review page | Approve or reject each value; replay a recorded run |
+| Review | `queue.py`, API `/review/*`, Calculator > Review queue | Approve or reject each value; replay a recorded run |
 | Scoring | `gold.py` | Section 7 |
 
 Assumptions A-N3-01..10 are in the docstrings of these modules and in the register. The Gemini key is read from the

@@ -81,3 +81,11 @@ def test_electricity_aggregate_uses_grid_factor(conn):
     ex = t["processes"][0]["exchanges"][0]
     assert ex["amount"] == pytest.approx(12.0 * india_ef(2025, "historical"))
     assert "national grid 2025" in ex["provenance"]["quoted_span"]
+
+
+def test_published_values_are_rounded(conn):
+    # A-N8-05: an exact mean before and after one more supplier would give that supplier's value
+    _add(conn, list("ABCDE"), [2.0123, 2.1456, 2.2789, 2.3012, 2.4345])
+    a = vault.aggregates(conn)[0]
+    assert a["mean"] == pytest.approx(2.23) and a["mean"] == float(f"{a['mean']:.3g}")
+    assert a["cv"] == float(f"{a['cv']:.2g}")

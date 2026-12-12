@@ -79,4 +79,10 @@ describe('rendering', () => {
     expect(html).toMatch(/<div class="doc-table" tabindex="0" role="region" aria-label="Table"><table>/)
     expect(html).toContain('<td class="nw">A-N1-01</td>')
   })
+
+  it('wraps each block of code with a Copy button and puts a hint under each table', () => {
+    const html = renderMarkdown('```\nGHG = a + b\n```\n\n| a | b |\n| - | - |\n| 1 | 2 |\n', 'docs', slugOfPath).html
+    expect(html).toMatch(/<div class="doc-code"><button type="button" class="doc-copy" aria-label="Copy this code">Copy<\/button><pre>/)
+    expect(html).toMatch(/<\/div>\s*<p class="doc-table-hint">/)
+  })
 })

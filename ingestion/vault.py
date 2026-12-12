@@ -28,6 +28,12 @@ Assumptions register:
   A-N8-04  Prototype security: the salt comes from BHARATLCA_VAULT_SALT, and the schema is separated by name only. A
            hosted vault needs its own database role with no SELECT grant to the API role, encryption at rest and
            signed contributor tokens (P1, ICAT pilot).
+  A-N8-05  Published values are rounded (the mean to 3 significant figures, the coefficient of variation to 2), and
+           only editors and admins may read the aggregates (GET /vault/aggregates). Comparing an exact mean before
+           and after one more supplier joins would give that supplier's value (v = 6 x mean6 - 5 x mean5); rounding
+           turns that into a wide range. It does not stop it entirely: the contributor is free text, so one editor
+           can still enter made-up companies beside a real one. Tying each contributor to an account, and
+           publishing only at fixed times or when n reaches a new band, are left for a hosted vault (A-N8-04).
 """
 from __future__ import annotations
 
@@ -40,6 +46,7 @@ import psycopg
 
 MIN_CONTRIBUTORS = 5
 DOMINANCE = 0.60
+MEAN_DIGITS = 3                                   # significant figures of a published mean (A-N8-05)
 METRICS = {"gwp100_kg_co2e": "kg CO2e", "electricity_kwh": "kWh"}
 UNITS = {"kg", "t", "item", "kWh"}
 SOURCE_ID = "bharatlca-supplier-vault"
@@ -98,6 +105,11 @@ def submit(conn: psycopg.Connection, contributor: str, product: str, product_uni
     return {"receipt": rid, "received_at": at.isoformat(), "product": product, "metric": metric, "year": int(year)}
 
 
+def _sig(x: float, digits: int) -> float:
+    """x to `digits` significant figures."""
+    return float(f"{x:.{digits}g}")
+
+
 def _groups(conn: psycopg.Connection) -> dict[tuple, dict[str, list[float]]]:
     ensure(conn)
     with conn.cursor() as cur:
@@ -116,8 +128,8 @@ def _aggregate(key: tuple, by: dict[str, list[float]]) -> dict[str, Any]:
     prod, metric, unit, year = key
     out = {"key": f"{prod}|{metric}|{unit}|{year}", "product": prod, "metric": metric, "product_unit": unit,
            "year": year, "n_contributors": n, "publishable": ok}
-    if ok:
-        out |= {"mean": mean, "cv": statistics.stdev(per) / mean if n > 1 else 0.0,
+    if ok:                                                                  # rounded: A-N8-05
+        out |= {"mean": _sig(mean, MEAN_DIGITS), "cv": _sig(statistics.stdev(per) / mean if n > 1 else 0.0, 2),
                 "value_unit": f"{METRICS[metric]} per {unit}"}
     else:
         out["withheld"] = (f"fewer than {MIN_CONTRIBUTORS} contributors" if n < MIN_CONTRIBUTORS

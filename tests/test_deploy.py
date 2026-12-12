@@ -104,7 +104,7 @@ def test_hosted_image_writes_only_to_tmp():
     env = dict(kv.split("=", 1) for line in image.splitlines() if line.startswith("ENV ")
                for kv in line.split()[1:])
     assert image.index("USER bharatlca") > image.index("COPY . .")             # /app stays root's
-    for var in ("BHARATLCA_CONTRIB_DIR", "BHARATLCA_SIGNOFFS_FILE"):
+    for var in ("BHARATLCA_CONTRIB_DIR", "BHARATLCA_SIGNOFFS_FILE", "BHARATLCA_GAPS_DIR"):
         assert env[var].startswith("/tmp/"), var
 
 
@@ -204,3 +204,20 @@ def test_vercel_config_routes_api_to_the_container_and_the_rest_to_the_spa():
     assert "api.hosted:app" in image and "${PORT:-8080}" in image                # Vercel sets PORT (docs/deploy.md)
     assert [r["destination"] for r in cfg["rewrites"]] == [{"service": "api"}, {"service": "web"}]
     assert cfg["rewrites"][0]["source"] == "/api/(.*)"
+
+
+def test_served_api_reads_snapshots_and_tests_do_not():
+    """A-DEP-09: every place that starts the API serves the committed snapshots and limits glibc arenas; the
+    compose `environment` (also seen by `docker compose run api pytest` and ETL scripts) does not switch it on."""
+    hosted = (ROOT / "deploy" / "api" / "Dockerfile").read_text()
+    env = dict(kv.split("=", 1) for line in hosted.splitlines() if line.startswith("ENV ") for kv in line.split()[1:])
+    assert env["BHARATLCA_SNAPSHOT_MODE"] == "serve" and env["MALLOC_ARENA_MAX"] == "2"
+    offline_stage = (ROOT / "Dockerfile").read_text().split("AS offline", 1)[1]
+    assert "BHARATLCA_SNAPSHOT_MODE=serve" in offline_stage and "MALLOC_ARENA_MAX=2" in offline_stage
+    assert "BHARATLCA_SNAPSHOT_MODE: serve" in (ROOT / "docker-compose.offline.yml").read_text()
+    compose = (ROOT / "docker-compose.yml").read_text()
+    command = next(line for line in compose.splitlines() if line.strip().startswith("command:"))
+    assert '"BHARATLCA_SNAPSHOT_MODE=serve"' in command and "uvicorn" in command
+    assert "BHARATLCA_SNAPSHOT_MODE:" not in compose                 # not in the environment block
+    assert 'MALLOC_ARENA_MAX: "2"' in compose
+    assert 'setdefault("BHARATLCA_SNAPSHOT_MODE", "serve")' in (ROOT / "scripts" / "offline_start.py").read_text()

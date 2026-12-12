@@ -1,0 +1,55 @@
+/*
+Print: people cite these values on paper and in PDFs. One sheet for every screen: the chrome goes (top bar, side
+lists, toolbars, pagers, backdrops, account and theme controls), the light colours are forced whatever the theme,
+tables show every column (cells wrap instead of scrolling), and a record lays out in one column.
+Area class names sit next to the kit's where an area has chrome of its own (the database's toolbar and pager, the
+docs' side list and contents). Every name here exists in the app; styles.test.ts checks that.
+*/
+@media print {
+  @page { margin: 14mm 12mm; }
+
+  /* light tokens, whatever the theme or skin on screen */
+  :root, :root[data-theme="dark"], :root:not([data-theme="light"]), .skin-night {
+    color-scheme: light;
+    --bg: #ffffff; --surface: #ffffff; --surface-2: #f4f5f4; --text: #111111; --text-muted: #444444;
+    --line: #bbbbbb; --line-soft: #dddddd; --accent: #14532d; --accent-ink: #ffffff; --accent-soft: #eef4f0;
+    --danger: #8a1c22; --danger-soft: #ffffff; --warning-soft: #ffffff; --info-soft: #ffffff; --success-soft: #ffffff;
+    --str: #111111; --num: #111111; --key: #111111;
+    --shadow-1: none; --shadow-2: none; --shadow-pop: none; --night-bg: #ffffff;
+  }
+  html, body, #root { background: #ffffff !important; color: #111111; height: auto !important; }
+  body { font-size: 10pt; line-height: 1.4; }
+
+  /* chrome */
+  .app-top-wrap, .app-side, .app-sheet, .app-scrim, .skip-link, .site-banners, .um, .seg--icon, .page-head__actions, .msg__actions,
+  .db-toolbar, .db-pager, .db-top-search, .db-phone-search, .docs-toc, .docs-pager,
+  .lp-net, .lp-glow, .lp-grid-bg, .lp-read, .lg-bg, .filters, button:not(th button), a.btn { display: none !important; }
+
+  /* frames: no inner scroll boxes, one column */
+  .app-frame, .app-body, .app-main, .db-app, .db-body, .db-main, .page, .db-page {
+    display: block !important; height: auto !important; min-height: 0 !important; max-width: none !important; overflow: visible !important;
+    padding: 0 !important; margin: 0 !important; background: none !important; position: static !important;
+  }
+  .app-frame::before, .app-frame::after { display: none !important; }
+  .card, .docs-card, .state-card { box-shadow: none !important; break-inside: avoid; border-color: #bbbbbb; }
+  .chart-frame, .db-chart, canvas, svg, figure, .stat, .stats { break-inside: avoid; }
+  h1, h2, h3 { break-after: avoid; }
+
+  /* tables: every column on the page */
+  .table-wrap, .db-grid-wrap, .doc-table { overflow: visible !important; border: 0 !important; max-height: none !important; }
+  .table, .db-grid, table.data { width: 100% !important; font-size: 9pt; table-layout: auto; }
+  .table th, .table td, .db-grid th, .db-grid td, table.data th, table.data td {
+    position: static !important; white-space: normal !important; overflow-wrap: anywhere; max-width: none !important; padding: 3pt 5pt;
+  }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+  .db-record { display: block !important; }
+
+  /* links carry their address once, where it helps a reader of the paper */
+  .doc-body a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 8pt; word-break: break-all; }
+  a { color: inherit; text-decoration: underline; }
+
+  /* entrance animation states must not hide content on paper */
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+  [data-reveal] { opacity: 1 !important; transform: none !important; }
+}

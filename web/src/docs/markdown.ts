@@ -82,7 +82,12 @@ export function renderMarkdown(md: string, base: string, slugOf: (path: string) 
       },
       table(this: Renderer, token: Tokens.Table) {
         // wide tables scroll inside their own box; tabindex lets keyboard users scroll it
-        return `<div class="doc-table" tabindex="0" role="region" aria-label="Table">${Renderer.prototype.table.call(this, token)}</div>\n`
+        // the hint under it is shown only when the table really is wider than the page (DocsApp marks those)
+        return `<div class="doc-table" tabindex="0" role="region" aria-label="Table">${Renderer.prototype.table.call(this, token)}</div>\n<p class="doc-table-hint">Scroll sideways to see the rest of the table.</p>\n`
+      },
+      code(this: Renderer, token: Tokens.Code) {
+        // a Copy button over each block of code (DocsApp copies the block's text when it is pressed)
+        return `<div class="doc-code"><button type="button" class="doc-copy" aria-label="Copy this code">Copy</button>${Renderer.prototype.code.call(this, token)}</div>\n`
       },
       tablecell(this: Renderer, token: Tokens.TableCell) {
         // short single-word cells (IDs such as A-N1-01, years, numbers) do not break across lines

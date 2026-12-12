@@ -336,7 +336,7 @@ def test_flag_needs_note_and_template_reaches_contribute(conn):
         queue.decide(conn, i["id"], "Meera", "approve", PED)
     r = queue.ready(conn)
     assert r == [{"entity": "Maruti Suzuki India Ltd", "period": "2025-26", "source_id": DOC["source_id"],
-                  "quantities": r[0]["quantities"], "ready": True}]
+                  "quantities": r[0]["quantities"], "ready": True, "submission": None}]
     t = queue.to_template(conn, "Maruti Suzuki India Ltd", "2025-26")
     p = t["processes"][0]
     assert p["id"] == "vehicle-assembly-maruti-suzuki-india-ltd-n3-in-2025" and p["gapfill_level"] == 3
@@ -345,6 +345,16 @@ def test_flag_needs_note_and_template_reaches_contribute(conn):
     assert p["exchanges"][0]["provenance"]["doc_sha256"] == DOC["sha256"]
     s = ct.submit(conn, "process", t, "Meera")
     assert s["status"] == "checks_passed", s
+    # once sent, the year names its open submission (the API then refuses a second one); a rejected one frees it
+    assert queue.open_submission(conn, "Maruti Suzuki India Ltd", "2025-26") == s["id"]
+    assert queue.ready(conn)[0]["submission"] == s["id"]
+    assert queue.open_submission(conn, "Maruti Suzuki India Ltd", "2024-25") is None
+    assert queue.open_submission(conn, "Maruti Suzuki India Ltd", "not a year") is None
+    with conn.cursor() as cur:
+        cur.execute("UPDATE submission SET status = 'rejected', decided_at = now() WHERE id = %s", (s["id"],))
+    assert queue.open_submission(conn, "Maruti Suzuki India Ltd", "2025-26") is None
+    with conn.cursor() as cur:
+        cur.execute("UPDATE submission SET status = 'checks_passed', decided_at = NULL WHERE id = %s", (s["id"],))
     # a flagged value (single source) needs a note
     lone = pipeline.process(DOC, _units()[1:], FakeLLM({"BRSR P6 Q7": GOOD["BRSR P6 Q7"][:1]}))
     queue.load(conn, lone | {"run_id": "lone", "doc": DOC, "units": _units()[1:], "extractor": "gemini"})
@@ -359,8 +369,10 @@ def test_review_api(conn, monkeypatch):
     from fastapi.testclient import TestClient
 
     from api import main
+    from api.routers import contribute, review
     from curation import queue
-    monkeypatch.setattr(main, "connect", lambda: psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True))
+    for m in (review, contribute):           # the review queue, and what it sends into the contribute steps
+        monkeypatch.setattr(m, "connect", lambda: psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True))
     rec = _recorded()
     queue.load(conn, rec)
     pipeline.RUNS.mkdir(parents=True)

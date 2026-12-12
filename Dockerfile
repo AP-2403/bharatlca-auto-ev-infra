@@ -15,6 +15,7 @@ CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000"]
 # The dashboard is built on the host first (scripts/offline_bundle.sh: VITE_API_BASE=/api -> web/dist-offline).
 FROM dev AS offline
 COPY web/dist-offline /app/web/dist
-ENV PORT=8080
+# Serve the committed snapshots (A-DEP-09 in ingestion/snapshot.py); fewer glibc memory arenas.
+ENV PORT=8080 BHARATLCA_SNAPSHOT_MODE=serve MALLOC_ARENA_MAX=2
 EXPOSE 8080
 CMD ["python", "-m", "scripts.offline_start"]

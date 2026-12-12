@@ -12,10 +12,24 @@ Assumptions:
             sends its one statement unnamed through the extended protocol (binary=True), which PostgreSQL accepts
             for a single statement only, with or without a pooler, and rolls its transaction back afterwards.
             Schema changes and data loading use the direct (non-pooled) endpoint (scripts/neon_load.py).
+  A-DEP-08  The running API keeps two small pools of open connections (psycopg_pool), one for the read-write
+            login and one for the read-only explorer login, each keyed by its connection string, opened when the
+            app starts and closed when it stops (api/main.py lifespan). A request borrows a connection and gives
+            it back, so it no longer pays a new connection (50-150 ms to a hosted database over TLS) each time.
+            A pool holds 1 to BHARATLCA_DB_POOL_MAX connections (default 10; the explorer's pool half that), checks a
+            connection before lending it (a hosted database closes idle ones), and waits at most 10 s for a free
+            one before the request answers 503. Every borrowed read-only connection is reset (DISCARD ALL) when it
+            comes back, so nothing a console query changed in its session reaches the next visitor. Code without
+            a started app (scripts, the command line, tests that switch DATABASE_URL) connects directly, as before;
+            behind a transaction-mode pooler the pools keep prepare_threshold=None (A-DEP-04).
 """
 from __future__ import annotations
 
+import logging
 import os
+import threading
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 
 import psycopg
@@ -49,9 +63,120 @@ def connect_kwargs(conninfo: str) -> dict:
     return {"prepare_threshold": None} if is_pooled(conninfo) else {}
 
 
-def connect(autocommit: bool = True) -> psycopg.Connection:
+def connect(autocommit: bool = True):
+    """A read-write connection, used as `with connect() as c:`. Inside the running API (pools opened, A-DEP-08) an
+    autocommit connection is borrowed from the pool of $DATABASE_URL and given back at the end of the block, with
+    the same commit-or-rollback behaviour as a plain psycopg connection; otherwise a new connection."""
     u = url()
+    pool = _pools.get(("writer", u)) if autocommit else None
+    if pool is not None:
+        return _borrow(pool)
     return psycopg.connect(u, autocommit=autocommit, **connect_kwargs(u))
+
+
+# ---------------------------------------------------------------- connection pools (A-DEP-08)
+POOL_TIMEOUT_S = 10.0
+_pools: dict[tuple[str, str], object] = {}
+_pools_lock = threading.Lock()
+
+
+class PoolsUnavailable(RuntimeError):
+    """psycopg_pool is not installed: the API connects directly."""
+
+
+@contextmanager
+def _borrow(pool) -> Iterator[psycopg.Connection]:
+    with pool.connection(timeout=POOL_TIMEOUT_S) as c:
+        yield c
+
+
+def _pool_max() -> int:
+    try:
+        return max(2, int(os.environ.get("BHARATLCA_DB_POOL_MAX", "10")))
+    except ValueError:
+        return 10
+
+
+def _reset_reader(conn: psycopg.Connection) -> None:
+    """Forget everything a borrower changed in its session. DISCARD ALL cannot run inside a transaction, and a
+    reader connection is not autocommit, so the reset runs in autocommit (else the pool throws the connection
+    away and pooling does nothing). psycopg forgets its own prepared statements when it sees DISCARD ALL."""
+    conn.autocommit = True
+    conn.execute("DISCARD ALL")
+    conn.autocommit = False
+    conn.read_only = None
+
+
+def _new_pool(conninfo: str, kind: str):
+    try:
+        from psycopg_pool import ConnectionPool
+    except ImportError as e:
+        raise PoolsUnavailable("psycopg_pool is not installed") from e
+    if kind == "writer":
+        kwargs, size, reset = {"autocommit": True, **connect_kwargs(conninfo)}, _pool_max(), None
+    else:
+        kwargs = {"connect_timeout": 10, "prepare_threshold": None}     # reset with DISCARD ALL: prepare nothing
+        size, reset = max(2, _pool_max() // 2), _reset_reader
+    return ConnectionPool(conninfo, kwargs=kwargs, min_size=1, max_size=size, open=False, timeout=POOL_TIMEOUT_S,
+                          check=ConnectionPool.check_connection, reset=reset, max_idle=300, name=f"bharatlca-{kind}")
+
+
+def open_pools() -> list[str]:
+    """Open the writer and reader pools for the current connection strings (API start-up). Returns which opened.
+    Does not wait for the database: a pool keeps trying in the background and a request waits up to 10 s."""
+    opened = []
+    targets = [("writer", url()), ("reader", reader_url())]
+    with _pools_lock:
+        for kind, u in targets:
+            if not u or (kind, u) in _pools:
+                continue
+            pool = _new_pool(u, kind)
+            pool.open(wait=False)
+            _pools[(kind, u)] = pool
+            opened.append(kind)
+    return opened
+
+
+def close_pools() -> None:
+    with _pools_lock:
+        pools, _ = list(_pools.values()), _pools.clear()
+    for p in pools:
+        try:
+            p.close(timeout=5)
+        except Exception:                      # closing must never stop a shutdown
+            logging.getLogger("bharatlca.db").warning("a connection pool did not close cleanly", exc_info=True)
+
+
+class NotConfigured(RuntimeError):
+    """The read-only login has no connection string (DATABASE_READER_URL on a hosted database)."""
+
+
+@contextmanager
+def probe(kind: str, timeout_s: float = 2.0) -> Iterator[psycopg.Connection]:
+    """A connection for a health check that gives up after about `timeout_s`: from the pool when one is open."""
+    u = url() if kind == "writer" else reader_url()
+    if not u:
+        raise NotConfigured(kind)
+    pool = _pools.get((kind, u))
+    if pool is not None:
+        with pool.connection(timeout=timeout_s) as c:
+            yield c
+        return
+    kw = {**connect_kwargs(u), "connect_timeout": max(1, int(timeout_s))}
+    if not is_pooled(u):                       # PgBouncer refuses start-up options
+        kw["options"] = f"-c statement_timeout={int(timeout_s * 1000)}"
+    with psycopg.connect(u, autocommit=True, **kw) as c:
+        yield c
+
+
+def pool_stats() -> dict[str, dict]:
+    """{kind: {size, available, waiting}} of the open pools (health and admin pages)."""
+    out = {}
+    for (kind, _u), p in list(_pools.items()):
+        st = p.get_stats()
+        out[kind] = {"size": st.get("pool_size", 0), "available": st.get("pool_available", 0),
+                     "waiting": st.get("requests_waiting", 0)}
+    return out
 
 
 # ---------------------------------------------------------------- read-only login (database explorer)
@@ -88,6 +213,27 @@ def reader_connect(base: str | None = None, **kw) -> psycopg.Connection:
     if not u:
         raise RuntimeError("the read-only database login is not configured: set DATABASE_READER_URL")
     return psycopg.connect(u, **{**connect_kwargs(u), **kw})
+
+
+def reader_session(**kw) -> psycopg.Connection:
+    """A read-only connection for one request: borrowed from the reader pool when the API opened one (its close()
+    gives it back, A-DEP-08), otherwise a new connection as reader_connect()."""
+    u = reader_url()
+    pool = _pools.get(("reader", u)) if u else None
+    if pool is None:
+        return reader_connect(**kw)
+    conn = pool.getconn(timeout=POOL_TIMEOUT_S)
+    conn._bharatlca_pool = pool               # close() below gives it back instead of closing it
+    return conn
+
+
+def give_back(conn: psycopg.Connection) -> None:
+    """End a connection from reader_session(): back to its pool, or closed."""
+    pool = getattr(conn, "_bharatlca_pool", None)
+    if pool is not None:
+        pool.putconn(conn)
+    else:
+        conn.close()
 
 
 def reset_schema(conn: psycopg.Connection) -> None:

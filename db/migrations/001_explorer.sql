@@ -1,13 +1,28 @@
 -- Database explorer (api/dbexplorer.py): what the read-only login `bharatlca_reader` may see, and the search index.
--- Idempotent: db/migrate.py applies every file in this folder on each run (after db/schema.sql on a reset, and on
--- an existing database with `python -m db.migrate`). The role itself and its password are set in db/migrate.py.
+-- Idempotent, like every file here: db/migrate.py runs it again whenever its text changes (after db/schema.sql on a
+-- reset, and on an existing database with `python -m db.migrate`). The role and its password are set in db/migrate.py.
 --
 -- Rules (A-DB-01, A-DB-02 in api/dbexplorer.py):
---   * the reader may SELECT the tables of schema public and nothing else; it gets no access to schema vault
+--   * the reader may SELECT the listed tables of schema public and nothing else: the grant is an explicit list, so a
+--     table added to public later stays closed until a migration names it; it gets no access to schema vault
 --     (N8 supplier entries), no sequences, no temporary tables, no CREATE;
 --   * a submission is public only once a reviewer approved it; the audit-log rows of a submission follow it.
 
-CREATE EXTENSION IF NOT EXISTS pg_trgm;                -- fuzzy search (word_similarity) and ILIKE indexes
+-- pg_trgm lives in its own schema `extensions`, not in public: a reset (DROP SCHEMA public CASCADE) then keeps it, and
+-- its functions stay out of the table list. The reader finds them through its search_path (db/migrate.py).
+SET LOCAL search_path = public, extensions;
+CREATE SCHEMA IF NOT EXISTS extensions;
+REVOKE ALL ON SCHEMA extensions FROM PUBLIC;
+GRANT USAGE ON SCHEMA extensions TO bharatlca_reader;
+CREATE EXTENSION IF NOT EXISTS pg_trgm SCHEMA extensions;   -- fuzzy search (word_similarity) and ILIKE indexes
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM pg_extension WHERE extname = 'pg_trgm' AND extnamespace = 'public'::regnamespace) THEN
+        ALTER EXTENSION pg_trgm SET SCHEMA extensions;      -- databases made before the move
+    END IF;
+EXCEPTION WHEN insufficient_privilege THEN
+    RAISE NOTICE 'pg_trgm left in schema public (%)', SQLERRM;
+END $$;
 
 CREATE INDEX IF NOT EXISTS process_name_trgm ON process USING gin (name gin_trgm_ops);
 CREATE INDEX IF NOT EXISTS flow_name_trgm    ON flow    USING gin (name gin_trgm_ops);
@@ -17,7 +32,9 @@ REVOKE ALL ON SCHEMA public FROM PUBLIC;
 GRANT USAGE ON SCHEMA public TO bharatlca_reader;
 REVOKE ALL ON ALL TABLES IN SCHEMA public FROM bharatlca_reader;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA public FROM bharatlca_reader;
-GRANT SELECT ON ALL TABLES IN SCHEMA public TO bharatlca_reader;
+GRANT SELECT ON source, flow, provenance, process, exchange, exchange_candidate, vehicle, bom, bom_item,
+                impact_category, cf, grid_scenario, release, submission, review_item, audit_log
+             TO bharatlca_reader;
 
 DO $$
 BEGIN

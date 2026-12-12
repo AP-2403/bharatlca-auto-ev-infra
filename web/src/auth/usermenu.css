@@ -1,31 +1,20 @@
-.um { position: relative; flex: none; }
-.um-btn { display: inline-flex; align-items: center; gap: 8px; font: inherit; font-size: 12.5px; color: inherit; cursor: pointer;
-  border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); background: transparent; border-radius: 99px; padding: 3px 10px 3px 3px; }
-.um-btn:hover { border-color: rgba(127, 127, 127, 0.6); }
-.um-dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; font-size: 12px; color: #fff; background: #6b7488; }
-.um-admin .um-dot { background: linear-gradient(135deg, #ff9d3d, #e0662a); }
-.um-user .um-dot { background: linear-gradient(135deg, #35d6c0, #1d8f80); }
-.um-admin .um-tag { color: #c2620f; font-weight: 600; }
-.um-pop { position: absolute; right: 0; top: calc(100% + 8px); z-index: 50; width: 270px; padding: 16px; border-radius: 14px; display: flex; flex-direction: column; gap: 4px;
-  background: var(--surface, #fff); color: var(--ink, #1a1d24); border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); box-shadow: 0 18px 50px rgba(0, 0, 0, 0.18);
-  animation: um-in 0.16s ease-out; text-align: left; }
-.um-mail { font-size: 12.5px; color: var(--muted, #6b7488); word-break: break-all; }
-.um-pop p { margin: 8px 0 10px; font-size: 13px; line-height: 1.5; color: var(--muted, #6b7488); }
-.um-out, .um-link { font: inherit; font-size: 13.5px; border-radius: 10px; padding: 7px 10px; cursor: pointer; text-align: center; }
-.um-out { border: 1px solid var(--line, rgba(127, 127, 127, 0.3)); background: transparent; color: inherit; }
-.um-out:hover { background: rgba(127, 127, 127, 0.1); }
-.um-link { border: 0; background: rgba(53, 214, 192, 0.14); color: inherit; margin-bottom: 6px; }
-@keyframes um-in { from { opacity: 0; transform: translateY(-4px); } }
-@media (prefers-reduced-motion: reduce) { .um-pop { animation: none; } }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); } }
-:root[data-theme="dark"] .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); }
-@media (max-width: 640px) { .um-tag { display: none; } .um-btn { padding: 7px; } } /* a 40px round target on phones */
-
-.um-pop .access-badge { margin-top: 6px; }
-
-/* a visible way out next to the account button (the menu keeps its own) */
-.um { display: inline-flex; align-items: center; gap: 8px; }
-.um-signout { font: inherit; font-size: 12.5px; color: inherit; cursor: pointer; background: transparent; border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
-  border-radius: 99px; padding: 4px 12px; min-height: 32px; transition: background 0.15s, border-color 0.15s; }
-.um-signout:hover { background: rgba(127, 127, 127, 0.1); border-color: rgba(127, 127, 127, 0.6); }
-@media (max-width: 600px) { .um-signout { display: none; } }   /* phones: Sign out stays in the account menu */
+/* The account button and its menu, top right of every page (auth/UserMenu.tsx). Colours and sizes are tokens, so
+   it reads the same in the app skin and in the night skin. The panel itself is the kit's .popover__panel. */
+.um { position: relative; flex: none; display: inline-flex; align-items: center; gap: var(--s-2); }
+.um-btn { display: inline-flex; align-items: center; gap: var(--s-2); min-height: var(--h-md); padding: 3px var(--s-3) 3px 3px; border: 1px solid var(--line); border-radius: var(--r-pill); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-sm); font-weight: var(--fw-medium); cursor: pointer; transition: border-color var(--t-fast), background var(--t-fast); }
+.um-btn:hover, .um-btn[aria-expanded="true"] { background: var(--tint); border-color: color-mix(in srgb, var(--text-muted) 55%, var(--line)); }
+.um-name { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.um-pop { width: 280px; display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-4); text-align: left; font-size: var(--fs-md); }
+.um-pop > strong { font-size: var(--fs-md); overflow-wrap: anywhere; }
+.um-mail { font-size: var(--fs-sm); color: var(--text-muted); word-break: break-all; }
+.um-pop .badge { align-self: flex-start; margin-top: var(--s-1); }
+.um-pop > p { margin: var(--s-2) 0; font-size: var(--fs-sm); line-height: var(--lh-ui); color: var(--text-muted); }
+.um-pop .menu { margin: 0 0 var(--s-2); padding-top: var(--s-2); border-top: 1px solid var(--line-soft); }
+/* at 860px and under the name folds away and the visible Sign out moves into the top bar's menu sheet */
+@media (max-width: 860px) {
+  .um-name, .um-signout { display: none; }
+  .um-btn { padding: 3px; border-color: transparent; }
+}
+@media (max-width: 600px) {
+  .um-btn { min-width: var(--h-tap); min-height: var(--h-tap); justify-content: center; }
+}

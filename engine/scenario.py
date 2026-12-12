@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from engine.lifecycle import LIFETIME_KM, LIFETIME_YEARS, PT_CLASS, RHO, UseInputs
+from engine.memo import shared_cache
 from engine.usephase import FuelPathway
 from grid import store
 
@@ -72,7 +73,7 @@ def _released_grid(table: str) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-@cache
+@shared_cache                 # one table for every request (also part of the compare-reuse key, api/service.py)
 def grid_table() -> pd.DataFrame:
     g = store.table("grid_state_year", PROCESSED)
     add = _released_grid("state_year")

@@ -11,12 +11,14 @@ runs). Re-read them on the demo laptop after the last data change and correct th
 
 | When | What | Who |
 |---|---|---|
-| Before 12 Dec | Load `dist/bharatlca-auto-offline.tar.gz` on the demo laptop: `docker load -i ...`, then `docker compose -f docker-compose.offline.yml up -d`; open http://localhost:8080. Wait ~20 s for the warm-up | Presenter |
+| Before 12 Dec | Load `dist/bharatlca-auto-offline.tar.gz` on the demo laptop: `docker load -i ...`. Set `BHARATLCA_DEMO_ADMIN_EMAIL` and `BHARATLCA_DEMO_ADMIN_PASSWORD` in the shell (or an `.env` file next to the compose file), then `docker compose -f docker-compose.offline.yml up -d`; open http://localhost:8080. Wait for "warm-up done" in `docker compose -f docker-compose.offline.yml logs app` (about a minute) | Presenter |
+| Before 12 Dec | If you did not set the two variables, make the presenter account once: `docker compose -f docker-compose.offline.yml exec app python -m api.auth create-admin --email demo@bharatlca.local --name Presenter` (type the password, then Enter). The Review queue is for admins only; a guest sees "Admins only" there | Presenter |
+| Morning of | Sign in once, offline: **Sign in** with the presenter account (not Google: it needs a network). The session lasts 14 days, so the sign-in survives the demo. Use "Continue as a guest" only as a fallback: Compare, Provenance, Data quality and About work as a guest, the Review queue does not | Presenter |
 | Morning of | Wi-Fi off. Open the six tabs below in order, each already loaded once | Presenter |
 | Morning of | Plug in the charger and run `caffeinate -d` in a Terminal (or set the display never to sleep), so the laptop cannot sleep mid-demo | Presenter |
 | Morning of | Backup video on the laptop desktop and on a USB stick | Presenter |
 
-Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?case=e-3W` (spare, for questions).
+Tabs (all under the Calculator): `/tools/compare`, `/tools/provenance`, `/tools/review`, `/tools/quality`, `/tools/about`, and `/tools/compare?case=e-3W` (spare, for questions). Open them while signed in, so no tab stops at the sign-in page.
 
 ## Run of show
 
@@ -34,6 +36,8 @@ Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?
 
 ## If something goes wrong
 
+- A page asks you to sign in: the session ended or the browser was reset. Sign in again with the presenter account;
+  the warmed results are kept by the server, not by the tab.
 - A page is slow or blank: reload it once; the API keeps the warmed results. If it still fails, switch to the
   backup video at the same minute.
 - Compare takes a few seconds after each change (1,000 Monte Carlo runs per car). Say the line while it updates.
@@ -42,11 +46,11 @@ Tabs: `/compare`, `/provenance`, `/review`, `/quality`, `/about`, and `/compare?
 
 ## Likely questions
 
-- **Why does the BEV lose in Jharkhand?** Coal-heavy consumption mix, A-N1 assumptions; see `/map` for every state.
-- **Only carbon?** No: Assess → "Other impacts (EF 3.1)" shows particulate matter, acidification, water and
+- **Why does the BEV lose in Jharkhand?** Coal-heavy consumption mix, A-N1 assumptions; see `/tools/map` for every state.
+- **Only carbon?** No: Assess → "Other impacts" (the EF 3.1 indicators) shows particulate matter, acidification, water and
   minerals. E20's ethanol drives the petrol car's water use; coal power drives the BEV's acidification
   (docs/ef31_indicators.md).
-- **Three-wheelers?** `/compare?case=e-3W`: e-3W 82 vs CNG 147 g CO2e/km in Maharashtra (docs/cs_e3w.md).
+- **Three-wheelers?** `/tools/compare?case=e-3W`: e-3W 82 vs CNG 147 g CO2e/km in Maharashtra (docs/cs_e3w.md).
 - **How accurate is the AI?** On 182 values that a person read from 21 reports: precision 80 %, recall 100 %;
   95 % precision for values that pass the automatic checks. Single-labelled and below the 300-value target, and we
   say so (validation report §3).

@@ -1,38 +1,81 @@
 // Sign-in page (/login): email and password, Google, or continue as a guest. Afterwards the visitor goes back to
-// where they were heading (?next=), or to the database.
+// where they were heading (?next=), or to their own start page (Settings > Appearance; the database unless set).
 import { useEffect, useRef, useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import AccessBadge from './AccessBadge'
-import { displayName } from './access'
-import { safeNext, useAuth } from './AuthContext'
+import { AppTopBar, Button, Disclosure, Field, Msg, RoleBadge, SkipLink, TextInput } from '../components'
+import { problem } from '../lib/errors'
+import { MAIN_ID, useTitle } from '../hooks'
+import { displayName, ROLE_ORDER, ROLES, type Access } from './access'
+import { localPrefs, NAME_MAX, normalize } from '../settings/prefs'
+import { useAuth, type AuthUser } from './useAuth'
+import { safeNext, signInReason, type SignInReason } from './next'
 import './login.css'
 
 type Mode = 'in' | 'up'
 
+/** Why the person was sent here (auth/RequireAuth.tsx adds ?reason=), said calmly above the form. */
+const REASON: Record<SignInReason, string> = {
+  ended: 'Your session has ended. Sign in again to carry on where you were.',
+  denied: 'That page needs an account with more access. Sign in with one to open it.',
+}
+
+/** One short line per level for the panel beside the form (the full sentences are in auth/access.ts). */
+const ROLE_SAYS: Record<Access, string> = {
+  guest: 'Look around without an account. Nothing can be changed.',
+  user: 'Keeps your place. Nothing can be changed.',
+  editor: 'Adds data. An admin reviews it before it is published.',
+  admin: 'Reviews and publishes the data, and runs the site.',
+}
+
+/** What to tell the person when sign-in or sign-up fails. The server's sentence is already plain ("Wrong email or
+ *  password."), and a 401 here means a wrong password, not an ended session, so it is shown as it is. */
+function whyNot(e: unknown): string {
+  if (e instanceof ApiError && /^[A-Z][^{}<>\n]{2,200}[.!?]$/.test(e.message.trim())) return e.message.trim()
+  return problem(e)
+}
+
+/** Where to go after signing in when no page asked for it: the account's start page, or this browser's for a guest. */
+function startPage(u: AuthUser | null): string {
+  const p = u && u.role !== 'guest' ? u.prefs : localPrefs()
+  return normalize(p).start_page
+}
+
 export default function Login() {
-  const { user, loading, config, signIn, signUp, guest, google, signOut } = useAuth()
+  const { user, loading, status, retry, config, signIn, signUp, guest, google, signOut } = useAuth()
   const [params] = useSearchParams()
-  const next = safeNext(params.get('next'))
+  const asked = params.get('next')
+  const next = safeNext(asked)
+  const reason = signInReason(params.get('reason'))
   const go = useNavigate()
-  const [mode, setMode] = useState<Mode>(params.get('mode') === 'up' ? 'up' : 'in')
+  // a site that has switched new accounts off never offers the form, whatever the address says
+  const signUpOn = config?.sign_up !== false
+  const [wantUp, setWantUp] = useState(params.get('mode') === 'up')
+  const mode: Mode = wantUp && signUpOn ? 'up' : 'in'
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [name, setName] = useState('')
   const [show, setShow] = useState(false)
   const [busy, setBusy] = useState<'' | 'form' | 'guest' | 'google'>('')
   const [error, setError] = useState('')
+  const [taken, setTaken] = useState(false)
+  // A guest sent here to create an account (?mode=up) or because a page needs more access (?reason=denied) wants the
+  // form, not the "already signed in" card: its Continue would only lead back. Signing in replaces the guest session.
+  const isGuest = user?.role === 'guest'
+  const guestWantsForm = isGuest && (params.get('mode') === 'up' || reason === 'denied')
 
-  useEffect(() => { document.title = 'Sign in · BharatLCA' }, [])
+  useTitle('Sign in')
 
   const run = async (kind: 'form' | 'guest' | 'google', fn: () => Promise<unknown>) => {
     setBusy(kind)
     setError('')
+    setTaken(false)
     try {
-      await fn()
-      go(next, { replace: true })
+      const u = await fn()
+      go(asked ? next : startPage(u as AuthUser | null), { replace: true })
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : 'Cannot reach the server. Check that the API is running.')
+      setError(whyNot(e))
+      setTaken(e instanceof ApiError && e.code === 'duplicate')
     } finally {
       setBusy('')
     }
@@ -41,86 +84,121 @@ export default function Login() {
     e.preventDefault()
     void run('form', () => (mode === 'in' ? signIn(email.trim(), password) : signUp(email.trim(), password, name.trim())))
   }
+  const switchTo = (up: boolean) => { setWantUp(up); setError(''); setTaken(false) }
   const min = config?.password_min ?? 8
+  const googleOn = !!config?.google_client_id
 
   return (
-    <div className="lg">
+    <div className="lg skin-night">
+      <SkipLink />
       <div className="lg-bg" aria-hidden="true"><span /><span /><span /></div>
-      <header className="lg-top">
-        <Link to="/" className="lg-brand"><span className="mark" aria-hidden="true" />BharatLCA</Link>
-        <Link to="/" className="lg-back">← Back to home</Link>
-      </header>
+      <AppTopBar skin="night" />
 
-      <main className="lg-main">
-        <section className="lg-pitch" aria-hidden="true">
-          <h2>Every number, traced to its source.</h2>
+      <main className="lg-main" id={MAIN_ID} tabIndex={-1}>
+        <section className="lg-pitch" aria-labelledby="lg-pitch-title">
+          <h2 id="lg-pitch-title">Every number, traced to its source.</h2>
           <p>Sign in to browse the database, run queries and use the vehicle calculator.</p>
-          <ul>
-            <li><b>Guest</b><span>Look around without an account. Read-only.</span></li>
-            <li><b>Account</b><span>Keeps your place. Read-only.</span></li>
-            <li><b>Admin</b><span>Reviews and changes the data.</span></li>
-          </ul>
+          <RoleList />
         </section>
 
-        <section className="lg-card" aria-labelledby="lg-title">
-          {/* already signed in (a guest too): say who, and what they may do, before going on. Not while a
-              sign-in from this form is finishing: that one moves on by itself. */}
-          {user && !loading && !busy ? (
-            <div className="lg-already">
-              <h1 id="lg-title">You are signed in as {displayName(user)}</h1>
-              {user.email && <p className="lg-mail">{user.email}</p>}
-              <AccessBadge role={user.role} className="lg-badge" />
-              <button type="button" className="lg-primary" onClick={() => go(next, { replace: true })}>Continue</button>
-              <button type="button" className="lg-other" onClick={() => { void signOut(); setError(''); setPassword('') }}>Use a different account</button>
-            </div>
-          ) : (
-            <>
-              <h1 id="lg-title">{mode === 'in' ? 'Welcome back' : 'Create your account'}</h1>
-              <p className="lg-sub">{mode === 'in' ? 'Sign in to continue to the database.' : 'Free, and read-only: an admin makes the changes.'}</p>
-
-              <GoogleButton clientId={config?.google_client_id ?? null} disabled={!!busy}
-                onCredential={(c) => void run('google', () => google(c))} />
-
-              <div className="lg-or"><span>or with email</span></div>
-
-              <form onSubmit={submit} noValidate>
-                {mode === 'up' && (
-                  <label>Name
-                    <input value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" placeholder="How we should call you" maxLength={80} />
-                  </label>
+        <div className="lg-side">
+          <section className="lg-card" aria-labelledby="lg-title">
+            {/* already signed in (a guest too): say who, and what they may do, before going on. Not while a
+                sign-in from this form is finishing: that one moves on by itself. */}
+            {user && !loading && !busy && !guestWantsForm ? (
+              <div className="lg-already">
+                <h1 id="lg-title">You are signed in as {displayName(user)}</h1>
+                {user.email && <p className="lg-mail">{user.email}</p>}
+                <RoleBadge role={user.role} className="lg-badge" />
+                <Button variant="primary" size="lg" block onClick={() => go(asked ? next : startPage(user), { replace: true })}>Continue</Button>
+                <Button size="lg" block className="lg-other" onClick={() => { void signOut(); setError(''); setPassword('') }}>Use a different account</Button>
+              </div>
+            ) : (
+              <>
+                <h1 id="lg-title">{mode === 'in' ? 'Welcome back' : 'Create your account'}</h1>
+                <p className="lg-sub">{mode === 'in' ? 'Sign in to open the database and the calculator.' : 'Free. You can browse the database and use the calculator. An admin can give you write access.'}</p>
+                {reason && <Msg tone="info">{REASON[reason]}</Msg>}
+                {status === 'unreachable' && (
+                  <Msg tone="warning" title="We cannot reach the server right now.">
+                    It may be restarting. We will keep trying, or you can <button type="button" className="link" onClick={() => void retry()}>try again now</button>.
+                  </Msg>
                 )}
-                <label>Email
-                  <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required placeholder="you@example.org" autoFocus />
-                </label>
-                <label>Password
-                  <span className="lg-pass">
-                    <input type={show ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} required minLength={min}
-                      autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder={mode === 'up' ? `At least ${min} characters` : ''} />
-                    <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'Hide' : 'Show'}</button>
-                  </span>
-                </label>
-                {error && <p className="lg-error" role="alert">{error}</p>}
-                <button type="submit" className="lg-primary" disabled={!!busy || !email || password.length < (mode === 'up' ? min : 1)}>
-                  {busy === 'form' ? 'One moment…' : mode === 'in' ? 'Sign in' : 'Create account'}
-                </button>
-              </form>
 
-              <p className="lg-switch">
-                {mode === 'in' ? <>New here? <button type="button" onClick={() => { setMode('up'); setError('') }}>Create an account</button></>
-                  : <>Have an account? <button type="button" onClick={() => { setMode('in'); setError('') }}>Sign in</button></>}
-              </p>
+                {googleOn && (
+                  <>
+                    <GoogleButton clientId={config?.google_client_id ?? null} disabled={!!busy}
+                      onCredential={(c) => void run('google', () => google(c))} />
+                    <div className="lg-or"><span>or with email</span></div>
+                  </>
+                )}
 
-              {config?.guest !== false && (
-                <button type="button" className="lg-guest" disabled={!!busy} onClick={() => void run('guest', guest)}>
-                  {busy === 'guest' ? 'One moment…' : 'Continue as guest'}
-                  <small>Look around without an account</small>
-                </button>
-              )}
-            </>
-          )}
-        </section>
+                <form onSubmit={submit} noValidate>
+                  {mode === 'up' && (
+                    <Field label="Name">
+                      <TextInput value={name} onChange={setName} autoComplete="name" placeholder="How we should call you" maxLength={NAME_MAX} />
+                    </Field>
+                  )}
+                  <Field label="Email">
+                    <TextInput type="email" value={email} onChange={setEmail} autoComplete="email" required placeholder="you@example.org" autoFocus />
+                  </Field>
+                  <Field label="Password">
+                    <span className="lg-pass">
+                      <TextInput type={show ? 'text' : 'password'} value={password} onChange={setPassword} required minLength={min}
+                        autoComplete={mode === 'in' ? 'current-password' : 'new-password'} placeholder={mode === 'up' ? `At least ${min} characters` : ''} />
+                      <button type="button" onClick={() => setShow((s) => !s)} aria-label={show ? 'Hide password' : 'Show password'}>{show ? 'Hide' : 'Show'}</button>
+                    </span>
+                  </Field>
+                  {error && <Msg bad={error} />}
+                  {taken && <Button size="sm" className="lg-instead" onClick={() => switchTo(false)}>Sign in instead</Button>}
+                  <Button type="submit" variant="primary" size="lg" block busy={busy === 'form'} className="lg-primary"
+                    disabled={!!busy || !email || password.length < (mode === 'up' ? min : 1)}>
+                    {busy === 'form' ? (mode === 'in' ? 'Signing in…' : 'Creating account…') : mode === 'in' ? 'Sign in' : 'Create account'}
+                  </Button>
+                </form>
+
+                {mode === 'in' && (
+                  <Disclosure summary="Forgot your password?" className="lg-forgot">
+                    <p>An admin can set a new one for you. Ask them to open Settings, then Users &amp; roles.</p>
+                  </Disclosure>
+                )}
+
+                <p className="lg-switch">
+                  {mode === 'in'
+                    ? signUpOn
+                      ? <>New here? <button type="button" onClick={() => switchTo(true)}>Create an account</button></>
+                      : <>New accounts are by invitation. Ask an admin for one.</>
+                    : <>Have an account? <button type="button" onClick={() => switchTo(false)}>Sign in</button></>}
+                </p>
+
+                {config?.guest !== false && !isGuest && (
+                  <Button size="lg" block className="lg-guest" disabled={!!busy} busy={busy === 'guest'} onClick={() => void run('guest', guest)}>
+                    {busy === 'guest' ? 'Signing in…' : 'Continue as a guest'}
+                    <small>Look around without an account</small>
+                  </Button>
+                )}
+              </>
+            )}
+          </section>
+
+          {/* the same four levels as the panel on the left, for the screens too narrow to show it */}
+          <Disclosure summary="What can I do with each kind of access?" className="lg-roles-fold">
+            <RoleList />
+          </Disclosure>
+        </div>
       </main>
     </div>
+  )
+}
+
+/** The four levels of access, in the words of auth/access.ts. Shown beside the form on wide screens and folded under
+ *  it on narrow ones (login.css chooses which). */
+function RoleList() {
+  return (
+    <ul className="lg-roles">
+      {ROLE_ORDER.map((r) => (
+        <li key={r}><b>{ROLES[r].short}</b><span>{ROLE_SAYS[r]}</span></li>
+      ))}
+    </ul>
   )
 }
 
@@ -146,7 +224,8 @@ function loadGis(): Promise<void> {
   return gisLoading
 }
 
-/** Google's own button when the server has a client id; otherwise a plain button that says it is not set up. */
+/** Google's own button. Only shown when the server has a client id; if Google's script cannot load, the form below
+ *  is still there, so a small note says so instead of a dead button. */
 function GoogleButton({ clientId, onCredential, disabled }: { clientId: string | null; onCredential: (c: string) => void; disabled: boolean }) {
   const box = useRef<HTMLDivElement>(null)
   const cb = useRef(onCredential)
@@ -162,14 +241,6 @@ function GoogleButton({ clientId, onCredential, disabled }: { clientId: string |
     }).catch(() => { if (live) setFailed(true) })
     return () => { live = false }
   }, [clientId])
-  if (clientId && !failed) return <div className={`lg-google-box${disabled ? ' off' : ''}`} ref={box} />
-  return (
-    <button type="button" className="lg-google" disabled title={failed ? 'Google could not be reached' : 'Google sign-in is not set up on this server yet'}>
-      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
-        <path fill="#EA4335" d="M12 10.2v3.9h5.4c-.2 1.3-1.6 3.8-5.4 3.8-3.3 0-5.9-2.7-5.9-6s2.6-6 5.9-6c1.9 0 3.1.8 3.8 1.5l2.6-2.5C16.8 3.4 14.6 2.4 12 2.4 6.7 2.4 2.4 6.7 2.4 12s4.3 9.6 9.6 9.6c5.5 0 9.2-3.9 9.2-9.4 0-.6-.1-1.1-.2-1.6H12z" />
-      </svg>
-      Continue with Google
-      <small>{failed ? 'unavailable' : 'not set up yet'}</small>
-    </button>
-  )
+  if (failed) return <p className="lg-google-note">Google sign-in could not load. Use your email below.</p>
+  return <div className={`lg-google-box${disabled ? ' off' : ''}`} ref={box} />
 }

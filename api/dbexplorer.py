@@ -25,15 +25,20 @@ db/migrations/001_explorer.sql, not by checks in this file, and it is the same f
 
 Assumptions register:
   A-DB-01  The explorer and the query console use a separate read-only database login. It may SELECT the tables of
-           schema public; it has no write, CREATE, temporary-table, sequence or large-object rights and cannot see
+           schema public that a migration names (a table added later stays closed until one does); it has no write, CREATE, temporary-table, sequence or large-object rights and cannot see
            schema vault (N8 supplier entries). If that login is not configured the explorer answers 503: it never
            falls back to the read-write login.
   A-DB-02  A contributed dataset (table submission) and its audit-log rows are public only once a reviewer has
            approved it (status approved or released); pending and rejected submissions are not shown. N3 review
-           items are public while pending, because they are values read from public reports and are shown as
-           unreviewed.
+           items follow the same rule: public once a reviewer approved them (status approved), with their
+           audit-log rows; pending, rejected and re-extract items stay with the admins, as in the API's review
+           queue (row rules in db/migrations/004_upgrade.sql).
   A-DB-03  Query console limits: one statement, SELECT only (it runs as a cursor in a read-only transaction),
            5 s per statement, at most 1,000 rows returned, 20,000 characters of SQL, 20,000 characters per cell.
+           An admin can change the time (1 to 30 s, console.timeout_s) and lower the row cap (10 to 1,000,
+           console.max_rows) as site settings (A-AUTH-09). The console's time is set per query (SET LOCAL
+           statement_timeout inside its transaction), so the setting wins over the reader login's own 5 s, which
+           stays the limit of every other explorer request (browsing, search, charts).
            Browsing returns at most 500 rows per page and 10,000 rows per download. Not limited here: the
            number of requests per visitor (a deploy-time setting), and the size of one cell before it is cut,
            which PostgreSQL caps at 1 GB; the login's connection limit of 30 bounds how many such queries can run
@@ -42,6 +47,10 @@ Assumptions register:
            fuzzy matches by trigram word similarity of at least 0.5 (pg_trgm), which is what tolerates spelling
            mistakes; fuzzy matching needs at least 4 characters. Only text and JSON columns are searched, and
            not the columns that merely hold a link to another record (that record is found in its own table).
+           JSON columns match by substring and all-words only, never fuzzily (a document of keys and numbers is
+           not a phrase). Columns with a trigram index are searched one by one, so the index narrows the rows
+           first; the other columns of a table are read in one pass. The free text of the table browser
+           (`q=` on /rows) is a substring of the whole row and reads every row.
   A-DB-05  A record's history is the audit-log rows whose object_id names it. The log's object types are older
            than this explorer and do not always equal a table name: 'submission' rows of the ETL template loads
            list process ids, and 'bom' rows name the vehicle. Those two are mapped here (AUDIT_TABLES).
@@ -51,12 +60,39 @@ Assumptions register:
            start in India time with the offset written out (2026-04-01T00:00:00+05:30). Plain dates and
            timestamps without a zone are calendar values and are rounded as they are. Weeks start on Monday
            (ISO). Only the grouping uses India time: filters on dates are read as before.
+  A-DB-07  Help text of tables and columns is the database's own COMMENT ON (db/migrations/004_upgrade.sql), read
+           from PostgreSQL's catalogue like everything else here, so psql and other tools show the same words.
+  A-DB-08  Rules the stored data already keeps are enforced by the database (db/migrations/004_upgrade.sql):
+           licences, units, years, place codes, test units and cycles, a battery for BEV and hybrid vehicles,
+           uncertainty of at least 1, approver and approval time together, a decision time on decided reviews and
+           submissions, length limits on account names, token names and saved queries, at most one selected
+           candidate value per input or output, and one bill of materials per vehicle and version. A rule that
+           some stored row breaks is not forced: it stays unvalidated (new rows are still checked) and the
+           migration names it. Not enforced, because stored or contributed data may break them: unique flow
+           and process names (two flows are both called 'Aluminium'), and one row per process, flow, direction
+           and supplier (the templates do not refuse a flow listed twice).
+  A-DB-09  Time limits per database login, set on the login itself so they also hold behind a pooler
+           (db/migrate.py): the read-only login 5 s per statement, 2 s waiting for a lock, 15 s idle in a
+           transaction; the read-write login 30 s, 5 s and 60 s. A script that needs longer sets its own limit.
+  A-DB-10  The sign-in and administration log (auth.event) keeps 180 days: older events are removed whenever a
+           session starts, in the same statement-level trigger, which is one index range scan. Expired sessions
+           are removed on sign-in (api/auth.py); auth.prune_old_rows(days) removes both, for an admin action.
+  A-DB-11  Who made a change (audit_log.actor) is shown by name to editors and admins. For everyone else (guests
+           and read-only accounts) the rows pages put a role word in its place, as the web app words it
+           (web/src/db/read.ts actorOf): "A contributor" for a submission or template load, otherwise "A reviewer".
+           Automatic steps keep their own name (etl:..., system, the N3 reader). This applies to audit-log rows, a
+           record's history, /db/activity (whose actor filter then matches automatic steps only) and search hits in
+           the actor column. It is a reading aid, not a privacy control: these names are public by design (A-C-03
+           records submitters, reviewers and approvers by their public label in submission, review_item and
+           provenance.approver), and the read-only login reads audit_log.actor as it is, so the free query console,
+           charts, column profiles and the filters and sort of the rows pages can show or narrow down a name.
 """
 from __future__ import annotations
 
 import csv
 import io
 import json
+import logging
 import math
 import re
 import threading
@@ -64,23 +100,32 @@ import time
 from datetime import date, datetime, timedelta, timezone
 from datetime import time as dtime
 from decimal import Decimal
-from pathlib import Path
 from typing import Annotated, Any, Literal
 
 import psycopg
-from fastapi import APIRouter, Body, HTTPException, Query
+from fastapi import APIRouter, Body, Depends, HTTPException, Query
 from fastapi.responses import JSONResponse, Response
 from psycopg import sql
 
+from api import auth, errors, messages, settings
 from db import connect as dbc
 
 router = APIRouter(prefix="/db", tags=["database"])
 
 # ---------------------------------------------------------------- limits (A-DB-03)
 PAGE_DEFAULT, PAGE_MAX, EXPORT_MAX = 50, 500, 10_000
+OFFSET_MAX = 10_000_000             # further than any table goes; a bigger number is a mistake (422)
 QUERY_MAX_ROWS, QUERY_MAX_CHARS, CELL_MAX = 1_000, 20_000, 20_000
-QUERY_TIMEOUT_S = 5                 # the reader login's statement_timeout (db/migrate.py READER_SETTINGS)
+QUERY_TIMEOUT_S = 5                 # the reader login's statement_timeout (db/migrate.py READER_SETTINGS); the
+                                    # console's own default, which the setting console.timeout_s replaces
 WATCHDOG_S = 12                     # client-side cancel, should the server-side stop ever fail
+WATCHDOG_EXTRA_S = 7                # ... at least this long after the console's own time limit
+
+
+def console_limits() -> tuple[int, int]:
+    """(most rows, seconds) of the SQL console now: the site settings, never more rows than QUERY_MAX_ROWS."""
+    vals = settings.get_all()
+    return min(int(vals["console.max_rows"]), QUERY_MAX_ROWS), int(vals["console.timeout_s"])
 SEARCH_MIN_CHARS, SEARCH_FUZZY_MIN_CHARS, SEARCH_MIN_SIMILARITY = 2, 4, 0.5      # A-DB-04
 SEARCH_PER_TABLE_MAX = 50
 STATS_MAX_GROUPS = 1_000
@@ -89,88 +134,85 @@ _IST = timezone(timedelta(hours=5, minutes=30), "IST")      # Asia/Kolkata has k
 GRAPH_MAX_NODES = 300
 CATALOG_TTL_S = 30
 PK_SEP = "|"                        # joins the parts of a composite primary key in a URL (table cf)
+NOT_SET_UP = "The database explorer is not set up on this server yet. An admin needs to add its read-only login."
+NO_READER = ("The database explorer cannot reach the database right now. Try again in a moment; if it keeps "
+             "happening, tell an admin.")
+NO_RECORD = "That record was not found. It may have been removed, or the address is not complete."
+BUSY = "The database is busy. Try again in a moment."
+BAD_VALUE = "A value does not fit its column, for example text where a number or a date belongs."
+log = logging.getLogger("bharatlca.dbexplorer")
 
-TABLE_DESCRIPTIONS = {
-    "process": "Unit processes: making a material, a part, a fuel or a vehicle, for one place, year and route",
-    "exchange": "Inputs and outputs of each process, each with its source and five data-quality scores",
-    "flow": "What moves between processes or to nature: materials, energy, emissions",
-    "provenance": "Where a value came from: source, page, quoted text, how it was read, who approved it",
-    "source": "Documents and datasets the values are taken from, with publisher, tier and licence",
-    "vehicle": "Reference vehicles of the case studies",
-    "bom": "Bill of materials of a vehicle (one version per row)",
-    "bom_item": "Materials in a bill of materials, by component, in kg",
-    "exchange_candidate": "Conflicting values from different sources for one exchange, kept side by side",
-    "impact_category": "Impact assessment categories (for example GWP100)",
-    "cf": "Characterisation factors: impact per unit of a flow",
-    "grid_scenario": "Named electricity-grid scenarios (slow, planned, accelerated)",
-    "release": "Published versions of the database, with data hash and DOI",
-    "submission": "Contributed datasets that a reviewer has approved",
-    "review_item": "Values read from company reports by the AI pipeline, waiting for or after human review",
-    "audit_log": "Change history: who did what to which record, and when",
-}
+
+# ---------------------------------------------------------------- who made a change (A-DB-11)
+Who = Annotated[dict, Depends(auth.require_session)]   # the same lookup as the app's own dependency (cached)
+_CONTRIBUTED = re.compile(r"submitted|load")
+
+
+def names_visible(who: dict | None) -> bool:
+    """Whether this caller may see the names of the people in the audit log: editors and admins (A-DB-11)."""
+    return auth.at_least((who or {}).get("role"), "editor")
+
+
+def _machine(actor: str, action: str) -> bool:
+    """An automatic step, not a person: a loader (etl:...), the system, or the N3 reader (web/src/db/read.ts)."""
+    return (actor.startswith("etl:") or actor == "system"
+            or (action.startswith("n3_") and (actor == "n3" or action in ("n3_extracted", "n3_rechecked"))))
+
+
+def masked_actor(actor: Any, action: Any) -> Any:
+    """The actor as someone without names sees it: a role word for a person, automatic steps as they are."""
+    if not isinstance(actor, str):
+        return actor
+    act = action if isinstance(action, str) else ""
+    if _machine(actor, act):
+        return actor
+    return "A contributor" if _CONTRIBUTED.search(act) else "A reviewer"
+
+
+def _mask_entry(e: dict, names: bool) -> dict:
+    if names or "actor" not in e:
+        return e
+    return {**e, "actor": masked_actor(e["actor"], e.get("action"))}
+
+
+def _filter_problem(item: str, message: str) -> dict:
+    return {"detail": message, "code": "invalid_input", "fields": [{"path": "filter", "message": message}],
+            "filter": item[:200]}
+
 # audit_log.object_type -> tables whose primary key appears in object_id (A-DB-05); default: the same name
 AUDIT_TABLES = {"submission": ("submission", "process"), "bom": ("vehicle",)}
 LABEL_COLUMNS = ("name", "title", "description")
 
-_SCHEMA_SQL = Path(__file__).resolve().parents[1] / "db" / "schema.sql"
-_NOT_COLUMNS = {"CHECK", "PRIMARY", "FOREIGN", "CONSTRAINT", "UNIQUE", "CREATE", "REFERENCES"}
-
-
-def _schema_comments() -> dict[tuple[str, str], str]:
-    """Column notes, taken from the `-- comment` after each column in db/schema.sql (one place to maintain)."""
-    out: dict[tuple[str, str], str] = {}
-    try:
-        lines = _SCHEMA_SQL.read_text().splitlines()
-    except OSError:
-        return out
-    table = last = None
-    indent = 0
-    for line in lines:
-        m = re.match(r"CREATE TABLE (\w+)", line)
-        if m:
-            table, last = m[1], None
-            continue
-        if table is None:
-            continue
-        if line.startswith(")"):
-            table = last = None
-            continue
-        m = re.match(r"(\s+)(\w+)\s+[A-Z]", line)
-        if m and m[2] not in _NOT_COLUMNS:
-            last, indent = (table, m[2]), len(m[1])
-            c = re.search(r"--\s*(.+)$", line)
-            if c:
-                out[last] = c[1].strip()
-        elif last and (c := re.match(r"(\s+)--\s*(.+)$", line)) and len(c[1]) > indent:
-            out[last] = (out.get(last, "") + " " + c[2].strip()).strip()      # a note continued on deeper-indented lines
-        else:
-            last = None
-    return out
-
-
-COLUMN_NOTES = _schema_comments()
 
 
 # ---------------------------------------------------------------- connection and errors
 def reader() -> psycopg.Connection:
-    """A connection as the read-only login. Tests replace this to point at the test database."""
-    return dbc.reader_connect(connect_timeout=10)
+    """A connection as the read-only login, borrowed from the API's reader pool when it is open (db/connect.py,
+    A-DEP-08). Tests replace this to point at the test database."""
+    return dbc.reader_session(connect_timeout=10)
 
 
 class _Session:
-    """One request = one connection = one read-only transaction (a consistent snapshot for count and rows)."""
+    """One request = one connection = one read-only transaction (a consistent snapshot for count and rows).
+    `console`: the SQL console, which shows PostgreSQL's own words about the person's query; every other route
+    answers in plain words (_plain_pg)."""
+
+    def __init__(self, console: bool = False):
+        self.console = console
 
     def __enter__(self) -> psycopg.Connection:
         try:
             self.conn = reader()
         except RuntimeError as e:                               # not configured (A-DB-01)
-            raise HTTPException(503, str(e)) from e
+            log.warning("database explorer: %s", e)
+            raise HTTPException(503, {"detail": NOT_SET_UP, "code": "not_configured"}) from e
         except psycopg.OperationalError as e:
             # never echo the driver's message: it names the database host and the login
             if "too many connections" in str(e):
-                raise HTTPException(503, "the database is busy; try again in a moment") from e
-            raise HTTPException(503, "the read-only database login cannot connect; on a new database, apply "
-                                     "the migrations with `python -m db.migrate`") from e
+                raise HTTPException(503, {"detail": BUSY, "code": "db_busy"}) from e
+            log.warning("database explorer: the read-only login cannot connect (on a new database, apply the "
+                        "migrations: python -m db.migrate)")
+            raise HTTPException(503, {"detail": NO_READER, "code": "db_unavailable"}) from e
         self.conn.read_only = True
         return self.conn
 
@@ -179,9 +221,9 @@ class _Session:
             self.conn.rollback()
         except psycopg.Error:
             pass
-        self.conn.close()
+        dbc.give_back(self.conn)
         if et is not None and issubclass(et, psycopg.Error):
-            raise _pg_error(ev) from ev
+            raise (_pg_error(ev) if self.console else _plain_pg(ev)) from ev
         return False
 
 
@@ -189,11 +231,37 @@ class _Session:
 _CLIENT_CLASSES = {"22", "23", "25", "42", "0A", "2B", "3F", "54"}
 
 
+def stopped(seconds: int) -> str:
+    return (f"The query ran longer than {seconds} second{'' if seconds == 1 else 's'}, so it was stopped. Narrow it "
+            "down, for example with WHERE or LIMIT.")
+
+
 def _pg_message(e: psycopg.Error) -> str:
+    """PostgreSQL's own words about a console query, as a sentence: the person wrote the SQL, so the database's
+    answer about it is the useful one (docs/api_conventions.md names this one exception)."""
     if isinstance(e, psycopg.errors.QueryCanceled):
-        return f"stopped: the query ran longer than {QUERY_TIMEOUT_S} seconds"
-    return (e.diag.message_primary if e.diag and e.diag.message_primary else str(e).strip().splitlines()[0]
-            if str(e).strip() else type(e).__name__)
+        return stopped(QUERY_TIMEOUT_S)
+    text = (e.diag.message_primary if e.diag and e.diag.message_primary else str(e).strip().splitlines()[0]
+            if str(e).strip() else "")
+    return messages._sentence(text) if text else "The database could not run this query."
+
+
+def _plain_pg(e: psycopg.Error) -> HTTPException:
+    """A database refusal on a browsing, search or chart route, in plain words (the original goes to the log)."""
+    if isinstance(e, psycopg.errors.QueryCanceled):
+        return HTTPException(503, {"detail": "The database took too long to answer. Narrow the request with a "
+                                             "filter, or try again in a moment.", "code": "db_timeout"})
+    status = _pg_status(e)
+    log.info("database explorer refused a request: %s %s", e.sqlstate, _pg_message(e))
+    if status == 400 and (e.sqlstate or "")[:2] == "22":           # a value that does not fit its column
+        return HTTPException(422, {"detail": BAD_VALUE, "code": "invalid_input"})
+    if status == 400:
+        return HTTPException(422, {"detail": "That request could not be run on the database. Check the filters "
+                                             "and try again.", "code": "invalid_input"})
+    if status == 503:
+        return HTTPException(503, {"detail": BUSY, "code": "db_unavailable"})
+    log.warning("database explorer: unexpected database error %s: %s", e.sqlstate, _pg_message(e))
+    return HTTPException(status, {"detail": errors.INTERNAL, "code": "internal"})
 
 
 def _pg_status(e: psycopg.Error) -> int:
@@ -273,7 +341,7 @@ def _load_catalog(conn: psycopg.Connection) -> dict[str, dict]:
                        FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
                        WHERE n.nspname = 'public' AND c.relkind IN ('r', 'p', 'v', 'm')
                          AND has_table_privilege(c.oid, 'SELECT') ORDER BY c.relname""")
-        by_oid = {oid: {"name": name, "kind": kinds[kind], "description": TABLE_DESCRIPTIONS.get(name) or comment,
+        by_oid = {oid: {"name": name, "kind": kinds[kind], "description": comment,
                         "columns": [], "primary_key": [], "label_column": None, "foreign_keys": [],
                         "referenced_by": [], "checks": [], "unique": [], "indexes": []}
                   for oid, name, kind, comment in cur.fetchall()}
@@ -291,7 +359,7 @@ def _load_catalog(conn: psycopg.Connection) -> dict[str, dict]:
             attname[(oid, num)] = name
             t["columns"].append({"name": name, "type": typ, "nullable": not notnull, "default": default,
                                  "category": _CATEGORY.get(cat, "json" if typ in ("json", "jsonb") else "other"),
-                                 "description": COLUMN_NOTES.get((t["name"], name)) or comment})
+                                 "description": comment})
         cur.execute("""SELECT conrelid, conname, contype, conkey, confrelid, confkey, pg_get_constraintdef(oid)
                        FROM pg_constraint WHERE conrelid = ANY(%s) AND contype IN ('p', 'f', 'c', 'u')
                        ORDER BY conrelid, conname""", (oids,))
@@ -333,7 +401,7 @@ _CATEGORY = {"N": "number", "S": "text", "B": "boolean", "D": "datetime", "A": "
 def _table(cat: dict[str, dict], name: str) -> dict:
     t = cat.get(name)
     if not t:
-        raise HTTPException(404, f"no table {name!r}")
+        raise HTTPException(404, f"There is no table called {name[:80]}.")
     return t
 
 
@@ -341,7 +409,8 @@ def _column(t: dict, name: str) -> dict:
     for c in t["columns"]:
         if c["name"] == name:
             return c
-    raise HTTPException(400, f"table {t['name']} has no column {name!r}")
+    raise HTTPException(422, {"detail": f"The table {t['name']} has no column called {name[:80]}.",
+                              "code": "invalid_input"})
 
 
 def _ident(name: str) -> sql.Identifier:
@@ -360,10 +429,11 @@ def _pk_str(t: dict, row: dict) -> str | None:
 
 def _pk_where(t: dict, pk: str) -> tuple[sql.Composable, list]:
     if not t["primary_key"]:
-        raise HTTPException(404, f"table {t['name']} has no primary key, so its rows have no address")
+        raise HTTPException(404, f"The table {t['name']} has no key, so its rows cannot be opened one by one.")
     parts = pk.split(PK_SEP) if len(t["primary_key"]) > 1 else [pk]
     if len(parts) != len(t["primary_key"]):
-        raise HTTPException(404, f"{t['name']} is addressed by {len(t['primary_key'])} values joined with {PK_SEP!r}")
+        raise HTTPException(404, f"A record of {t['name']} is found by {len(t['primary_key'])} values joined "
+                                 f"with {PK_SEP}.")
     conds = [sql.SQL("{} = {}").format(_ident(c), _typed(_column(t, c))) for c in t["primary_key"]]
     return sql.SQL(" AND ").join(conds), parts
 
@@ -390,7 +460,7 @@ def _where(t: dict, filters: list[str], q: str | None) -> tuple[sql.Composable, 
         col_name, _, rest = f.partition(":")
         op, _, value = rest.partition(":")
         if not col_name or not op:
-            raise HTTPException(400, f"filter {f!r} is not column:op:value")
+            raise HTTPException(422, _filter_problem(f, "A filter must look like column:operator:value."))
         col = _column(t, col_name)
         ident = _ident(col_name)
         if op in _COMPARE:
@@ -406,9 +476,9 @@ def _where(t: dict, filters: list[str], q: str | None) -> tuple[sql.Composable, 
             try:
                 vals = json.loads(value) if value.lstrip().startswith("[") else value.split(",")
             except ValueError as e:
-                raise HTTPException(400, f"filter {f!r}: the list is not valid JSON") from e
+                raise HTTPException(422, _filter_problem(f, "The list in this filter is not valid JSON.")) from e
             if not isinstance(vals, list) or not vals:
-                raise HTTPException(400, f"filter {f!r}: 'in' needs a list of values")
+                raise HTTPException(422, _filter_problem(f, "An in filter needs a list of values."))
             conds.append(sql.SQL("{} = ANY({})").format(ident, _typed(col, array=True)))
             params.append([None if v is None else v if isinstance(v, str) else json.dumps(v) for v in vals])
         elif op == "null":
@@ -416,7 +486,8 @@ def _where(t: dict, filters: list[str], q: str | None) -> tuple[sql.Composable, 
         elif op == "notnull":
             conds.append(sql.SQL("{} IS NOT NULL").format(ident))
         else:
-            raise HTTPException(400, f"filter {f!r}: unknown operator {op!r}; use one of {', '.join(FILTER_OPS)}")
+            raise HTTPException(422, _filter_problem(
+                f, f"This filter operator is not known. Use one of {', '.join(FILTER_OPS)}."))
     if q and q.strip():
         text = sql.SQL("concat_ws(' ', {})").format(
             sql.SQL(", ").join(sql.SQL("{}::text").format(_ident(c["name"])) for c in t["columns"]))
@@ -450,8 +521,9 @@ def _fetch_dicts(cur: psycopg.Cursor) -> list[dict]:
 # ---------------------------------------------------------------- info, tables, schema
 @router.get("/info")
 def info():
+    max_rows, timeout_s = console_limits()
     return {"page": {"default": PAGE_DEFAULT, "max": PAGE_MAX, "export_max": EXPORT_MAX},
-            "query": {"timeout_s": QUERY_TIMEOUT_S, "max_rows": QUERY_MAX_ROWS, "max_chars": QUERY_MAX_CHARS,
+            "query": {"timeout_s": timeout_s, "max_rows": max_rows, "max_chars": QUERY_MAX_CHARS,
                       "max_cell_chars": CELL_MAX, "read_only": True},
             "search": {"min_chars": SEARCH_MIN_CHARS, "fuzzy_min_chars": SEARCH_FUZZY_MIN_CHARS,
                        "min_similarity": SEARCH_MIN_SIMILARITY},
@@ -521,13 +593,14 @@ FilterParam = Annotated[list[str] | None, Query(description="column:op:value, re
 @router.get("/tables/{table}/rows")
 def rows(table: str,
          limit: Annotated[int | None, Query(ge=1, le=EXPORT_MAX)] = None,
-         offset: Annotated[int, Query(ge=0)] = 0,
+         offset: Annotated[int, Query(ge=0, le=OFFSET_MAX)] = 0,
          sort: Annotated[str | None, Query(description="columns, comma separated; prefix - for descending")] = None,
          q: Annotated[str | None, Query(max_length=200, description="text anywhere in the row")] = None,
          filter: FilterParam = None,
          columns: Annotated[str | None, Query(description="columns to return, comma separated")] = None,
          format: Literal["json", "csv"] = "json",
-         download: bool = False):
+         download: bool = False,
+         who: Who = None):
     export = download or format == "csv"
     cap = EXPORT_MAX if export else PAGE_MAX
     limit = min(limit or (EXPORT_MAX if export else PAGE_DEFAULT), cap)
@@ -538,7 +611,7 @@ def rows(table: str,
         for c in want:
             _column(t, c)
         if not want:
-            raise HTTPException(400, "columns is empty")
+            raise HTTPException(422, "Choose at least one column.")
         fetch = list(dict.fromkeys(want + t["primary_key"]))
         where, params = _where(t, filter or [], q)
         with conn.cursor() as cur:
@@ -547,6 +620,8 @@ def rows(table: str,
             cur.execute(sql.SQL("SELECT {} FROM {}").format(sql.SQL(", ").join(map(_ident, fetch)), _ident(table))
                         + where + _order(t, sort) + sql.SQL(" LIMIT %s OFFSET %s"), [*params, limit, offset])
             data = _fetch_dicts(cur)
+    if table == "audit_log" and "actor" in want and not names_visible(who):        # A-DB-11
+        data = [{**r, "actor": masked_actor(r["actor"], r.get("action"))} for r in data]
     if format == "csv":
         buf = io.StringIO()
         w = csv.writer(buf, lineterminator="\n")
@@ -563,19 +638,21 @@ def rows(table: str,
     return body
 
 
-def _history(conn: psycopg.Connection, cat: dict[str, dict], table: str, pk: str, limit: int = 50) -> list[dict]:
+def _history(conn: psycopg.Connection, cat: dict[str, dict], table: str, pk: str, limit: int = 50,
+             names: bool = False) -> list[dict]:
     if "audit_log" not in cat:
         return []
     types = [ot for ot in {table, *AUDIT_TABLES} if table in AUDIT_TABLES.get(ot, (ot,))]
     with conn.cursor() as cur:
         cur.execute("""SELECT id, actor, action, object_type, object_id, before, after, at FROM audit_log
-                       WHERE object_type = ANY(%s) AND %s = ANY(string_to_array(object_id, ','))
+                       WHERE object_type = ANY(%s) AND string_to_array(object_id, ',') @> ARRAY[%s::text]
                        ORDER BY at DESC, id DESC LIMIT %s""", (types, pk, limit))
-        return [{k: _jsonable(v) for k, v in r.items()} for r in _fetch_dicts(cur)]
+        return [_mask_entry({k: _jsonable(v) for k, v in r.items()}, names) for r in _fetch_dicts(cur)]
 
 
 @router.get("/tables/{table}/rows/{pk:path}")
-def record(table: str, pk: str, related: Annotated[int, Query(ge=0, le=100)] = 10):
+def record(table: str, pk: str, related: Annotated[int, Query(ge=0, le=100)] = 10, who: Who = None):
+    names = names_visible(who)
     with _Session() as conn:
         cat = _catalog(conn)
         t = _table(cat, table)
@@ -584,10 +661,10 @@ def record(table: str, pk: str, related: Annotated[int, Query(ge=0, le=100)] = 1
             try:
                 cur.execute(sql.SQL("SELECT * FROM {} WHERE ").format(_ident(table)) + where, params)
             except psycopg.errors.DataError as e:               # 'abc' for a numeric key: there is no such record
-                raise HTTPException(404, f"no {table} {pk!r}") from e
+                raise HTTPException(404, NO_RECORD) from e
             found = _fetch_dicts(cur)
             if not found:
-                raise HTTPException(404, f"no {table} {pk!r}")
+                raise HTTPException(404, NO_RECORD)
             row = found[0]
             links = []
             for fk in t["foreign_keys"]:
@@ -615,9 +692,12 @@ def record(table: str, pk: str, related: Annotated[int, Query(ge=0, le=100)] = 1
                 referenced_by.append({"table": ref["table"], "columns": ref["columns"], "count": n,
                                       "rows": [{"pk": _pk_str(src, r), "label": _label(src, r)}
                                                for r in _fetch_dicts(cur)]})
-        history = _history(conn, cat, table, pk)
+        history = _history(conn, cat, table, pk, names=names)
+    rec = {k: _jsonable(v) for k, v in row.items()}
+    if table == "audit_log":
+        rec = _mask_entry(rec, names)
     return {"table": table, "pk": _pk_str(t, row), "label": _label(t, row),
-            "record": {k: _jsonable(v) for k, v in row.items()}, "links": links, "referenced_by": referenced_by,
+            "record": rec, "links": links, "referenced_by": referenced_by,
             "history": history}
 
 
@@ -659,14 +739,72 @@ def profile(table: str, top: Annotated[int, Query(ge=1, le=25)] = 8):
 
 
 # ---------------------------------------------------------------- search (A-DB-04)
+_TRGM_INDEX = re.compile(r"USING gin \((\w+) (?:\w+\.)?gin_trgm_ops\)")
+
+
+def _trigram_columns(t: dict) -> set[str]:
+    """Columns of `t` with a trigram index of their own (db/migrations 001 and 004)."""
+    return {m[1] for i in t["indexes"] if (m := _TRGM_INDEX.search(i["definition"]))}
+
+
+def _search_query(t: dict, cols: list[dict], words: list[str], fuzzy: bool) -> sql.Composable:
+    """One table's search (A-DB-04): a branch per column with a trigram index, whose pre-filter the index can serve
+    (each word as ILIKE, and `<%` for fuzzy), and one branch for the other columns, read in a single pass. The
+    pre-filter only narrows: the ranking condition below is the same for every branch."""
+    def ref(name: str) -> sql.Composable:
+        return sql.Identifier("t", name)
+
+    rowtext = sql.SQL("concat_ws(' ', {})").format(sql.SQL(", ").join(sql.SQL("{}::text").format(ref(c["name"]))
+                                                                       for c in cols))
+    allwords = sql.SQL("({rt} ILIKE ALL(%(pats)s::text[]) AND v.val ILIKE ANY(%(pats)s::text[]))").format(rt=rowtext)
+    sim = sql.SQL("CASE WHEN v.fz THEN word_similarity(%(q)s::text, v.val) ELSE 0 END" if fuzzy else "0")
+    pk = sql.SQL(", ").join([ref(c) for c in t["primary_key"]] or [sql.SQL("NULL")])
+    label = ref(t["label_column"]) if t["label_column"] else sql.SQL("NULL")
+    indexed = _trigram_columns(t)
+
+    def branch(part: list[dict], pre: sql.Composable) -> sql.Composable:
+        values = sql.SQL(", ").join(sql.SQL("({}, {}::text, {})").format(
+            sql.Literal(c["name"]), ref(c["name"]), sql.Literal(c["category"] == "text")) for c in part)
+        return sql.SQL(
+            """SELECT {label} AS _label, v.col AS _col,
+                      substr(v.val, GREATEST(COALESCE(
+                          NULLIF(strpos(lower(v.val), lower(%(q)s::text)), 0),
+                          (SELECT min(p) FROM unnest(%(words)s::text[]) AS w,
+                                  LATERAL strpos(lower(v.val), lower(w)) AS p WHERE p > 0), 1) - 60, 1), 200) AS _snip,
+                      CASE WHEN v.val ILIKE %(pat)s THEN 1.0 WHEN {allwords} THEN 0.9 ELSE {sim} END AS _score,
+                      {pk}
+               FROM {t} AS t CROSS JOIN LATERAL (VALUES {values}) AS v(col, val, fz)
+               WHERE {pre} v.val IS NOT NULL AND (v.val ILIKE %(pat)s OR {allwords} OR {sim} >= %(min)s)""").format(
+            label=label, allwords=allwords, sim=sim, pk=pk, t=_ident(t["name"]), values=values, pre=pre)
+
+    branches = []
+    for c in cols:
+        if c["name"] not in indexed or c["category"] != "text":
+            continue
+        # the patterns stay parameters (a literal '%' would read as a placeholder); a subscript is still indexable
+        tests = [sql.SQL("{} ILIKE (%(pats)s::text[])[{}]").format(ref(c["name"]), sql.Literal(i + 1))
+                 for i in range(len(words))]
+        if fuzzy:
+            tests.append(sql.SQL("%(q)s::text <%% {}").format(ref(c["name"])))
+        branches.append(branch([c], sql.SQL("({}) AND").format(sql.SQL(" OR ").join(tests))))
+    rest = [c for c in cols if c["name"] not in indexed or c["category"] != "text"]
+    if rest:
+        branches.append(branch(rest, sql.SQL("")))
+    return sql.SQL("SELECT * FROM ({}) AS s ORDER BY _score DESC LIMIT %(cap)s").format(
+        sql.SQL(" UNION ALL ").join(branches))
+
+
 @router.get("/search")
 def search(q: Annotated[str, Query(min_length=SEARCH_MIN_CHARS, max_length=200)],
            tables: Annotated[str | None, Query(description="limit to these tables, comma separated")] = None,
            limit: Annotated[int, Query(ge=1, le=SEARCH_PER_TABLE_MAX, description="results per table")] = 8,
-           fuzzy: bool = True):
+           fuzzy: bool = True, who: Who = None):
+    see_names = names_visible(who)
     q = q.strip()
     if len(q) < SEARCH_MIN_CHARS:
-        raise HTTPException(400, f"search needs at least {SEARCH_MIN_CHARS} characters")
+        raise HTTPException(422, {"detail": f"Search needs at least {SEARCH_MIN_CHARS} characters.",
+                                  "code": "invalid_input",
+                                  "fields": [{"path": "q", "message": f"Enter at least {SEARCH_MIN_CHARS} characters."}]})
     words = [w for w in q.split() if w]
     fuzzy = fuzzy and len(q) >= SEARCH_FUZZY_MIN_CHARS
     args = {"q": q, "pat": _like(q), "pats": [_like(w) for w in words], "words": words,
@@ -674,6 +812,9 @@ def search(q: Annotated[str, Query(min_length=SEARCH_MIN_CHARS, max_length=200)]
     groups = []
     with _Session() as conn:
         cat = _catalog(conn)
+        if fuzzy:                           # `<%` (trigram index) is a pre-filter; word_similarity decides
+            conn.execute("SELECT set_config('pg_trgm.word_similarity_threshold', %s, true)",
+                         (str(SEARCH_MIN_SIMILARITY - 0.01),))
         names = [n.strip() for n in tables.split(",") if n.strip()] if tables else list(cat)
         for n in names:
             t = _table(cat, n)
@@ -682,31 +823,14 @@ def search(q: Annotated[str, Query(min_length=SEARCH_MIN_CHARS, max_length=200)]
             cols = [c for c in t["columns"] if c["category"] in ("text", "json") and c["name"] not in linked]
             if not cols:
                 continue
-            values = sql.SQL(", ").join(sql.SQL("({}, {}::text)").format(sql.Literal(c["name"]), _ident(c["name"]))
-                                        for c in cols)
-            rowtext = sql.SQL("concat_ws(' ', {})").format(
-                sql.SQL(", ").join(sql.SQL("{}::text").format(_ident(c["name"])) for c in cols))
-            allwords = sql.SQL("({rt} ILIKE ALL(%(pats)s::text[]) AND v.val ILIKE ANY(%(pats)s::text[]))").format(rt=rowtext)
-            sim = sql.SQL("word_similarity(%(q)s::text, v.val)" if fuzzy else "0")
-            select = [_ident(c) for c in t["primary_key"]] or [sql.SQL("NULL")]
-            label = _ident(t["label_column"]) if t["label_column"] else sql.SQL("NULL")
-            query = sql.SQL(
-                """SELECT {label} AS _label, v.col AS _col,
-                          substr(v.val, GREATEST(COALESCE(
-                              NULLIF(strpos(lower(v.val), lower(%(q)s::text)), 0),
-                              (SELECT min(p) FROM unnest(%(words)s::text[]) AS w,
-                                      LATERAL strpos(lower(v.val), lower(w)) AS p WHERE p > 0), 1) - 60, 1), 200) AS _snip,
-                          CASE WHEN v.val ILIKE %(pat)s THEN 1.0 WHEN {allwords} THEN 0.9 ELSE {sim} END AS _score,
-                          {pk}
-                   FROM {t} AS t CROSS JOIN LATERAL (VALUES {values}) AS v(col, val)
-                   WHERE v.val IS NOT NULL AND (v.val ILIKE %(pat)s OR {allwords} OR {sim} >= %(min)s)
-                   ORDER BY _score DESC LIMIT %(cap)s""").format(
-                label=label, allwords=allwords, sim=sim, pk=sql.SQL(", ").join(select), t=_ident(n), values=values)
+            query = _search_query(t, cols, words, fuzzy)
             with conn.cursor() as cur:
                 cur.execute(query, args)
                 found = cur.fetchall()
             hits: dict[Any, dict] = {}
             for lab, col, snip, score, *pkv in found:
+                if n == "audit_log" and col == "actor" and not see_names:      # a name match is not shown (A-DB-11)
+                    continue
                 key = tuple(pkv)
                 h = hits.setdefault(key, {"pk": PK_SEP.join(map(str, pkv)) if t["primary_key"] else None,
                                           "label": lab if isinstance(lab, str) else None, "score": 0.0, "matches": []})
@@ -742,13 +866,14 @@ def stats(table: str,
         t = _table(_catalog(conn), table)
         groups = [g.strip() for g in group_by.split(",") if g.strip()]
         if not 1 <= len(groups) <= 2:
-            raise HTTPException(400, "group_by takes one or two columns")
+            raise HTTPException(422, "Group by one or two columns.")
         exprs = []
         in_ist: set[int] = set()            # key positions that are moments rounded in India time (A-DB-06)
         for i, g in enumerate(groups):
             c = _column(t, g)
             if c["type"] == "json":
-                raise HTTPException(400, f"cannot group by the json column {g!r}")
+                raise HTTPException(422, f"The column {g} holds JSON documents, which cannot be grouped. Choose "
+                                         "another column.")
             exprs.append(_bucketed(c, bucket) if bucket else _ident(g))
             if bucket and _is_moment(c):
                 in_ist.add(i)
@@ -756,10 +881,11 @@ def stats(table: str,
             agg = sql.SQL("count(*)")
         else:
             if not column:
-                raise HTTPException(400, f"measure {measure} needs column")
+                raise HTTPException(422, f"Choose the column to take the {measure.replace('_', ' ')} of.")
             mc = _column(t, column)
             if measure in ("sum", "avg") and mc["category"] != "number":
-                raise HTTPException(400, f"{measure} needs a number column; {column} is {mc['type']}")
+                raise HTTPException(422, f"Choose a number column to {'add up' if measure == 'sum' else 'average'}: "
+                                         f"{column} is not one.")
             agg = sql.SQL(_MEASURES[measure]).format(_ident(column))
         where, params = _where(t, filter or [], q)
         keys = sql.SQL(", ").join(exprs)
@@ -834,10 +960,10 @@ def graph(table: str, pk: str,
             try:
                 cur.execute(sql.SQL("SELECT * FROM {} WHERE ").format(_ident(table)) + where, params)
             except psycopg.errors.DataError as e:
-                raise HTTPException(404, f"no {table} {pk!r}") from e
+                raise HTTPException(404, NO_RECORD) from e
             start = _fetch_dicts(cur)
             if not start:
-                raise HTTPException(404, f"no {table} {pk!r}")
+                raise HTTPException(404, NO_RECORD)
             frontier = [add(t0, start[0], 0)]
             for level in range(1, depth + 1):
                 nxt: list[str] = []
@@ -903,20 +1029,24 @@ def graph(table: str, pk: str,
 # ---------------------------------------------------------------- activity (audit log)
 @router.get("/activity")
 def activity(limit: Annotated[int, Query(ge=1, le=PAGE_MAX)] = PAGE_DEFAULT,
-             offset: Annotated[int, Query(ge=0)] = 0,
+             offset: Annotated[int, Query(ge=0, le=OFFSET_MAX)] = 0,
              object_type: str | None = None, object_id: str | None = None, actor: str | None = None,
-             action: str | None = None):
+             action: str | None = None, who: Who = None):
+    names = names_visible(who)
+    empty = {"total": 0, "limit": limit, "offset": offset, "entries": []}
+    if actor and not names and not _machine(actor, action or ""):
+        return empty                    # a person's name cannot be looked up without seeing names (A-DB-11)
     with _Session() as conn:
         cat = _catalog(conn)
         if "audit_log" not in cat:
-            return {"total": 0, "limit": limit, "offset": offset, "entries": []}
+            return empty
         conds, params = [], []
         for col, val in (("object_type", object_type), ("actor", actor), ("action", action)):
             if val:
                 conds.append(sql.SQL("{} = %s").format(_ident(col)))
                 params.append(val)
         if object_id:
-            conds.append(sql.SQL("%s = ANY(string_to_array(object_id, ','))"))
+            conds.append(sql.SQL("string_to_array(object_id, ',') @> ARRAY[%s::text]"))
             params.append(object_id)
         where = sql.SQL(" WHERE ") + sql.SQL(" AND ").join(conds) if conds else sql.SQL("")
         with conn.cursor() as cur:
@@ -944,7 +1074,7 @@ def activity(limit: Annotated[int, Query(ge=1, le=PAGE_MAX)] = PAGE_DEFAULT,
         targets = [{"table": tn, "pk": i, "label": exists[tn][i]}
                    for tn in AUDIT_TABLES.get(e["object_type"], (e["object_type"],)) if tn in exists
                    for i in e["object_id"].split(",") if i in exists[tn]]
-        out.append({**{k: _jsonable(v) for k, v in e.items()}, "targets": targets})
+        out.append(_mask_entry({**{k: _jsonable(v) for k, v in e.items()}, "targets": targets}, names))
     return {"total": total, "limit": limit, "offset": offset, "entries": out}
 
 
@@ -1034,8 +1164,9 @@ def _line_col(text: str, pos: int) -> tuple[int, int]:
     return before.count("\n") + 1, pos - (before.rfind("\n") + 1) + 1
 
 
-def _query_error(status: int, message: str, **extra) -> JSONResponse:
-    return JSONResponse({"detail": message, **{k: v for k, v in extra.items() if v is not None}}, status_code=status)
+def _query_error(status: int, message: str, code: str, **extra) -> JSONResponse:
+    """The console's error: the envelope (detail, code, request_id) plus where in the text the mistake is."""
+    return errors.response(status, message if isinstance(message, str) else str(message), code, **extra)
 
 
 @router.post("/query")
@@ -1049,29 +1180,32 @@ def query(body: Annotated[dict, Body()]):
     changed inside the query (set_config) does not outlast the request."""
     text = body.get("sql")
     if not isinstance(text, str) or not text.strip():
-        raise HTTPException(422, "sql is required")
-    limit = body.get("limit", QUERY_MAX_ROWS)
+        raise HTTPException(422, "Write a query to run.")
+    max_rows, timeout_s = console_limits()
+    limit = body.get("limit", max_rows)
     if isinstance(limit, bool) or not isinstance(limit, int) or limit < 1:
-        raise HTTPException(422, "limit must be a positive whole number")
-    limit = min(limit, QUERY_MAX_ROWS)
+        raise HTTPException(422, "The row limit must be a whole number of 1 or more.")
+    limit = min(limit, max_rows)
     lead = len(text) - len(text.lstrip())              # error positions are reported in the text as submitted
     submitted, text = text, text.strip().rstrip(";").rstrip()
     if len(text) > QUERY_MAX_CHARS:
-        raise HTTPException(400, f"the query is longer than {QUERY_MAX_CHARS} characters")
+        raise HTTPException(422, f"The query is longer than {QUERY_MAX_CHARS:,} characters. Shorten it.")
     if "\x00" in text:
-        raise HTTPException(400, "the query contains a NUL character")
+        raise HTTPException(422, "The query contains a NUL character, which cannot be sent. Remove it.")
     first = text[_LEADING.match(text).end():].lower()
     if not first.startswith(_ALLOWED_FIRST):
-        return _query_error(400, "only SELECT queries run here (SELECT, WITH, VALUES or TABLE): "
-                                 "the console is read-only")
+        return _query_error(400, "Only reading queries run here (SELECT, WITH, VALUES or TABLE): the console is "
+                                 "read-only.", "read_only_query")
     t0 = time.perf_counter()
     try:
-        with _Session() as conn:
-            watchdog = threading.Timer(WATCHDOG_S, conn.cancel_safe)
+        with _Session(console=True) as conn:
+            watchdog = threading.Timer(max(WATCHDOG_S, timeout_s + WATCHDOG_EXTRA_S), conn.cancel_safe)
             watchdog.daemon = True
             watchdog.start()
             try:
                 with conn.cursor() as cur:
+                    # the console's time limit (A-DB-03), for this transaction only; a whole number of ms
+                    cur.execute(sql.SQL("SET LOCAL statement_timeout = {}").format(sql.Literal(timeout_s * 1000)))
                     # binary=True makes psycopg use the extended protocol (PQsendQueryParams), which PostgreSQL
                     # accepts for exactly one statement, whatever the prepare setting: `prepare=True` alone is
                     # ignored behind a pooler (prepare_threshold=None, A-DEP-04), and the simple protocol would run
@@ -1089,13 +1223,16 @@ def query(body: Annotated[dict, Body()]):
         cause = e.__cause__
         if not isinstance(cause, psycopg.Error):
             raise
+        if isinstance(cause, psycopg.errors.QueryCanceled):
+            e.detail = stopped(timeout_s)
         pos = None
         if cause.diag and cause.diag.statement_position:
             p = int(cause.diag.statement_position) - 1 - len(_DECLARE)
             # "at end of input" is reported one past the newline added after the query: point at the end of the text
             pos = min(p, len(text)) + lead if 0 <= p <= len(text) + 1 else None
         line, col = _line_col(submitted, pos) if pos is not None else (None, None)
-        return _query_error(e.status_code, e.detail, hint=cause.diag.message_hint if cause.diag else None,
+        code = "query_timeout" if isinstance(cause, psycopg.errors.QueryCanceled) else "query_error"
+        return _query_error(e.status_code, e.detail, code, hint=cause.diag.message_hint if cause.diag else None,
                             sqlstate=cause.sqlstate, position=pos, line=line, column=col)
     truncated = len(data) > limit
     return {"columns": cols, "rows": [[_jsonable(v, CELL_MAX) for v in r] for r in data[:limit]],

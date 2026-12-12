@@ -1,4 +1,4 @@
-// Plain-word labels of the Add data and Pending changes screens.
+// Plain-word labels of the Add data and Submissions screens.
 import type { Schemas, TemplateKind } from '../../api/client'
 
 type Check = Schemas['CheckResult']
@@ -128,7 +128,7 @@ export const STATUS: Record<string, { label: string; tone: 'wait' | 'ok' | 'bad'
   submitted: { label: 'Submitted', tone: 'wait' },
   checks_failed: { label: 'Checks failed', tone: 'bad' },
   checks_passed: { label: 'Waiting for review', tone: 'wait' },
-  approved: { label: 'Approved, not yet published', tone: 'ok' },
+  approved: { label: 'Approved', tone: 'ok' },
   rejected: { label: 'Rejected', tone: 'bad' },
   released: { label: 'Published', tone: 'done' },
 }

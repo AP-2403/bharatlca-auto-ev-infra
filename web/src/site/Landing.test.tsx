@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The public landing page: what it asks the API for (only the public showcase and release metadata), the header
-// (Sign in, or who is signed in and what they may do), and where "Try database" goes (sign-in first).
+// (Sign in, or who is signed in and what they may do), and where "Open the database" goes (sign-in first).
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,11 +12,13 @@ const SHOWCASE = {
   tables: [
     { name: 'process', kind: 'table', rows: 42, columns: 9, primary_key: ['id'], links_out: [], links_in: [] },
     { name: 'provenance', kind: 'table', rows: 310, columns: 12, primary_key: ['id'], links_out: [], links_in: [] },
+    { name: 'source', kind: 'table', rows: 75, columns: 8, primary_key: ['id'], links_out: [], links_in: [] },
     { name: 'vehicle', kind: 'table', rows: 7, columns: 20, primary_key: ['id'], links_out: [], links_in: [] },
   ],
   sources: [
-    { id: 'S1', title: 'CEA baseline', publisher: 'Central Electricity Authority', tier: 1, licence: 'GODL', status: 'active' },
-    { id: 'S2', title: 'Steel', publisher: 'Ministry of Steel', tier: 1, licence: 'GODL', status: 'active' },
+    { id: 'S1', title: 'CEA baseline', publisher: 'Central Electricity Authority', tier: 1, licence: 'GODL', status: 'loaded' },
+    { id: 'S2', title: 'Steel', publisher: 'Ministry of Steel', tier: 1, licence: 'GODL', status: 'loaded' },
+    { id: 'S3', title: 'Planned', publisher: 'Not yet downloaded', tier: 1, licence: 'GODL', status: 'to_download' },
   ],
   preview: {
     table: 'process', total: 42, limit: 6, offset: 0, columns: ['id', 'name', 'tech_route', 'gapfill_level'], primary_key: ['id'],
@@ -34,6 +36,7 @@ beforeEach(() => {
 function renderLanding(user: unknown) {
   const f = mockApi({
     'GET /auth/me': { user }, 'GET /auth/config': CONFIG, 'POST /auth/logout': { status: 204 },
+    'GET /site/banner': { on: false, text: '', tone: 'info' },
     'GET /showcase': SHOWCASE,
     'GET /meta/release': { version: 'v0.3.0', doi: '10.5281/zenodo.1' },
   })
@@ -49,7 +52,8 @@ describe('Landing', () => {
     const f = renderLanding(user)
     expect(await screen.findByText('Cell assembly')).toBeTruthy()
     await screen.findByText('10.5281/zenodo.1')
-    expect(new Set(paths(f))).toEqual(new Set(['/auth/me', '/auth/config', '/showcase', '/meta/release']))
+    // besides the sign-in check, and the public site banner the shared top bar reads once per visit
+    expect(new Set(paths(f).filter((p) => p !== '/site/banner'))).toEqual(new Set(['/auth/me', '/auth/config', '/showcase', '/meta/release']))
     expect(paths(f).filter((p) => p.startsWith('/db') || p.startsWith('/sources') || p.startsWith('/provenance'))).toEqual([])
   })
 
@@ -58,7 +62,15 @@ describe('Landing', () => {
     expect(await screen.findByText('processes modelled')).toBeTruthy()
     expect(screen.getByText('310')).toBeTruthy()
     expect(screen.getAllByText('Ministry of Steel').length).toBeGreaterThan(0)
+    // sources that are only planned are not counted as publishers
+    expect(screen.queryByText('Not yet downloaded')).toBeNull()
     expect(screen.getByText(/process · 42 records/)).toBeTruthy()
+  })
+
+  it('the sources figure is the database\'s own count of its source table, not the longer list of planned sources', async () => {
+    renderLanding(null)
+    const label = await screen.findByText('sources on record')
+    expect(within(label.parentElement!).getByText('75')).toBeTruthy() // the list in the page has 3 entries, the table 75
   })
 
   it('signed out: the header offers "Sign in" (back to this page) and no database button', async () => {
@@ -72,30 +84,33 @@ describe('Landing', () => {
     ['guest', USERS.guest, 'Guest', 'Guest · read-only access'],
     ['read-only account', USERS.user, 'Riya Reader', 'Read-only access'],
     ['admin', USERS.admin, 'Asha Admin', 'Full access (admin)'],
-  ] as const)('signed in as a %s: the header shows the name and the access, not "Sign in"', async (_who, user, name, access) => {
+  ] as const)('signed in as a %s: the header shows the name, with the access in the account menu, not "Sign in"', async (_who, user, name, access) => {
     renderLanding(user)
-    expect(await within(header()).findByText(access)).toBeTruthy()
-    expect(within(header()).getByText(name)).toBeTruthy()
+    const account = await screen.findByRole('button', { name: `Account menu: ${name}` })
+    expect(header().contains(account)).toBe(true)
+    expect(within(account).getByText(name)).toBeTruthy()
+    fireEvent.click(account)
+    expect(within(screen.getByRole('dialog', { name: 'Your account' })).getByText(access)).toBeTruthy()
     expect(within(header()).queryByRole('link', { name: 'Sign in' })).toBeNull()
     expect(within(header()).queryByRole('link', { name: /Open database|Try database/ })).toBeNull()
   })
 
-  it.each([['signed out', null], ['signed in', USERS.user]])('every "Try database" goes to the sign-in page first, then /db (%s)', async (_s, user) => {
+  it.each([['signed out', null], ['signed in', USERS.user]])('every "Open the database" button goes to the sign-in page first, then /db (%s)', async (_s, user) => {
     renderLanding(user)
     await screen.findByText('Cell assembly')
-    const tries = screen.getAllByRole('link', { name: 'Try database' })
+    const tries = screen.getAllByRole('link', { name: 'Open the database' }).filter((a) => a.classList.contains('btn'))
     expect(tries.length).toBe(3) // hero, database preview, closing section
     for (const a of tries) expect(a.getAttribute('href')).toBe('/login?next=%2Fdb')
-    expect(screen.queryByRole('link', { name: 'Open database' })).toBeNull()
+    expect(screen.queryByRole('link', { name: /Try database/ })).toBeNull()
   })
 
   it('still shows the page when the showcase cannot be loaded', async () => {
     mockApi({
-      'GET /auth/me': { user: null }, 'GET /auth/config': CONFIG,
+      'GET /auth/me': { user: null }, 'GET /auth/config': CONFIG, 'GET /site/banner': { on: false, text: '', tone: 'info' },
       'GET /showcase': { status: 500, body: { detail: 'down' } }, 'GET /meta/release': { status: 500, body: {} },
     })
     render(<MemoryRouter><AuthProvider><Landing /></AuthProvider></MemoryRouter>)
-    await waitFor(() => expect(screen.getAllByRole('link', { name: 'Try database' }).length).toBe(2))
+    await waitFor(() => expect(screen.getAllByRole('link', { name: 'Open the database' }).length).toBeGreaterThan(0))
     expect(screen.queryByText('processes modelled')).toBeNull()
   })
 

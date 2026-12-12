@@ -1,214 +1,203 @@
+// Compare (/tools/compare): the powertrains of one case study side by side, over the vehicle's life, under the three
+// grid scenarios (switching the scenario on screen needs no new calculation). The comparison and its sentences are
+// two cancellable requests; the sentences sit behind a click so the chart comes first.
 import ReactECharts from 'echarts-for-react'
-import { useEffect, useMemo, useState } from 'react'
-import { api, type Schemas } from '../api/client'
-import { cssVar, fmt, PT_LABEL, PT_SLOT, useCatalogue, useScheme } from '../components/common'
+import { useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
+import type { CompareIn, Schemas } from '../api/client'
+import { Button, Card, ChartFrame, DataTable, Disclosure, ErrorNote, Field, Loading, PageShell, Segmented, Select, Stat } from '../components'
+import { useLoad, useNarrow, type ChartTheme } from '../hooks'
+import { fmtInt, fmtNum, fmtRange, MISSING } from '../lib/format'
+import { labelOf, PT_LABEL, PT_SLOT } from '../lib/labels'
+import { calc, type CaseId } from '../tools/calc'
+import { shortName, useCatalogue } from '../tools/catalogue'
+import { base, muted, slotColour, tooltip, valueAxis } from '../tools/chart'
+import { CalcStatus, RefLine } from '../tools/parts'
+import { useCalc } from '../tools/useCalc'
+import { chance, CHARGING_OPTIONS, esc, GRID_OPTIONS, GRID_SCENARIOS, gridWords, PURCHASE_YEARS, yearOptions, type Charging, type GridScenario } from '../tools/words'
 
-type GridScenario = 'slow' | 'planned' | 'accelerated'
-const SCEN: GridScenario[] = ['slow', 'planned', 'accelerated']
+type Curve = NonNullable<Schemas['CompareResult']['cumulative_curves']>[number]
 
-type CaseId = 'CS-A' | 'e-3W'
-type Charging = NonNullable<Schemas['Scenario']['charging_profile']>
-const CASES: Record<CaseId, { label: string; note: string }> = {
-  'CS-A': { label: 'Compact cars (CS-A)', note: '' },
+const CASES: Record<CaseId, { label: string; note: string; ref: string }> = {
+  'CS-A': { label: 'Compact cars', note: '', ref: 'case study CS-A' },
   'e-3W': {
-    label: 'Three-wheelers (e-3W)',
-    note: 'L5 e-3W (Mahindra Treo class) vs CNG auto-rickshaw: 8 years / 2.8 lakh km, one battery replacement, ITF on-road energy use. Bills of materials are scaled from the CS-A cars (no three-wheeler BOM is published), so production has poor pedigree (A-E3W-01..09).',
+    label: 'Three-wheelers',
+    note: 'An electric three-wheeler (Mahindra Treo class) against a CNG auto-rickshaw: 8 years and 2,80,000 km, one battery replacement, on-road energy use from ITF. No three-wheeler bill of materials is published, so production is scaled from the compact cars and its data quality is poor.',
+    ref: 'case study e-3W · assumptions A-E3W-01 to 09',
   },
 }
 
+function curveOption(t: ChartTheme, curves: Curve[], pt: Record<string, string>, narrow: boolean) {
+  const colour = (lab: string) => slotColour(t, PT_SLOT[pt[lab] ?? ''])
+  const name = (lab: string) => `${labelOf(PT_LABEL, pt[lab])} · ${shortName(lab)}`
+  return {
+    ...base(t),
+    // on a phone the legend runs to four lines and the end labels would squeeze the lines: the legend names them
+    grid: { left: 8, right: narrow ? 16 : 120, top: narrow ? 112 : 48, bottom: 32, containLabel: true },
+    legend: { top: 0, left: 0, icon: 'path://M0,0 L14,0 L14,2 L0,2 Z', itemWidth: 14, itemHeight: 2,
+      textStyle: { color: t.muted }, data: curves.map((c) => name(c.label ?? '')) },
+    tooltip: {
+      ...tooltip(t, 'axis'), axisPointer: { type: 'line', lineStyle: { color: t.line, width: 1 } },
+      formatter: (all: { seriesName: string; value: [number, number]; color: string }[]) => {
+        const ps = all.filter((p) => !p.seriesName.endsWith(' band'))
+        return `${muted(t, `${fmtInt(ps[0]?.value[0])} km · middle value`)}<br/>` + ps.map((p) =>
+          `<span style="display:inline-block;width:14px;height:2px;background:${p.color};vertical-align:middle;margin-right:6px"></span>` +
+          `<strong>${fmtNum(p.value[1], 1)} t</strong> ${muted(t, esc(p.seriesName))}`).join('<br/>')
+      },
+    },
+    xAxis: valueAxis(t, { name: 'km driven', nameLocation: 'middle', nameGap: 26, splitLine: { show: false },
+      axisLabel: { color: t.muted, formatter: (v: number) => `${fmtInt(v / 1000)}k` } }),
+    yAxis: valueAxis(t, { name: 't CO₂e', axisLine: { show: false } }),
+    series: [...curves.flatMap((c) => {
+      // the 9-in-10 band: an invisible p5 line with the (p95 - p5) area stacked on it
+      const lab = c.label ?? ''
+      const km = c.km ?? []
+      return [
+        { name: `${name(lab)} low band`, type: 'line', stack: `band-${lab}`, silent: true, showSymbol: false, lineStyle: { opacity: 0 },
+          tooltip: { show: false }, data: km.map((k, i) => [k, (c.p5?.[i] ?? 0) / 1000]) },
+        { name: `${name(lab)} band`, type: 'line', stack: `band-${lab}`, silent: true, showSymbol: false, lineStyle: { opacity: 0 },
+          areaStyle: { color: colour(lab), opacity: 0.14 }, tooltip: { show: false },
+          data: km.map((k, i) => [k, ((c.p95?.[i] ?? 0) - (c.p5?.[i] ?? 0)) / 1000]) },
+      ]
+    }), ...curves.map((c) => {
+      const lab = c.label ?? ''
+      return {
+        name: name(lab), type: 'line', showSymbol: false,
+        lineStyle: { width: 2, color: colour(lab), cap: 'round', join: 'round' }, itemStyle: { color: colour(lab) },
+        // the same powertrain name as the legend starts with; converging ends get leader lines, never overlap
+        endLabel: { show: !narrow, color: t.text, distance: 16, lineHeight: 18, formatter: () => labelOf(PT_LABEL, pt[lab]) },
+        labelLayout: { moveOverlap: 'shiftY' },
+        labelLine: { show: true, length2: 6, lineStyle: { color: t.line, width: 1 } },
+        emphasis: { focus: 'series' },
+        data: (c.km ?? []).map((k, i) => [k, (c.median?.[i] ?? 0) / 1000]),
+      }
+    })],
+  }
+}
+
 export default function Compare() {
-  const [caseId, setCaseId] = useState<CaseId>(() => (new URLSearchParams(window.location.search).get('case') === 'e-3W' ? 'e-3W' : 'CS-A'))
-  const { vehicles, states, err: catErr } = useCatalogue(caseId)
-  const scheme = useScheme()
+  const narrow = useNarrow()
+  const [params, setParams] = useSearchParams()
+  const caseId: CaseId = params.get('case') === 'e-3W' ? 'e-3W' : 'CS-A'
+  const cat = useCatalogue(caseId)
   const [state, setState] = useState('IN-MH')
   const [year, setYear] = useState(2026)
   const [charging, setCharging] = useState<Charging>('home_night')
   const [shown, setShown] = useState<GridScenario>('planned')
-  const [res, setRes] = useState<Schemas['CompareResult'] | null>(null)
-  const [ins, setIns] = useState<Schemas['Insight'][] | null>(null)
-  const [loading, setLoading] = useState(false)
-  const [err, setErr] = useState<string | null>(null)
+  const [allSentences, setAllSentences] = useState(false)
 
-  // BEV first, so pairwise rows read "BEV vs ..."
-  const alts = useMemo(() => [...vehicles].sort((a, b) => (a.powertrain === 'BEV' ? -1 : b.powertrain === 'BEV' ? 1 : 0)), [vehicles])
-  const pt = useMemo(() => Object.fromEntries(vehicles.map((v) => [v.name, v.powertrain])), [vehicles])
-
-  useEffect(() => {
-    if (alts.length < 2) return
-    setLoading(true)
-    const body = {
-      alternatives: alts.slice(0, 4).map((v) => ({ label: v.name, vehicle_id: v.id,
-        scenario: { state, purchase_year: year, ...(v.powertrain === 'BEV' ? { charging_profile: charging } : {}) } })),
-      grid_scenarios: SCEN,
-    }
-    api.compare(body)
-      .then((r) => { setRes(r); setErr(null) })
-      .catch((e: Error) => setErr(e.message))
-      .finally(() => setLoading(false))
-    setIns(null)
-    api.insights(body).then(setIns).catch(() => setIns([]))
-  }, [alts, state, year, charging])
+  // BEV first, so pairwise rows read "BEV against ..."
+  const alts = useMemo(() => [...(cat.data?.vehicles ?? [])].sort((a, b) => (a.powertrain === 'BEV' ? -1 : b.powertrain === 'BEV' ? 1 : 0)), [cat.data])
+  const pt = useMemo(() => Object.fromEntries(alts.map((v) => [v.name, v.powertrain])), [alts])
+  const body = useMemo<CompareIn | null>(() => (alts.length < 2 ? null : {
+    alternatives: alts.slice(0, 4).map((v) => ({ label: v.name, vehicle_id: v.id,
+      scenario: { state, purchase_year: year, ...(v.powertrain === 'BEV' ? { charging_profile: charging } : {}) } })),
+    grid_scenarios: GRID_SCENARIOS,
+  }), [alts, state, year, charging])
+  const key = body ? JSON.stringify(body) : null
+  const q = useCalc(key, (signal) => calc.compare(body!, { signal }))
+  const ins = useLoad(key && `insights:${key}`, (signal) => calc.insights(body!, { signal }))
+  const res = q.data
 
   const curves = (res?.cumulative_curves ?? []).filter((c) => c.grid_scenario === shown)
   const rows = (res?.results ?? []).filter((r) => r.grid_scenario === shown)
-  const pairs = (res?.pairwise ?? []).filter((p) => p.grid_scenario === shown)
   const bevName = alts.find((v) => v.powertrain === 'BEV')?.name
-
-  const option = useMemo(() => {
-    const ink2 = cssVar('--text-secondary')
-    const surface = cssVar('--surface-1')
-    return {
-      animation: false,
-      grid: { left: 8, right: 130, top: 40, bottom: 28, containLabel: true },
-      legend: { top: 0, left: 0, icon: 'path://M0,0 L14,0 L14,2 L0,2 Z', itemWidth: 14, itemHeight: 2,
-        textStyle: { color: ink2 }, data: curves.map((c) => c.label) },
-      tooltip: {
-        trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: cssVar('--axis'), width: 1 } },
-        backgroundColor: surface, borderColor: cssVar('--border'), textStyle: { color: cssVar('--text-primary') },
-        formatter: (all: { seriesName: string; value: [number, number]; color: string }[]) => {
-          const ps = all.filter((p) => p.seriesName in pt)
-          return `<span style="color:${ink2}">${fmt(ps[0]?.value[0] ?? 0)} km · median</span><br/>` +
-          ps.map((p) => `<span class="key" style="display:inline-block;width:14px;height:2px;background:${p.color};vertical-align:middle;margin-right:6px"></span>` +
-            `<strong>${fmt(p.value[1], 1)} t</strong> <span style="color:${ink2}">${PT_LABEL[pt[p.seriesName] ?? ''] ?? p.seriesName}</span>`).join('<br/>')
-        },
-      },
-      xAxis: { type: 'value', name: 'km driven', nameLocation: 'middle', nameGap: 26, nameTextStyle: { color: ink2 },
-        axisLabel: { color: ink2, formatter: (v: number) => `${v / 1000}k` }, splitLine: { show: false },
-        axisLine: { lineStyle: { color: cssVar('--axis') } } },
-      yAxis: { type: 'value', axisLabel: { color: ink2 }, splitLine: { lineStyle: { color: cssVar('--grid') } } },
-      series: [...curves.map((c) => {
-        // 90 % band: an invisible p5 line with the (p95 - p5) area stacked on it
-        const lab = c.label ?? ''
-        const color = cssVar(PT_SLOT[pt[lab] ?? ''] ?? '--series-1')
-        const km = c.km ?? []
-        return [
-          { name: `${lab} p5`, type: 'line', stack: `band-${lab}`, silent: true, showSymbol: false, lineStyle: { opacity: 0 },
-            tooltip: { show: false }, data: km.map((k, i) => [k, (c.p5?.[i] ?? 0) / 1000]) },
-          { name: `${lab} 90%`, type: 'line', stack: `band-${lab}`, silent: true, showSymbol: false, lineStyle: { opacity: 0 },
-            areaStyle: { color, opacity: 0.14 }, tooltip: { show: false },
-            data: km.map((k, i) => [k, ((c.p95?.[i] ?? 0) - (c.p5?.[i] ?? 0)) / 1000]) },
-        ]
-      }).flat(), ...curves.map((c) => {
-        const lab = c.label ?? ''
-        const color = cssVar(PT_SLOT[pt[lab] ?? ''] ?? '--series-1')
-        return {
-          name: lab, type: 'line', showSymbol: false, smooth: false,
-          lineStyle: { width: 2, color, cap: 'round', join: 'round' }, itemStyle: { color },
-          endLabel: { show: true, color: cssVar('--text-primary'), distance: 16,
-            formatter: () => PT_LABEL[pt[lab] ?? ''] ?? lab },
-          // converging line ends: leader lines from the label to the line end, never nudged loose
-          labelLayout: { moveOverlap: 'shiftY' },
-          labelLine: { show: true, length2: 6, lineStyle: { color: cssVar('--axis'), width: 1 } },
-          emphasis: { focus: 'series' },
-          data: (c.km ?? []).map((k, i) => [k, (c.median?.[i] ?? 0) / 1000]),
-        }
-      })],
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [curves, pt, scheme])
+  const pairs = (res?.pairwise ?? []).filter((p) => p.grid_scenario === shown && p.a === bevName)
+  const sentences = ins.data ?? []
+  const lowest = [...rows].sort((a, b) => (a.result?.total.median ?? 0) - (b.result?.total.median ?? 0))[0]
 
   return (
-    <section className="viz-root">
-      <h1>Compare</h1>
-      {catErr && <p className="err">API unreachable: {catErr}</p>}
-      <div className="filters">
-        <label>Case
-          <select value={caseId} onChange={(e) => { setRes(null); setCaseId(e.target.value as CaseId) }}>
-            {(Object.keys(CASES) as CaseId[]).map((c) => <option key={c} value={c}>{CASES[c].label}</option>)}
-          </select>
-        </label>
-        <label>State
-          <select value={state} onChange={(e) => setState(e.target.value)}>
-            {states.map((s) => <option key={s.code} value={s.code}>{s.name}</option>)}
-          </select>
-        </label>
-        <label>Purchase year
-          <select value={year} onChange={(e) => setYear(Number(e.target.value))}>
-            {[2025, 2026, 2027, 2028, 2029, 2030].map((y) => <option key={y}>{y}</option>)}
-          </select>
-        </label>
-        <label>BEV charging
-          <select value={charging} onChange={(e) => setCharging(e.target.value as Charging)}>
-            <option value="home_night">Home, night</option><option value="workplace_solar_noon">Workplace, solar noon</option>
-            <option value="depot">Depot</option>
-          </select>
-        </label>
-        <label>Grid scenario
-          <fieldset>
-            {SCEN.map((s) => (
-              <label key={s}><input type="radio" name="gs" checked={shown === s} onChange={() => setShown(s)} /> {s}</label>
-            ))}
-          </fieldset>
-        </label>
-      </div>
-      {CASES[caseId].note && <p className="sub">{CASES[caseId].note}</p>}
-      {err && <p className="err">{err}</p>}
+    <PageShell title="Compare" intro="Powertrains side by side over the vehicle's life: what it takes to make them, then what they emit year by year.">
+      <Card flat className="calc-filters">
+        {cat.error ? <ErrorNote error={cat.error} onRetry={cat.reload} title="The vehicles could not be loaded." /> : (
+          <div className="calc-grid">
+            <Field label="Case study" className="calc-wide">
+              <Segmented label="Case study" value={caseId} onChange={(c) => setParams(c === 'CS-A' ? {} : { case: c }, { replace: true })}
+                options={(Object.keys(CASES) as CaseId[]).map((c) => ({ value: c, label: CASES[c].label }))} />
+            </Field>
+            <Field label="State">
+              <Select value={state} onChange={setState} disabled={!cat.data}
+                options={cat.data ? cat.data.states.map((s) => ({ value: s.code, label: s.name })) : [{ value: state, label: 'Loading…' }]} />
+            </Field>
+            <Field label="Purchase year">
+              <Select value={String(year)} onChange={(v) => setYear(Number(v))} options={yearOptions(PURCHASE_YEARS)} />
+            </Field>
+            <Field label="Electric vehicle charging">
+              <Select value={charging} onChange={setCharging} options={CHARGING_OPTIONS} />
+            </Field>
+          </div>
+        )}
+        {CASES[caseId].note && <p className="text-muted calc-note">{CASES[caseId].note}</p>}
+      </Card>
+
+      <CalcStatus q={q} />
+
       {res && (
-        <div className={loading ? 'loading' : ''}>
-          <div className="card">
-            <h2>In plain language</h2>
-            <p className="sub">Generated from fixed rule templates (no AI); open a sentence to see the exact numbers behind it</p>
-            {!ins && <p className="muted">Writing…</p>}
-            <ul className="insights">
-              {(ins ?? []).map((i, k) => (
-                <li key={k}>
-                  <details>
-                    <summary>{i.text}</summary>
-                    <div className="trace"><code>{i.rule_id}</code>
-                      <pre>{JSON.stringify(i.inputs, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(4)) : v), 2)}</pre>
-                    </div>
-                  </details>
-                </li>
+        <div className={q.stale ? 'stack is-stale' : 'stack'} aria-busy={q.loading || undefined}>
+          <Card title="Cumulative emissions over the vehicle's life"
+            intro="Making the vehicle at 0 km, then use and maintenance year by year. Line: middle value; shading: 9 runs in 10."
+            actions={<Segmented size="sm" label="Grid scenario" value={shown} onChange={setShown} options={GRID_OPTIONS} />}>
+            <ChartFrame height={narrow ? 460 : 400}
+              summary={`Cumulative emissions in tonnes of CO₂e against km driven for ${curves.length} vehicles on the ${gridWords(shown)}${lowest?.label ? `; the lowest over the whole life is the ${lowest.label}` : ''}.`}
+              table={<DataTable caption={`Results on the ${gridWords(shown)}`} plain rows={rows} rowKey={(r) => r.label ?? ''} columns={[
+                { key: 'v', header: 'Vehicle', rowHeader: true, render: (r) => r.label },
+                { key: 'km', header: 'g CO₂e/km', numeric: true, render: (r) => fmtNum((r.result?.total.median ?? 0) * 1000) },
+                { key: 'band', header: '9 runs in 10', numeric: true, nowrap: true, render: (r) => fmtRange((r.result?.total.p5 ?? 0) * 1000, (r.result?.total.p95 ?? 0) * 1000) },
+                { key: 'life', header: 't CO₂e, whole life', numeric: true, render: (r) => fmtNum(lifeT(r.result, r.result?.total.median), 1) },
+                { key: 'prod', header: 'Making it, t', numeric: true, render: (r) => fmtNum(lifeT(r.result, production(r.result)), 1) },
+                { key: 'use', header: 'Fuel and electricity, t', numeric: true, render: (r) => fmtNum(lifeT(r.result, stage(r.result, 'use_energy')), 1) },
+              ]} />}>
+              {(t) => <ReactECharts option={curveOption(t, curves, pt, narrow)} style={{ height: narrow ? 460 : 400 }} notMerge />}
+            </ChartFrame>
+          </Card>
+
+          <Card title={`${bevName ?? 'The electric car'} against each alternative`}
+            intro="Paired simulation runs. Break-even is the distance after which the electric vehicle's total stays lower, over the runs where that happens.">
+            <div className="stats">
+              {pairs.map((p) => (
+                <Stat key={p.b} label={`Chance it is lower than the ${shortName(p.b)}`} value={chance(p.p_a_lower)}
+                  note={p.p_a_lower >= 0.9 ? 'Lower with at least 90% confidence' : 'Not lower with 90% confidence'} />
               ))}
-            </ul>
-          </div>
-          <div className="card">
-            <h2>Cumulative emissions over the vehicle's life</h2>
-            <p className="sub">Production at 0 km, then use and maintenance year by year · t CO2e · {shown} grid scenario · line = median, shading = 90% interval</p>
-            <ReactECharts option={option} style={{ height: 380 }} notMerge />
-            <details className="table-view">
-              <summary>Table view</summary>
-              <table className="data">
-                <thead><tr><th>Vehicle</th><th>g CO2e/km</th><th>90% interval</th><th>t CO2e, life</th><th>Production, t</th><th>Use, t</th></tr></thead>
-                <tbody>
-                  {rows.map((r) => {
-                    const st = Object.fromEntries((r.result?.stages ?? []).map((s) => [s.stage, s.value.median]))
-                    const prod = (st.materials ?? 0) + (st.components_battery ?? 0) + (st.assembly ?? 0) + (st.supply_chain_io ?? 0)
-                    return (
-                      <tr key={r.label}>
-                        <td>{r.label}</td>
-                        <td>{fmt((r.result?.total.median ?? 0) * 1000, 0)}</td>
-                        <td>{fmt((r.result?.total.p5 ?? 0) * 1000, 0)}–{fmt((r.result?.total.p95 ?? 0) * 1000, 0)}</td>
-                        <td>{fmt((r.result?.total.median ?? 0) * 150, 1)}</td>
-                        <td>{fmt(prod * 150, 1)}</td>
-                        <td>{fmt((st.use_energy ?? 0) * 150, 1)}</td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </details>
-          </div>
-          <div className="card">
-            <h2>{bevName ?? 'BEV'} against each alternative</h2>
-            <p className="sub">Paired Monte Carlo runs (common random numbers) · break-even = km after which the BEV's cumulative emissions stay lower, over the runs where that happens</p>
-            <table className="data">
-              <thead><tr><th>Alternative</th><th>P(BEV lower over life)</th><th>Lower with ≥90% probability?</th><th>Break-even km, median</th><th>90% interval</th></tr></thead>
-              <tbody>
-                {pairs.filter((p) => p.a === bevName).map((p) => (
-                  <tr key={p.b}>
-                    <td>{p.b}</td>
-                    <td>{fmt(p.p_a_lower * 100, 0)}%</td>
-                    <td>{p.p_a_lower >= 0.9 ? 'yes' : 'no'}</td>
-                    <td>{p.breakeven_km ? fmt(p.breakeven_km.median) : 'not within lifetime'}</td>
-                    <td>{p.breakeven_km ? `${fmt(p.breakeven_km.p5)}–${fmt(p.breakeven_km.p95)}` : '–'}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+            </div>
+            <DataTable caption="Break-even distance against each alternative" plain rows={pairs} rowKey={(p) => p.b} columns={[
+              { key: 'b', header: 'Alternative', rowHeader: true, render: (p) => p.b },
+              { key: 'p', header: 'Chance it is lower', numeric: true, render: (p) => chance(p.p_a_lower) },
+              { key: 'be', header: 'Break-even, km (middle value)', numeric: true, render: (p) => (p.breakeven_km ? fmtInt(p.breakeven_km.median) : 'Not within its life') },
+              { key: 'bb', header: '9 runs in 10', numeric: true, nowrap: true, render: (p) => (p.breakeven_km ? fmtRange(p.breakeven_km.p5, p.breakeven_km.p95) : MISSING) },
+            ]} />
+            <RefLine>{CASES[caseId].ref}</RefLine>
+          </Card>
+
+          <Card title="In plain words" intro="Sentences written by fixed rules from these results (no AI). Open one to see the numbers behind it.">
+            {ins.error ? <ErrorNote error={ins.error} onRetry={ins.reload} title="The sentences could not be written." />
+              : !ins.data ? <Loading label="Writing the sentences" />
+                : sentences.length === 0 ? <p className="text-muted">Nothing to add for these choices.</p> : (
+                  <>
+                    <ul className="calc-insights">
+                      {(allSentences ? sentences : sentences.slice(0, 3)).map((i, k) => (
+                        <li key={k}>
+                          <Disclosure summary={i.text}>
+                            <pre className="calc-pre">{JSON.stringify({ rule: i.rule_id, ...i.inputs }, (_, v) => (typeof v === 'number' ? Number(v.toPrecision(4)) : v), 2)}</pre>
+                          </Disclosure>
+                        </li>
+                      ))}
+                    </ul>
+                    {sentences.length > 3 && (
+                      <Button size="sm" variant="ghost" onClick={() => setAllSentences((a) => !a)} aria-expanded={allSentences}>
+                        {allSentences ? 'Show fewer' : `Show all ${sentences.length}`}
+                      </Button>
+                    )}
+                  </>
+                )}
+          </Card>
         </div>
       )}
-    </section>
+    </PageShell>
   )
 }
+
+type Assess = Schemas['AssessResult'] | undefined
+const stage = (r: Assess, s: string) => r?.stages.find((x) => x.stage === s)?.value.median ?? 0
+const production = (r: Assess) => ['materials', 'components_battery', 'assembly', 'supply_chain_io'].reduce((a, s) => a + stage(r, s), 0)
+/** kg CO2e per km over the vehicle's own lifetime, in tonnes (cars drive 1,50,000 km, three-wheelers 2,80,000). */
+const lifeT = (r: Assess, perKm: number | undefined) => ((perKm ?? 0) * (r?.scenario.lifetime_km ?? 150000)) / 1000

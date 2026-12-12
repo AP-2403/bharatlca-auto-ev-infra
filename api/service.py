@@ -10,10 +10,33 @@ Data-quality badge (contract DQBadge): contribution-weighted mean pedigree over 
 (production, maintenance, battery replacement) and the fuel pathway rows (fuels/pathways.csv); proxy_share = share
 from gap-filling level >= 4 (international proxy). The BEV use stage carries the grid pedigree (A-N1-15,
 engine/scenario.grid_dq).
+
+Assumptions:
+  A-G-08  The N4 data-gap rankings (CS-A and CS-B, engine/sensitivity.py) are computed ahead of time by
+          scripts/build_gaps.py into data/processed/gaps_CS-A.json and gaps_CS-B.json, and the API only reads those
+          files: the Morris and Sobol runs take minutes and more than a gigabyte of memory, which must never happen
+          inside a request. The admin's Maintenance action "Reload the calculator data" (refresh-engine) rebuilds
+          them in a separate process (to $BHARATLCA_GAPS_DIR when set, as on the hosted copy, else
+          data/processed); the old ranking is served until the new one is written. A new release therefore
+          reaches the ranking when an admin runs that action, or with the next build.
+  A-DEP-11  A comparison (POST /compare, and POST /insights, which is built on it) is computed once for requests
+          with the same body that arrive together or within 2 minutes (BHARATLCA_RESULT_REUSE_S, default 120;
+          0 under pytest), on the same calculator data: the Compare page sends both with one body. The result is
+          the same seeded Monte Carlo either way, so reuse changes no number. Heavy values shared by every
+          request (the model, the LCI systems, the sampled intensities) are built once even when several first
+          requests ask at the same time (engine/memo.py).
 """
 from __future__ import annotations
 
-from functools import cache
+import copy
+import json
+import logging
+import os
+import subprocess
+import sys
+import threading
+from functools import lru_cache
+from pathlib import Path
 
 import numpy as np
 
@@ -23,11 +46,13 @@ from engine import uncertainty as unc
 from engine.from_templates import system_from_templates
 from engine.lca import summarise
 from engine.lifecycle import PT_CLASS, annual_use, battery_demand
+from engine.memo import shared_cache
 from engine.vehicle import demand_by_component, producers
 from ingestion.etl import greet_car
 from integration import conflicts, gapfill
 from validation import cs_a_production as csp
 
+log = logging.getLogger("bharatlca.service")
 GREET_PT = {"ICE": "ICEV", "HEV": "HEV", "BEV": "EV"}
 BATTERY = {"battery-pack", "cells"}
 
@@ -36,7 +61,11 @@ class NotFound(KeyError):
     pass
 
 
-@cache
+class NotReady(RuntimeError):
+    """A precomputed result is not there yet (503)."""
+
+
+@shared_cache                       # single flight: concurrent first requests build the model once
 def _model():
     payloads = csp.templates()
     system = system_from_templates(payloads)
@@ -69,7 +98,7 @@ def with_defaults(vehicle_id: str, scenario: dict) -> dict:
 def _vehicle(vehicle_id: str) -> dict:
     v = _model()[2].get(vehicle_id)
     if v is None:
-        raise NotFound(f"vehicle {vehicle_id!r} not found")
+        raise NotFound("That vehicle was not found. Choose one from the list.")
     return v
 
 
@@ -115,7 +144,7 @@ def _dq(contrib: dict[str, float]) -> dict | None:
             "gapfill_max": max(meta[p]["gapfill"] for p in w)}
 
 
-@cache
+@lru_cache(maxsize=32)                  # bounded: one entry per powertrain in practice
 def _fuel_dq(powertrain: str) -> dict | None:
     from fuels.e20 import pathways
     df = pathways()
@@ -148,7 +177,7 @@ def _dist(samples, unit: str, dq: dict | None = None) -> dict:
     return d
 
 
-@cache
+@shared_cache(maxsize=8)    # bounded: each entry is a whole LCI system, keyed by a value from the request body
 def _system(recycled_content: float | None):
     """The LCI system for a scenario: metal recycled shares only when the scenario sets them (engine/recycled.py)."""
     base = _model()[0]
@@ -283,8 +312,9 @@ def other_indicators(r1: dict, scenario: dict, div: float, unit_suffix: str) -> 
 
 
 def _n(uncertainty: bool, n_runs: int) -> int:
-    if not 1 <= int(n_runs) <= 10_000:
-        raise ValueError("n_runs must be in 1..10000")
+    if isinstance(n_runs, bool) or not isinstance(n_runs, int | float) or n_runs != int(n_runs) \
+            or not 1 <= int(n_runs) <= 10_000:
+        raise ValueError("The number of runs must be a whole number from 1 to 10,000.")
     return int(n_runs) if uncertainty else 1
 
 
@@ -316,7 +346,8 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         div, unit = 1.0, "kg CO2e"
     else:
         if not veh.get("battery_kwh"):
-            raise ValueError("functional_unit 'battery_kwh' needs a vehicle with a traction battery")
+            raise ValueError("This vehicle has no traction battery, so it cannot be counted per kWh. Choose per km or per "
+                             "vehicle.")
         div, unit = float(veh["battery_kwh"]), "kg CO2e/kWh"
     bc = lc["by_component"]
     mat_d: dict[str, float] = {}
@@ -378,16 +409,63 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
 
 def compare(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,
             seed: int = unc.SEED, uncertainty: bool = True) -> dict:
+    """compare_now, shared with the same request made at the same time or within RECENT_S seconds (A-DEP-11): the
+    Compare page asks /compare and /insights with one body, and both need this result."""
+    try:
+        key = json.dumps([alternatives, grid_scenarios, n_runs, seed, uncertainty], sort_keys=True, allow_nan=False)
+    except (TypeError, ValueError):            # not plain JSON: nothing to share, the checks below will say why
+        return compare_now(alternatives, grid_scenarios, n_runs, seed, uncertainty)
+    # the model and grid table in use are part of the key: reloading the calculator data starts afresh
+    return copy.deepcopy(_compare_recent(key, unc._Same(_model()), unc._Same(scn.grid_table())))
+
+
+RECENT_S = 120.0
+
+
+def _parse_recent(v: str | None) -> float | None:
+    """BHARATLCA_RESULT_REUSE_S as seconds; None when unset; a value that is not a number counts as unset, with a
+    warning, so an operator's typo never makes a visitor's comparison fail."""
+    v = (v or "").strip()
+    if not v:
+        return None
+    try:
+        return max(float(v), 0.0)
+    except ValueError:
+        log.warning("BHARATLCA_RESULT_REUSE_S=%r is not a number of seconds; using %g", v, RECENT_S)
+        return None
+
+
+_RECENT_ENV = (None, None)                              # (text read, seconds): parsed once per value, not per call
+
+
+def _recent_s() -> float:
+    global _RECENT_ENV
+    v = os.environ.get("BHARATLCA_RESULT_REUSE_S")
+    if _RECENT_ENV[0] != v:
+        _RECENT_ENV = (v, _parse_recent(v))
+    if _RECENT_ENV[1] is not None:
+        return _RECENT_ENV[1]
+    return 0.0 if "pytest" in sys.modules else RECENT_S
+
+
+@shared_cache(maxsize=16, ttl=_recent_s)
+def _compare_recent(key: str, _model_ref, _grid_ref) -> dict:
+    alternatives, grid_scenarios, n_runs, seed, uncertainty = json.loads(key)
+    return compare_now(alternatives, grid_scenarios, n_runs, seed, uncertainty)
+
+
+def compare_now(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,
+                seed: int = unc.SEED, uncertainty: bool = True) -> dict:
     """Per grid scenario: each alternative's result, every pair's P(A < B) and break-even km over paired runs
     (common random numbers: one seed for all alternatives), and cumulative curves with a 90 % band."""
     if not 2 <= len(alternatives) <= 4:
-        raise ValueError("2-4 alternatives required")
+        raise ValueError("Compare two to four alternatives.")
     labels = [a["label"] for a in alternatives]
     if len(set(labels)) != len(labels):
-        raise ValueError("alternative labels must be unique")
+        raise ValueError("Give each alternative its own label.")
     n = _n(uncertainty, n_runs)
     results, pairwise, curves = [], [], []
-    for gs in grid_scenarios or ["slow", "planned", "accelerated"]:
+    for gs in _grid_scenarios(grid_scenarios):
         runs = {}
         for a in alternatives:
             sc = scn.resolve(with_defaults(a["vehicle_id"], a["scenario"]) | {"grid_scenario": gs})
@@ -412,6 +490,36 @@ def compare(alternatives: list[dict], grid_scenarios: list[str] | None = None, n
     return {"results": results, "pairwise": pairwise, "cumulative_curves": curves}
 
 
+def release_memory() -> None:
+    """Hand freed memory back to the system after a large calculation (glibc malloc_trim; nothing elsewhere).
+    Python's allocator keeps freed blocks in its arenas, so without this the process stays at its peak."""
+    global _trim
+    if _trim is None:
+        try:
+            import ctypes
+            _trim = ctypes.CDLL("libc.so.6").malloc_trim
+        except (OSError, AttributeError):        # macOS, musl: no malloc_trim
+            _trim = False
+    if _trim:
+        _trim(0)
+
+
+_trim = None
+GRID_SCENARIOS = ("slow", "planned", "accelerated")
+
+
+def _grid_scenarios(given) -> list[str]:
+    """At most the three grid scenarios, each once (a longer list would only multiply the Monte Carlo work)."""
+    if not given:
+        return list(GRID_SCENARIOS)
+    if not isinstance(given, list) or not all(isinstance(g, str) for g in given):
+        raise ValueError("Grid scenarios must be a list such as [\"planned\"].")
+    out = list(dict.fromkeys(given))
+    if any(g not in GRID_SCENARIOS for g in out):
+        raise ValueError("Unknown grid scenario. Choose slow, planned or accelerated.")
+    return out
+
+
 def insights(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,
              seed: int = unc.SEED) -> list[dict]:
     """Rule-template sentences for a compare request (insights/rules.py, no LLM)."""
@@ -430,16 +538,16 @@ def map_values(metric: str, year: int, alt_vehicle_id: str | None = None, bev_ve
         gs, basis = sc.get("grid_scenario", "planned"), sc.get("grid_basis", "consumption")
         rows = grid_factors(None, year, year, gs, basis)
         if not rows:
-            raise ValueError(f"no grid factors for {year}")
+            raise ValueError(f"There are no grid factors for {int(year)}. Choose another year.")
         return {"metric": metric, "unit": "kg CO2/kWh (station CO2, state periphery)",
                 "values": [{"state": r["state"], "value": r["ef"], "p5": r["ef"], "p95": r["ef"]} for r in rows]}
     if metric not in ("bev_minus_alt", "p_bev_lower"):
-        raise ValueError(f"unknown metric {metric!r}")
+        raise ValueError("Choose what the map shows from the list.")
     if not alt_vehicle_id:
-        raise ValueError(f"alt_vehicle_id is required for {metric}")
+        raise ValueError("Choose the vehicle to compare with.")
     bev_id = bev_vehicle_id or next(v["id"] for v in vehicles() if v["powertrain"] == "BEV")
     if _vehicle(bev_id)["vehicle"]["powertrain"] != "BEV":
-        raise ValueError(f"{bev_id} is not a BEV")
+        raise ValueError("The electric vehicle to compare must be a battery-electric one.")
     n = _n(True, n_runs)
     out = []
     for st in states:
@@ -456,6 +564,10 @@ def map_values(metric: str, year: int, alt_vehicle_id: str | None = None, bev_ve
     return {"metric": metric, "unit": unit, "values": out}
 
 
+_BATTERY_WORDS = {"chemistries": "battery chemistries", "cell_origins": "where the cells come from",
+                  "eol_options": "end-of-life options"}
+
+
 def battery_cases(chemistries=None, cell_origins=None, eol_options=None, eol_mode: str = "cff",
                   grid_scenario: str = "planned", d: float | None = None, n_runs: int = 1000,
                   seed: int = unc.SEED) -> dict:
@@ -467,12 +579,12 @@ def battery_cases(chemistries=None, cell_origins=None, eol_options=None, eol_mod
                               (eols, battery.EOL, "eol_options")):
         bad = [x for x in xs if x not in allowed]
         if bad or not xs:
-            raise ValueError(f"{name}: {bad or 'empty'}; allowed {list(allowed)}")
+            raise ValueError(f"Choose {_BATTERY_WORDS[name]} from the list.")
     if grid_scenario not in ("slow", "planned", "accelerated"):
-        raise ValueError(f"unknown grid_scenario {grid_scenario!r}")
+        raise ValueError("Unknown grid scenario. Choose slow, planned or accelerated.")
     d = battery.SOH_RETIRE * battery.LIFE_RATIO if d is None else float(d)
     if not 0 <= d <= 1:
-        raise ValueError("second_life_displacement must be in [0, 1]")
+        raise ValueError("The second-life share must be between 0 and 1.")
     n = _n(True, n_runs)
     system = _model()[0]
     unit = "kg CO2e/kWh"
@@ -494,28 +606,95 @@ def battery_cases(chemistries=None, cell_origins=None, eol_options=None, eol_mod
             "pack_kg_per_kwh": {c: float(sum(battery.pack_kg_per_kwh(c).values())) for c in chems}}
 
 
+# ---------------------------------------------------------------- N4 data-gap ranking, precomputed (A-G-08)
+GAP_CASES = ("CS-A", "CS-B")
+SHIPPED_GAPS = Path(__file__).resolve().parents[1] / "data" / "processed"
+_gaps_lock = threading.Lock()
+_gaps_proc: subprocess.Popen | None = None
+
+
+def gaps_dir() -> Path:
+    """Where a rebuild writes the ranking: $BHARATLCA_GAPS_DIR (the hosted copy: /tmp/gaps), else data/processed."""
+    return Path(os.environ.get("BHARATLCA_GAPS_DIR") or SHIPPED_GAPS)
+
+
+def gaps_file(case_study: str) -> Path | None:
+    """The newest ranking file for a case: a rebuilt one first, then the one shipped with the code."""
+    name = f"gaps_{case_study}.json"
+    for d in dict.fromkeys((gaps_dir(), SHIPPED_GAPS)):
+        if (d / name).is_file():
+            return d / name
+    return None
+
+
+@lru_cache(maxsize=8)
+def _gaps_read(path: str, mtime: float) -> dict:
+    return json.loads(Path(path).read_text())
+
+
+def gaps_record(case_study: str) -> dict:
+    """The stored ranking of one case study: {case_study, built_at, ranking, ...} (scripts/build_gaps.py)."""
+    f = gaps_file(case_study)
+    if f is None:
+        raise NotReady("The data-gap ranking is not built yet. An admin can build it with Maintenance, "
+                       "Reload the calculator data.")
+    try:
+        rec = _gaps_read(str(f), f.stat().st_mtime)
+        if not isinstance(rec["ranking"], list):           # a record without a ranking is damaged
+            raise TypeError("ranking is not a list")
+        return rec
+    except (OSError, ValueError, KeyError, TypeError) as e:
+        # a damaged file is the site's fault, not the visitor's: 503, never "some values are not valid"
+        log.warning("data-gap ranking %s cannot be read: %s", f, e)
+        raise NotReady("The data-gap ranking cannot be read right now. An admin can rebuild it with Maintenance, "
+                       "Reload the calculator data.") from e
+
+
 def gaps(case_study: str = "CS-A", top: int = 10) -> list[dict]:
-    """N4 data-gap ranking, Eq. (2) (engine/sensitivity.py). Cached per process: ~15 s on first call."""
-    if case_study not in ("CS-A", "CS-B"):
-        raise ValueError(f"unknown case study {case_study!r}")
+    """N4 data-gap ranking, Eq. (2) (engine/sensitivity.py), read from the file scripts/build_gaps.py writes. The
+    Morris and Sobol runs behind it take minutes and more than a gigabyte of memory, so they never run inside a
+    request (A-G-08)."""
+    if case_study not in GAP_CASES:
+        raise ValueError("Choose a case study from the list: CS-A or CS-B.")
     if top < 1:
-        raise ValueError("top must be >= 1")
-    from engine import sensitivity
-    return (sensitivity.cs_a_gaps() if case_study == "CS-A" else sensitivity.cs_b_gaps())["ranking"][:top]
+        raise ValueError("Show at least one row.")
+    return gaps_record(case_study)["ranking"][:top]
+
+
+def rebuild_gaps() -> str:
+    """Start scripts/build_gaps.py in its own process (memory goes back when it ends). Returns "started" or
+    "running". Off under pytest unless BHARATLCA_GAPS_REBUILD=on (a rebuild takes minutes)."""
+    global _gaps_proc
+    flag = os.environ.get("BHARATLCA_GAPS_REBUILD", "").strip().lower()
+    if flag in ("0", "off", "false", "no") or (not flag and "pytest" in sys.modules):
+        return "off"
+    with _gaps_lock:
+        if _gaps_proc is not None and _gaps_proc.poll() is None:
+            return "running"
+        out = gaps_dir()
+        out.mkdir(parents=True, exist_ok=True)
+        root = Path(__file__).resolve().parents[1]
+        _gaps_proc = subprocess.Popen([sys.executable, "-m", "scripts.build_gaps", "--out", str(out)], cwd=root,
+                                      stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, start_new_session=True)
+        return "started"
+
+
+def gaps_rebuilding() -> bool:
+    return _gaps_proc is not None and _gaps_proc.poll() is None
 
 
 def grid_factors(state: str | None = None, year_from: int | None = None, year_to: int | None = None,
                  scenario: str = "planned", basis: str = "consumption") -> list[dict]:
     if scenario not in ("slow", "planned", "accelerated", "historical"):
-        raise ValueError(f"unknown scenario {scenario!r}")
+        raise ValueError("Unknown grid scenario. Choose slow, planned, accelerated or historical.")
     if basis not in ("consumption", "production"):
-        raise ValueError(f"unknown basis {basis!r}")
+        raise ValueError("Choose consumption or production as the basis.")
     g = scn.grid_table()
     g = g[g["scenario"] == scenario]
     if state:
         g = g[g["state_code"] == state]
         if g.empty:
-            raise NotFound(f"no grid factors for state {state!r}")
+            raise NotFound("There are no grid factors for that state. Choose one from the list.")
     if year_from is not None:
         g = g[g["year"] >= year_from]
     if year_to is not None:

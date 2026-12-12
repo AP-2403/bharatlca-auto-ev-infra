@@ -10,8 +10,9 @@ Assumptions:
   A-DEP-05  Deployment shape: the web app as static files on Vercel; the API as the same Docker image the project
             already tests (deploy/api/Dockerfile: every runtime dependency, every page working), run by Vercel
             as a container service of the same project; data in Neon PostgreSQL (Singapore, the Neon region
-            nearest India). The engine keeps its model and results in the memory of a running copy, so the first
-            calculation on a fresh copy is slow (measured in docs/deploy.md) and later ones are fast.
+            nearest India). The engine keeps its model and results in the memory of a running copy, so a fresh
+            copy builds the model once (about a second from the committed snapshots, A-DEP-09; measured in
+            docs/deploy.md) and later calculations are faster still.
   A-DEP-06  The API answers at BHARATLCA_API_PREFIX (default /api) and nowhere else, apart from GET / (a plain
             status for the host's health check). Interactive API documentation stays at /api/docs.
   A-DEP-07  A running copy of the hosted API keeps no files: what it writes is lost when the host stops it (Vercel
@@ -35,21 +36,24 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 
 from api.main import app as api_app
+from api.main import platform
 
 log = logging.getLogger("bharatlca.hosted")
 
 
 @asynccontextmanager
 async def _lifespan(_app: FastAPI):
-    # A-DEP-07: a new copy starts with an empty /tmp, so it fetches the released templates from the database first.
-    try:
-        from db.connect import connect
-        from ingestion import contribute as ct
-        with connect() as c:
-            log.info("released templates loaded: %d", len(ct.sync_released(c)))
-    except Exception:                                   # the API must still start without them
-        log.exception("could not load released templates at start-up")
-    yield
+    # A mounted app's own lifespan does not run, so the API's start-up (logs, connection pools, warm-up) runs here.
+    async with platform():
+        # A-DEP-07: a new copy starts with an empty /tmp, so it fetches the released templates from the database.
+        try:
+            from db.connect import connect
+            from ingestion import contribute as ct
+            with connect() as c:
+                log.info("released templates loaded: %d", len(ct.sync_released(c)))
+        except Exception:                               # the API must still start without them
+            log.exception("could not load released templates at start-up")
+        yield
 
 PREFIX = "/" + os.environ.get("BHARATLCA_API_PREFIX", "/api").strip("/")
 

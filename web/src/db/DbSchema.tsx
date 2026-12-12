@@ -5,13 +5,24 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as RPointerEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { db, tablePath, type DbRelation, type DbSchemaMap, type DbTable } from '../api/db'
-import { ErrorNote, fmtInt, Segmented, Spinner, useLoad, useTitle } from './shared'
+import { Button, ErrorNote, IconButton, icons, Loading, PageShell, Segmented } from '../components'
+import { useLoad } from '../hooks'
+import { fmtCount, fmtInt } from '../lib/format'
 import { readMoved, savePositions, type Detail, type Pt } from './schemaPositions'
 
 type Box = Pt & { w: number; h: number; rows: { name: string; type: string; pk: boolean; fk: string | null }[]; more: number }
 type View = { x: number; y: number; k: number }
 
-const W = 204, HEAD = 34, ROW = 22, GAP_X = 72, GAP_Y = 24, PAD = 20
+const W = 204, W_MAX = 300, HEAD = 34, ROW = 22, GAP_X = 72, GAP_Y = 24, PAD = 20
+// rough widths of a character in the box's two fonts (13.5px and 12.5px monospace, 11.5px sans)
+const CH_NAME = 8.2, CH_COL = 7.6, CH_TYPE = 6.4
+
+/** A box as wide as its longest line (the table name, or a column with its type), between W and W_MAX. */
+function widthOf(name: string, rows: Box['rows']): number {
+  const head = 12 + name.length * CH_NAME + 12 + 40 + 12            // name, the record count, padding
+  const line = (r: Box['rows'][number]) => 12 + r.name.length * CH_COL + 16 + (r.pk ? 3 : r.fk ? r.fk.length + 2 : r.type.length) * CH_TYPE + 12
+  return Math.round(Math.min(W_MAX, Math.max(W, head, ...rows.map(line))))
+}
 
 /** What a box lists at each level of detail. */
 function rowsOf(t: DbTable, detail: Detail): Pick<Box, 'rows' | 'more'> {
@@ -63,29 +74,38 @@ function layout(s: DbSchemaMap, detail: Detail): Record<string, Box> {
   }
 
   const byName = new Map(s.tables.map((t) => [t.name, t]))
-  const sized = new Map(names.map((n) => { const r = rowsOf(byName.get(n)!, detail); return [n, { ...r, h: heightOf(r, detail) }] }))
+  const sized = new Map(names.map((n) => { const r = rowsOf(byName.get(n)!, detail); return [n, { ...r, h: heightOf(r, detail), w: widthOf(n, r.rows) }] }))
   const high = (c: string[]) => c.reduce((a, n) => a + sized.get(n)!.h, 0) + Math.max(0, c.length - 1) * GAP_Y
   // a table with no link at all goes under the shortest column, so it does not widen the picture
   for (const n of lone) cols.reduce((a, c) => (high(c) < high(a) ? c : a)).push(n)
   const colH = cols.map(high)
   const tall = Math.max(0, ...colH)
   const boxes: Record<string, Box> = {}
+  let x = PAD
   cols.forEach((c, ci) => {
     let y = PAD + (tall - colH[ci]) / 2
+    const colW = Math.max(W, ...c.map((n) => sized.get(n)!.w))
     for (const n of c) {
       const z = sized.get(n)!
-      boxes[n] = { x: PAD + ci * (W + GAP_X), y, w: W, h: z.h, rows: z.rows, more: z.more }
+      boxes[n] = { x, y, w: colW, h: z.h, rows: z.rows, more: z.more }
       y += z.h + GAP_Y
     }
+    x += colW + GAP_X
   })
   return boxes
 }
 
+const INTRO = 'Every table as a box, every link as an arrow from the column that holds the reference to the table it refers to. Read from the live database.'
+
 export default function DbSchema() {
-  useTitle('Schema')
-  const res = useLoad('schema', db.schema)
-  if (res.error) return <div className="db-page"><ErrorNote error={res.error} /></div>
-  if (!res.data) return <div className="db-page"><Spinner label="Reading the schema" /></div>
+  const res = useLoad('schema', (signal) => db.schema(signal))
+  if (!res.data) {
+    return (
+      <PageShell title="How tables connect" width="wide" align="start" className="db-page" intro={INTRO}>
+        {res.error ? <ErrorNote error={res.error} onRetry={res.reload} /> : <Loading label="Reading the tables" />}
+      </PageShell>
+    )
+  }
   return <Diagram s={res.data} />
 }
 
@@ -143,10 +163,29 @@ function Diagram({ s }: { s: DbSchemaMap }) {
     return () => el.removeEventListener('wheel', wheel)
   }, [zoom])
 
+  // a box the keyboard reaches outside the frame is moved into view (not on a click: the pointer is already on it)
+  const pointing = useRef(false)
+  const reveal = (name: string) => {
+    const el = frame.current, b = boxes[name]
+    if (pointing.current || !el || !b) return
+    const m = 16, W = el.clientWidth, H = el.clientHeight
+    const shift = (at: number, size: number, room: number) => (at < m || size > room - 2 * m ? m - at : at + size > room - m ? room - m - (at + size) : 0)
+    const dx = shift(b.x * view.k + view.x, b.w * view.k, W), dy = shift(b.y * view.k + view.y, b.h * view.k, H)
+    if (dx || dy) setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }))
+  }
+  // closing the side panel (Close or Escape) puts the focus back on the table's box, not at the top of the page
+  const close = () => {
+    const name = sel
+    setSel(null)
+    const box = [...(frame.current?.querySelectorAll<SVGGElement>('[data-table]') ?? [])].find((g) => g.dataset.table === name)
+    box?.focus()
+  }
+
   // one drag at a time: the background (moves the picture) or a box (moves the table)
   const drag = useRef<{ id: number; table: string | null; sx: number; sy: number; ox: number; oy: number; far: boolean } | null>(null)
   const down = (e: RPointerEvent, table: string | null) => {
     if (e.button !== 0) return
+    pointing.current = true
     e.stopPropagation()
     const o = table ? boxes[table] : view
     drag.current = { id: e.pointerId, table, sx: e.clientX, sy: e.clientY, ox: o.x, oy: o.y, far: false }
@@ -163,6 +202,7 @@ function Diagram({ s }: { s: DbSchemaMap }) {
   }
   const up = (e: RPointerEvent) => {
     const d = drag.current
+    pointing.current = false
     if (!d || d.id !== e.pointerId) return
     drag.current = null
     frame.current?.releasePointerCapture(e.pointerId)
@@ -194,43 +234,37 @@ function Diagram({ s }: { s: DbSchemaMap }) {
   const hasMoved = Object.keys(moved).length > 0
 
   return (
-    <div className="db-page db-schema-page">
-      <div className="db-head">
-        <div>
-          <h1>Schema</h1>
-          <p className="db-sub">
-            {s.tables.length} tables and {s.relations.length} links, read from the live database. An arrow runs from a column to the table it refers to; the tables everything rests on stand on the left. Click a table for details.
-          </p>
+    <PageShell title="How tables connect" width="wide" align="start" className="db-page db-schema-page"
+      intro={<>{fmtCount(s.tables.length, 'table')} and {fmtCount(s.relations.length, 'link')}, read from the live database. An arrow runs from a column to the table it refers to; the tables everything rests on stand on the left. Click a table for details.</>}>
+      <div className="db-er-tools">
+        <Segmented label="Columns shown" value={detail} onChange={changeDetail}
+          options={[{ value: 'none', label: 'Names' }, { value: 'keys', label: 'Keys' }, { value: 'all', label: 'All columns' }]} />
+        <div className="cluster" role="group" aria-label="Zoom">
+          <Button size="sm" onClick={() => zoom(1 / 1.25)} aria-label="Zoom out">−</Button>
+          <Button size="sm" onClick={fit}>Fit</Button>
+          <Button size="sm" onClick={() => zoom(1.25)} aria-label="Zoom in">+</Button>
         </div>
-        <div className="db-head-tools">
-          <Segmented label="Columns shown" value={detail} onChange={changeDetail}
-            options={[{ value: 'none', label: 'Names' }, { value: 'keys', label: 'Keys' }, { value: 'all', label: 'All columns' }]} />
-          <div className="db-seg" role="group" aria-label="Zoom">
-            <button type="button" onClick={() => zoom(1 / 1.25)} aria-label="Zoom out">−</button>
-            <button type="button" onClick={fit}>Fit</button>
-            <button type="button" onClick={() => zoom(1.25)} aria-label="Zoom in">+</button>
-          </div>
-          <button type="button" className="db-btn" disabled={!hasMoved} onClick={() => { setMoved(() => ({})); fitted.current = false }}>Reset layout</button>
-        </div>
+        <Button size="sm" disabled={!hasMoved} onClick={() => { setMoved(() => ({})); fitted.current = false }}>Reset layout</Button>
+        <p className="hint db-er-help">Drag a box to move it, or the background to move the picture. Pinch or {isMac ? '⌘' : 'Ctrl'} + scroll to zoom.</p>
       </div>
 
       <div className="db-er-wrap">
         <div className="db-er" ref={frame} onPointerDown={(e) => down(e, null)} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
-          <svg width="100%" height="100%" role="img" aria-label={`Diagram of ${s.tables.length} tables and the ${s.relations.length} links between them. The same links are listed below the diagram.`}>
+          <svg width="100%" height="100%" role="group" aria-label={`Diagram of ${s.tables.length} tables and the ${s.relations.length} links between them. The same links are listed below the diagram.`}>
             <defs>
               <marker id="er-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="er-head" /></marker>
-              <marker id="er-arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="er-head on" /></marker>
+              <marker id="er-arrow-on" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" className="er-head is-on" /></marker>
             </defs>
             <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
               {s.relations.map((r) => {
                 const on = !!focus && (r.from_table === focus || r.to_table === focus)
-                return <path key={r.name} d={edge(r, boxes)} className={`er-edge${on ? ' on' : focus ? ' dim' : ''}`} markerEnd={`url(#er-arrow${on ? '-on' : ''})`} />
+                return <path key={r.name} d={edge(r, boxes)} className={`er-edge${on ? ' is-on' : focus ? ' is-dim' : ''}`} markerEnd={`url(#er-arrow${on ? '-on' : ''})`} />
               })}
               {s.tables.map((t) => {
                 const b = boxes[t.name]
-                const cls = `er-box${sel === t.name ? ' sel' : ''}${lit && !lit.has(t.name) ? ' dim' : ''}${t.rows ? '' : ' empty'}`
+                const cls = `er-box${sel === t.name ? ' is-selected' : ''}${lit && !lit.has(t.name) ? ' is-dim' : ''}${t.rows ? '' : ' is-empty'}`
                 return (
-                  <g key={t.name} className={cls} transform={`translate(${b.x} ${b.y})`} tabIndex={0} role="button"
+                  <g key={t.name} className={cls} transform={`translate(${b.x} ${b.y})`} tabIndex={0} role="button" data-table={t.name} onFocus={() => reveal(t.name)}
                     aria-label={`${t.name}, ${t.rows} records${t.foreign_keys.length ? `, refers to ${[...new Set(t.foreign_keys.map((f) => f.table))].join(', ')}` : ''}`}
                     aria-pressed={sel === t.name}
                     onPointerDown={(e) => down(e, t.name)} onPointerEnter={() => setHover(t.name)} onPointerLeave={() => setHover(null)}
@@ -241,8 +275,8 @@ function Diagram({ s }: { s: DbSchemaMap }) {
                     <text className="er-count" x={b.w - 12} y={22} textAnchor="end">{fmtInt(t.rows)}</text>
                     {b.rows.map((c, i) => (
                       <g key={c.name} transform={`translate(0 ${HEAD + i * ROW})`}>
-                        <text className={`er-col${c.pk ? ' pk' : ''}`} x={12} y={16}>{clip(c.name, c.fk ? 15 : 19)}</text>
-                        <text className="er-type" x={b.w - 12} y={16} textAnchor="end">{c.pk ? 'key' : c.fk ? `→ ${clip(c.fk, 10)}` : clip(c.type, 9)}</text>
+                        <text className={`er-col${c.pk ? ' pk' : ''}`} x={12} y={16}>{clip(c.name, Math.floor((b.w - 40) / CH_COL) - (c.pk ? 3 : c.fk ? Math.min(c.fk.length + 2, 12) : Math.min(c.type.length, 10)))}<title>{c.name}</title></text>
+                        <text className="er-type" x={b.w - 12} y={16} textAnchor="end">{c.pk ? 'key' : c.fk ? `→ ${clip(c.fk, 12)}` : clip(c.type, 10)}</text>
                       </g>
                     ))}
                     {detail !== 'all' && b.more > 0 && <text className="er-more" x={12} y={HEAD + b.rows.length * ROW + 16}>{detail === 'none' ? `${b.more} columns` : `+ ${b.more} more`}</text>}
@@ -251,22 +285,22 @@ function Diagram({ s }: { s: DbSchemaMap }) {
               })}
             </g>
           </svg>
-          <p className="db-er-help">Drag to move or rearrange. Pinch or {isMac ? '⌘' : 'Ctrl'} + scroll to zoom.</p>
         </div>
 
         {picked && (
-          <aside className="db-panel db-er-side" aria-label={`Table ${picked.name}`}>
-            <button type="button" className="db-er-close" onClick={() => setSel(null)} aria-label="Close">×</button>
+          <aside className="card db-er-side" aria-label={`Table ${picked.name}`} onKeyDown={(e) => { if (e.key === 'Escape') { e.stopPropagation(); close() } }}>
+            <IconButton className="db-er-close" label="Close" icon={icons.CLOSE_PATH} size="sm" onClick={close} />
             <TableCard t={picked} relations={s.relations} onPick={setSel} />
           </aside>
         )}
       </div>
 
-      <section>
-        <h2>All links</h2>
+      <section className="db-section">
+        <h2 className="db-section-title">All links</h2>
         <div className="db-grid-wrap">
           <table className="db-grid plain">
-            <thead><tr><th>From</th><th>Column</th><th>Refers to</th><th>Column</th></tr></thead>
+            <caption className="sr-only">Every link between tables: the column that refers, and the table and column it refers to</caption>
+            <thead><tr><th scope="col">From</th><th scope="col">Column</th><th scope="col">Refers to</th><th scope="col">Column</th></tr></thead>
             <tbody>
               {[...s.relations].sort((a, b) => a.from_table.localeCompare(b.from_table) || a.from_columns.join().localeCompare(b.from_columns.join())).map((r) => (
                 <tr key={r.name}>
@@ -280,7 +314,7 @@ function Diagram({ s }: { s: DbSchemaMap }) {
           </table>
         </div>
       </section>
-    </div>
+    </PageShell>
   )
 }
 
@@ -317,31 +351,31 @@ function edge(r: DbRelation, boxes: Record<string, Box>): string {
 function TableCard({ t, relations, onPick }: { t: DbTable; relations: DbRelation[]; onPick: (name: string) => void }) {
   const out = relations.filter((r) => r.from_table === t.name)
   const into = relations.filter((r) => r.to_table === t.name)
-  const jump = (name: string) => <button type="button" className="db-link" onClick={() => onPick(name)}>{name}</button>
+  const jump = (name: string) => <button type="button" className="link" onClick={() => onPick(name)}>{name}</button>
   return (
     <>
-      <h2>{t.kind}</h2>
-      <p className="db-graph-name"><code>{t.name}</code></p>
+      <h2 className="db-section-title">{t.kind}</h2>
+      <p className="db-er-name"><code>{t.name}</code></p>
       {t.description && <p>{t.description}</p>}
-      <p className="db-muted">{fmtInt(t.rows)} {t.rows === 1 ? 'record' : 'records'} · {t.columns.length} columns{t.primary_key.length ? <> · key <code>{t.primary_key.join(', ')}</code></> : null}</p>
-      <div className="db-graph-actions">
-        <Link className="db-btn primary" to={tablePath(t.name)}>Open table</Link>
-        <Link className="db-btn" to={`${tablePath(t.name)}?view=schema`}>Columns and rules</Link>
-        <Link className="db-btn" to={`/db/query?${new URLSearchParams({ sql: `SELECT *\nFROM ${t.name}\nLIMIT 100` })}`}>Query it</Link>
+      <p className="text-muted">{fmtCount(t.rows, 'record')} · {fmtCount(t.columns.length, 'column')}{t.primary_key.length ? <> · key <code>{t.primary_key.join(', ')}</code></> : null}</p>
+      <div className="cluster db-er-actions">
+        <Button variant="primary" size="sm" to={tablePath(t.name)}>Open table</Button>
+        <Button size="sm" to={`${tablePath(t.name)}?view=schema`}>Columns and rules</Button>
+        <Button size="sm" to={`/db/query?${new URLSearchParams({ sql: `SELECT *\nFROM ${t.name}\nLIMIT 100` })}`}>Query it</Button>
       </div>
       {out.length > 0 && (
         <>
-          <h3>Refers to</h3>
-          <ul className="db-list plain">{out.map((r) => <li key={r.name}><span><code>{r.from_columns.join(', ')}</code> → {jump(r.to_table)}</span></li>)}</ul>
+          <h3 className="db-section-title">Refers to</h3>
+          <ul className="db-er-links">{out.map((r) => <li key={r.name}><span><code>{r.from_columns.join(', ')}</code> → {jump(r.to_table)}</span></li>)}</ul>
         </>
       )}
       {into.length > 0 && (
         <>
-          <h3>Referred to by</h3>
-          <ul className="db-list plain">{into.map((r) => <li key={r.name}><span>{jump(r.from_table)} <code>.{r.from_columns.join(', ')}</code></span></li>)}</ul>
+          <h3 className="db-section-title">Referred to by</h3>
+          <ul className="db-er-links">{into.map((r) => <li key={r.name}><span>{jump(r.from_table)} <code>.{r.from_columns.join(', ')}</code></span></li>)}</ul>
         </>
       )}
-      {out.length + into.length === 0 && <p className="db-muted">This table has no links to other tables.</p>}
+      {out.length + into.length === 0 && <p className="text-muted">This table has no links to other tables.</p>}
     </>
   )
 }

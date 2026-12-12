@@ -8,7 +8,7 @@ type Who = { id?: number | null; name?: string | null } | null | undefined
 export function recordedAs(user: Who): string {
   if (user?.id == null) return ''
   let name = (user.name ?? '').split(/\s+/).filter(Boolean).join(' ').slice(0, 60)
-  if (!name || name.includes('@')) name = 'admin'
+  if (!name || name.includes('@')) name = 'account'
   return `${name} (#${user.id})`
 }
 

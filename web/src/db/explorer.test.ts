@@ -1,7 +1,8 @@
 // Click-through filters, date-bucket labels and the schema diagram's saved positions (review findings 1, 3, 4).
 // Runs in plain Node: localStorage is a small in-memory stand-in, so no browser environment has to start.
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { bucketLabel, exactFilter, KEY_MAX_CHARS } from './shared'
+import { bucketLabel } from '../lib/format'
+import { exactFilter, KEY_MAX_CHARS } from './read'
 import { POS_KEY, posKey, readMoved, savePositions } from './schemaPositions'
 
 describe('exactFilter: the filter a click on a group opens', () => {

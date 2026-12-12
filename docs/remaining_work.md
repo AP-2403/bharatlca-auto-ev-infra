@@ -66,20 +66,20 @@ Deadlines from PDF §6.1:
     - [x] **Endurance BRSR FY 2025-26** (`endurance-brsr-2025-26`, 9 Dec): 5 tables on 4 pages of 70, 6 values
           (energy, Scope 1 and 2, both years) in the review queue and 26 rows in the gold set; the physical
           intensities are abstained because the report says "Not Applicable".
-  - [ ] **Review the queue** (team): approve or reject the 241 values on `/review`.
-- [x] **Review queue page** (`/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
+  - [ ] **Review the queue** (team): approve or reject the 241 values on `/tools/review` (admin sign-in).
+- [x] **Review queue page** (`/tools/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
 - [x] **AI-extraction validation.** Scored on 10 Dec (`python -m curation.gold score`): Gemini precision 80.2 %
       (95 % interval 67–94), recall 100 %, precision after the checks 95.0 % on 182 gold values; in validation
       report section 3. Below the 300-value target and single-labelled (see A).
-- [x] **Recorded AI extraction run.** 23 Gemini runs recorded in `curation/runs/`, replayable on `/review`.
+- [x] **Recorded AI extraction run.** 23 Gemini runs recorded in `curation/runs/`, replayable on `/tools/review`.
 - [x] **Recycled-content override.** Scenarios slider "at least r recycled": battery from the BWMR minimum, steel and
       aluminium from the as-built share (engine/recycled.py, A-N7-15..19).
 - [x] **Logistics stage.** 'distribution' stage in every result (engine/logistics.py, A-L-01..06): Maruti's own
       Scope 3 Category 4 per car (225 kg CO2e, level 1); otherwise inbound road, car carrier and rail to the dealer,
       imported cells by sea (about 125 kg CO2e per car). Coastal shipping is not modelled separately (no data).
 - [x] **Diesel powertrain fuel pathway.** 95 g CO2e/MJ WTW, B0, 36 MJ/L (fuels/diesel.py, A-N2-15/16); any diesel
-      BOM uploaded through Contribute now runs. No diesel car in CS-A (the PDF's four powertrains).
+      BOM uploaded through Add data now runs. No diesel car in CS-A (the PDF's four powertrains).
 - [x] **Separate gas reporting.** Fossil, biogenic and land-use GHGs in every Assess result (`ghg_split`, A-U-20).
 - [x] **Other EF 3.1 indicators.** Particulate matter, acidification, water use and minerals and metals on the
       Assess page and in docs/ef31_indicators.md (engine/indicators.py, ingestion/etl/indicators.py, A-IND-01..08).
@@ -104,7 +104,7 @@ Deadlines from PDF §6.1:
       substitution ratios; GREET 2025 mass-to-energy elasticity. Recycled aluminium is lowest for every car.
 - [x] **e-3W case.** docs/cs_e3w.md (validation/cs_e3w.py, A-E3W-01..08): Mahindra Treo-class e-3W vs CNG auto,
       ITF and WRI inputs; 82 vs 147 g CO2e/km in Maharashtra (ITF: 75 vs 128). Bills of materials scaled from the
-      CS-A cars (no 3W BOM published). On the Compare page: Case → Three-wheelers (`/compare?case=e-3W`).
+      CS-A cars (no 3W BOM published). On the Compare page: Case → Three-wheelers (`/tools/compare?case=e-3W`).
 - [x] **N5.** Spend-based input–output closure of the truncated supply chain (engine/io_closure.py,
       ingestion/etl/exiobase.py, A-N5-01..06; docs/n5_io_closure.md). EXIOBASE 3 IOT 2024: India's motor-vehicle
       industry truncates 0.274 kg CO2e per € (paths through services, capital goods, packaging, at every tier).
@@ -113,7 +113,7 @@ Deadlines from PDF §6.1:
       Off by default; Assess → "Truncated supply chain (N5)". Prices for the Dzire CNG and Tigor EV are survey
       values; a maker's page for them would firm them up.
 - [x] **N8.** Confidential supplier vault: aggregates of at least 5 contributors, no one above 60%, sent through the
-      Contribute checks (ingestion/vault.py, Contribute page, A-N8-01..04).
+      Contribute checks (ingestion/vault.py, Add data (templates) page, A-N8-01..04).
 - [x] **N9.** PCF summary export (PACT-style fields) per vehicle and per component (`/export/pcf/{vehicle}`, A-X-05).
 
 ## E. Release and delivery
@@ -129,8 +129,10 @@ Deadlines from PDF §6.1:
 - [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, re-applies the sign-offs, warms
       every demo view in about 20 s (docker-compose.offline.yml, scripts/offline_bundle.sh). Final bundle built
       10 Dec 00:29 IST from v1.0.2 (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored); checked from an empty
-      database: v1.0.2 with its DOI, 353/353 values approved, EF 3.1 indicators, all documents. Left: the
-      clean-laptop test with Wi-Fi off (team).
+      database: v1.0.2 with its DOI, 353/353 values approved, EF 3.1 indicators, all documents. That bundle predates
+      mandatory sign-in: its warm-up failed on the 401 and the demo had no admin. Rebuild it (the warm-up now signs in
+      as a guest; `BHARATLCA_DEMO_ADMIN_EMAIL` / `_PASSWORD` make a presenter admin). Left: the rebuild and the
+      clean-laptop test with Wi-Fi off, signed in (team).
 - [x] **Final checks.** 9 Dec, after N5, the provenance check and the pedigree rule (A-INT-05: a Tier 3 value
       cannot score geographic 1 or 2; seven GREET yield factors rescored 2 → 3): full test suite, ruff, web build,
       sources (105), documents (87), register (199) and every result document regenerated. Re-run them if anything
@@ -145,9 +147,9 @@ Deadlines from PDF §6.1:
 - N1 grid layer, N2 fuel pathways, N4 data-gap ranking, N6 supply-chain switches, N7 end of life.
 - CS-A and CS-B.
 - Monte Carlo and Sobol.
-- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, About.
+- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Add data (templates), Provenance, About (all under /tools), plus the Database (/db), Docs and Settings.
 - Insight generator.
-- Five-step Contribute flow.
+- Five-step add-data flow (Database > Add data, Submissions).
 - Document hashes.
 - Conflicting-sources and gap-filling rules.
 - Brightway 2.5 cross-check.

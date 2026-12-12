@@ -128,6 +128,8 @@ def test_bom_xlsx_and_grid_xlsx(conn):
 
 
 def test_release_reaches_engine(conn):
+    from api import service
+    old_system = service._system(None)                                    # built before the release (B-01)
     r = ct.release(conn, "Asha", version="v0.9.0", notes="test")
     assert r["version"] == "v0.9.0" and len(r["submissions"]) == 3 and len(r["data_hash"]) == 64
     assert sorted(f.split("-")[0] for f in r["files"]) == ["bom", "grid", "process"]
@@ -152,6 +154,7 @@ def test_release_reaches_engine(conn):
     assert ((g["state_code"] == "IN-MH") & (g["year"] == 2020) & (g["scenario"] == "historical")).sum() == 1
     from api import service
     assert service._vehicle("test-car")["vehicle"]["name"] == "Test car"
+    assert service._system(None) is service._model()[0] and service._system(None) is not old_system
     assert ct.list_releases(conn)[0]["version"] == "v0.9.0" and ct._next_version(conn.cursor()) == "v0.9.1"
 
 
@@ -177,7 +180,9 @@ def cl(conn, monkeypatch):
     from fastapi.testclient import TestClient
 
     from api import auth, main
-    monkeypatch.setattr(main, "connect", lambda: psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True))
+    from api.routers import contribute, review, vault
+    for m in (contribute, review, vault):
+        monkeypatch.setattr(m, "connect", lambda: psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True))
     yield TestClient(main.app)
     main.app.dependency_overrides.pop(main._admin_or_none, None)
     main.app.dependency_overrides.pop(auth.require_admin, None)
@@ -348,13 +353,19 @@ def test_identity_for_review_vault_and_signoff_routes(cl, monkeypatch):
     monkeypatch.setattr(queue, "to_template", lambda _c, e, p: _process_payload())
     calls = []
     monkeypatch.setattr(ct, "submit", lambda _c, kind, payload, who: calls.append(who) or {"id": 1})
+    monkeypatch.setattr(queue, "open_submission", lambda _c, e, p: None)
     assert cl.post("/review/contribute", json={"entity": "E", "period": "2025-26", "submitter": "Mallory"}).status_code == 201
+    monkeypatch.setattr(queue, "open_submission", lambda _c, e, p: 41)       # already sent and still open
+    r = cl.post("/review/contribute", json={"entity": "E", "period": "2025-26"})
+    assert r.status_code == 409 and r.json()["code"] == "duplicate" and "submission 41" in r.json()["detail"]
+    assert calls == ["Ravi (#902)"]                                          # nothing new was created
+    monkeypatch.setattr(queue, "open_submission", lambda _c, e, p: None)
     from ingestion import vault
     monkeypatch.setattr(vault, "to_template", lambda _c, key: _process_payload())
     assert cl.post("/vault/aggregates/contribute", json={"key": "k", "submitter": "Mallory"}).status_code == 201
     assert calls == ["Ravi (#902)", "Ravi (#902)"]
     assert cl.post("/vault/aggregates/contribute", json={"submitter": "Mallory"}).status_code == 422
-    assert main._who(RAVI) == "Ravi (#902)"
+    assert main.recorded_label(RAVI) == "Ravi (#902)"
 
 
 def test_check_a_filled_file_without_saving(cl):
@@ -381,8 +392,8 @@ def test_recorded_label_is_public_and_four_eyes_compares_accounts(cl):
     """A-C-03: the record names the account by display name and number, never the sign-in email; renaming an
     account does not let it approve its own submission (A-C-02)."""
     from api import main
-    assert main._who(ASHA) == "Asha (#901)"
-    assert main._who(ASHA | {"name": "asha@example.org"}) == "admin (#901)"          # a name that is an email
+    assert main.recorded_label(ASHA) == "Asha (#901)"
+    assert main.recorded_label(ASHA | {"name": "asha@example.org"}) == "account (#901)"        # a name that is an email
     assert ct.same_person("Asha (#901)", "Someone else (#901)")
     assert not ct.same_person("Asha (#901)", "Asha (#903)")
     assert ct.same_person("Ravi", " ravi ")                                           # the command line's names
@@ -415,6 +426,73 @@ def test_public_sees_approved_and_released_submissions_only(cl):
     released = next(s["id"] for s in listed if s["status"] == "released")
     assert cl.get(f"/contribute/{released}").json()["status"] == "released"
     assert cl.get(f"/contribute/{released}/payload").status_code == 401
+
+
+def test_the_list_is_one_page_in_two_queries_and_the_same_as_each_record(cl, monkeypatch):
+    """GET /contribute reads a page of submissions and their steps in two queries, whatever the page size (never
+    one query per submission, never their templates), bounded by limit and offset; each entry equals GET
+    /contribute/{id}; an unknown status is refused (422), not answered with an empty list."""
+    from api.routers import contribute as routes
+    _sign_in(ASHA)
+    for year in (2011, 2012, 2013):
+        cl.post("/contribute/json", json={"kind": "grid", "payload": _form_grid() | {
+            "state_year": [_form_grid()["state_year"][0] | {"state_code": "IN-GA", "year": year}]}})
+    executed = []
+    real = routes.connect
+
+    class Counting:
+        def __init__(self):
+            self.c = real()
+
+        def __enter__(self):
+            self.c.__enter__()
+            return self
+
+        def __exit__(self, *a):
+            return self.c.__exit__(*a)
+
+        def cursor(self):
+            return CountingCursor(self.c.cursor())
+
+    class CountingCursor:
+        def __init__(self, cur):
+            self.cur = cur
+
+        def __enter__(self):
+            self.cur.__enter__()
+            return self
+
+        def __exit__(self, *a):
+            return self.cur.__exit__(*a)
+
+        def execute(self, q, *a, **k):
+            executed.append(q)
+            return self.cur.execute(q, *a, **k)
+
+        def __getattr__(self, name):
+            return getattr(self.cur, name)
+    monkeypatch.setattr(routes, "connect", Counting)
+    _real_get = ct.get
+    monkeypatch.setattr(ct, "get", lambda *a, **k: pytest.fail("one query per submission"))
+    r = cl.get("/contribute")
+    every = r.json()
+    assert r.status_code == 200 and len(every) >= 3 and len(executed) == 2
+    assert int(r.headers["x-total-count"]) == len(every)
+    assert [s["id"] for s in every] == sorted((s["id"] for s in every), reverse=True)        # newest first
+    assert all("payload" not in s for s in every)
+    executed.clear()
+    page = cl.get("/contribute", params={"limit": 2, "offset": 1})
+    assert [s["id"] for s in page.json()] == [s["id"] for s in every[1:3]] and len(executed) == 2
+    assert page.headers["x-total-count"] == str(len(every))
+    assert cl.get("/contribute", params={"offset": 10_000}).json() == []
+    monkeypatch.setattr(routes, "connect", real)
+    monkeypatch.setattr(ct, "get", _real_get)
+    for s in every[:3]:
+        assert cl.get(f"/contribute/{s['id']}").json() == s
+        assert s["created_at"].endswith("Z") and all(st["at"].endswith("Z") for st in s["steps"])
+    for bad in ({"status": "weird"}, {"limit": 0}, {"limit": 5000}, {"offset": -1}):
+        r = cl.get("/contribute", params=bad)
+        assert r.status_code == 422 and r.json()["code"] == "invalid_input", bad
 
 
 def test_upload_is_read_only_after_the_admin_check(cl, monkeypatch):

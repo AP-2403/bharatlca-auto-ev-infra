@@ -20,8 +20,8 @@ const STATES = [{ code: 'MH', name: 'Maharashtra' }]
 const PASSED = { kind: 'process', submitter: USERS.admin.email, passed: true, dq_proposed: 2,
   checks: [{ check: 'semantic', passed: true, message: 'units OK' }], payload: { template_version: '1.0', processes: [] } }
 
-function renderAdd(api: Routes = {}) {
-  const f = mockApi({ 'GET /auth/me': { user: USERS.admin }, 'GET /auth/config': CONFIG, 'GET /contribute/options': OPTIONS, 'GET /states': STATES, ...api })
+function renderAdd(api: Routes = {}, user: unknown = USERS.admin, config: object = CONFIG) {
+  const f = mockApi({ 'GET /auth/me': { user }, 'GET /auth/config': config, 'GET /contribute/options': OPTIONS, 'GET /states': STATES, ...api })
   render(<MemoryRouter initialEntries={['/db/add']}><AuthProvider><DbAdd /></AuthProvider></MemoryRouter>)
   return f
 }
@@ -106,7 +106,8 @@ describe('DbAdd', () => {
   it('shows an error, not an endless spinner, when the list of states cannot be loaded', async () => {
     renderAdd({ 'GET /states': { status: 500, body: { detail: 'pool timeout' } } })
     expect(await screen.findByRole('alert')).toBeTruthy()
-    expect(screen.getByText('Something went wrong on the server. Try again in a moment.')).toBeTruthy()
+    expect(screen.getByText('Something went wrong on the server.')).toBeTruthy()
+    expect(screen.getByText('Try again in a moment.')).toBeTruthy()
     expect(screen.queryByText(/Opening the form/)).toBeNull()
   })
 
@@ -120,5 +121,58 @@ describe('DbAdd', () => {
     expect(alert.textContent).not.toMatch(/422|Request failed/)
     // the server's own words stay available under Details
     await waitFor(() => expect(alert.querySelector('details code')?.textContent).toBe("could not read the template: 'year'"))
+  })
+
+  it('lets an editor add data, and says an admin reviews it', async () => {
+    renderAdd({ 'POST /contribute/check': PASSED, 'POST /contribute/json': { id: 10, kind: 'process', status: 'checks_passed', submitter: 'Esha Editor (#3)' } }, USERS.editor)
+    await screen.findByRole('heading', { name: 'What would you like to add?' })
+    await waitFor(() => expect(screen.getByText(/an admin approves it before it is published/)).toBeTruthy())
+    fireEvent.click(radio(/A process/))
+    fireEvent.click(button('Next'))
+    fireEvent.click(button('Check it'))
+    await screen.findByText('All 1 check passed')
+    fireEvent.click(button('Send for review'))
+    await screen.findByRole('heading', { name: 'Sent for review' })
+    expect(screen.getByText(/An admin now reviews it/)).toBeTruthy()
+  })
+
+  it('during read-only maintenance an editor can fill in the form but not check or send it', async () => {
+    const f = renderAdd({}, USERS.editor, { ...CONFIG, read_only: true })
+    await screen.findByRole('heading', { name: 'What would you like to add?' })
+    expect(await screen.findByText(/Checking and sending are paused while the database is in read-only maintenance/)).toBeTruthy()
+    fireEvent.click(radio(/A process/))
+    fireEvent.click(button('Next'))
+    const check = button('Check it')
+    expect(check.disabled).toBe(true)
+    expect(check.title).toBe('The database is in read-only maintenance. Try again later.')
+    fireEvent.click(check)
+    expect(callsTo(f, 'POST /contribute/check')).toHaveLength(0)
+  })
+
+  it('during read-only maintenance an admin keeps working', async () => {
+    renderAdd({}, USERS.admin, { ...CONFIG, read_only: true })
+    await screen.findByRole('heading', { name: 'What would you like to add?' })
+    fireEvent.click(radio(/A process/))
+    fireEvent.click(button('Next'))
+    expect(button('Check it').disabled).toBe(false)
+    expect(screen.queryByText(/read-only maintenance/)).toBeNull()
+  })
+  it('clears the form only after asking, and shows the chosen file with its size in plain units', async () => {
+    renderAdd()
+    await screen.findByRole('heading', { name: 'What would you like to add?' })
+    fireEvent.click(radio(/A process/))
+    fireEvent.click(button('Next'))
+    fireEvent.click(radio(/Fill it in here/))
+    fireEvent.click(radio(/A new source/))
+    fireEvent.change(screen.getByLabelText('Title'), { target: { value: 'Steel survey' } })
+    fireEvent.click(button('Clear the form'))
+    fireEvent.click(button('Cancel'))
+    expect((screen.getByLabelText('Title') as HTMLInputElement).value).toBe('Steel survey')
+    fireEvent.click(button('Clear the form'))
+    fireEvent.click(button('Clear'))
+    expect(screen.queryByLabelText('Title')).toBeNull()
+    fireEvent.click(radio(/Upload a file/))
+    chooseFile()
+    expect(screen.getByText('process.xlsx, 2 KB (up to 5 MB)')).toBeTruthy()
   })
 })

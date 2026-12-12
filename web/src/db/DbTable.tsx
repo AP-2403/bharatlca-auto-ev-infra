@@ -1,13 +1,19 @@
 // Table browser: grid, JSON and schema views of one table, with filters, search, sort, column choice,
 // paging and download. Everything the view depends on lives in the address, so a view is a shareable link.
-import { useEffect, useMemo, useState, type FormEvent, type MouseEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type FormEvent, type MouseEvent } from 'react'
 import { Link, useNavigate, useOutletContext, useParams, useSearchParams } from 'react-router-dom'
-import { db, recordPath, tablePath, type DbColumn, type DbRows, type DbTable, type RowsQuery } from '../api/db'
-import { ErrorNote, fmtInt, Json, linkTargets, Popover, Segmented, Spinner, useLoad, useTitle, Value, type DbOutlet } from './shared'
+import { db, recordPath, searchPath, tablePath, type DbColumn, type DbRows, type DbTable, type RowsQuery } from '../api/db'
+import { Button, Checkbox, EmptyNote, ErrorNote, Field, Loading, NotFound, PageShell, Popover, Segmented, Select, TextInput } from '../components'
+import { useLoad } from '../hooks'
+import { fmtCount, fmtInt } from '../lib/format'
+import { currentPrefs } from '../settings/prefs'
+import { linkTargets } from './read'
+import { Json, Value, type DbOutlet } from './shared'
 
 type View = 'grid' | 'json' | 'schema'
 const VIEWS: { value: View; label: string }[] = [{ value: 'grid', label: 'Grid' }, { value: 'json', label: 'JSON' }, { value: 'schema', label: 'Schema' }]
-const PAGE_SIZES = [25, 50, 100, 500]
+/** Rows per page on offer; the first page shows the person's own choice (settings/prefs.ts page_size), 50 unless set. */
+const PAGE_SIZES = [25, 50, 100, 200, 500]
 
 const OP_LABEL: Record<string, string> = {
   eq: '=', ne: '≠', gt: '>', gte: '≥', lt: '<', lte: '≤', contains: 'contains', starts: 'starts with',
@@ -27,6 +33,7 @@ type ViewState = { view: View; q: string; sort: string; filters: string[]; cols:
 
 function useViewState(): [ViewState, (patch: Partial<ViewState>, opts?: { replace?: boolean }) => void] {
   const [sp, setSp] = useSearchParams()
+  const size = currentPrefs().page_size
   const state = useMemo<ViewState>(() => {
     const view = sp.get('view')
     const limit = Number(sp.get('limit'))
@@ -37,10 +44,10 @@ function useViewState(): [ViewState, (patch: Partial<ViewState>, opts?: { replac
       sort: sp.get('sort') ?? '',
       filters: sp.getAll('filter'),
       cols: sp.get('cols') ? sp.get('cols')!.split(',').filter(Boolean) : null,
-      limit: PAGE_SIZES.includes(limit) ? limit : 50,
+      limit: PAGE_SIZES.includes(limit) ? limit : size,
       offset: Number.isInteger(offset) && offset > 0 ? offset : 0,
     }
-  }, [sp])
+  }, [sp, size])
   const set = (patch: Partial<ViewState>, opts?: { replace?: boolean }) => {
     const next = { ...state, ...patch }
     // anything that changes which rows match starts again at the first page
@@ -51,7 +58,7 @@ function useViewState(): [ViewState, (patch: Partial<ViewState>, opts?: { replac
     if (next.sort) p.set('sort', next.sort)
     for (const f of next.filters) p.append('filter', f)
     if (next.cols?.length) p.set('cols', next.cols.join(','))
-    if (next.limit !== 50) p.set('limit', String(next.limit))
+    if (next.limit !== size) p.set('limit', String(next.limit))
     if (next.offset) p.set('offset', String(next.offset))
     setSp(p, { replace: opts?.replace })
   }
@@ -70,12 +77,13 @@ export default function DbTablePage() {
   const { table = '' } = useParams()
   const { tables } = useOutletContext<DbOutlet>()
   const summary = tables.find((t) => t.name === table)
-  useTitle(table)
   if (!summary) {
     return (
-      <div className="db-page">
-        <div className="db-note bad" role="alert"><strong>There is no table “{table}”.</strong><span><Link to="/db">Back to all tables</Link></span></div>
-      </div>
+      <NotFound title={`There is no table called “${table}”`} text="It may have been renamed, or the address may be mistyped."
+        actions={<>
+          <Button variant="primary" to="/db">Back to the database</Button>
+          {table && <Button to={searchPath(table)}>Search for “{table}”</Button>}
+        </>} />
     )
   }
   return <TableScreen key={table} name={table} rowsTotal={summary.rows} description={summary.description ?? null} />
@@ -83,70 +91,78 @@ export default function DbTablePage() {
 
 function TableScreen({ name, rowsTotal, description }: { name: string; rowsTotal: number; description: string | null }) {
   const [state, set] = useViewState()
-  const schema = useLoad(`schema:${name}`, () => db.table(name))
+  const schema = useLoad(`schema:${name}`, (signal) => db.table(name, signal))
   const query: RowsQuery = { limit: state.limit, offset: state.offset, sort: state.sort, q: state.q, filters: state.filters, columns: state.cols ?? undefined }
-  const wantRows = state.view !== 'schema'
-  const rows = useLoad(wantRows ? `rows:${name}:${JSON.stringify(query)}` : 'none', () => (wantRows ? db.rows(name, query) : Promise.resolve(null)))
+  const empty = rowsTotal === 0
+  const wantRows = state.view !== 'schema' && !empty
+  const rows = useLoad(wantRows ? `rows:${name}:${JSON.stringify(query)}` : null, (signal) => db.rows(name, query, signal))
   const narrowed = state.filters.length > 0 || state.q !== ''
   const t = schema.data
 
   return (
-    <div className="db-page db-table-page">
-      <header className="db-head">
-        <div>
-          <h1>{name}</h1>
-          <p className="db-sub">
-            {rows.data && narrowed ? <>{fmtInt(rows.data.total)} of {fmtInt(rowsTotal)} records</> : <>{fmtInt(rowsTotal)} records</>}
-            {description && <> · {description}</>}
-          </p>
-        </div>
-        <div className="db-head-tools">
-          <Segmented label="View" value={state.view} options={VIEWS} onChange={(view) => set({ view })} />
-          {wantRows && (
-            <Popover label="Download" align="right">
-              {() => (
-                <div className="db-menu">
-                  <a href={db.exportUrl(name, query, 'csv')} download>CSV (spreadsheet)</a>
-                  <a href={db.exportUrl(name, query, 'json')} download>JSON</a>
-                  <p>The whole view with its filters, not only this page. At most 10,000 rows.</p>
-                </div>
-              )}
-            </Popover>
-          )}
-        </div>
-      </header>
-
-      {schema.error ? <ErrorNote error={schema.error} /> : !t ? <Spinner /> : state.view === 'schema' ? <SchemaView t={t} /> : (
-        <>
-          <Toolbar t={t} state={state} set={set} />
-          {rows.error ? <ErrorNote error={rows.error} />
-            : !rows.data ? <Spinner />
-              : rows.data.rows.length === 0 ? (
-                <div className="db-empty">
-                  {narrowed ? <><p>No records match.</p><button type="button" className="db-btn" onClick={() => set({ filters: [], q: '' })}>Clear filters</button></>
-                    : state.offset > 0 ? <><p>There is nothing on this page.</p><button type="button" className="db-btn" onClick={() => set({ offset: 0 })}>First page</button></>
-                      : <p>This table has no records yet.</p>}
-                </div>
-              ) : (
-                <div className={rows.loading ? 'db-results stale' : 'db-results'}>
-                  {state.view === 'grid' ? <Grid t={t} data={rows.data} sort={state.sort} onSort={(sort) => set({ sort })} />
-                    : <Documents t={t} data={rows.data} />}
-                </div>
-              )}
-          {rows.data && rows.data.total > 0 && <Pager total={rows.data.total} state={state} set={set} shown={rows.data.rows.length} />}
-        </>
-      )}
-    </div>
+    <PageShell title={name} width="wide" align="start" className="db-page db-table-page"
+      intro={<>
+        {rows.data && narrowed ? <>{fmtInt(rows.data.total)} of {fmtCount(rowsTotal, 'record')}</> : fmtCount(rowsTotal, 'record')}
+        {description && <> · {description}</>}
+      </>}
+      actions={<>
+        <Segmented label="View" value={state.view} options={VIEWS} onChange={(view) => set({ view })} />
+        {wantRows && (
+          <Popover label="Download" align="right" panelLabel="Download this view">
+            {() => (
+              <div className="menu">
+                <a className="menu__item" href={db.exportUrl(name, query, 'csv')} download>CSV (spreadsheet)</a>
+                <a className="menu__item" href={db.exportUrl(name, query, 'json')} download>JSON</a>
+                <p className="hint">The whole view with its filters, not only this page. At most {fmtInt(10000)} rows.</p>
+              </div>
+            )}
+          </Popover>
+        )}
+      </>}>
+      {schema.error ? <ErrorNote error={schema.error} onRetry={schema.reload} />
+        : !t ? <Loading label="Loading the table" />
+          : state.view === 'schema' ? <SchemaView t={t} />
+            : empty ? (
+              <EmptyNote boxed title="Nothing here yet"
+                hint={<>This table has no records yet.{description ? <> It will hold: {lowerFirst(description)}</> : null}</>}
+                action={<Button onClick={() => set({ view: 'schema' })}>See its columns</Button>} />
+            ) : (
+              <>
+                <Toolbar t={t} state={state} set={set} />
+                {rows.error ? <ErrorNote error={rows.error} onRetry={rows.reload} />
+                  : !rows.data ? <Loading label="Loading records" />
+                    : rows.data.rows.length === 0 ? (
+                      narrowed
+                        ? <EmptyNote boxed title="No records match" hint="Change or remove a filter to see more." action={<Button onClick={() => set({ filters: [], q: '' })}>Clear filters</Button>} />
+                        : <EmptyNote boxed title="Nothing on this page" hint="The records end before this page." action={<Button onClick={() => set({ offset: 0 })}>First page</Button>} />
+                    ) : (
+                      <div className={rows.stale ? 'db-results is-stale' : 'db-results'}>
+                        {state.view === 'grid' ? <Grid t={t} data={rows.data} sort={state.sort} onSort={(sort) => set({ sort })} />
+                          : <Documents t={t} data={rows.data} />}
+                      </div>
+                    )}
+                {rows.data && rows.data.total > 0 && <Pager total={rows.data.total} state={state} set={set} shown={rows.data.rows.length} />}
+              </>
+            )}
+    </PageShell>
   )
 }
+
+const lowerFirst = (s: string) => (s ? s[0].toLowerCase() + s.slice(1) : s)
 
 // ---------------------------------------------------------------- toolbar: filters, search, columns
 function Toolbar({ t, state, set }: { t: DbTable; state: ViewState; set: (p: Partial<ViewState>, o?: { replace?: boolean }) => void }) {
   const [text, setText] = useState(state.q)
-  useEffect(() => { setText(state.q) }, [state.q])
+  // the address changed from outside (back button, Clear filters): the box follows it
+  const [seen, setSeen] = useState(state.q)
+  if (seen !== state.q) { setSeen(state.q); setText(state.q) }
+  // the timer uses the newest `set`: it builds the address from the view as it is when the search applies, so a
+  // filter, sort or page chosen during the pause is kept instead of being overwritten by the older view
+  const setNow = useRef(set)
+  useEffect(() => { setNow.current = set })
   useEffect(() => {
     if (text === state.q) return
-    const id = setTimeout(() => set({ q: text }, { replace: true }), 300)        // search as you type, after a pause
+    const id = setTimeout(() => setNow.current({ q: text }, { replace: true }), 300)        // search as you type, after a pause
     return () => clearTimeout(id)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [text])
@@ -162,31 +178,29 @@ function Toolbar({ t, state, set }: { t: DbTable; state: ViewState; set: (p: Par
         {state.filters.map((f, i) => {
           const p = parseFilter(f)
           return (
-            <span className="db-chip" key={`${f}/${i}`}>
+            <span className="chip chip--removable db-filter" key={`${f}/${i}`}>
               <span><b>{p.column}</b> {OP_LABEL[p.op] ?? p.op}{NO_VALUE.has(p.op) ? '' : <> <i>{p.value}</i></>}</span>
-              <button type="button" aria-label={`Remove filter ${p.column}`} onClick={() => set({ filters: state.filters.filter((_, k) => k !== i) })}>×</button>
+              <button type="button" className="chip__x" aria-label={`Remove the filter on ${p.column}`} onClick={() => set({ filters: state.filters.filter((_, k) => k !== i) })}>×</button>
             </span>
           )
         })}
-        <Popover label="Add filter">
+        <Popover label="Add filter" panelLabel="Add a filter">
           {(close) => <FilterForm t={t} onAdd={(f) => { set({ filters: [...state.filters, f] }); close() }} />}
         </Popover>
-        {(state.filters.length > 1 || (state.filters.length > 0 && state.q)) && (
-          <button type="button" className="db-link" onClick={() => set({ filters: [], q: '' })}>Clear all</button>
-        )}
-      </div>
-      <div className="db-toolbar-right">
-        <input type="search" className="db-input" placeholder={`Search in ${t.name}`} aria-label={`Search in ${t.name}`} value={text} onChange={(e) => setText(e.target.value)} maxLength={200} />
-        <Popover label="Columns" align="right" badge={state.cols ? state.cols.length : undefined}>
+        <Popover label="Columns" align="right" badge={state.cols ? state.cols.length : undefined} panelLabel="Columns shown">
           {() => (
             <div className="db-checks">
-              {t.columns.map((c) => (
-                <label key={c.name}><input type="checkbox" checked={shown.includes(c.name)} onChange={() => toggle(c.name)} /> {c.name}</label>
-              ))}
-              {state.cols && <button type="button" className="db-link" onClick={() => set({ cols: null })}>Show all</button>}
+              {t.columns.map((c) => <Checkbox key={c.name} checked={shown.includes(c.name)} onChange={() => toggle(c.name)} label={<code>{c.name}</code>} />)}
+              {state.cols && <Button variant="ghost" size="sm" onClick={() => set({ cols: null })}>Show all</Button>}
             </div>
           )}
         </Popover>
+        {(state.filters.length > 1 || (state.filters.length > 0 && state.q)) && (
+          <Button variant="ghost" size="sm" onClick={() => set({ filters: [], q: '' })}>Clear all</Button>
+        )}
+      </div>
+      <div className="db-toolbar-right">
+        <TextInput type="search" width="md" placeholder={`Search in ${t.name}`} aria-label={`Search in ${t.name}`} value={text} onChange={setText} maxLength={200} />
       </div>
     </div>
   )
@@ -198,7 +212,7 @@ function FilterForm({ t, onAdd }: { t: DbTable; onAdd: (filter: string) => void 
   const ops = OPS_BY_CATEGORY[col?.category ?? ''] ?? OPS_OTHER
   const [op, setOp] = useState(ops[0])
   const [value, setValue] = useState('')
-  const profile = useLoad(`profile:${t.name}`, () => db.profile(t.name))        // frequent values, offered as suggestions
+  const profile = useLoad(`profile:${t.name}`, (signal) => db.profile(t.name, signal))        // frequent values, offered as suggestions
   const active = ops.includes(op) ? op : ops[0]
   const isBool = col?.category === 'boolean' && active === 'eq'
   const needsValue = !NO_VALUE.has(active)
@@ -210,32 +224,25 @@ function FilterForm({ t, onAdd }: { t: DbTable; onAdd: (filter: string) => void 
     onAdd(needsValue ? `${column}:${active}:${v}` : `${column}:${active}`)
   }
   return (
-    <form className="db-filter-form" onSubmit={submit}>
-      <label>Column
-        <select value={column} onChange={(e) => { setColumn(e.target.value); setValue('') }}>
-          {t.columns.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
-        </select>
-      </label>
-      <label>Condition
-        <select value={active} onChange={(e) => setOp(e.target.value)}>
-          {ops.map((o) => <option key={o} value={o}>{OP_LABEL[o]}</option>)}
-        </select>
-      </label>
+    <form className="db-filter-form stack stack--sm" onSubmit={submit}>
+      <Field label="Column" help={col?.description ?? undefined} quietHelp>
+        <Select value={column} onChange={(v) => { setColumn(v); setValue('') }} options={t.columns.map((c) => ({ value: c.name, label: c.name }))} />
+      </Field>
+      <Field label="Condition">
+        <Select value={active} onChange={setOp} options={ops.map((o) => ({ value: o, label: OP_LABEL[o] }))} />
+      </Field>
       {needsValue && (
-        <label>{active === 'in' ? 'Values, separated by commas' : 'Value'}
+        <Field label={active === 'in' ? 'Values, separated by commas' : 'Value'}>
           {isBool ? (
-            <select value={value === 'false' ? 'false' : 'true'} onChange={(e) => setValue(e.target.value)}><option value="true">true</option><option value="false">false</option></select>
+            <Select value={value === 'false' ? 'false' : 'true'} onChange={setValue} options={[{ value: 'true', label: 'true' }, { value: 'false', label: 'false' }]} />
           ) : (
-            <>
-              <input autoFocus value={value} onChange={(e) => setValue(e.target.value)} list="db-filter-values"
-                placeholder={col?.category === 'datetime' ? '2026-12-09' : col?.category === 'number' ? 'a number' : ''} />
-              <datalist id="db-filter-values">{suggestions.map((s) => <option key={String(s.value)} value={String(s.value)} />)}</datalist>
-            </>
+            <TextInput autoFocus value={value} onChange={setValue} list="db-filter-values"
+              placeholder={col?.category === 'datetime' ? '2026-12-09' : col?.category === 'number' ? 'A number' : ''} />
           )}
-        </label>
+        </Field>
       )}
-      {col?.description && <p className="db-hint">{col.description}</p>}
-      <button type="submit" className="db-btn primary">Add filter</button>
+      {!isBool && <datalist id="db-filter-values">{suggestions.map((s) => <option key={String(s.value)} value={String(s.value)} />)}</datalist>}
+      <Button type="submit" variant="primary">Add filter</Button>
     </form>
   )
 }
@@ -265,6 +272,7 @@ function Grid({ t, data, sort, onSort }: { t: DbTable; data: DbRows; sort: strin
   return (
     <div className="db-grid-wrap">
       <table className="db-grid">
+        <caption className="sr-only">Records of {t.name}. Sort by a column with its heading; open a record with the link in its first column.</caption>
         <thead>
           <tr>
             {cols.map((c) => {
@@ -273,7 +281,7 @@ function Grid({ t, data, sort, onSort }: { t: DbTable; data: DbRows; sort: strin
                 <th key={c.name} aria-sort={d} className={c.category === 'number' ? 'num' : undefined}>
                   <button type="button" title={`${c.type}${c.description ? ` · ${c.description}` : ''}\nClick to sort; Shift-click to sort by several columns`}
                     onClick={(e) => onSort(nextSort(sort, c.name, e.shiftKey))}>
-                    <span className="cn">{c.name}{t.primary_key.includes(c.name) && <span className="key" title="Primary key">{" "}key</span>}</span>
+                    <span className="cn">{c.name}{t.primary_key.includes(c.name) && <KeyMark />}</span>
                     <span className="arrow" aria-hidden="true">{d === 'ascending' ? '↑' : d === 'descending' ? '↓' : ''}</span>
                   </button>
                 </th>
@@ -308,7 +316,7 @@ function Documents({ t, data }: { t: DbTable; data: DbRows }) {
         return (
           <article key={_pk ?? i} className="db-doc">
             <header>
-              {_pk ? <Link to={recordPath(t.name, _pk)}>{_pk}</Link> : <span>row {data.offset + i + 1}</span>}
+              {_pk ? <Link to={recordPath(t.name, _pk)}>{_pk}</Link> : <span>Row {fmtInt(data.offset + i + 1)}</span>}
               {typeof label === 'string' && <span>{label}</span>}
             </header>
             <Json value={doc} />
@@ -325,17 +333,20 @@ function Pager({ total, shown, state, set }: { total: number; shown: number; sta
   return (
     <footer className="db-pager">
       <span>{fmtInt(from)}–{fmtInt(to)} of {fmtInt(total)}</span>
-      <label>Rows per page
-        <select value={state.limit} onChange={(e) => set({ limit: Number(e.target.value) })}>
-          {PAGE_SIZES.map((n) => <option key={n} value={n}>{n}</option>)}
-        </select>
-      </label>
-      <div className="db-pager-buttons">
-        <button type="button" className="db-btn" disabled={state.offset === 0} onClick={() => set({ offset: Math.max(0, state.offset - state.limit) })}>Previous</button>
-        <button type="button" className="db-btn" disabled={to >= total} onClick={() => set({ offset: state.offset + state.limit })}>Next</button>
+      <Field label="Rows per page" className="db-pager-size">
+        <Select width="auto" value={String(state.limit)} onChange={(v) => set({ limit: Number(v) })} options={PAGE_SIZES.map((n) => ({ value: String(n), label: String(n) }))} />
+      </Field>
+      <div className="cluster">
+        <Button size="sm" disabled={state.offset === 0} onClick={() => set({ offset: Math.max(0, state.offset - state.limit) })}>Previous</Button>
+        <Button size="sm" disabled={to >= total} onClick={() => set({ offset: state.offset + state.limit })}>Next</Button>
       </div>
     </footer>
   )
+}
+
+/** Marks the column that names each record (the primary key): a small quiet label on the same line. */
+function KeyMark() {
+  return <span className="db-key" title="Primary key: names each record">key</span>
 }
 
 // ---------------------------------------------------------------- schema view
@@ -344,17 +355,18 @@ function SchemaView({ t }: { t: DbTable }) {
   return (
     <div className="db-schema">
       <section>
-        <h2>Columns</h2>
+        <h2 className="db-section-title">Columns</h2>
         <div className="db-grid-wrap">
           <table className="db-grid plain">
-            <thead><tr><th>Column</th><th>Type</th><th>Required</th><th>Default</th><th>Links to</th><th>Meaning</th></tr></thead>
+            <caption className="sr-only">Columns of {t.name}: type, whether a value is required, its default, the table it links to and what it means</caption>
+            <thead><tr><th scope="col">Column</th><th scope="col">Type</th><th scope="col">Required</th><th scope="col">Default</th><th scope="col">Links to</th><th scope="col">Meaning</th></tr></thead>
             <tbody>
               {t.columns.map((c) => (
                 <tr key={c.name}>
-                  <td><code>{c.name}</code>{t.primary_key.includes(c.name) && <span className="key"> key</span>}</td>
+                  <td className="nowrap"><code>{c.name}</code>{t.primary_key.includes(c.name) && <KeyMark />}</td>
                   <td><code>{c.type}</code></td>
-                  <td>{c.nullable ? 'no' : 'yes'}</td>
-                  <td>{c.default ? <code>{c.default}</code> : <span className="v-null">none</span>}</td>
+                  <td>{c.nullable ? 'No' : 'Yes'}</td>
+                  <td>{c.default ? <code>{c.default}</code> : <span className="v-null" title="No default">–</span>}</td>
                   <td>{targets[c.name] ? <Link to={tablePath(targets[c.name])}>{targets[c.name]}</Link> : ''}</td>
                   <td className="wrap">{c.description ?? ''}</td>
                 </tr>
@@ -365,7 +377,7 @@ function SchemaView({ t }: { t: DbTable }) {
       </section>
       {t.referenced_by.length > 0 && (
         <section>
-          <h2>Referred to by</h2>
+          <h2 className="db-section-title">Referred to by</h2>
           <ul className="db-list">
             {t.referenced_by.map((r) => <li key={r.name}><Link to={tablePath(r.table)}>{r.table}</Link><span><code>{r.columns.join(', ')}</code> points to <code>{r.ref_columns.join(', ')}</code></span></li>)}
           </ul>
@@ -373,13 +385,13 @@ function SchemaView({ t }: { t: DbTable }) {
       )}
       {t.checks.length > 0 && (
         <section>
-          <h2>Rules every record must pass</h2>
+          <h2 className="db-section-title">Rules every record must pass</h2>
           <ul className="db-rules">{t.checks.map((c) => <li key={c.name}><code>{c.definition}</code></li>)}</ul>
         </section>
       )}
       {t.indexes.length > 0 && (
         <section>
-          <h2>Indexes</h2>
+          <h2 className="db-section-title">Indexes</h2>
           <ul className="db-rules">{t.indexes.map((x) => <li key={x.name}><code>{x.definition}</code></li>)}</ul>
         </section>
       )}

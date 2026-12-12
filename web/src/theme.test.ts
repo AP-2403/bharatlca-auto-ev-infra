@@ -2,7 +2,7 @@
 // Light / dark / follow-the-system: applied as data-theme on <html>, remembered in localStorage.
 import { act, renderHook } from '@testing-library/react'
 import { describe, expect, it, vi } from 'vitest'
-import { applyTheme, initTheme, useTheme } from './theme'
+import { applyTheme, initTheme, setTheme, setThemeSaver, useTheme } from './theme'
 
 const KEY = 'bharatlca.theme'
 const html = () => document.documentElement
@@ -63,5 +63,22 @@ describe('useTheme', () => {
     expect(result.current[0]).toBe('system')
     act(() => result.current[1]('dark'))
     expect(html().getAttribute('data-theme')).toBe('dark')
+  })
+})
+
+describe('saving the theme to an account', () => {
+  it('a choice made on screen goes to the saver; one that came from the server does not', () => {
+    const saved: string[] = []
+    const stop = setThemeSaver((c) => saved.push(c))
+    const { result } = renderHook(() => useTheme())
+    act(() => result.current[1]('dark'))
+    expect(saved).toEqual(['dark'])
+    act(() => setTheme('light', { save: false }))
+    expect(saved).toEqual(['dark'])
+    expect(result.current[0]).toBe('light')               // every switch on screen follows
+    expect(html().getAttribute('data-theme')).toBe('light')
+    stop()
+    act(() => result.current[1]('system'))
+    expect(saved).toEqual(['dark'])
   })
 })

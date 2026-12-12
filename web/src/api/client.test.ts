@@ -1,7 +1,7 @@
 // request(): the shared fetch wrapper every screen uses. Runs in plain Node with fetch replaced (src/test/mockApi.ts).
 import { describe, expect, it, vi } from 'vitest'
 import { callsTo, mockApi } from '../test/mockApi'
-import { API_BASE, ApiError, api, onSessionEnded, request } from './client'
+import { API_BASE, ApiError, api, onSessionEnded, request, SUBMISSIONS_PAGE } from './client'
 
 describe('request', () => {
   it('goes to the API base and returns the parsed body', async () => {
@@ -119,5 +119,29 @@ describe('session ended (a 401 from a data call)', () => {
     const f = mockApi({ 'GET /showcase': { tables: [], sources: [], preview: null, trace: null } })
     await expect(api.showcase()).resolves.toEqual({ tables: [], sources: [], preview: null, trace: null })
     expect(f.mock.calls[0][0]).toBe('http://api.test/showcase')
+  })
+})
+
+describe('api.submissions', () => {
+  it('asks page after page until it has every submission, not just the newest page', async () => {
+    const page = (from: number, n: number) => Array.from({ length: n }, (_, i) => ({ id: from + i }))
+    const f = mockApi({
+      'GET /contribute': () => {
+        const offset = Number(new URL(String(f.mock.calls.at(-1)![0])).searchParams.get('offset'))
+        return offset === 0 ? page(0, SUBMISSIONS_PAGE) : page(SUBMISSIONS_PAGE, 3)
+      },
+    })
+    const all = await api.submissions()
+    expect(all).toHaveLength(SUBMISSIONS_PAGE + 3)
+    const urls = callsTo(f, 'GET /contribute').map((c) => new URL(c.url).searchParams)
+    expect(urls.map((u) => [u.get('limit'), u.get('offset')])).toEqual([[String(SUBMISSIONS_PAGE), '0'], [String(SUBMISSIONS_PAGE), String(SUBMISSIONS_PAGE)]])
+  })
+
+  it('stops after one call when the first page is not full, and keeps the status filter', async () => {
+    const f = mockApi({ 'GET /contribute': [{ id: 1 }] })
+    await expect(api.submissions('approved')).resolves.toEqual([{ id: 1 }])
+    const [call] = callsTo(f, 'GET /contribute')
+    expect(new URL(call.url).searchParams.get('status')).toBe('approved')
+    expect(callsTo(f, 'GET /contribute')).toHaveLength(1)
   })
 })

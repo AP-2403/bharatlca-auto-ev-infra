@@ -3,8 +3,10 @@
 -- plus state, year and technology route as dimensions. Every exchange links to a
 -- provenance record and a pedigree score from 1 (best) to 5 (worst).
 --
--- FROZEN CONTRACT (Day 1). Changes go through a migration in db/migrations/ and
--- must be agreed by all three workstreams.
+-- The baseline, run only when a database is reset (db/connect.py reset_schema), before db/migrations/. Every
+-- later change is a migration there, never an edit here that an existing database would not get. The `--` notes
+-- below are for developers; the help people read in the database explorer is the COMMENT ON of each table and
+-- column in db/migrations/004_upgrade.sql, along with the indexes and rules added since.
 
 BEGIN;
 
@@ -67,7 +69,7 @@ CREATE TABLE process (
     status          TEXT NOT NULL DEFAULT 'draft' CHECK (status IN ('draft', 'approved', 'released', 'retired')),
     created_at      TIMESTAMPTZ NOT NULL DEFAULT now()
 );
-CREATE INDEX process_dims ON process (state_code, year, tech_route);
+CREATE INDEX process_state_year_route_idx ON process (state_code, year, tech_route);
 
 -- ---------------------------------------------------------------- exchanges
 CREATE TABLE exchange (
@@ -88,7 +90,7 @@ CREATE TABLE exchange (
     gsd             DOUBLE PRECISION NOT NULL,     -- geometric SD of the lognormal, derived in integration/pedigree.py
     parameter       TEXT                           -- optional: name of the scenario parameter this amount is driven by
 );
-CREATE INDEX exchange_process ON exchange (process_id);
+CREATE INDEX exchange_process_id_idx ON exchange (process_id);
 
 -- Conflicting sources kept side by side (PDF §5); the selected one feeds `exchange.amount`,
 -- the spread feeds uncertainty.

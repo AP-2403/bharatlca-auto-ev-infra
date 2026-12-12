@@ -2,12 +2,54 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>BharatLCA-Auto</title>
+    <title>BharatLCA</title>
+    <meta name="description" content="India's open life-cycle database for vehicles: carbon numbers for cars, batteries and the materials inside them, each traced to a public source, a page and a person who checked it." />
+    <meta name="color-scheme" content="light dark" />
+    <!-- The browser bar's colour: styles/tokens.css --bg, light and dark. theme.ts keeps both in step with the theme switch. -->
+    <meta name="theme-color" content="#f6f7f5" media="(prefers-color-scheme: light)" data-scheme="light" />
+    <meta name="theme-color" content="#0e1210" media="(prefers-color-scheme: dark)" data-scheme="dark" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="BharatLCA" />
+    <meta property="og:title" content="BharatLCA: India's open life-cycle database for vehicles" />
+    <meta property="og:description" content="Carbon numbers for cars, batteries and the materials inside them, each traced to a public source." />
+    <meta property="og:image" content="/og.png" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <!-- Before the first paint: apply the theme chosen in this browser (the same key and rule as src/theme.ts: keep
+         the two in step), so a saved dark choice never flashes light. -->
+    <script>
+      (function () {
+        try {
+          var t = localStorage.getItem('bharatlca.theme');
+          if (t === 'light' || t === 'dark') {
+            document.documentElement.setAttribute('data-theme', t);
+            var c = t === 'dark' ? '#0e1210' : '#f6f7f5';
+            var m = document.querySelectorAll('meta[name="theme-color"]');
+            for (var i = 0; i < m.length; i++) m[i].setAttribute('content', c);
+          }
+        } catch (e) { /* no storage: follow the device */ }
+      })();
+    </script>
+    <!-- The page before the app has loaded: the ground colour of the theme and a quiet line, so nothing flashes and
+         a slow connection is not a blank screen. The app replaces everything inside #root. -->
+    <style>
+      html { background: #f6f7f5; color: #17201b; }
+      html[data-theme="dark"] { background: #0e1210; color: #e9eeea; }
+      @media (prefers-color-scheme: dark) { html:not([data-theme="light"]) { background: #0e1210; color: #e9eeea; } }
+      body { margin: 0; }
+      .boot { min-height: 100vh; display: grid; place-items: center; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; opacity: 0.75; }
+    </style>
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root"><div class="boot" role="status">Opening BharatLCA…</div></div>
+    <noscript>
+      <p style="max-width: 36em; margin: 20vh auto; padding: 0 20px; font: 16px/1.5 system-ui, sans-serif; text-align: center">
+        BharatLCA needs JavaScript to run. Please switch it on in your browser and reload this page.
+      </p>
+    </noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

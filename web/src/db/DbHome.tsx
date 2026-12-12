@@ -2,7 +2,10 @@
 // so they are not repeated here.
 import { Link, useOutletContext } from 'react-router-dom'
 import { api } from '../api/client'
-import { fmtInt, useLoad, useTitle, type DbOutlet } from './shared'
+import { PageShell } from '../components'
+import { useLoad } from '../hooks'
+import { fmtInt } from '../lib/format'
+import type { DbOutlet } from './shared'
 
 type Step = { title: string; body: string; to: string; link: string; icon: string; tone: string }
 
@@ -16,7 +19,7 @@ const STEPS: Step[] = [
   },
   {
     title: 'Search everything',
-    body: 'Type in the box at the top, or press /. Every table at once, small spelling mistakes forgiven.',
+    body: 'Use the search box, or press / on a keyboard. Every table at once, small spelling mistakes forgiven.',
     to: '/db/search', link: 'Open search', tone: 'b',
     icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16.5 16.5 21 21',
   },
@@ -29,25 +32,25 @@ const STEPS: Step[] = [
   {
     title: 'Ask your own question',
     body: 'Write a read-only SQL query or start from an example, then chart or download the result.',
-    to: '/db/query', link: 'Open the query console', tone: 'd',
+    to: '/db/query', link: 'Open Query', tone: 'd',
     icon: 'm8 8-4 4 4 4m8-8 4 4-4 4m-5 3 2-14',
   },
 ]
 
 export default function DbHome() {
-  useTitle('Home')
   const { tables } = useOutletContext<DbOutlet>()
-  const release = useLoad('release', api.release_)
+  const release = useLoad('release', (signal) => api.release_(signal))
   const r = release.data
   const records = tables.reduce((a, t) => a + t.rows, 0)
   const count = (name: string) => tables.find((t) => t.name === name)?.rows
   const sources = count('source')
   return (
-    <div className="db-page db-intro">
-      <section className="db-hero">
+    // the same page head as every page (PageShell); the welcome card below it keeps the database's own look
+    <PageShell title="Overview" tabTitle="Database" align="start" className="db-intro">
+      <section className="db-hero" aria-labelledby="db-hero-title">
         <div className="db-hero-text">
           <span className="db-kicker">Open data · read-only</span>
-          <h1>Welcome to the <em>BharatLCA</em> database</h1>
+          <h2 className="db-hero-title" id="db-hero-title">Welcome to the <em>BharatLCA</em> database</h2>
           <p className="db-lead">
             The materials, energy and emissions behind cars and batteries in India, with every value traced to a public
             source and checked by a person.
@@ -63,7 +66,7 @@ export default function DbHome() {
         <TraceArt />
       </section>
 
-      <h2>How to use it</h2>
+      <h2 className="db-intro-h">How to use it</h2>
       <ol className="db-steps">
         {STEPS.map((s, i) => (
           <li key={s.title} className={`tone-${s.tone}`} style={{ '--i': i } as React.CSSProperties}>
@@ -82,11 +85,11 @@ export default function DbHome() {
 
       <p className="db-intro-foot">
         <span>More to explore:</span>
-        <Link to="/db/visualize" className="db-pill">Charts</Link>
-        <Link to="/db/schema" className="db-pill">How tables connect</Link>
-        <Link to="/db/activity" className="db-pill">Change history</Link>
+        <Link to="/db/visualize" className="chip">Charts</Link>
+        <Link to="/db/schema" className="chip">How tables connect</Link>
+        <Link to="/db/activity" className="chip">Data changes</Link>
       </p>
-    </div>
+    </PageShell>
   )
 }
 

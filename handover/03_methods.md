@@ -185,7 +185,7 @@ review queue → approval. Detail, results and the gold set: [05_ai_extraction_a
 
 ## 15 Contribution pipeline, vault, exports, insights
 
-- **Contribute** (`ingestion/contribute.py`, Contribute page): download a template, fill it, upload; schema and unit
+- **Contribute** (`ingestion/contribute.py`, Database > Add data): download a template, fill it, upload; schema and unit
   checks, a data-quality score, approval, inclusion in the next release (A-C-*).
 - **Vault, N8** (`ingestion/vault.py`): suppliers' confidential entries; only aggregates of at least 5 contributors
   with none above 60 % are released (A-N8-01..04).

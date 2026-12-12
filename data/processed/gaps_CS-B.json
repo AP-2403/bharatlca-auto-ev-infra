@@ -1,0 +1,210 @@
+{
+ "case_study": "CS-B",
+ "built_at": "2026-12-12T10:57:10.599Z",
+ "seconds": 6.0,
+ "n_params": 131,
+ "groups": [
+  "lci:cathode-nmc811-greet-us-2023",
+  "eol:second-life",
+  "lci:li-ion-cells-bev-greet-cn-2023",
+  "lci:cathode-lfp-greet-us-2023",
+  "lci:graphite-greet-us-2023",
+  "lci:aluminium-wrought-in-2023",
+  "lci:electricity-aluminium-industry-in-2023",
+  "lci:aluminium-primary-in-2023",
+  "lci:copper-wire-greet-in-2023",
+  "lci:steel-automotive-in-2023",
+  "lci:copper-automotive-in-2023",
+  "lci:electronics-board-greet-us-2023",
+  "lci:steel-crude-bf-bof-in-2023",
+  "lci:alumina-bayer-in-2023",
+  "lci:electrolyte-greet-us-2023",
+  "lci:plastic-average-greet-in-2023",
+  "lci:steel-stainless-greet-us-2023",
+  "lci:coolant-greet-us-2023",
+  "lci:aluminium-secondary-in-2023",
+  "lci:rubber-greet-in-2023"
+ ],
+ "ranking": [
+  {
+   "parameter": "lci:cathode-nmc811-greet-us-2023",
+   "sobol_total": 0.5469937348293507,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 0.09116562247155845,
+   "suggested_source": "Cathode supplier data (imported: supplier sustainability reports)",
+   "rank": 1
+  },
+  {
+   "parameter": "lci:li-ion-cells-bev-greet-cn-2023",
+   "sobol_total": 0.5176634187891213,
+   "dqi": 2.7999999999999994,
+   "cost_class": 3,
+   "priority": 0.07764951281836817,
+   "suggested_source": "Cell makers' supplier data (ACC PLI beneficiaries) or a peer-reviewed Indian cell LCA",
+   "rank": 2
+  },
+  {
+   "parameter": "eol:second-life",
+   "sobol_total": 0.3899167530733327,
+   "dqi": 3.8,
+   "cost_class": 4,
+   "priority": 0.06823543178783321,
+   "suggested_source": "Second-life battery study: Indian repurposers' state of health at retirement and stationary service life (with CPCB battery EPR data)",
+   "rank": 3
+  },
+  {
+   "parameter": "lci:cathode-lfp-greet-us-2023",
+   "sobol_total": 0.25248619394888255,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 0.04208103232481376,
+   "suggested_source": "Cathode supplier data (imported: supplier sustainability reports)",
+   "rank": 4
+  },
+  {
+   "parameter": "lci:graphite-greet-us-2023",
+   "sobol_total": 0.09806417134759783,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 0.01634402855793297,
+   "suggested_source": "Anode supplier data (imported: supplier sustainability reports)",
+   "rank": 5
+  },
+  {
+   "parameter": "lci:aluminium-wrought-in-2023",
+   "sobol_total": 0.0637725315915319,
+   "dqi": 2.628571428571429,
+   "cost_class": 2,
+   "priority": 0.012982265359704712,
+   "suggested_source": "Hindalco rolled and extruded product disclosures",
+   "rank": 6
+  },
+  {
+   "parameter": "lci:aluminium-primary-in-2023",
+   "sobol_total": 0.05030199999027259,
+   "dqi": 1.85,
+   "cost_class": 1,
+   "priority": 0.010689174997932926,
+   "suggested_source": "Hindalco, Vedanta and NALCO BRSR",
+   "rank": 7
+  },
+  {
+   "parameter": "lci:electricity-aluminium-industry-in-2023",
+   "sobol_total": 0.03835542724495312,
+   "dqi": 1.6,
+   "cost_class": 1,
+   "priority": 0.0057533140867429685,
+   "suggested_source": "Hindalco, Vedanta and NALCO BRSR (captive power) and CEA captive-plant data",
+   "rank": 8
+  },
+  {
+   "parameter": "lci:copper-wire-greet-in-2023",
+   "sobol_total": 0.019558593229581204,
+   "dqi": 2.7999999999999994,
+   "cost_class": 2,
+   "priority": 0.004400683476655769,
+   "suggested_source": "Hindalco Birla Copper and Vedanta Sterlite Copper BRSR",
+   "rank": 9
+  },
+  {
+   "parameter": "lci:steel-automotive-in-2023",
+   "sobol_total": 0.009374805330763443,
+   "dqi": 2.65,
+   "cost_class": 2,
+   "priority": 0.00193355359946996,
+   "suggested_source": "Flat-steel producers' product EPDs and BRSR (cold-rolled, galvanised)",
+   "rank": 10
+  },
+  {
+   "parameter": "lci:copper-automotive-in-2023",
+   "sobol_total": 0.010347046896928547,
+   "dqi": 2.2,
+   "cost_class": 2,
+   "priority": 0.0015520570345392824,
+   "suggested_source": "Hindalco Birla Copper and Vedanta Sterlite Copper BRSR",
+   "rank": 11
+  },
+  {
+   "parameter": "lci:electronics-board-greet-us-2023",
+   "sobol_total": 0.00769836677580546,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 0.0012830611293009099,
+   "suggested_source": "ACMA component-supplier survey",
+   "rank": 12
+  },
+  {
+   "parameter": "lci:steel-crude-bf-bof-in-2023",
+   "sobol_total": 0.006345530793366638,
+   "dqi": 1.8,
+   "cost_class": 1,
+   "priority": 0.0012691061586733278,
+   "suggested_source": "Steel producers' BRSR Principle 6 and JPC route data (Tata Steel, JSW, SAIL, AM/NS India)",
+   "rank": 13
+  },
+  {
+   "parameter": "lci:electrolyte-greet-us-2023",
+   "sobol_total": 0.001140275274629736,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 0.00019004587910495597,
+   "suggested_source": "Electrolyte supplier data",
+   "rank": 14
+  },
+  {
+   "parameter": "lci:alumina-bayer-in-2023",
+   "sobol_total": 0.0010745394498004877,
+   "dqi": 1.6,
+   "cost_class": 1,
+   "priority": 0.00016118091747007317,
+   "suggested_source": "Hindalco, Vedanta and NALCO BRSR",
+   "rank": 15
+  },
+  {
+   "parameter": "lci:plastic-average-greet-in-2023",
+   "sobol_total": 0.0006300871214170444,
+   "dqi": 2.7999999999999994,
+   "cost_class": 2,
+   "priority": 0.00014176960231883492,
+   "suggested_source": "Indian polymer producers' BRSR (Reliance, HPL, GAIL, IOCL petrochemicals)",
+   "rank": 16
+  },
+  {
+   "parameter": "lci:steel-stainless-greet-us-2023",
+   "sobol_total": 0.00019311351730381916,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 3.218558621730319e-05,
+   "suggested_source": "ACMA component-supplier survey",
+   "rank": 17
+  },
+  {
+   "parameter": "lci:coolant-greet-us-2023",
+   "sobol_total": 3.435893390785164e-05,
+   "dqi": 3.0,
+   "cost_class": 3,
+   "priority": 5.72648898464194e-06,
+   "suggested_source": "ACMA component-supplier survey",
+   "rank": 18
+  },
+  {
+   "parameter": "lci:aluminium-secondary-in-2023",
+   "sobol_total": 1.6910776682298336e-05,
+   "dqi": 1.6,
+   "cost_class": 2,
+   "priority": 1.2683082511723754e-06,
+   "suggested_source": "MRAI and secondary-aluminium producers' disclosures",
+   "rank": 19
+  },
+  {
+   "parameter": "lci:rubber-greet-in-2023",
+   "sobol_total": 2.7379614217511105e-07,
+   "dqi": 2.7999999999999994,
+   "cost_class": 2,
+   "priority": 6.160413198939997e-08,
+   "suggested_source": "Tyre makers' BRSR (MRF, Apollo, CEAT, JK Tyre) and ATMA",
+   "rank": 20
+  }
+ ]
+}

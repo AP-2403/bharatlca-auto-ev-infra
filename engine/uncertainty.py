@@ -41,13 +41,14 @@ import scipy.sparse.linalg as spla
 
 from engine.lca import System
 from engine.lifecycle import RHO_RANGE, UseInputs, annual_use, battery_demand, maintenance_demand
+from engine.memo import shared_cache
 from engine.usephase import annual_km
 from engine.vehicle import demand_by_component, producers
 
 N_RUNS = 1000
 SEED = 42
 _PARAM = 0x5EED            # keeps named-parameter streams apart from the exchange-id streams of engine/lca.py
-_Q: dict[tuple, np.ndarray] = {}
+Q_CACHE = 6                # sampled intensity tables kept (system, category, n, seed): about 2.5 MB per 1000 runs
 
 
 def _rng(seed: int, name: str) -> np.random.Generator:
@@ -56,18 +57,37 @@ def _rng(seed: int, name: str) -> np.random.Generator:
 
 # ---------------------------------------------------------------------------------------------- background LCI
 def intensities(system: System, category: str = "gwp100", n: int = N_RUNS, seed: int = SEED) -> np.ndarray:
-    """(n, processes): sampled life-cycle score of one reference unit of each process. Cached per system/n/seed."""
-    key = (id(system), category, n, seed)
-    if key not in _Q:
-        k = system.categories.index(category)
-        T = system._draws(system._tech, n, seed)
-        Bd = system._draws(system._bio, n, seed)
-        Q = np.empty((n, len(system.processes)))
-        for r in range(n):
-            A, B, C = system.matrices(T[:, r], Bd[:, r])
-            Q[r] = np.atleast_1d(spla.splu(A.T.tocsc()).solve(np.asarray(B.T @ C[k]).ravel()))
-        _Q[key] = Q
-    return _Q[key]
+    """(n, processes): sampled life-cycle score of one reference unit of each process. Cached per system/n/seed: the
+    last Q_CACHE tables, computed once even when several requests ask at the same time (engine/memo.py)."""
+    return _intensities(_Same(system), category, int(n), int(seed))
+
+
+class _Same:
+    """Cache key for an object by identity; holding it keeps the object alive, so its id cannot be reused."""
+    __slots__ = ("obj",)
+
+    def __init__(self, obj):
+        self.obj = obj
+
+    def __hash__(self) -> int:
+        return id(self.obj)
+
+    def __eq__(self, other) -> bool:
+        return isinstance(other, _Same) and other.obj is self.obj
+
+
+@shared_cache(maxsize=Q_CACHE)
+def _intensities(ref: _Same, category: str, n: int, seed: int) -> np.ndarray:
+    system = ref.obj
+    k = system.categories.index(category)
+    T = system._draws(system._tech, n, seed)
+    Bd = system._draws(system._bio, n, seed)
+    Q = np.empty((n, len(system.processes)))
+    for r in range(n):
+        A, B, C = system.matrices(T[:, r], Bd[:, r])
+        Q[r] = np.atleast_1d(spla.splu(A.T.tocsc()).solve(np.asarray(B.T @ C[k]).ravel()))
+    Q.flags.writeable = False             # shared by every request: nobody may change it in place
+    return Q
 
 
 def deterministic_intensities(system: System, category: str = "gwp100") -> np.ndarray:

@@ -1,0 +1,305 @@
+/*
+Design tokens: the ONLY file that holds colour values, and the one place every size, radius, shadow and layer is
+named. Variables only; no rules for elements or classes live here (base.css, components.css).
+
+Two skins, one set of names:
+  - app skin (default): calm, light or dark, green accent. Database, Calculator, Docs, Settings, state screens.
+    Light on :root. Dark on :root[data-theme=dark], and for "same as this device" on
+    @media (prefers-color-scheme: dark) :root:not([data-theme=light]). CSS cannot share one block between a media
+    query and a selector, so the dark block is written twice: KEEP THE TWO COPIES IDENTICAL
+    (npm run check:styles compares them and fails when they drift).
+  - night skin (.skin-night): dark ink-blue, saffron and teal. Landing and Sign in only; always dark, whatever the
+    theme switch says.
+
+Breakpoints are literals, because CSS cannot read a variable inside @media. Only these three exist (max-width):
+  600px  phone        860px  tablet: side lists and the top-bar links fold away        1180px  right rails hide
+*/
+
+:root {
+  color-scheme: light;
+
+  /* ---- colour: surfaces and text */
+  --bg: #f6f7f5;
+  --surface: #ffffff;
+  --surface-2: #f1f4f1;            /* raised or hovered panel */
+  --text: #17201b;
+  --text-muted: #5d6962;
+  --line: #dfe4e0;
+  --line-soft: #ecefec;
+  --accent: #1f6f43;
+  --accent-ink: #ffffff;           /* text on --accent */
+  --accent-soft: #e6f2ea;
+  --focus: var(--accent);
+
+  /* ---- colour: status */
+  --danger: #a4262c;
+  --danger-soft: #fdeceb;
+  --success: var(--accent);
+  --success-soft: var(--accent-soft);
+  --warning: #8f5500;
+  --warning-soft: color-mix(in srgb, var(--series-4) 16%, var(--surface));
+  --info: #1d5fb0;
+  --info-soft: color-mix(in srgb, var(--series-1) 14%, var(--surface));
+
+  /* ---- colour: data syntax (values in tables, JSON, SQL) */
+  --str: #0b6e4f;
+  --num: #1d5fb0;
+  --key: #7a3e9d;
+  --sql-k: #8a3ea8;
+  --sql-s: #0b6e4f;
+  --sql-n: #1d5fb0;
+  --sql-c: #66706a;
+  --sql-f: #9a5b00;
+
+  /* ---- colour: charts. Series slots 1-4 are identity colours in a fixed order (blue first) and are never the brand
+     accent. Slots 2-4 are under 3:1 on white, so every chart carries labels and a table view. */
+  --series-1: #257de0;
+  --series-2: #f47230;
+  --series-3: #00b894;
+  --series-4: #f2a600;
+  --chart-rest: #c5cbc7;
+  --chart-grid: #e9ecea;
+  --ramp-1: #cce3fd;               /* few */
+  --ramp-2: #9dc8f7;
+  --ramp-3: #6aabf1;
+  --ramp-4: #338ced;
+  --ramp-5: #2370cd;
+  --ramp-6: #1757ac;
+  --ramp-7: #0e3d7e;               /* many */
+
+  /* ---- colour: roles (the dot of a role badge, the avatar) */
+  --role-guest: #8a94a8;
+  --role-user: #35d6c0;
+  --role-editor: #4d8ef7;
+  --role-admin: #ff9d3d;
+
+  /* ---- colour: brand mark (the same in both skins) and the brand gradient */
+  --brand-1: #ff9d3d;
+  --brand-2: #ffc26b;
+  --brand-3: #35d6c0;
+  --accent-2: var(--accent);       /* night extra: second accent step (app skin: the accent itself) */
+  --teal: var(--series-3);         /* night extra: the "data" colour (app skin: series green) */
+  --grad-brand: linear-gradient(135deg, var(--accent), var(--accent-2));
+  --night-bg: #070b18;             /* the night skin's ground, also behind <html> while a night page is open */
+
+  /* ---- colour: decoration behind app pages (soft colour fields, dot grid), scrims and overlays */
+  --blob-1: rgba(46, 160, 98, 0.16);
+  --blob-2: rgba(37, 125, 224, 0.13);
+  --blob-3: rgba(242, 166, 0, 0.10);
+  --grid-dot: rgba(23, 32, 27, 0.07);
+  --scrim: rgba(23, 32, 27, 0.32);
+  --tint: rgba(23, 32, 27, 0.06);  /* a neutral wash for hover on transparent controls */
+
+  /* ---- type */
+  --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --fs-2xs: 11px;                  /* uppercase labels */
+  --fs-xs: 12px;                   /* tags, help, meta */
+  --fs-sm: 13px;                   /* table cells, secondary text */
+  --fs-md: 14px;                   /* body of the app */
+  --fs-lg: 16px;                   /* reading text, inputs on phones */
+  --fs-xl: 18px;                   /* card and section titles */
+  --fs-2xl: 22px;                  /* page title */
+  --fs-3xl: 28px;                  /* docs h1, big numbers */
+  --fs-display: clamp(32px, 5vw, 64px);
+  --lh-ui: 1.45;
+  --lh-read: 1.6;
+  --lh-head: 1.15;
+  --fw-regular: 400;
+  --fw-medium: 500;
+  --fw-semibold: 600;
+  --fw-bold: 700;
+
+  /* ---- space (4px base) */
+  --s-1: 4px;
+  --s-2: 8px;
+  --s-3: 12px;
+  --s-4: 16px;
+  --s-5: 24px;
+  --s-6: 32px;
+  --s-7: 48px;
+  --s-8: 64px;
+
+  /* ---- shape */
+  --r-xs: 4px;                     /* code, kbd, marks */
+  --r-sm: 8px;                     /* controls */
+  --r-md: 12px;                    /* cards, popovers */
+  --r-lg: 16px;                    /* hero blocks */
+  --r-pill: 999px;
+  --h-sm: 30px;
+  --h-md: 36px;
+  --h-lg: 44px;
+  --h-tap: 40px;                   /* the least height of anything tappable at 600px and under */
+
+  /* ---- shadow */
+  --shadow-1: 0 1px 2px rgba(20, 40, 30, 0.05), 0 6px 20px rgba(20, 40, 30, 0.06);
+  --shadow-2: 0 2px 4px rgba(20, 40, 30, 0.06), 0 14px 34px rgba(20, 40, 30, 0.12);
+  --shadow-pop: 0 12px 32px rgba(20, 40, 30, 0.16);
+
+  /* ---- motion */
+  --t-fast: 120ms;
+  --t-base: 200ms;
+  --t-slow: 320ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+  /* ---- layers: behind and raised order pieces inside one box; the rest stack over the page */
+  --z-behind: -1;
+  --z-raised: 1;
+  --z-sticky: 10;
+  --z-pop: 30;
+  --z-modal: 50;
+  --z-toast: 60;
+
+  /* ---- layout */
+  --top-h: 56px;
+  --side-w: 216px;
+  --page-w: 1200px;
+  --page-w-wide: 1600px;
+  --read-w: 76ch;
+  --gutter: clamp(14px, 3vw, 28px);
+}
+
+/* ---- dark, chosen with the theme switch (copy 1 of 2: keep identical to copy 2) */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0e1210;
+  --surface: #161c19;
+  --surface-2: #1c2420;
+  --text: #e9eeea;
+  --text-muted: #9aa69f;
+  --line: #2a332e;
+  --line-soft: #202824;
+  --accent: #4fbf83;
+  --accent-ink: #06150c;
+  --accent-soft: #17301f;
+  --danger: #ff8f8a;
+  --danger-soft: #3a1717;
+  --warning: #e3b566;
+  --info: #86b8f5;
+  --str: #6fd3a8;
+  --num: #86b8f5;
+  --key: #cf9bea;
+  --sql-k: #cf9bea;
+  --sql-s: #6fd3a8;
+  --sql-n: #86b8f5;
+  --sql-c: #7f8b85;
+  --sql-f: #e3b566;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --chart-rest: #4a544f;
+  --chart-grid: #252d29;
+  --ramp-1: #0e3d7e;
+  --ramp-2: #1757ac;
+  --ramp-3: #2370cd;
+  --ramp-4: #338ced;
+  --ramp-5: #6aabf1;
+  --ramp-6: #9dc8f7;
+  --ramp-7: #cce3fd;
+  --blob-1: rgba(79, 191, 131, 0.07);
+  --blob-2: rgba(51, 140, 237, 0.06);
+  --blob-3: rgba(210, 142, 5, 0.04);
+  --grid-dot: rgba(255, 255, 255, 0.035);
+  --scrim: rgba(0, 0, 0, 0.55);
+  --tint: rgba(255, 255, 255, 0.07);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- dark, following the device (copy 2 of 2: keep identical to copy 1) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #0e1210;
+    --surface: #161c19;
+    --surface-2: #1c2420;
+    --text: #e9eeea;
+    --text-muted: #9aa69f;
+    --line: #2a332e;
+    --line-soft: #202824;
+    --accent: #4fbf83;
+    --accent-ink: #06150c;
+    --accent-soft: #17301f;
+    --danger: #ff8f8a;
+    --danger-soft: #3a1717;
+    --warning: #e3b566;
+    --info: #86b8f5;
+    --str: #6fd3a8;
+    --num: #86b8f5;
+    --key: #cf9bea;
+    --sql-k: #cf9bea;
+    --sql-s: #6fd3a8;
+    --sql-n: #86b8f5;
+    --sql-c: #7f8b85;
+    --sql-f: #e3b566;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --series-4: #d28e05;
+    --chart-rest: #4a544f;
+    --chart-grid: #252d29;
+    --ramp-1: #0e3d7e;
+    --ramp-2: #1757ac;
+    --ramp-3: #2370cd;
+    --ramp-4: #338ced;
+    --ramp-5: #6aabf1;
+    --ramp-6: #9dc8f7;
+    --ramp-7: #cce3fd;
+    --blob-1: rgba(79, 191, 131, 0.07);
+    --blob-2: rgba(51, 140, 237, 0.06);
+    --blob-3: rgba(210, 142, 5, 0.04);
+    --grid-dot: rgba(255, 255, 255, 0.035);
+    --scrim: rgba(0, 0, 0, 0.55);
+    --tint: rgba(255, 255, 255, 0.07);
+    --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+    --shadow-2: 0 10px 30px rgba(0, 0, 0, 0.45);
+    --shadow-pop: 0 12px 32px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* ---- night skin: Landing and Sign in. Always dark; the same names, so every shared component works inside it.
+   The class sits on the page's own wrapper, so its values win over whatever <html> carries, in either theme.
+   Tokens that :root derives from others (--focus, --success, the soft tints, the gradient) are restated here,
+   because a derived value is worked out where it is declared and then inherited as a finished colour. */
+.skin-night {
+  color-scheme: dark;
+  --bg: var(--night-bg);
+  --surface: rgba(255, 255, 255, 0.045);
+  --surface-2: #0d1326;            /* solid: menus, sheets, anything that must hide what is under it */
+  --text: #eef1f8;
+  --text-muted: #a3acc2;
+  --line: rgba(255, 255, 255, 0.11);
+  --line-soft: rgba(255, 255, 255, 0.06);
+  --accent: #ff9d3d;               /* saffron: action */
+  --accent-2: #ffc26b;
+  --accent-ink: #1c1003;
+  --accent-soft: rgba(255, 157, 61, 0.14);
+  --teal: #35d6c0;                 /* teal: data */
+  --focus: #ff9d3d;
+  --danger: #ff8f8a;
+  --danger-soft: rgba(255, 143, 138, 0.12);
+  --success: #35d6c0;
+  --success-soft: rgba(53, 214, 192, 0.14);
+  --warning: #ffc26b;
+  --warning-soft: rgba(255, 194, 107, 0.12);
+  --info: #86b8f5;
+  --info-soft: rgba(134, 184, 245, 0.12);
+  --str: #6fd3a8;
+  --num: #86b8f5;
+  --key: #cf9bea;
+  --series-1: #338ced;
+  --series-2: #e76624;
+  --series-3: #00a888;
+  --series-4: #d28e05;
+  --chart-rest: #4a544f;
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --grad-brand: linear-gradient(135deg, #ff9d3d, #ffc26b);
+  --glow-accent: rgba(255, 157, 61, 0.28);
+  --scrim: rgba(3, 5, 12, 0.6);
+  --tint: rgba(255, 255, 255, 0.08);
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-2: 0 24px 60px rgba(0, 0, 0, 0.45);
+  --shadow-pop: 0 18px 50px rgba(0, 0, 0, 0.55);
+}

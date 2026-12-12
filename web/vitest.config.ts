@@ -10,6 +10,9 @@ export default mergeConfig(viteConfig, defineConfig({
     environment: 'node',
     // a fixed API base, so tests can assert the exact address a request goes to
     env: { VITE_API_BASE: 'http://api.test' },
+    // stylesheets a screen imports stay empty in tests (the default); one read as text ("x.css?raw") keeps its
+    // content, so styles/styles.test.ts can check the rules of the stylesheets themselves
+    css: { include: [/\.css\?raw$/] },
     restoreMocks: true,
     unstubGlobals: true,
     unstubEnvs: true,

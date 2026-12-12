@@ -1,12 +1,15 @@
 // @vitest-environment jsdom
 // Who is signed in, and which screens they may open. The API is a stand-in (src/test/mockApi.ts).
-import { fireEvent, render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { api, request } from '../api/client'
 import { db } from '../api/db'
 import { CONFIG, mockApi, USERS } from '../test/mockApi'
-import { AuthProvider, RequireAuth, safeNext, useAuth } from './AuthContext'
+import { AuthProvider } from './AuthContext'
+import { useAuth } from './useAuth'
+import { loginPath, safeNext, signInReason } from './next'
+import { RequireAuth } from './RequireAuth'
 
 describe('safeNext', () => {
   it('keeps addresses inside this app', () => {
@@ -50,7 +53,7 @@ function Where() {
   return <p data-testid="where">{at.pathname + at.search}</p>
 }
 
-function renderGuarded(me: unknown, role?: 'admin', at = '/db/add?table=vehicle') {
+function renderGuarded(me: unknown, role?: 'editor' | 'admin', at = '/db/add?table=vehicle') {
   mockApi({ 'GET /auth/me': me, 'GET /auth/config': CONFIG })
   return render(
     <MemoryRouter initialEntries={[at]}>
@@ -80,9 +83,31 @@ describe('RequireAuth', () => {
     expect(safeNext(next)).toBe('/db/add?table=vehicle')
   })
 
-  it('treats an unreachable API as signed out', async () => {
-    renderGuarded({ network: true })
-    expect((await screen.findByTestId('where')).textContent).toMatch(/^\/login\?next=/)
+  it('an unreachable API is not a sign-out: a calm screen with "Try again", never the sign-in form', async () => {
+    let up = false
+    mockApi({ 'GET /auth/me': () => (up ? { user: USERS.user } : { network: true }), 'GET /auth/config': CONFIG })
+    render(
+      <MemoryRouter initialEntries={['/db/add?table=vehicle']}>
+        <AuthProvider>
+          <Routes>
+            <Route path="/db/add" element={<RequireAuth><h1>Add data</h1></RequireAuth>} />
+            <Route path="/login" element={<Where />} />
+          </Routes>
+        </AuthProvider>
+      </MemoryRouter>,
+    )
+    expect(await screen.findByRole('heading', { name: 'We cannot reach the server right now' })).toBeTruthy()
+    expect(screen.queryByTestId('where')).toBeNull()               // not sent to sign in
+    await waitFor(() => expect(document.title).toBe('Cannot reach the server · BharatLCA'))   // set just after the screen shows
+    up = true
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    expect(await screen.findByRole('heading', { name: 'Add data' })).toBeTruthy()
+  })
+
+  it('a server error (5xx) from the sign-in check is treated the same way', async () => {
+    renderGuarded({ status: 503, body: { detail: 'The database is not available right now.' } })
+    expect(await screen.findByRole('heading', { name: 'We cannot reach the server right now' })).toBeTruthy()
+    expect(screen.queryByTestId('where')).toBeNull()
   })
 
   it('lets a guest into a read page', async () => {
@@ -106,6 +131,39 @@ describe('RequireAuth', () => {
     renderGuarded({ user: USERS.admin }, 'admin')
     expect(await screen.findByRole('heading', { name: 'Add data' })).toBeTruthy()
     expect(screen.queryByText('Admins only')).toBeNull()
+  })
+})
+
+describe('RequireAuth role="editor" (adding data)', () => {
+  it.each([['an editor', USERS.editor], ['an admin', USERS.admin]] as const)('lets %s in', async (_w, user) => {
+    renderGuarded({ user }, 'editor')
+    expect(await screen.findByRole('heading', { name: 'Add data' })).toBeTruthy()
+  })
+
+  it.each([['a read-only account', USERS.user], ['a guest', USERS.guest]] as const)('tells %s plainly that it needs read & write access', async (_w, user) => {
+    renderGuarded({ user }, 'editor')
+    expect(await screen.findByRole('heading', { name: 'Read & write access needed' })).toBeTruthy()
+    expect(screen.queryByRole('heading', { name: 'Add data' })).toBeNull()
+  })
+
+  it('keeps admin pages from an editor', async () => {
+    renderGuarded({ user: USERS.editor }, 'admin')
+    expect(await screen.findByRole('heading', { name: 'Admins only' })).toBeTruthy()
+  })
+})
+
+describe('loginPath and signInReason', () => {
+  it('builds the sign-in address with where to come back to, and the reason when there is one', () => {
+    expect(loginPath('/db/t/vehicle?q=car')).toBe('/login?next=%2Fdb%2Ft%2Fvehicle%3Fq%3Dcar')
+    expect(loginPath('/db', 'ended')).toBe('/login?next=%2Fdb&reason=ended')
+    expect(loginPath('/settings/users', 'denied')).toBe('/login?next=%2Fsettings%2Fusers&reason=denied')
+  })
+
+  it('reads only the two known reasons', () => {
+    expect(signInReason('ended')).toBe('ended')
+    expect(signInReason('denied')).toBe('denied')
+    expect(signInReason('hacked')).toBeNull()
+    expect(signInReason(null)).toBeNull()
   })
 })
 
@@ -158,7 +216,8 @@ describe('a session that ends while a page is open', () => {
     expect(await screen.findByRole('heading', { name: 'Vehicles' })).toBeTruthy()
     fireEvent.click(screen.getByRole('button', { name: button }))
     const where = await screen.findByTestId('where')
-    expect(where.textContent).toBe(`/login?${new URLSearchParams({ next: '/db/t/vehicle?q=car' })}`)
+    // back to this page afterwards, and the sign-in page is told why (it shows a calm note)
+    expect(where.textContent).toBe(loginPath('/db/t/vehicle?q=car', 'ended'))
     expect(screen.queryByRole('heading', { name: 'Vehicles' })).toBeNull()
   })
 

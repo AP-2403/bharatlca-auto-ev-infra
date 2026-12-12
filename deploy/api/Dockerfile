@@ -15,8 +15,13 @@ RUN pip install --upgrade pip && \
 COPY . .
 # The app runs as a user that cannot write to /app: a release's copy of the contributed data and the sign-off
 # record go to /tmp, which belongs to one running copy only (A-DEP-07 in api/hosted.py).
-ENV BHARATLCA_CONTRIB_DIR=/tmp/contrib BHARATLCA_SIGNOFFS_FILE=/tmp/signoffs.csv
+# A rebuilt data-gap ranking (Maintenance, A-G-08) goes to /tmp too; the shipped one in data/processed is read until then.
+# BHARATLCA_DEV_CORS stays unset (off): the web app and the API share one address on the hosted site.
+ENV BHARATLCA_CONTRIB_DIR=/tmp/contrib BHARATLCA_SIGNOFFS_FILE=/tmp/signoffs.csv BHARATLCA_GAPS_DIR=/tmp/gaps
+# The committed snapshots of the source documents are served as they are (A-DEP-09 in ingestion/snapshot.py), and
+# fewer glibc memory arenas let the memory fall back after a busy spell.
+ENV BHARATLCA_SNAPSHOT_MODE=serve MALLOC_ARENA_MAX=2
 RUN useradd --system --uid 10001 --no-create-home bharatlca
 USER bharatlca
 EXPOSE 8080
-CMD ["sh", "-c", "exec uvicorn api.hosted:app --host 0.0.0.0 --port \"${PORT:-8080}\" --no-server-header --timeout-graceful-shutdown 25"]
+CMD ["sh", "-c", "exec uvicorn api.hosted:app --host 0.0.0.0 --port \"${PORT:-8080}\" --no-server-header --no-access-log --timeout-graceful-shutdown 25"]

@@ -12,6 +12,7 @@ dependencies = [
     "jsonschema>=4.23",
     "referencing>=0.35",
     "psycopg[binary]>=3.2",
+    "psycopg-pool>=3.2",
     "duckdb>=1.1",
     "pyarrow>=17",
     "openpyxl>=3.1",

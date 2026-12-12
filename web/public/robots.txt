@@ -1,0 +1,6 @@
+User-agent: *
+Allow: /
+Disallow: /db
+Disallow: /tools
+Disallow: /settings
+Disallow: /login

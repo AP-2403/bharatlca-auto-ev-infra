@@ -21,12 +21,19 @@ def cl():
     except psycopg.OperationalError as e:
         pytest.skip(f"no database: {e}")
     auth.reset_limits()
+    with connect() as c:
+        first_event = c.execute("SELECT coalesce(max(id), 0) FROM auth.event").fetchone()[0]
     made: list[str] = []
     client = TestClient(main.app)
     client.made = made
     yield client
-    with connect() as c, c.cursor() as cur:
-        cur.execute("DELETE FROM auth.app_user WHERE lower(email) = ANY(%s)", ([m.lower() for m in made],))
+    with connect() as c, c.cursor() as cur:          # the dev database: leave no test accounts or their events
+        emails = [m.lower() for m in made]
+        cur.execute("""DELETE FROM auth.event WHERE id > %s AND (
+                           actor_id IN (SELECT id FROM auth.app_user WHERE lower(email) = ANY(%s))
+                           OR actor_label = ANY(%s) OR actor_label = 'command line')""",
+                    (first_event, emails, [auth.mask_email(m) for m in emails] + ["n***@example.org"]))
+        cur.execute("DELETE FROM auth.app_user WHERE lower(email) = ANY(%s)", (emails,))
     auth.reset_limits()
 
 
@@ -41,7 +48,7 @@ def test_register_sign_in_me_and_sign_out(cl):
     r = cl.post("/auth/register", json={"email": e, "password": "longenough1", "name": "Asha"})
     assert r.status_code == 201
     assert r.json()["user"] == {"id": r.json()["user"]["id"], "email": e, "name": "Asha", "role": "user",
-                                "provider": "password", "can_write": False}
+                                "provider": "password", "can_write": False, "can_approve": False, "prefs": {}}
     cookie = r.cookies.get("bharatlca_session")
     assert cookie and "httponly" in r.headers["set-cookie"].lower() and "samesite=lax" in r.headers["set-cookie"].lower()
     assert cl.get("/auth/me").json()["user"]["email"] == e
@@ -80,13 +87,27 @@ def test_one_account_per_email(cl):
     assert cl.post("/auth/register", json={"email": e.upper(), "password": "longenough2"}).status_code == 409
 
 
+def test_sign_up_with_taken_emails_counts_as_failed_sign_ins(cl):
+    # A-AUTH-02: the sign-up form cannot be used to test a long list of emails
+    from api import auth
+    e = _email(cl)
+    assert cl.post("/auth/register", json={"email": e, "password": "longenough1"}).status_code == 201
+    try:
+        codes = [cl.post("/auth/register", json={"email": e, "password": "longenough1"}).status_code
+                 for _ in range(auth.FAIL_MAX + 1)]
+        assert codes[: auth.FAIL_MAX] == [409] * auth.FAIL_MAX and codes[-1] == 429
+    finally:
+        auth.reset_limits()
+
+
 def test_wrong_password_and_unknown_email_give_the_same_answer(cl):
     e = _email(cl)
     cl.post("/auth/register", json={"email": e, "password": "longenough1"})
     cl.post("/auth/logout")
     a = cl.post("/auth/login", json={"email": e, "password": "wrong-password"})
     b = cl.post("/auth/login", json={"email": "nobody-" + e, "password": "wrong-password"})
-    assert a.status_code == b.status_code == 401 and a.json() == b.json()
+    same = lambda r: {k: v for k, v in r.json().items() if k != "request_id"}   # ids differ per request
+    assert a.status_code == b.status_code == 401 and same(a) == same(b)
 
 
 def test_repeated_failures_are_blocked(cl):
@@ -119,6 +140,8 @@ def test_guest_reads_but_cannot_write(cl):
     assert cl.get("/db/tables").status_code == 200
     assert cl.post("/releases", json={}).status_code == 403
     assert cl.post("/provenance/signoff", json={"source_id": "x", "reviewer": "y"}).status_code == 403
+    for path in ("/review/queue?status=pending", "/review/runs", "/review/runs/x/replay", "/review/ready"):
+        assert cl.get(path).status_code == 403, path            # values waiting for review: admins only
 
 
 def test_without_a_session_nothing_is_written(cl):
@@ -149,7 +172,7 @@ READS = [("get", "/db/tables", None), ("get", "/db/tables/process/rows", None), 
 def test_without_a_session_nothing_is_read(cl, method, path, body):
     r = getattr(cl, method)(path, **({"json": body} if body is not None else {}))
     assert r.status_code == 401, path
-    assert r.json() == {"detail": NO_SESSION}
+    assert r.json()["detail"] == (NO_SESSION)
 
 
 @pytest.mark.parametrize("module", ["offline", "hosted"])
@@ -161,7 +184,7 @@ def test_without_a_session_the_mounted_api_reads_nothing(cl, module):
     c = TestClient(importlib.import_module(f"api.{module}").app)   # not entered: the hosted start-up hook stays off
     for path in ("/api/db/tables", "/api/sources", "/api/provenance/processes", "/api/files/methodology.md"):
         r = c.get(path)
-        assert r.status_code == 401 and r.json() == {"detail": NO_SESSION}, path
+        assert r.status_code == 401 and r.json()["detail"] == (NO_SESSION), path
     assert c.post("/api/db/query", json={"sql": "SELECT 1"}).status_code == 401
     assert c.get("/api/health").json() == {"status": "ok"}
     assert c.get("/api/auth/me").json() == {"user": None}
@@ -173,7 +196,8 @@ def test_the_public_list_answers_without_a_session(cl):
     assert cl.get("/health").json() == {"status": "ok"}
     assert cl.get("/meta/release").status_code == 200
     assert set(cl.get("/showcase").json()) == {"tables", "sources", "preview", "trace"}
-    assert cl.get("/auth/config").status_code == 200
+    assert set(cl.get("/site/banner").json()) == {"on", "text", "tone"}
+    assert set(cl.get("/auth/config").json()) == {"google_client_id", "guest", "sign_up", "password_min", "read_only"}
     assert cl.get("/auth/me").json() == {"user": None}
     assert cl.post("/auth/guest").status_code == 200
 
@@ -182,7 +206,9 @@ def test_a_guest_session_reads_and_still_cannot_write(cl):
     cl.post("/auth/guest")
     for method, path, _body in READS:
         if method == "get" and path != "/export/openlca":   # the zip is slow to build; the rest answer quickly
-            assert cl.get(path).status_code in (200, 404), path        # 404: an id this database lacks
+            # the N3 queue: admins only; the supplier vault's averages: editors and admins (A-N8-05)
+            expected = (403,) if path.startswith(("/review/", "/vault/")) else (200, 404)
+            assert cl.get(path).status_code in expected, path          # 404: an id this database lacks
     assert cl.get("/db/tables").status_code == 200
     assert cl.post("/db/query", json={"sql": "SELECT 1 AS one"}).status_code == 200
     for path, body in [("/releases", {}), ("/provenance/signoff", {"source_id": "x"}), ("/vault/entries", {}),
@@ -200,7 +226,7 @@ def test_an_expired_session_reads_nothing(cl):
         cur.execute("UPDATE auth.app_session SET expires_at = now() - interval '1 second' WHERE token_hash = %s",
                     (auth._digest(token),))
     r = cl.get("/db/tables")
-    assert r.status_code == 401 and r.json() == {"detail": NO_SESSION}
+    assert r.status_code == 401 and r.json()["detail"] == (NO_SESSION)
 
 
 def test_a_bearer_token_is_a_session_too(cl):
@@ -242,7 +268,9 @@ def test_every_route_needs_a_session_unless_it_is_on_the_public_list():
                 assert guarded, f"{method} {route.path} answers without a session"
                 closed += 1
         assert guarded, route.path                          # also on public routes: the check knows them by name
-    assert public == {("GET", "/health"), ("GET", "/meta/release"), ("GET", "/showcase"), ("GET", "/auth/config"),
+    assert public == {("GET", "/health"), ("GET", "/health/ready"), ("GET", "/meta/release"), ("GET", "/showcase"),
+                      ("GET", "/site/banner"),
+                      ("GET", "/auth/config"),
                       ("GET", "/auth/me"), ("POST", "/auth/register"), ("POST", "/auth/login"),
                       ("POST", "/auth/google"), ("POST", "/auth/guest"), ("POST", "/auth/logout")}
     assert closed > 40
@@ -293,9 +321,36 @@ def test_admin_command_line(cl, monkeypatch, capsys):
     assert auth.main(["create-admin", "--email", e, "--name", "Root"]) == 0
     r = cl.post("/auth/login", json={"email": e, "password": "longenough1"})
     assert r.json()["user"]["role"] == "admin"
+    assert auth.main(["set-role", "--email", e, "--role", "editor"]) == 0
+    assert cl.get("/auth/me").json()["user"]["can_write"] is True
+    assert cl.get("/auth/me").json()["user"]["can_approve"] is False
     assert auth.main(["set-role", "--email", e, "--role", "user"]) == 0
     assert cl.get("/auth/me").json()["user"]["role"] == "user"
     assert auth.main(["set-role", "--email", "nobody@example.org", "--role", "admin"]) == 1
+
+
+def test_admin_command_line_prints_what_the_readme_shows(cl, monkeypatch, capsys):
+    """README.md, section Sign-in and roles: the example lines and the note on a pooled address."""
+    import io
+
+    from api import auth
+    e = _email(cl)
+    monkeypatch.setattr("sys.stdin", io.StringIO("longenough1\n"))
+    capsys.readouterr()
+    assert auth.main(["create-admin", "--email", e]) == 0
+    assert capsys.readouterr().out == f"Admin account created for {e}. It has Full access (admin).\n"
+    assert auth.main(["set-role", "--email", e, "--role", "editor"]) == 0
+    assert capsys.readouterr().out == f"{e} now has Read & write access.\n"
+    assert auth.main(["set-role", "--email", e, "--role", "editor"]) == 0
+    assert capsys.readouterr().out == f"{e} already has Read & write access.\n"
+    monkeypatch.setenv("BHARATLCA_DB_POOLER", "on")              # as if DATABASE_URL were a pooled address
+    assert auth.main(["set-role", "--email", "nobody@example.org", "--role", "admin"]) == 1
+    err = capsys.readouterr().err
+    assert "connection pooler" in err and "direct address" in err
+    assert err.rstrip().endswith("There is no account with the email nobody@example.org.")
+    monkeypatch.setenv("BHARATLCA_DB_POOLER", "off")
+    auth.main(["set-role", "--email", "nobody@example.org", "--role", "admin"])
+    assert "pooler" not in capsys.readouterr().err
 
 
 def test_google_sign_in(cl, monkeypatch):
@@ -326,16 +381,70 @@ def test_google_signs_into_the_existing_account_with_that_email(cl, monkeypatch)
     assert cl.post("/auth/google", json={"credential": "x"}).json()["user"]["id"] == uid
 
 
+def test_google_link_ends_the_password_someone_else_may_have_set(cl, monkeypatch):
+    # sign-up never proves the email: whoever registered it first must not keep a way in once the owner comes
+    # with Google (A-AUTH-04)
+    from fastapi.testclient import TestClient
+
+    from api import auth, main
+    e = _email(cl)
+    other = TestClient(main.app)
+    uid = other.post("/auth/register", json={"email": e, "password": "longenough1"}).json()["user"]["id"]
+    tok = other.post("/me/tokens", json={"name": "t", "days": 7})
+    assert tok.status_code == 201
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "cid")
+    claims = {"aud": "cid", "iss": "accounts.google.com", "sub": "s-" + e, "email": e, "email_verified": True,
+              "exp": time.time() + 60}
+    monkeypatch.setattr(auth, "verify_google", lambda _c: claims)
+    r = cl.post("/auth/google", json={"credential": "x"})
+    assert r.status_code == 200 and r.json()["user"]["id"] == uid and r.json()["user"]["provider"] == "google"
+    assert other.get("/auth/me").json()["user"] is None                       # the earlier session has ended
+    assert TestClient(main.app).post("/auth/login", json={"email": e, "password": "longenough1"}).status_code == 401
+    bearer = {"Authorization": "Bearer " + tok.json()["token"]}                # its API token no longer works
+    assert TestClient(main.app).get("/auth/me", headers=bearer).json()["user"] is None
+    # an account already tied to one Google identity is never switched to another
+    monkeypatch.setattr(auth, "verify_google", lambda _c: {**claims, "sub": "someone-else"})
+    assert cl.post("/auth/google", json={"credential": "x"}).status_code == 403
+
+
+def test_a_google_only_account_costs_one_scrypt_like_an_unknown_email(cl, monkeypatch):
+    from api import auth
+    e = _email(cl)
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "cid")
+    monkeypatch.setattr(auth, "verify_google", lambda _c: {"aud": "cid", "iss": "accounts.google.com", "sub": "g-" + e,
+                                                            "email": e, "email_verified": True, "exp": time.time() + 60})
+    assert cl.post("/auth/google", json={"credential": "x"}).status_code == 200
+    seen, real = [], auth.check_password
+    monkeypatch.setattr(auth, "check_password", lambda p, stored: seen.append(stored) or real(p, stored))
+    from fastapi.testclient import TestClient
+
+    from api import main
+    assert TestClient(main.app).post("/auth/login", json={"email": e, "password": "whatever-1"}).status_code == 401
+    assert seen == [auth._DUMMY]
+
+
 def test_cors_allows_this_machine_with_credentials_and_not_other_sites(cl):
+    """The web dev server and preview ports of this machine only while BHARATLCA_DEV_CORS=on (docker-compose.yml);
+    never another local port or another site. The switch itself is tested in tests/test_api_platform.py."""
+    from api import main
     ok = cl.options("/auth/me", headers={"Origin": "http://localhost:4173", "Access-Control-Request-Method": "GET"})
-    assert ok.headers.get("access-control-allow-origin") == "http://localhost:4173"
-    assert ok.headers.get("access-control-allow-credentials") == "true"
+    if main.CORS["allow_origin_regex"]:
+        assert ok.headers.get("access-control-allow-origin") == "http://localhost:4173"
+        assert ok.headers.get("access-control-allow-credentials") == "true"
+    else:
+        assert ok.headers.get("access-control-allow-origin") is None
     bad = cl.options("/auth/me", headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "GET"})
     assert bad.headers.get("access-control-allow-origin") is None
+    for other in ("http://localhost:3000", "http://127.0.0.1:8888", "http://localhost:51730"):
+        r = cl.options("/auth/me", headers={"Origin": other, "Access-Control-Request-Method": "GET"})
+        assert r.headers.get("access-control-allow-origin") is None, other
 
 
 def test_the_read_only_login_cannot_see_accounts(cl):
     cl.post("/auth/guest")
     r = cl.post("/db/query", json={"sql": "SELECT * FROM auth.app_user", "limit": 5})
-    assert r.status_code >= 400 and "permission denied" in r.json()["detail"]
+    assert r.status_code >= 400 and "permission denied" in r.json()["detail"].lower()
     assert all(t["name"] not in ("app_user", "app_session") for t in cl.get("/db/tables").json())
+    for table in ("setting", "event", "api_token", "saved_query"):          # db/migrations/003_settings.sql
+        r = cl.post("/db/query", json={"sql": f"SELECT * FROM auth.{table}", "limit": 5})
+        assert r.status_code >= 400 and "permission denied" in r.json()["detail"].lower(), table

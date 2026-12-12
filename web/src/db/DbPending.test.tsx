@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-// Pending changes: the "Published" confirmation outlives the reload after a release, the synthetic flag shows for
+// Submissions: the "Published" confirmation outlives the reload after a release, the synthetic flag shows for
 // every kind, and on a narrow screen the opened submission is scrolled into view.
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { AuthProvider } from '../auth/AuthContext'
-import { type Routes, CONFIG, mockApi, USERS } from '../test/mockApi'
+import { type Routes, callsTo, CONFIG, mockApi, USERS } from '../test/mockApi'
 import DbPending from './DbPending'
 
 const sub = (id: number, status: string, kind = 'process', extra = {}) => ({
@@ -13,9 +13,9 @@ const sub = (id: number, status: string, kind = 'process', extra = {}) => ({
   created_at: '2026-12-01T10:00:00+00:00', checks: [], steps: [], ...extra,
 })
 
-function renderPending(at: string, api: Routes) {
-  const f = mockApi({ 'GET /auth/me': { user: USERS.admin }, 'GET /auth/config': CONFIG, ...api })
-  render(<MemoryRouter initialEntries={[at]}><AuthProvider><DbPending /></AuthProvider></MemoryRouter>)
+function renderPending(at: string, api: Routes, user: unknown = USERS.admin) {
+  const f = mockApi({ 'GET /auth/me': { user }, 'GET /auth/config': CONFIG, ...api })
+  render(<MemoryRouter initialEntries={[at]}><AuthProvider><main id="main" tabIndex={-1}><DbPending /></main></AuthProvider></MemoryRouter>)
   return f
 }
 
@@ -43,6 +43,7 @@ describe('DbPending', () => {
     await waitFor(() => expect(document.activeElement).toBe(note))
     fireEvent.click(screen.getByRole('button', { name: 'Dismiss' }))
     expect(screen.queryByText('Published v1.0.3.')).toBeNull()
+    expect(document.activeElement).toBe(screen.getByRole('main'))   // not dropped to the top of the document
   })
 
   it.each([
@@ -69,5 +70,47 @@ describe('DbPending', () => {
     const h = await screen.findByRole('heading', { name: '#5 A process' })
     await waitFor(() => expect(document.activeElement).toBe(h))
     expect(scrolled).toHaveBeenCalledTimes(calls)
+  })
+
+  it('shows an editor their own submissions and where each is, with no decisions and no publishing', async () => {
+    narrow(false)
+    const f = renderPending('/db/pending?open=5', {
+      'GET /contribute': [sub(5, 'checks_passed', 'process', { submitter: 'Esha Editor (#3)' }), sub(6, 'approved', 'grid', { submitter: 'Esha Editor (#3)' })],
+      'GET /releases': [],
+      'GET /contribute/5': sub(5, 'checks_passed', 'process', { submitter: 'Esha Editor (#3)' }),
+    }, USERS.editor)
+    expect(await screen.findByText(/The datasets you sent through Add data/)).toBeTruthy()
+    expect(await screen.findByText('An admin reviews this next. You will see the decision here.')).toBeTruthy()
+    expect(screen.queryByRole('button', { name: 'Approve' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Publish a release…' })).toBeNull()
+    // the template itself stays with admins (A-DB-02)
+    expect(callsTo(f, 'GET /contribute/5/payload')).toHaveLength(0)
+    expect(screen.queryByRole('heading', { name: 'What is in it' })).toBeNull()
+  })
+
+  it('shows an editor only their own submissions, not other people\'s published ones', async () => {
+    narrow(false)
+    renderPending('/db/pending', {
+      'GET /contribute': [
+        sub(7, 'released', 'grid', { submitter: 'Asha Admin (#1)', release_version: 'v1.0.2' }),
+        sub(8, 'approved', 'process', { submitter: 'Ola Other (#9)' }),
+        sub(5, 'checks_passed', 'process', { submitter: 'Esha Editor (#3)' }),
+      ],
+      'GET /releases': [],
+    }, USERS.editor)
+    expect(await screen.findByText(/#5 Process/)).toBeTruthy()
+    expect(screen.queryByText(/#7 /)).toBeNull()
+    expect(screen.queryByText(/#8 /)).toBeNull()
+    const all = screen.getByRole('radio', { name: /^All/ })
+    expect(all.textContent).toContain('1')
+    expect(screen.getByRole('radio', { name: /^Published/ }).textContent).toContain('0')
+  })
+
+  it('tells an editor they have sent nothing yet, even when others have published', async () => {
+    renderPending('/db/pending', {
+      'GET /contribute': [sub(7, 'released', 'grid', { submitter: 'Asha Admin (#1)', release_version: 'v1.0.2' })],
+      'GET /releases': [],
+    }, USERS.editor)
+    expect(await screen.findByText(/You have not sent anything yet/)).toBeTruthy()
   })
 })

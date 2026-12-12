@@ -1,7 +1,8 @@
 // In-app addresses of the database explorer (/db/...). These strings end up in links and in the address bar,
 // so names with spaces, slashes, '&' or '#' must survive the round trip.
-import { describe, expect, it } from 'vitest'
-import { filteredPath, recordPath, searchPath, tablePath } from './db'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { api } from './client'
+import { db, filteredPath, recordPath, searchPath, tablePath } from './db'
 
 describe('tablePath / recordPath', () => {
   it('builds plain addresses', () => {
@@ -47,5 +48,20 @@ describe('filteredPath', () => {
     const qs = new URLSearchParams(p.split('?')[1])
     expect(qs.getAll('filter')).toEqual(['name:eq:a&q=evil'])
     expect(qs.has('q')).toBe(false)
+  })
+})
+
+describe('read calls take the abort signal', () => {
+  afterEach(() => { vi.unstubAllGlobals() })
+
+  it('hands it to fetch, so a request the person has left is really cancelled', async () => {
+    const fetch = vi.fn(async () => new Response('[]', { status: 200 }))
+    vi.stubGlobal('fetch', fetch)
+    const ctl = new AbortController()
+    await db.rows('vehicle', { limit: 5 }, ctl.signal)
+    await db.stats({ table: 'vehicle', group_by: ['powertrain'] }, ctl.signal)
+    await api.states(ctl.signal)
+    await api.assess({ vehicle_id: 'v', scenario: { state: 'IN-MH', purchase_year: 2025 } }, ctl.signal)
+    expect(fetch.mock.calls.map((c) => (c as unknown as [string, RequestInit])[1].signal)).toEqual([ctl.signal, ctl.signal, ctl.signal, ctl.signal])
   })
 })

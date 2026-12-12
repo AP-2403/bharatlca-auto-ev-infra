@@ -100,3 +100,27 @@ def test_other_refusals_are_not_retried(url):
             pytest.raises(psycopg.errors.InsufficientPrivilege):
         migrate.set_reader_password(c, cur, _password())
     assert sent == ["'SCRAM-SHA-256$"]                              # the plain password was never sent
+
+
+def test_a_role_changed_at_the_same_time_elsewhere_is_tried_again(url):
+    """Roles belong to the whole server: a parallel migration of another database can make PostgreSQL refuse an
+    ALTER ROLE with "tuple concurrently updated". That refusal is retried; any other is raised at once."""
+    tries: list = []
+
+    class Busy(psycopg.Cursor):
+        def execute(self, query, params=None, **kw):
+            text = query.as_string(self) if isinstance(query, sql.Composable) else str(query)
+            if text.startswith("ALTER ROLE"):
+                tries.append(text)
+                if len(tries) < 3:
+                    query = "DO $$BEGIN RAISE EXCEPTION 'tuple concurrently updated' USING ERRCODE = 'XX000'; END$$"
+            return super().execute(query, params, **kw)
+
+    with psycopg.connect(url, autocommit=True) as c, Busy(c) as cur:
+        me = c.execute("SELECT current_user").fetchone()[0]
+        stmt = sql.SQL("ALTER ROLE {} SET lock_timeout = '5s'").format(sql.Identifier(me))
+        migrate._role_change(c, cur, stmt)
+        assert len(tries) == 3
+        tries.clear()
+        with pytest.raises(psycopg.errors.InternalError_):
+            migrate._role_change(c, cur, stmt, tries=2)

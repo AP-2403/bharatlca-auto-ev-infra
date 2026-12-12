@@ -28,7 +28,7 @@ CREATE TABLE IF NOT EXISTS auth.app_session (
     created_at  timestamptz NOT NULL DEFAULT now(),
     expires_at  timestamptz NOT NULL
 );
-CREATE INDEX IF NOT EXISTS app_session_expires ON auth.app_session (expires_at);
+CREATE INDEX IF NOT EXISTS app_session_expires_at_idx ON auth.app_session (expires_at);   -- 'app_session_expires' before 004
 
 REVOKE ALL ON ALL TABLES IN SCHEMA auth FROM PUBLIC;
 REVOKE ALL ON ALL SEQUENCES IN SCHEMA auth FROM PUBLIC;

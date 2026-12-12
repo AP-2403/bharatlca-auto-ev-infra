@@ -33,7 +33,7 @@ FAMILIES = {
     "N5": "N5 input-output closure (EXIOBASE)", "PV": "Provenance check and sign-off",
     "IND": "EF 3.1 indicators beyond GWP100 (PM, acidification, water, minerals and metals)",
     "DB": "Database explorer and query console", "AUTH": "Sign-in and roles",
-    "DOCS": "Documentation pages", "DEP": "Deployment",
+    "DOCS": "Documentation pages", "DEP": "Deployment", "API": "API platform",
 }
 PROVISIONAL = re.compile(r"PROVISIONAL|data gap|N4 gap|gap list|\buntil\b[^.;]*\bloaded\b|not (yet )?(counted|modelled)",
                          re.IGNORECASE)

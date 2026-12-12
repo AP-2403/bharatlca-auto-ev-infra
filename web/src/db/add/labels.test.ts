@@ -2,7 +2,7 @@
 // no HTTP codes or Python error text as the headline.
 import { describe, expect, it } from 'vitest'
 import { ApiError } from '../../api/client'
-import { errorTitle } from '../shared'
+import { errorTitle } from '../../lib/errors'
 import { fileError, plainMessage } from './labels'
 
 const msg = (check: string, message: string) => plainMessage({ check, passed: false, message } as Parameters<typeof plainMessage>[0])
@@ -64,6 +64,6 @@ describe('fileError', () => {
 describe('errorTitle', () => {
   it('never shows an HTTP code', () => {
     for (const s of [400, 401, 403, 404, 413, 422, 429, 500, 502, 503]) expect(errorTitle(new ApiError(s, 'x'))).not.toMatch(/\d{3}/)
-    expect(errorTitle(new TypeError('Failed to fetch'))).toBe('Cannot reach the API.')
+    expect(errorTitle(new TypeError('Failed to fetch'))).toBe('Cannot reach the server.')
   })
 })

@@ -5,8 +5,8 @@ Team D4C (TM-3B66757FA4B), Techfest 2026-27 IIT Bombay, Green Auto India. Versio
 This document states how BharatLCA-Auto computes life-cycle results for Indian cars, following Part B of our
 Round 1 submission (§4 LCA framework). Every modelling choice carries an assumption ID (A-…). The full
 register, generated from the code where each assumption is applied, is in
-[assumptions_register.md](assumptions_register.md) (126 entries; CSV: [assumptions_register.csv](assumptions_register.csv)).
-Sources are listed in [data/sources.csv](../data/sources.csv) (68 entries, tier 1 to 3, licence checked in CI).
+[assumptions_register.md](assumptions_register.md) (the count is at the top of that file; CSV: [assumptions_register.csv](assumptions_register.csv)).
+Sources are listed in [data/sources.csv](../data/sources.csv) (tier 1 to 3, licence checked in CI).
 
 ## 1 Goal and scope (PDF §4.1)
 

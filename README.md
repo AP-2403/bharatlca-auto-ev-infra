@@ -24,14 +24,40 @@ through a separate read-only login that `--reset` creates. On a database seeded 
 `docker compose run --rm api python -m db.migrate` once (safe to repeat); until then `/db/...` answers 503.
 
 **Sign-in and roles** (`api/auth.py`, accounts in the local database, schema `auth`). The web app opens on the
-landing page; the database and calculator ask for a sign-in: email and password, Google, or "Continue as guest".
-Guests and ordinary accounts read everything; only an admin can change data (sign-offs, reviews, contributions,
-releases). Sign-up never makes an admin; make the first one from the command line (the password is read from stdin):
+landing page; the database, calculator and settings ask for a sign-in: email and password, Google (when set up), or
+"Continue as a guest". There are four levels of access, in the same words on every screen:
+
+| Role | Access line | May |
+|---|---|---|
+| Guest | Guest · read-only access | read everything |
+| Read-only | Read-only access | read everything, keep own settings |
+| Read & write | Read & write access | also add data (Database > Add data, Submissions) |
+| Admin | Full access (admin) | also approve, review, publish releases and manage accounts and site settings |
+
+Sign-up never makes an admin; make the first one from the command line (the password is read from stdin). In the
+command line the roles are called `user` (Read-only), `editor` (Read & write) and `admin`:
 
 ```bash
 docker compose exec api python -m api.auth create-admin --email you@example.org --name "Your name"
-docker compose exec api python -m api.auth set-role --email someone@example.org --role admin   # or user
+docker compose exec api python -m api.auth set-role --email someone@example.org --role editor   # user | editor | admin
 ```
+
+Each command answers in one line, for example:
+
+```text
+Admin account created for you@example.org. It has Full access (admin).
+someone@example.org now has Read & write access.
+```
+
+`create-admin` on an email that already has an account replaces its password and makes it an admin, and says so:
+"An account with the email you@example.org already existed. Its password was replaced, and it now has Full access
+(admin)." `set-role` with the role an account already has answers "someone@example.org already has Read & write
+access." A refusal (for example "There is no account with the email someone@example.org.") goes to standard error.
+Both commands first bring the database up to date, so on a hosted database run them with its direct address
+(docs/deploy.md). An admin can
+switch new accounts and guest sign-in off under Settings > Sign-in & access, and reset a password under
+Settings > Users & roles. A person who forgot
+their password asks an admin for a reset.
 
 Google sign-in stays switched off until `GOOGLE_CLIENT_ID` (a Google Cloud "Web application" OAuth client id,
 with `http://localhost:5173` and `http://localhost:4173` as authorised JavaScript origins) is set in `.env`.
@@ -49,7 +75,11 @@ docker compose -f docker-compose.offline.yml up -d          # http://localhost:8
 ```
 
 On another laptop: `docker load -i bharatlca-auto-offline.tar.gz`, then the `up` command above. The first start
-seeds the CS-A catalogue and warms the results (about a minute; the app log prints "warm-up done").
+seeds the CS-A catalogue and warms the results (about a minute; the app log prints "warm-up done"). Every page asks
+for a sign-in: "Continue as a guest" works without a network and reads everything. The Review queue needs an admin; to have
+a presenter account made on start, set `BHARATLCA_DEMO_ADMIN_EMAIL` and `BHARATLCA_DEMO_ADMIN_PASSWORD` before
+`up` (or run `create-admin` as above with `docker compose -f docker-compose.offline.yml exec -T app ...`). Google sign-in
+needs a network, so it is not used offline.
 The image contains no raw documents and no credentials (`.dockerignore`); results come from `data/processed`.
 
 ### Public web app (Vercel + Neon)
@@ -58,13 +88,13 @@ The image contains no raw documents and no credentials (`.dockerignore`); result
 (`vercel.json`, `deploy/api/Dockerfile`), the database on Neon (`python -m scripts.neon_load`), with the steps that
 need your own accounts.
 
-## Frozen contracts (Day 1)
+## Contracts
 
 The three workstreams meet at two contracts (PDF §6.1). Change them only when all three agree.
 
 | Contract | File | Used by |
 |---|---|---|
-| Data templates | `contracts/templates/{process,bom,grid}.schema.json` (+ generated `.xlsx`) | loader, Contribute page, N3 curation |
+| Data templates | `contracts/templates/{process,bom,grid}.schema.json` (+ generated `.xlsx`) | loader, Add data (templates), N3 curation |
 | API | `contracts/api/openapi.yaml` | FastAPI (`api/`), dashboard types (`web/src/api/schema.d.ts`) |
 
 After editing a contract:
@@ -84,7 +114,7 @@ After editing a contract:
 | `engine/` | Computation: matrix LCA, Eq. (1) use phase, Monte Carlo, Sobol, Eq. (2) gap ranking |
 | `insights/` | Rule-template insight generator (no LLM) |
 | `api/` | FastAPI |
-| `web/` | React + TypeScript + ECharts + MapLibre dashboard |
+| `web/` | React + TypeScript + ECharts dashboard |
 | `exports/` | openLCA JSON-LD export |
 | `validation/` | ICCT / GREET benchmarks |
 | `docs/` | Methodology, data-collection framework, validation report, scalability roadmap |
@@ -99,7 +129,7 @@ Documents:
 - [Validation report](docs/validation_report.md)
 - [Data-collection framework](docs/data_collection_framework.md)
 - [Scalability roadmap](docs/scalability_roadmap.md)
-- [Assumptions register](docs/assumptions_register.md) (207 entries)
+- [Assumptions register](docs/assumptions_register.md) (generated from the code; the count is at its top)
 - [CAFE III cross-check](docs/cafe_cross_check.md)
 - [CS-C body materials](docs/cs_c_body_materials.md)
 - [e-3W vs CNG auto](docs/cs_e3w.md)
@@ -114,7 +144,7 @@ Built:
 - Logistics stage: inbound parts, distribution to the dealer (road and rail), import shipping.
 - Monte Carlo and Sobol.
 - Insight generator.
-- Five-step Contribute flow, confidential supplier vault (N8).
+- Five-step add-data flow (Database > Add data, then Submissions for review), confidential supplier vault (N8).
 - N3 verified AI curation: BRSR page selection, Gemini extraction, checks, triangulation, review queue, recorded runs.
 - Provenance with document hashes, an automatic pre-sign-off check and per-source sign-off kept in data/signoffs.csv.
 - N5 spend-based input-output closure of the truncated supply chain (EXIOBASE 3 India), as an option.
@@ -122,13 +152,18 @@ Built:
 - Conflicting-sources and gap-filling rules.
 - openLCA JSON-LD export, with EF 3.1 elementary-flow UUIDs.
 - CAFE III cross-check: life-cycle results vs super-credits and carbon neutrality factors.
-- Dashboard: Assess, Compare, Battery, Scenarios, State map, Data quality, Contribute, Provenance, Review queue, About.
+- Web app, after sign-in: **Database** (Tables, Search, Query, Charts, How tables connect, Data changes, Add data,
+  Submissions), **Calculator** (`/tools`: Assess, Compare, Battery, Scenarios, State map, Data quality, Add data
+  (templates), Provenance, Review queue, About), **Docs** (`/docs`) and **Settings** (`/settings`).
 
 ## Data
 
 - `data/templates/`: extracted values, each with its source, page, quoted span and pedigree (in git).
 - `data/processed/`: derived grid tables and snapshots of the run-time ETL readers (in git), so a clean clone runs
-  without the source documents (`ingestion/snapshot.py`).
+  without the source documents (`ingestion/snapshot.py`). The running API only reads these snapshots
+  (`BHARATLCA_SNAPSHOT_MODE=serve`, set in `docker-compose.yml` and the images). They are refreshed from `data/raw`
+  whenever the tests or an ETL script run with the documents present (`docker compose run --rm api pytest`): check
+  `git diff data/processed/snapshot`, commit the change, and restart the API to serve it.
 - `data/raw/`: the source documents (388 MB). Not in git: some are citation-only and may not be redistributed.
   - Every file is listed with its SHA-256 in `data/documents.csv`, and every source with its URL in
     `data/sources.csv`.

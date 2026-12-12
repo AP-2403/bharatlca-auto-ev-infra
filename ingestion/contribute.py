@@ -26,8 +26,9 @@ Assumptions register:
           give a known source a better tier.
   A-C-03  Who is recorded. Through the web API, the submitter of a dataset, the reviewer who approves or rejects it,
           the person who publishes a release, the reviewer of an N3 value and the reviewer of a provenance sign-off
-          are the signed-in admin account, recorded by a public label: its display name and account number,
-          'Name (#12)' (account_label()). The sign-in email is never recorded, because these records are public.
+          are the signed-in account (an editor or admin submits, an admin decides), recorded by a public label:
+          its display name and account number, 'Name (#12)' (account_label()); a missing name or one containing
+          '@' is shown as 'account (#12)'. The sign-in email is never recorded, because these records are public.
           A name typed into a request is ignored. The four-eyes rule (A-C-02) compares the account numbers, so it
           means two different admin accounts even if one renames itself. The command line below still takes
           names, for an operator working on the database directly; those are compared as typed (ignoring case).
@@ -53,8 +54,9 @@ Assumptions register:
           indent 1, sorted keys): the same bytes the folder holds, so the folder alone reproduces it.
   A-C-09  Who sees submissions. Anyone may list and open approved and released submissions (their data is public
           once a reviewer approved it, A-DB-02), with their checks, score and the public labels of A-C-03;
-          submissions that are pending, failed or rejected are shown to admins only, and a template itself
-          only through the admins' /contribute/{id}/payload.
+          submissions that are pending, failed or rejected are shown to admins, and to the editor account that
+          submitted them (matched by the account number of its label, A-C-03), and a template itself only
+          through the admins' /contribute/{id}/payload.
 
 CLI (also `bharatlca ...` when the package is installed):
     python -m ingestion.contribute add FILE --kind process|bom|grid --submitter NAME
@@ -98,10 +100,11 @@ def contrib_dir() -> Path:
 
 
 def account_label(name: str | None, account_id: int) -> str:
-    """How a signed-in admin is recorded (A-C-03): display name and account number, never the sign-in email."""
+    """How a signed-in account (editor or admin) is recorded (A-C-03): display name and account number, never the
+    sign-in email. A missing name, or one that looks like an email, becomes the neutral word 'account'."""
     n = " ".join(name.split())[:60] if isinstance(name, str) else ""
     if not n or "@" in n:
-        n = "admin"
+        n = "account"
     return f"{n} (#{int(account_id)})"
 
 
@@ -413,11 +416,19 @@ def steps(cur, sid: int) -> list[dict]:
     return [{"action": a, "actor": b, "at": c.isoformat(), "detail": d} for a, b, c, d in cur.fetchall()]
 
 
-def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: bool = False) -> dict:
-    """One submission; `public` (anyone who is not an admin) sees approved and released ones only (A-C-09)."""
+def submitted_by(label: str | None, account_id: int | None) -> bool:
+    """Whether a recorded submitter label names this account (its "(#id)" suffix, A-C-03)."""
+    m = _ACCOUNT.search((label or "").strip())
+    return account_id is not None and m is not None and int(m.group(1)) == int(account_id)
+
+
+def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: bool = False,
+        own: int | None = None) -> dict:
+    """One submission; `public` (anyone who is not an admin) sees approved and released ones only, plus those
+    submitted by account `own` (A-C-09)."""
     with conn.cursor() as cur:
         out = _row(cur, sid)
-        if public and out["status"] not in PUBLIC_STATUSES:
+        if public and out["status"] not in PUBLIC_STATUSES and not submitted_by(out["submitter"], own):
             raise LookupError(f"submission {sid} not found")
         out["steps"] = steps(cur, sid)
     if not with_payload:
@@ -425,13 +436,17 @@ def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: 
     return out
 
 
-def list_submissions(conn: psycopg.Connection, status: str | None = None, public: bool = False) -> list[dict]:
-    """Newest first; `public` lists approved and released submissions only (A-C-09)."""
+def list_submissions(conn: psycopg.Connection, status: str | None = None, public: bool = False,
+                     own: int | None = None) -> list[dict]:
+    """Newest first; `public` lists approved and released submissions only, plus those of account `own` (A-C-09)."""
     where, args = [], []
     if status:
         where.append("status = %s")
         args.append(status)
-    if public:
+    if public and own is not None:
+        where.append(r"(status = ANY(%s) OR btrim(submitter) ~ ('\(#' || %s::bigint || '\)$'))")
+        args += [list(PUBLIC_STATUSES), int(own)]
+    elif public:
         where.append("status = ANY(%s)")
         args.append(list(PUBLIC_STATUSES))
     with conn.cursor() as cur:
@@ -657,15 +672,20 @@ def sync_released(conn: psycopg.Connection) -> list[str]:
 
 
 def refresh_engine() -> None:
-    """Drop the engine caches so released data is used by the next request."""
+    """Drop the engine caches so released data is used by the next request: the model, the LCI systems built from
+    it, their sampled tables and the shared recent results (a release and the admin's 'Reload the calculator data'
+    clear the same things, and the old ones do not stay in memory)."""
     from engine import scenario as scn
-    for f in (scn.grid_table, scn.tod_pi, scn.charging):
+    from engine import uncertainty as unc
+    for f in (scn.grid_table, scn.tod_pi, scn.charging, unc._intensities):
         f.cache_clear()
     try:
-        from api import service
-        service._model.cache_clear()
+        from api import dbexplorer, service
     except ImportError:
-        pass
+        return
+    for f in (service._model, service._system, service._fuel_dq, service._compare_recent):
+        f.cache_clear()
+    dbexplorer.clear_cache()
 
 
 # ---------------------------------------------------------------- CLI

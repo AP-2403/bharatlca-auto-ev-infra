@@ -2,20 +2,37 @@
 
 data/raw is not in git (DVC; some sources are citation-only and may not be redistributed). The engine and API still
 call a few ETL readers at run time (GREET battery and car tables, PPAC tables, end-of-life and IPCC checks). Each such
-reader is decorated with @snapshot:
+reader is decorated with @snapshot. Two modes, chosen by BHARATLCA_SNAPSHOT_MODE (read on every first call):
 
-  * raw file present  -> the reader runs as usual (hash and quoted-span checks included) and its result is written to
-                         data/processed/snapshot/<module>.<function>[__args].json when it changed;
-  * raw file missing  -> (OSError) the committed snapshot is returned instead.
+  refresh (default: tests, ETL scripts, CI, `docker compose run`)
+    * raw file present  -> the reader runs as usual (hash and quoted-span checks included) and its result is written
+                           to data/processed/snapshot/<module>.<function>[__args].json when it changed;
+    * raw file missing  -> (OSError) the committed snapshot is returned instead.
+  serve (the running API: docker-compose.yml, deploy/api/Dockerfile, the offline image)
+    * snapshot present  -> it is returned and the reader is not run, even when the raw file is there;
+    * snapshot missing  -> the reader runs as in refresh mode (and writes the snapshot).
 
 Snapshots therefore only ever hold values that passed the connector's checks on a machine with the documents, and
-`git diff data/processed/snapshot` shows any change a document update causes. Results are memoised per process.
+`git diff data/processed/snapshot` shows any change a document update causes. Both modes return the value as read
+back from the snapshot text (floats to 15 significant digits), so the same inputs give the same numbers whether the
+API serves snapshots or a test reads the documents; a snapshot is written to a temporary file and then swapped in. Results are memoised per process, and
+the memo is single-flight: when several threads ask for the same value at once, one computes it and the others wait.
+
+Assumptions:
+  A-DEP-09  The running API reads the committed snapshots and never re-reads the source documents at request time
+            (BHARATLCA_SNAPSHOT_MODE=serve): reading the PPAC and IPCC PDFs took about 50 s and 1.5 GB on the first
+            calculation after every start, and longer when several first requests arrived together. The snapshots
+            are refreshed from the raw documents wherever the default refresh mode runs with data/raw present:
+            the test suite, the ETL scripts and CI. A changed document therefore reaches the running API through
+            a refreshed, reviewed snapshot in git and a restart, not by itself.
 """
 from __future__ import annotations
 
 import copy
 import json
+import os
 import re
+import threading
 from functools import wraps
 from pathlib import Path
 
@@ -66,8 +83,40 @@ def _key(fn, args, kwargs) -> str | None:
     return base + "__" + re.sub(r"[^A-Za-z0-9._=-]+", "_", tail).strip("_")
 
 
+MODE_ENV = "BHARATLCA_SNAPSHOT_MODE"
+
+
+def serving() -> bool:
+    """True when a committed snapshot is used without running the reader (A-DEP-09)."""
+    return os.environ.get(MODE_ENV, "").strip().lower() == "serve"
+
+
 def snapshot(fn):
     memo: dict[str, object] = {}
+    locks: dict[str, threading.Lock] = {}
+    guard = threading.Lock()
+
+    def load(key: str, args, kwargs):
+        path = SNAP / f"{key}.json"
+        if serving() and path.exists():
+            return loads(path.read_text())
+        try:
+            out = fn(*args, **kwargs)
+        except OSError:                   # file missing (FileNotFoundError, or calamine's OSError)
+            if not path.exists():
+                raise
+            return loads(path.read_text())
+        text = dumps(out)
+        if not path.exists() or path.read_text() != text:
+            SNAP.mkdir(parents=True, exist_ok=True)
+            # a reader (the running API) never sees a half-written file: write aside, then swap it in
+            tmp = path.with_name(f"{path.name}.tmp{os.getpid()}-{threading.get_ident()}")
+            try:
+                tmp.write_text(text)
+                os.replace(tmp, path)
+            finally:
+                tmp.unlink(missing_ok=True)
+        return loads(text)                # the same numbers as serve mode, which reads this text back
 
     @wraps(fn)
     def wrapper(*args, **kwargs):
@@ -75,20 +124,13 @@ def snapshot(fn):
         if key is None:
             return fn(*args, **kwargs)
         if key not in memo:
-            path = SNAP / f"{key}.json"
-            try:
-                out = fn(*args, **kwargs)
-            except OSError:                   # file missing (FileNotFoundError, or calamine's OSError)
-                if not path.exists():
-                    raise
-                out = loads(path.read_text())
-            else:
-                text = dumps(out)
-                if not path.exists() or path.read_text() != text:
-                    SNAP.mkdir(parents=True, exist_ok=True)
-                    path.write_text(text)
-            memo[key] = out
+            with guard:
+                lock = locks.setdefault(key, threading.Lock())
+            with lock:                    # single flight: one thread loads, the others wait for its result
+                if key not in memo:
+                    memo[key] = load(key, args, kwargs)
         return copy.deepcopy(memo[key])
 
     wrapper.snapshot_key = lambda *a, **k: _key(fn, a, k)
+    wrapper.snapshot_clear = memo.clear
     return wrapper

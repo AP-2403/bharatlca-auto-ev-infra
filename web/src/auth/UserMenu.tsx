@@ -1,51 +1,58 @@
-// The signed-in person, top right of every app screen: who they are, what they may do, and a way out.
-import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
-import AccessBadge from './AccessBadge'
-import { accessLabel, accessOf, displayName } from './access'
-import { useAuth } from './AuthContext'
+// The signed-in person, top right of every page: who they are, what they may do, and a way out. The button shows
+// their initial and name (the initial alone on narrow screens); the menu holds the access level in words,
+// Settings, and Sign out. A second, visible "Sign out" sits next to the button on wide screens.
+import { useCallback, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
+import { RoleBadge } from '../components/Badge'
+import { Button } from '../components/Button'
+import { Icon } from '../components/Icon'
+import { GEAR_PATH, SHIELD_PATH } from '../components/icons'
+import { useDismiss } from '../hooks/useDismiss'
+import { useFocusBack } from '../hooks/useFocusBack'
+import { accessOf, displayName, roleCan } from './access'
+import { useAuth } from './useAuth'
 import './usermenu.css'
 
-const TEXT = {
-  guest: 'You are browsing as a guest. Everything is open to read; nothing can be changed.',
-  user: 'Your account can read everything. Changes need an admin account.',
-  admin: 'Your account can read everything and make changes: sign-offs, reviews, contributions and releases.',
-} as const
+/** Pages anyone may read: signing out there keeps the person where they are. */
+const isPublic = (path: string) => path === '/' || path === '/docs' || path.startsWith('/docs/')
 
 export default function UserMenu() {
   const { user, signOut } = useAuth()
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  const btn = useRef<HTMLButtonElement>(null)
   const go = useNavigate()
-  useEffect(() => {
-    if (!open) return
-    const away = (e: Event) => { if (!box.current?.contains(e.target as Node)) setOpen(false) }
-    const esc = (e: KeyboardEvent) => { if (e.key === 'Escape') setOpen(false) }
-    document.addEventListener('pointerdown', away)
-    document.addEventListener('keydown', esc)
-    return () => { document.removeEventListener('pointerdown', away); document.removeEventListener('keydown', esc) }
-  }, [open])
+  const { pathname } = useLocation()
+  const close = useCallback(() => setOpen(false), [])
+  useDismiss(open, box, close)
+  useFocusBack(open, btn)
   if (!user) return null
   const level = accessOf(user.role)
   const name = displayName(user)
-  const leave = async () => { setOpen(false); await signOut(); go('/login') }
+  const leave = async () => { setOpen(false); await signOut(); if (!isPublic(pathname)) go('/login') }
+  const to = (path: string) => { setOpen(false); go(path) }
   return (
     <div className="um" ref={box}>
-      <button type="button" className={`um-btn um-${level}`} aria-expanded={open} aria-haspopup="true" onClick={() => setOpen((o) => !o)}>
-        <span className="um-dot" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
-        <span className="um-tag">{accessLabel(level)}</span>
+      <button type="button" ref={btn} className="um-btn" aria-expanded={open} aria-haspopup="true" aria-label={`Account menu: ${name}`}
+        onClick={() => setOpen((o) => !o)}>
+        <span className="avatar" data-role={level} aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+        <span className="um-name">{name}</span>
       </button>
       {open && (
-        <div className="um-pop" role="dialog" aria-label="Your account">
+        <div className="um-pop popover__panel popover__panel--right" role="dialog" aria-label="Your account">
           <strong>{name}</strong>
           {user.email && <span className="um-mail">{user.email}</span>}
-          <AccessBadge role={level} />
-          <p>{TEXT[level]}</p>
-          {user.role === 'guest' && <button type="button" className="um-link" onClick={() => go('/login?mode=up')}>Create an account</button>}
-          <button type="button" className="um-out" onClick={leave}>Sign out</button>
+          <RoleBadge role={level} />
+          <p>{roleCan(level)}</p>
+          {user.role === 'guest' && <Button variant="primary" size="sm" onClick={() => to('/login?mode=up')}>Create account</Button>}
+          <nav className="menu" aria-label="Settings">
+            <button type="button" className="menu__item" onClick={() => to('/settings')}><Icon d={GEAR_PATH} size={16} />Settings</button>
+            {level === 'admin' && <button type="button" className="menu__item" onClick={() => to('/settings/users')}><Icon d={SHIELD_PATH} size={16} />Administration</button>}
+          </nav>
+          <Button block onClick={() => void leave()}>Sign out</Button>
         </div>
       )}
-      <button type="button" className="um-signout" onClick={leave}>Sign out</button>
+      <Button variant="ghost" size="sm" className="um-signout" onClick={() => void leave()}>Sign out</Button>
     </div>
   )
 }

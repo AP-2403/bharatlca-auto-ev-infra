@@ -11,7 +11,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Which ways of signing in this server offers */
+        /**
+         * Which ways of signing in this server offers
+         * @description Follows the site settings access.guest, access.sign_up, access.password_min and site.read_only (A-AUTH-09), within 30 s of a change.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -30,9 +33,13 @@ export interface paths {
                         "application/json": {
                             /** @description null when Google sign-in is not set up */
                             google_client_id: string | null;
+                            /** @description guest access is on (access.guest) */
                             guest: boolean;
+                            /** @description new accounts can be made on the sign-in page (access.sign_up) */
                             sign_up: boolean;
                             password_min: number;
+                            /** @description read-only maintenance is on: only admins can add or change data (A-AUTH-13) */
+                            read_only: boolean;
                         };
                     };
                 };
@@ -91,7 +98,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create an account (always role user) and sign in; sets the session cookie */
+        /** Create an account (role from the setting access.default_role, user or editor, never admin) and sign in; sets the session cookie */
         post: {
             parameters: {
                 query?: never;
@@ -103,6 +110,7 @@ export interface paths {
                 content: {
                     "application/json": {
                         email: string;
+                        /** @description at least access.password_min characters (GET /auth/config) */
                         password: string;
                         name?: string;
                     };
@@ -118,7 +126,16 @@ export interface paths {
                         "application/json": components["schemas"]["AuthSession"];
                     };
                 };
-                /** @description An account with this email exists */
+                /** @description New accounts are switched off (access.sign_up) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description An account with this email exists (counts as a failed sign-in, A-AUTH-02) */
                 409: {
                     headers: {
                         [name: string]: unknown;
@@ -127,6 +144,13 @@ export interface paths {
                 };
                 /** @description Invalid email or too short a password */
                 422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Too many failed sign-ins or sign-ups from this address (A-AUTH-02, A-DEP-01) */
+                429: {
                     headers: {
                         [name: string]: unknown;
                     };
@@ -181,6 +205,20 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content?: never;
+                };
+                /** @description The account is switched off (only said once the password is right) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "detail": "This account is switched off. Ask an admin."
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
                 };
                 /** @description Too many failed sign-ins from this address (A-AUTH-02) */
                 429: {
@@ -238,6 +276,22 @@ export interface paths {
                     };
                     content?: never;
                 };
+                /** @description The account is switched off, it would be a new account while access.sign_up is off, or the email's account is tied to another Google identity. The first Google sign-in to an account made with a password removes that password and ends its sessions and API tokens (A-AUTH-04) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many sign-ups from this address (A-DEP-01) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
                 /** @description Google sign-in is not set up (no GOOGLE_CLIENT_ID) */
                 503: {
                     headers: {
@@ -262,7 +316,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Continue as a guest (read-only, one day); sets the session cookie */
+        /** Continue as a guest (read-only, for access.guest_hours, 24 by default); sets the session cookie */
         post: {
             parameters: {
                 query?: never;
@@ -280,6 +334,22 @@ export interface paths {
                     content: {
                         "application/json": components["schemas"]["AuthSession"];
                     };
+                };
+                /** @description Guest access is switched off (access.guest) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Too many guest sign-ins from this address (A-DEP-01) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
                 };
             };
         };
@@ -323,6 +393,1306 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/site/banner": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The site banner an admin set (site.banner); open without a session so every page can show it */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description show it (false when the text is empty) */
+                            on: boolean;
+                            text: string;
+                            /** @enum {string} */
+                            tone: "info" | "warning";
+                        };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/profile": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your account (any account signed in to the app; not a guest, not an API token) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeProfile"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Change your display name (1 to 80 characters, no @; names are shown publicly next to what you add) */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeProfile"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        trace?: never;
+    };
+    "/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change your password; signs you out on every other device and revokes your API tokens (event password.changed)
+         * @description current is required when the account has a password; an account that only signs in with Google sets its first password with new alone. new needs at least access.password_min characters. Ten wrong current passwords within 15 minutes answer 429 for the rest of that window (A-AUTH-14).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        current?: string;
+                        new: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Changed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                /** @description The current password is wrong (code wrong_password), or this is not an account signed in to the app */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "detail": "That is not your current password.",
+                         *       "code": "wrong_password"
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+                /** @description Too many wrong passwords */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Where your account is signed in (current marks this device) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeSession"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sessions/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign out one of your sessions (event session.revoked) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    /** @description the id from GET /me/sessions */
+                    sid: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed out */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/sessions/revoke-others": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sign out everywhere else (event session.revoked when any were signed in) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            revoked: number;
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/prefs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your saved preferences (also in GET /auth/me as user.prefs) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MePrefs"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        /** Change preferences; merged into what is stored, null removes a key; unknown keys or values answer 422 */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["MePrefsChange"];
+                };
+            };
+            responses: {
+                /** @description The preferences now stored */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MePrefs"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/queries": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your saved SQL console queries, by name */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavedQuery"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        put?: never;
+        /** Save a query (at most 200 per account; names unique per account) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        sql: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Saved */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavedQuery"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                /** @description A query with this name exists, or 200 are saved already */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/queries/{query_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Rename a saved query or change its SQL */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    query_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name?: string;
+                        sql?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["SavedQuery"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                404: components["responses"]["NotFound"];
+                /** @description Another of your queries has this name */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        post?: never;
+        /** Delete a saved query */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    query_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tokens": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Your API tokens (never the token itself) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiToken"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        put?: never;
+        /**
+         * Make an API token; the token is in this answer only (event token.created)
+         * @description Use it as `Authorization: Bearer blca_...`. It acts as your account, at most as an editor, and never on /me or /admin (A-AUTH-10). At most 20 active tokens per account.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        name: string;
+                        /** @enum {integer} */
+                        days: 7 | 30 | 90 | 365;
+                    };
+                };
+            };
+            responses: {
+                /** @description Made */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ApiTokenNew"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                /** @description 20 active tokens already */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/tokens/{token_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Revoke one of your API tokens; it stops working at once (event token.revoked) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    token_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Revoked (also when it already was) */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Download what is kept about your account: profile, preferences, saved queries, token details, sessions and your submissions (JSON file) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MyData"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAccount"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete your account (event user.deleted); signs you out
+         * @description confirm must be DELETE; password is required when the account has one. Refused for the last active admin (A-AUTH-12). Sessions, tokens and saved queries go with the account; what it added to the database stays.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @constant */
+                        confirm: "DELETE";
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                /** @description The password is wrong (code wrong_password), or this is not an account signed in to the app */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "detail": "That is not your current password.",
+                         *       "code": "wrong_password"
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description You are the last admin */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        /**
+                         * @example {
+                         *       "detail": "You are the last admin. Make someone else admin first."
+                         *     }
+                         */
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+                /** @description Too many wrong passwords */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Accounts, with how many sessions each has open */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description part of the email or name */
+                    q?: string;
+                    role?: "user" | "editor" | "admin";
+                    status?: "active" | "disabled";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUser"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        put?: never;
+        /** Add an account (event user.created); without a password a temporary one is made and returned once */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        email: string;
+                        /** @description default: the part of the email before @ */
+                        name?: string;
+                        /**
+                         * @default user
+                         * @enum {string}
+                         */
+                        role?: "user" | "editor" | "admin";
+                        /** @description at least access.password_min characters; leave out for a temporary one */
+                        password?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Added */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUserNew"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                /** @description An account with this email exists */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/users/{user_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Delete an account (event user.deleted); not your own, not the last active admin */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    user_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["AdminGuard"];
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Change an account's role, name, or switch it off or on (events role.changed, user.updated, user.disabled, user.enabled)
+         * @description You cannot change your own role or switch yourself off (403), and the last active admin cannot be demoted or switched off (409, A-AUTH-12). Switching off ends the account's sessions and revokes its API tokens.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    user_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @enum {string} */
+                        role?: "user" | "editor" | "admin";
+                        disabled?: boolean;
+                        name?: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminUser"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["AdminGuard"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        trace?: never;
+    };
+    "/admin/users/{user_id}/reset-password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Give an account a temporary password, returned once; signs it out everywhere and revokes its API tokens (event password.reset) */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    user_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            temp_password: string;
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                409: components["responses"]["AdminGuard"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sessions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every open session, guests included, most recently used first (at most 1,000) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSession"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/sessions/{sid}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Sign out one session (event session.revoked) */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    sid: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Signed out */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Every site setting with its value, default, bounds or choices, label and help (A-AUTH-09) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSetting"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+            };
+        };
+        /** Change settings: {key: value, ...}; every value is checked first and all are stored together, or none (event setting.changed per change). null puts a setting back to its default. */
+        put: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        [key: string]: unknown;
+                    };
+                };
+            };
+            responses: {
+                /** @description Every setting after the change */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminSetting"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The sign-in and administration event log, newest first (A-AUTH-11) */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description an action, or its first part (sign_in matches sign_in.ok and sign_in.failed) */
+                    action?: string;
+                    /** @description text in the account, target, address or detail */
+                    q?: string;
+                    limit?: number;
+                    offset?: number;
+                    /** @description actions to leave out, each a whole action or its first part (exclude=sign_in.ok leaves out successful sign-ins); repeat for more than one */
+                    exclude?: string[];
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminEvents"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/database": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The database's own figures from PostgreSQL's catalogue (A-AUTH-15) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AdminDatabase"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/maintenance/{action}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Run a maintenance action; each is safe to repeat (event maintenance)
+         * @description refresh-engine: the calculation engine reads the data again (in this API process) and the data-gap ranking is rebuilt in a separate process (A-G-08); clear-showcase: the landing page is built afresh; expire-sessions: expired sessions are removed; prune-log: sign-in and administration log entries older than 180 days are removed, with expired sessions (by age only, never the whole log); update-statistics: the planner's statistics and the row counts of /admin/database are refreshed (ANALYZE).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    action: "refresh-engine" | "clear-showcase" | "expire-sessions" | "prune-log" | "update-statistics";
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Done */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            done: boolean;
+                            detail: string;
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/export/{table}.csv": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Download one table of schema public as CSV, every row the read-write login sees (at most 200,000; event data.exported)
+         * @description Streamed. X-Truncated says whether rows were left out; X-Rows-Max is the cap. Unlike the explorer's downloads this includes rows the explorer hides, such as pending submissions (A-AUTH-15).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    table: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description CSV, a header row then the rows in primary-key order */
+                200: {
+                    headers: {
+                        "X-Truncated"?: "true" | "false";
+                        "X-Rows-Max"?: string;
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "text/csv": string;
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/health": {
         parameters: {
             query?: never;
@@ -349,6 +1719,51 @@ export interface paths {
                             /** @constant */
                             status?: "ok";
                         };
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/health/ready": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Readiness: the database answers to the read-write and read-only logins and the migrations are applied (api/main.py) */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ready */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Readiness"];
+                    };
+                };
+                /** @description Not ready: the Readiness fields plus the error envelope (code not_ready) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Readiness"] & components["schemas"]["Error"];
                     };
                 };
             };
@@ -505,6 +1920,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -912,6 +2328,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -1278,7 +2695,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Store one confidential supplier value; only a receipt comes back */
+        /**
+         * Store one confidential supplier value; only a receipt comes back
+         * @description Editor or admin (A-AUTH-08).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1320,6 +2740,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotEditor"];
                 /** @description Invalid entry */
                 422: {
                     headers: {
@@ -1327,6 +2748,7 @@ export interface paths {
                     };
                     content?: never;
                 };
+                503: components["responses"]["ReadOnly"];
             };
         };
         delete?: never;
@@ -1342,7 +2764,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Aggregates per product, metric, unit and year; mean and CV only when publishable */
+        /**
+         * Aggregates per product, metric, unit and year; mean and CV only when publishable
+         * @description Editor or admin (A-N8-05), also during read-only maintenance. The mean is rounded to 3 significant figures and the CV to 2.
+         */
         get: {
             parameters: {
                 query?: never;
@@ -1362,6 +2787,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotEditor"];
             };
         };
         put?: never;
@@ -1475,12 +2901,15 @@ export interface paths {
         };
         /**
          * List submissions, newest first
-         * @description An admin sees every submission. Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins.
+         * @description An admin sees every submission. An editor sees approved and released ones and its own (A-AUTH-08). Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins and their submitter.
          */
         get: {
             parameters: {
                 query?: {
+                    /** @description an unknown status is refused (422) */
                     status?: "submitted" | "checks_failed" | "checks_passed" | "approved" | "rejected" | "released";
+                    limit?: number;
+                    offset?: number;
                 };
                 header?: never;
                 path?: never;
@@ -1488,9 +2917,10 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description OK */
+                /** @description OK (the X-Total-Count header says how many match) */
                 200: {
                     headers: {
+                        "X-Total-Count"?: number;
                         [name: string]: unknown;
                     };
                     content: {
@@ -1498,12 +2928,13 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
         /**
          * Step 1-2 of adding a dataset - upload a filled template, run integration checks
-         * @description The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Admin only; the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04).
+         * @description The submitter recorded is the signed-in editor or admin as 'Name (#account)' (A-C-03). Editor or admin (A-AUTH-08); the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04).
          */
         post: {
             parameters: {
@@ -1542,13 +2973,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Signed in */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
+                403: components["responses"]["NotEditor"];
                 /** @description No Content-Length */
                 411: {
                     headers: {
@@ -1574,6 +2999,7 @@ export interface paths {
                     };
                     content?: never;
                 };
+                503: components["responses"]["ReadOnly"];
             };
         };
         delete?: never;
@@ -1630,7 +3056,7 @@ export interface paths {
         put?: never;
         /**
          * Steps 2-3 without saving - the checks and proposed data-quality score of a template (A-C-05)
-         * @description Runs in a transaction that is always rolled back; nothing is stored or logged. Admin only. JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it).
+         * @description Runs in a transaction that is always rolled back; nothing is stored or logged. Editor or admin (A-AUTH-08). JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it).
          */
         post: {
             parameters: {
@@ -1664,6 +3090,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotEditor"];
                 /** @description A file upload without Content-Length */
                 411: {
                     headers: {
@@ -1683,6 +3110,7 @@ export interface paths {
                     };
                 };
                 422: components["responses"]["Invalid"];
+                503: components["responses"]["ReadOnly"];
             };
         };
         delete?: never;
@@ -1702,7 +3130,7 @@ export interface paths {
         put?: never;
         /**
          * Steps 1-3 from a template sent as JSON (as the Add data form builds it); same as an upload
-         * @description The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Body up to 2 MB (A-C-04).
+         * @description The submitter recorded is the signed-in editor or admin as 'Name (#account)' (A-C-03). Editor or admin (A-AUTH-08). Body up to 2 MB (A-C-04).
          */
         post: {
             parameters: {
@@ -1727,6 +3155,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotEditor"];
                 /** @description Template larger than 2 MB */
                 413: {
                     headers: {
@@ -1737,6 +3166,7 @@ export interface paths {
                     };
                 };
                 422: components["responses"]["Invalid"];
+                503: components["responses"]["ReadOnly"];
             };
         };
         delete?: never;
@@ -1754,7 +3184,7 @@ export interface paths {
         };
         /**
          * One submission with its checks and steps (without the template)
-         * @description Admins can open any submission; anyone else only an approved or released one, and gets 404 for the rest (A-C-09).
+         * @description Admins can open any submission, an editor also its own; anyone else only an approved or released one, and gets 404 for the rest (A-C-09).
          */
         get: {
             parameters: {
@@ -1839,7 +3269,7 @@ export interface paths {
         put?: never;
         /**
          * Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store
-         * @description The reviewer is the signed-in admin; four-eyes means another admin account than the submitter's, compared by account number (A-C-02, A-C-03).
+         * @description The reviewer is the signed-in admin (not an API token); four-eyes means another account than the submitter's (editor or admin), compared by account number (A-C-02, A-C-03).
          */
         post: {
             parameters: {
@@ -1872,6 +3302,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
                 /** @description Not decidable (status */
                 422: {
                     headers: {
@@ -1970,6 +3401,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /** AI-extracted values with their checks; admins only (values waiting for review are not public) */
         get: {
             parameters: {
                 query?: {
@@ -1991,6 +3423,8 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -2062,7 +3496,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Recorded extraction runs (curation/runs) */
+        /** Recorded extraction runs (curation/runs); admins only */
         get: {
             parameters: {
                 query?: never;
@@ -2082,6 +3516,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
             };
         };
         put?: never;
@@ -2099,7 +3534,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Replay a recorded run (same model outputs, checks re-run; no model call) */
+        /** Replay a recorded run (same model outputs, checks re-run; no model call); admins only */
         get: {
             parameters: {
                 query?: never;
@@ -2125,6 +3560,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
             };
         };
         put?: never;
@@ -2142,7 +3578,7 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Company-years whose approved values are enough for a process template */
+        /** Company-years whose approved values are enough for a process template; admins only */
         get: {
             parameters: {
                 query?: never;
@@ -2164,10 +3600,13 @@ export interface paths {
                             source_id: string;
                             quantities: string[];
                             ready: boolean;
+                            /** @description The open submission this company-year was already sent as; null when it can be sent. */
+                            submission: number | null;
                         }[];
                     };
                 };
                 401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
             };
         };
         put?: never;
@@ -2215,6 +3654,15 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                /** @description Already sent as a submission that is still open (submitted, checks passed or approved) */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Not enough approved values */
                 422: {
                     headers: {
@@ -2506,9 +3954,9 @@ export interface paths {
                         "text/csv": string;
                     };
                 };
-                400: components["responses"]["Invalid"];
                 401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -2639,8 +4087,9 @@ export interface paths {
                         "application/json": components["schemas"]["DbSearch"];
                     };
                 };
-                400: components["responses"]["Invalid"];
                 401: components["responses"]["NoSession"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -2691,9 +4140,9 @@ export interface paths {
                         "application/json": components["schemas"]["DbStats"];
                     };
                 };
-                400: components["responses"]["Invalid"];
                 401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
             };
         };
         put?: never;
@@ -2763,6 +4212,7 @@ export interface paths {
                     offset?: number;
                     object_type?: string;
                     object_id?: string;
+                    /** @description who made the change; for guests and read-only accounts only automatic steps (etl:..., system) match, a person's name gives no entries */
                     actor?: string;
                     action?: string;
                 };
@@ -2838,7 +4288,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Run one read-only SQL query (SELECT, WITH, VALUES or TABLE; 5 s; at most 1,000 rows) */
+        /**
+         * Run one read-only SQL query (SELECT, WITH, VALUES or TABLE; 5 s; at most 1,000 rows)
+         * @description The time limit and the row cap are the site settings console.timeout_s (1 to 30 s, default 5) and console.max_rows (10 to 1,000, default 1,000); GET /db/info gives the values in force (A-DB-03).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -2868,7 +4321,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbQueryResult"];
                     };
                 };
-                /** @description The query was refused, failed or timed out */
+                /** @description The query was refused, failed or timed out (code read_only_query, query_error or query_timeout) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -2878,6 +4331,15 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                /** @description No query, a wrong row limit, a query over 20,000 characters or one with a NUL character */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 503: components["responses"]["DbUnavailable"];
             };
         };
@@ -2895,18 +4357,304 @@ export interface components {
             id: number | null;
             email: string | null;
             name: string;
-            /** @enum {string} */
-            role: "guest" | "user" | "admin";
+            /**
+             * @description for an API token at most editor (A-AUTH-10)
+             * @enum {string}
+             */
+            role: "guest" | "user" | "editor" | "admin";
             /** @enum {string} */
             provider: "password" | "google" | "guest";
-            /** @description true for admin only */
+            /** @description may add data: editor or admin */
             can_write: boolean;
+            /** @description may approve, publish and administer: admin only */
+            can_approve: boolean;
+            /** @description personal settings saved on the account; {} for a guest */
+            prefs: {
+                [key: string]: unknown;
+            };
         };
         AuthSession: {
             user: components["schemas"]["AuthUser"] | null;
         };
+        MeProfile: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "user" | "editor" | "admin";
+            /** @enum {string} */
+            provider: "password" | "google";
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            /** @description false for an account that only signs in with Google */
+            has_password: boolean;
+            can_write: boolean;
+            can_approve: boolean;
+        };
+        MeSession: {
+            /** @description opaque: the first 12 hex characters of the session's hash */
+            id: string;
+            /** @description this device */
+            current: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            /** Format: date-time */
+            expires_at: string;
+            user_agent: string | null;
+            ip: string | null;
+        };
+        MePrefs: {
+            /** @enum {string} */
+            theme?: "light" | "dark" | "system";
+            /** @enum {string} */
+            density?: "comfortable" | "compact";
+            /** @enum {integer} */
+            page_size?: 25 | 50 | 100 | 200;
+            /** @enum {string} */
+            number_format?: "indian" | "international";
+            /** @enum {string} */
+            time_zone?: "Asia/Kolkata" | "UTC" | "local";
+            /** @enum {string} */
+            start_page?: "/db" | "/db/search" | "/db/query" | "/db/visualize" | "/tools";
+            query_limit?: number;
+        };
+        /** @description the keys to change; null removes a key */
+        MePrefsChange: {
+            /** @enum {string|null} */
+            theme?: "light" | "dark" | "system" | null;
+            /** @enum {string|null} */
+            density?: "comfortable" | "compact" | null;
+            /** @enum {integer|null} */
+            page_size?: 25 | 50 | 100 | 200 | null;
+            /** @enum {string|null} */
+            number_format?: "indian" | "international" | null;
+            /** @enum {string|null} */
+            time_zone?: "Asia/Kolkata" | "UTC" | "local" | null;
+            /** @enum {string|null} */
+            start_page?: "/db" | "/db/search" | "/db/query" | "/db/visualize" | "/tools" | null;
+            query_limit?: number | null;
+        };
+        SavedQuery: {
+            id: number;
+            name: string;
+            sql: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            updated_at: string;
+        };
+        ApiToken: {
+            id: number;
+            name: string;
+            /** @description the first 8 characters, to tell tokens apart */
+            prefix: string;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            expires_at: string;
+            /**
+             * Format: date-time
+             * @description updated at most once a minute
+             */
+            last_used_at: string | null;
+            revoked: boolean;
+        };
+        ApiTokenNew: {
+            id: number;
+            name: string;
+            prefix: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** @description shown in this answer only; only its SHA-256 is stored */
+            token: string;
+        };
+        MyData: {
+            /** Format: date-time */
+            exported_at: string;
+            profile: components["schemas"]["MeProfile"];
+            prefs: components["schemas"]["MePrefs"];
+            saved_queries: components["schemas"]["SavedQuery"][];
+            api_tokens: components["schemas"]["ApiToken"][];
+            sessions: {
+                created_at: string;
+                last_seen_at: string | null;
+                expires_at: string;
+                user_agent: string | null;
+                ip: string | null;
+            }[];
+            submissions: {
+                id: number;
+                kind: string;
+                status: string;
+                reviewer: string | null;
+                release_version: string | null;
+                created_at: string;
+            }[];
+        };
+        AdminUser: {
+            id: number;
+            email: string;
+            name: string;
+            /** @enum {string} */
+            role: "user" | "editor" | "admin";
+            /** @enum {string} */
+            provider: "password" | "google";
+            /** @description switched off: cannot sign in, no sessions or tokens work */
+            disabled: boolean;
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_login_at: string | null;
+            /** @description sessions open now */
+            sessions: number;
+        };
+        AdminUserNew: {
+            user: components["schemas"]["AdminUser"];
+            /** @description only when no password was given; shown in this answer only */
+            temp_password?: string;
+        };
+        AdminSession: {
+            id: string;
+            /** @description null for a guest */
+            user_id: number | null;
+            /** @description display name and account number, or Guest */
+            user_label: string;
+            /** @enum {string} */
+            role: "guest" | "user" | "editor" | "admin";
+            /** Format: date-time */
+            created_at: string;
+            /** Format: date-time */
+            last_seen_at: string | null;
+            /** Format: date-time */
+            expires_at: string;
+            ip: string | null;
+            user_agent: string | null;
+            /** @description the session making this request */
+            current: boolean;
+        };
+        AdminSetting: {
+            key: string;
+            /** @enum {string} */
+            type: "bool" | "int" | "choice" | "banner";
+            label: string;
+            help: string;
+            /** @enum {string} */
+            group: "access" | "limits" | "site";
+            /** @description the value when nothing is stored */
+            default: unknown;
+            /** @description the value in force */
+            value: unknown;
+            min?: number;
+            max?: number;
+            choices?: string[];
+            /** @description banner text */
+            max_length?: number;
+            /** Format: date-time */
+            updated_at: string | null;
+            updated_by_label: string | null;
+        };
+        AdminEvent: {
+            id: number;
+            /** Format: date-time */
+            at: string;
+            /** @description display name and account number, a masked email for a failed sign-in, or command line */
+            actor_label: string | null;
+            action: string;
+            target: string | null;
+            detail: {
+                [key: string]: unknown;
+            } | null;
+            ip: string | null;
+        };
+        AdminEvents: {
+            total: number;
+            rows: components["schemas"]["AdminEvent"][];
+            /** @description every action name, for a filter */
+            actions: string[];
+        };
+        AdminDatabase: {
+            postgres_version: string;
+            database_size_bytes: number;
+            tables: {
+                schema: string;
+                name: string;
+                /** @description from the last ANALYZE; counted (count(*)) when the table was never analysed */
+                rows_estimate: number | null;
+                /** @description with indexes and TOAST */
+                size_bytes: number;
+            }[];
+            connections: {
+                total: number;
+                active: number;
+                /** @description held by the read-only explorer login */
+                explorer: number;
+                /** @description max_connections of the server */
+                max: number;
+            };
+            migrations_applied: string[];
+            reader_logins: {
+                /** @description the explorer login may read schema public */
+                public: boolean;
+                /** @description the explorer login may see schema auth (should be false) */
+                auth: boolean;
+                /** @description server functions the explorer login can still run that 005_reader_functions.sql closes (should be empty; null before that migration) */
+                open_functions?: string[] | null;
+            };
+            release: {
+                version: string | null;
+                doi: string | null;
+                data_hash: string | null;
+            };
+            engine_cache: {
+                model_loaded: boolean;
+                scenario_systems: number;
+                explorer_catalog: boolean;
+                showcase_cached: boolean;
+                /** @description the data-gap ranking is being rebuilt in its own process (A-G-08) */
+                gap_ranking_rebuilding?: boolean;
+            };
+        };
+        Readiness: {
+            /** @enum {string} */
+            status: "ready" | "not_ready";
+            /** @description ok, down */
+            db: string;
+            /** @description ok, down, not_configured */
+            reader: string;
+            /** @enum {string} */
+            migrations: "ok" | "missing" | "unknown";
+            /** @description the calculation model is loaded in this running copy */
+            engine_warm: boolean;
+            version: string;
+            /** @description open connection pools: {writer|reader: {size, available, waiting}} */
+            pools?: {
+                [key: string]: Record<string, never>;
+            };
+            /**
+             * @description open: the managed database refused db/migrations/005_reader_functions.sql, so the read-only login can still see or stop other sessions (GET /admin/database lists the functions). Reported only; it does not make the service not ready.
+             * @enum {string}
+             */
+            reader_functions?: "closed" | "open" | "unknown";
+        };
+        /** @description Every 4xx and 5xx answer (api/errors.py, docs/api_conventions.md). `detail` is always one plain sentence for people; `code` is for programs; `request_id` matches the X-Request-ID header and the server log. */
         Error: {
             detail: string;
+            /** @description bad_request, bad_json, read_only_query, query_error, query_timeout (400); not_signed_in, wrong_password (401); forbidden, guest_not_allowed, token_not_allowed, wrong_password (403); not_found (404); method_not_allowed (405); conflict, duplicate, last_admin, synthetic (409); length_required (411); too_large (413); invalid_input (422, with fields); too_many_requests, too_many_tries (429); internal (500); not_implemented (501); unavailable, read_only, db_unavailable, db_busy, db_timeout, not_ready, not_configured (503). docs/api_conventions.md lists them with their meaning. */
+            code: string;
+            request_id: string | null;
+            /** @description invalid values, one entry per field (422) */
+            fields?: {
+                path: string;
+                message: string;
+            }[];
+            /** @description seconds to wait (429) */
+            retry_after?: number;
+        } & {
+            [key: string]: unknown;
         };
         SourceEntry: {
             id: string;
@@ -3688,6 +5436,7 @@ export interface components {
         };
         DbAuditEntry: {
             id: number;
+            /** @description who made the change: a name for editors and admins; for everyone else "A reviewer" or "A contributor" (automatic steps keep their own name, e.g. etl:...) */
             actor: string;
             action: string;
             object_type: string;
@@ -3832,8 +5581,13 @@ export interface components {
             limit: number;
             elapsed_ms: number;
         };
+        /** @description The error envelope (schema Error) plus where in the submitted text the mistake is */
         DbQueryError: {
+            /** @description PostgreSQL's own words about the query, as a sentence */
             detail: string;
+            /** @enum {string} */
+            code: "read_only_query" | "query_error" | "query_timeout";
+            request_id: string | null;
             hint?: string;
             sqlstate?: string;
             /** @description 0-based character offset of the error in the submitted sql */
@@ -3870,6 +5624,67 @@ export interface components {
                 /**
                  * @example {
                  *       "detail": "Sign in to see the data. A guest sign-in is enough to read."
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Signed in, but this account can only read: adding data needs an editor or admin (A-AUTH-08) */
+        NotEditor: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Signed in, but not as an admin, or with an API token (A-AUTH-08, A-AUTH-10) */
+        NotAdmin: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Read-only maintenance is on; admins are not affected (A-AUTH-13) */
+        ReadOnly: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "detail": "The database is in read-only maintenance. Try again later."
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Personal settings need an account signed in to the app: not a guest, not an API token (A-AUTH-08, A-AUTH-10) */
+        NotAccount: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "detail": "Create an account to save settings."
+                 *     }
+                 */
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description Refused to protect the site: the last active admin (code last_admin, A-AUTH-12). Refusing an action on your own account is 403 (code forbidden) */
+        AdminGuard: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "detail": "This is the last admin. Make someone else admin first.",
+                 *       "code": "last_admin"
                  *     }
                  */
                 "application/json": components["schemas"]["Error"];

@@ -64,8 +64,12 @@ Limits that matter, from Vercel's and Neon's public documentation (read 11 Dec 2
   [connection pooling](https://neon.com/docs/connect/connection-pooling)
 
 What a visitor will notice: the first request after the API has been idle starts a copy (the image started in
-2.7 s locally), and the first calculation on a fresh copy builds the model (first comparison 4.0 s, the next one
-0.4 s; the Sobol data-gap ranking 10.8 s cold). Neon itself wakes from scale-to-zero in a moment as well.
+2.7 s locally). A fresh copy serves the calculator from the committed snapshots (`BHARATLCA_SNAPSHOT_MODE=serve`,
+A-DEP-09), so it no longer reads the raw PDF reports on its first calculation: measured locally in December 2026 on
+a freshly started API, the first assessment took 1.2 s and the next 0.06 s, a first comparison 0.5 s, and the
+data-gap ranking 0.02 s (it is precomputed). Before this change the first calculation took about 50 s and 1.5 GB of
+memory. At most two calculations run at once (A-DEP-10); others wait up to 20 s and are then asked to try again.
+Neon itself wakes from scale-to-zero in a moment as well.
 
 ## Step by step
 
@@ -99,9 +103,12 @@ docker compose exec -T -e DATABASE_URL -e BHARATLCA_READER_PASSWORD api python -
 
 [scripts/neon_load.py](../scripts/neon_load.py) reuses the local setup: `db/schema.sql`, every migration
 (`001_explorer`: the read-only login `bharatlca_reader` with your password, its grants and limits; `002_auth`: the
-accounts schema), then the same seed as the offline image (`python -m db.seed.seed --reset --cs-a`: the CS-A
+accounts schema; `003_settings`: site settings, API tokens, saved queries and the activity log; `004_upgrade`: help
+text, indexes and data rules; `005_reader_functions`: closes the server functions through which one explorer
+visitor could see or stop another's queries), then the same seed as the offline image (`python -m db.seed.seed --reset --cs-a`: the CS-A
 processes and vehicle bills of materials, reference data, sources and the recorded sign-offs). It then signs in as
-the reader to check it sees the data and not the accounts or the vault, and prints the two connection strings to
+the reader to check it sees the data and not the accounts or the vault (and warns if the managed database refused
+to close any of those functions; `GET /admin/database` lists them too), and prints the two connection strings to
 set on Vercel with the passwords left out. It refuses the pooled host, a short password, and a database that already
 holds vehicles or confidential supplier entries. `--reset` loads it again from scratch: it deletes schema `public`
 (the data, contributions, reviews and the audit log) and schema `vault` (the confidential supplier entries); only
@@ -119,6 +126,10 @@ docker compose exec -T -e DATABASE_URL -e BHARATLCA_READER_PASSWORD api python -
 
 Type the admin password and press Enter (it is read from the keyboard, not the command line). Then
 `unset DATABASE_URL BHARATLCA_READER_PASSWORD`.
+
+`create-admin` and `set-role` first bring the database up to date (the same step as `python -m db.migrate`), so
+run them later too with the direct owner string, never the pooled one the API uses. There is no separate setting
+for the direct address: `DATABASE_URL` is what they use, and on a pooled host they print a note on standard error.
 
 ### 4. Create the Vercel project
 
@@ -158,12 +169,12 @@ Open `https://<your-project>.vercel.app` and go through this list:
 
 - [ ] The home page shows its numbers; `/db`, `/login`, `/docs` and `/tools` open directly (also after a reload).
 - [ ] `https://<your-project>.vercel.app/api/health` answers `{"status":"ok"}`; `/api/docs` shows the API.
-- [ ] **Continue as guest**, then the database explorer lists the tables and opens rows.
+- [ ] **Continue as a guest**, then the database explorer lists the tables and opens rows.
 - [ ] The SQL console runs `SELECT count(*) FROM process` and refuses `DELETE FROM process`.
 - [ ] Sign in as the admin from step 3; the account menu at the top shows you as admin. In the browser's developer tools the
       `bharatlca_session` cookie is `HttpOnly`, `Secure`, `SameSite=Lax`.
 - [ ] The calculator and a comparison give results (the first one after a pause takes a few seconds).
-- [ ] Tools → Data quality shows the top data gaps (about 10 s the first time).
+- [ ] Tools → Data quality shows the top data gaps at once (they are precomputed).
 - [ ] Sign out; writing pages ask you to sign in.
 
 ## Settings reference
@@ -177,7 +188,10 @@ Open `https://<your-project>.vercel.app` and go through this list:
 | `BHARATLCA_COOKIE_SECURE` | API | `on`/`off` overrides; by default the cookie is Secure when the visitor came over https, also behind a proxy that ends TLS (A-AUTH-06). |
 | `BHARATLCA_ALLOWED_ORIGINS` | API | Web addresses allowed to call the API with the cookie from another origin (comma separated). Same-address requests do not need it. |
 | `BHARATLCA_RATE_LIMIT` | API | `off` switches the per-visitor limits off; default on (off under the test suite). |
-| `BHARATLCA_RATE_QUERY` / `_DB` / `_ENGINE` | API | `N/S`: SQL console 30/60, other explorer requests 300/60, calculations 30/60 by default (A-DEP-01). |
+| `BHARATLCA_RATE_QUERY` / `_DB` / `_ENGINE` | API | `N/S`: SQL console 30/60, other explorer requests 300/60, calculations 120/60 by default (A-DEP-01). These are only the starting values: a limit an admin saves under Settings > Limits overrides its variable. |
+| `BHARATLCA_RATE_AUTH` | API | `N/S`: new accounts, guest and Google sign-ins per address, default 20/60 (A-DEP-01). |
+| `BHARATLCA_CALC_SLOTS` / `_CALC_PER_CLIENT` / `_CALC_WAIT` | API | Calculations at once per copy (default 2), of which one address may hold (default 1), and how long one waits in line (default 20 s) (A-DEP-10). |
+| `BHARATLCA_DB_AT_ONCE` / `_DB_WAIT` | API | Explorer requests of one address at once (default 3) and how long a further one waits (default 10 s) (A-DEP-12). |
 | `BHARATLCA_API_PREFIX` | API | Where the API answers in the hosted image, default `/api` (A-DEP-06). |
 | `BHARATLCA_CONTRIB_DIR`, `BHARATLCA_SIGNOFFS_FILE` | API image | Set in `deploy/api/Dockerfile` to `/tmp/contrib` and `/tmp/signoffs.csv`: the only files the API writes (A-DEP-07). Leave them. |
 | `BHARATLCA_VAULT_SALT` | API | Salt for contributor names in the supplier vault. |

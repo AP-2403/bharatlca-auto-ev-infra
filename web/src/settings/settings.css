@@ -1,0 +1,84 @@
+/* Settings page (/settings): layout only. Colours, sizes, buttons, inputs, cards, messages and the top bar are the
+   shared kit (styles/tokens.css, styles/components.css); the list of sections is the kit's side list (AppSide). */
+
+.set-cards { display: flex; flex-direction: column; gap: var(--s-4); height: auto; }
+.set-intro { margin: 0; color: var(--text-muted); max-width: 70ch; }
+.set-app .set-h3 { margin: var(--s-4) 0 var(--s-2); font-size: var(--fs-md); }
+
+/* ---- rows: the kit's .field--row; a control that is not full width sits at the right */
+.set-rows { display: flex; flex-direction: column; }
+.set-app .field__control { min-width: 0; }
+.set-app .field__control > .input:not([class*="input--"]) { max-width: 320px; }
+.set-app .field__control > textarea.input { max-width: none; }
+.set-meta { color: var(--text-muted); }
+.set-warn { color: var(--danger); }
+.set-value { color: var(--text); overflow-wrap: anywhere; text-align: right; }
+.set-inline { display: flex; gap: var(--s-2); align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+.set-inline .input { flex: 1 1 180px; min-width: 0; }
+.set-inline .input--sm { flex: 0 0 auto; }
+.set-actions { display: flex; gap: var(--s-3); align-items: center; flex-wrap: wrap; padding-top: var(--s-3); }
+.set-actions .set-check { margin-right: auto; }
+
+/* ---- secrets shown once, a form inside a card, the banner preview, code */
+.set-once { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; padding: var(--s-4); margin: var(--s-1) 0 var(--s-3); border-radius: var(--r-md); background: var(--accent-soft); border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); }
+.set-once p { margin: 0; color: var(--text); }
+.set-once-value { display: flex; gap: var(--s-2); align-items: center; width: 100%; flex-wrap: wrap; }
+.set-once-value code { flex: 1 1 240px; min-width: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); background: var(--surface); border: 1px solid var(--line); font-size: var(--fs-sm); overflow-wrap: anywhere; user-select: all; }
+.set-sub { margin: var(--s-1) 0 var(--s-3); padding: var(--s-1) var(--s-4) var(--s-3); border-radius: var(--r-md); border: 1px dashed var(--line); background: var(--surface-2); }
+.set-preview { display: flex; flex-direction: column; gap: var(--s-1); padding: var(--s-3) 0 0; }
+.set-preview .site-banner { border: 1px solid var(--line); border-radius: var(--r-sm); animation: none; }
+.set-code { margin: var(--s-2) 0; padding: var(--s-3); border-radius: var(--r-sm); background: var(--surface-2); border: 1px solid var(--line-soft); overflow-x: auto; font-size: var(--fs-sm); }
+.set-confirm-wide { display: flex; margin-top: var(--s-3); }
+
+/* ---- lists (sessions, tokens, saved queries, users, activity) */
+.set-list { list-style: none; margin: var(--s-3) 0 0; padding: 0; display: flex; flex-direction: column; }
+.set-item { display: flex; gap: var(--s-2) var(--s-4); align-items: center; justify-content: space-between; padding: var(--s-3) 0; border-top: 1px solid var(--line-soft); flex-wrap: wrap; }
+.set-list > .set-item:first-child { border-top: 0; }
+.set-item.is-faded .set-item-main > strong { color: var(--text-muted); }
+.set-item.is-bad .set-item-main > span:first-child strong { color: var(--danger); }
+.set-item-main { display: flex; flex-direction: column; gap: 3px; min-width: 0; flex: 1 1 280px; }
+.set-item-main > strong { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; overflow-wrap: anywhere; }
+.set-item-tools { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+.set-menu { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-2); min-width: 220px; }
+/* a row's role question: right after the role select in the page order, shown on its own line under the buttons */
+.set-role-ask { order: 1; flex: 1 0 100%; display: flex; justify-content: flex-end; }
+.set-role-ask:empty { flex-basis: 0; margin-left: -6px; }
+/* a row's own result line and a temporary password, under the row */
+.set-item-more { flex: 1 0 100%; min-width: 0; }
+.set-item-more .set-once { margin: 2px 0 4px; }
+.set-item-more .msg { margin: 2px 0 0; }
+.set-sql { display: block; max-width: 100%; font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-target { font-family: var(--font-mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.set-guests { margin-top: var(--s-4); }
+.set-day { padding: var(--s-4) 0 var(--s-1); }
+.set-day h3 { margin: 0; font-size: var(--fs-xs); font-weight: var(--fw-semibold); letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); }
+.set-list > .set-day + .set-item { border-top: 0; }
+.set-toolbar { display: flex; gap: var(--s-2); flex-wrap: wrap; align-items: center; margin: var(--s-2) 0 var(--s-1); }
+.set-toolbar input[type="search"] { flex: 1 1 220px; min-width: 0; width: auto; }
+.set-toolbar .set-toolbar__main { margin-left: auto; }
+.set-pager { display: flex; gap: var(--s-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; margin-top: var(--s-3); }
+.set-pager .hint { margin-right: auto; }
+
+/* ---- database facts and tables */
+.set-facts { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--s-3); margin: var(--s-2) 0 var(--s-3); }
+.set-facts > div { padding: var(--s-3); border-radius: var(--r-md); border: 1px solid var(--line-soft); background: var(--surface-2); min-width: 0; }
+.set-facts dt { color: var(--text-muted); font-size: var(--fs-xs); }
+.set-facts dd { margin: 2px 0 0; font-weight: var(--fw-semibold); overflow-wrap: anywhere; }
+.set-more ul { margin: 6px 0 0; padding-left: 20px; columns: 2; }
+.set-table { max-height: 420px; margin-bottom: var(--s-2); }
+
+/* ---- phones and narrow windows */
+@media (max-width: 860px) {
+  .set-value { text-align: left; }
+  .set-inline { justify-content: flex-start; }
+  .set-item-tools { justify-content: flex-start; }
+  .set-toolbar .set-toolbar__main { margin-left: 0; }
+  .set-more ul { columns: 1; }
+  .set-facts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-2); }
+}
+@media (max-width: 600px) {
+  .set-toolbar select.input { flex: 1 1 150px; }
+}
+
+/* ---- density (Settings > Appearance): compact puts data-density="compact" on <html> */
+:root[data-density="compact"] .set-item { padding: 7px 0; }

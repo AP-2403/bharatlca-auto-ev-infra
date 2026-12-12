@@ -30,7 +30,7 @@ What is in the repository now:
 | Inventory | 49 unit processes and 65 flows. The PDF target was about 10 materials and 8 processes |
 | Sources | 69 registered sources, each with tier and licence |
 | Methods | Monte Carlo with common random numbers, Sobol indices, data-gap ranking, Brightway 2.5 cross-check |
-| Contribution | Five-step Contribute flow, confidential supplier vault, openLCA and PCF exports |
+| Contribution | Five-step add-data flow (Database > Add data), confidential supplier vault, openLCA and PCF exports |
 | Release | Versioned releases with data hash. Still to do for P0: the v1.0 tag, the Zenodo DOI and the offline Docker image (`docs/remaining_work.md`) |
 
 ## P1: ICAT pilot (6–12 months)
@@ -39,7 +39,7 @@ What is in the repository now:
 
 What the design already supports:
 - A vehicle is a BOM template plus use-phase parameters.
-- A new segment needs no engine change: upload a BOM template for each model through the Contribute flow.
+- A new segment needs no engine change: upload a BOM template for each model through the add-data flow (Database > Add data).
 - The use-phase model (PDF Eq. 1) takes energy per km, real-world factor and lifetime as inputs.
 - The grid layer already covers every state.
 
@@ -96,7 +96,7 @@ What the design already supports:
 - PCF summaries carry their release, data hash and contributing processes.
 
 What to add:
-- A verifier role in the Contribute flow, with a status for verified PCFs.
+- A verifier role in the add-data flow, with a status for verified PCFs.
 - Primary-data share from the supplier's own data. The P0 export sets it to 0 (A-X-05).
 
 **Links to national data systems**

@@ -1,4 +1,4 @@
-"""GET /showcase (api/main.py): the one data answer that needs no session, for the public landing page (A-AUTH-07).
+"""GET /showcase (api/routers/meta.py): the one data answer that needs no session, for the public landing page (A-AUTH-07).
 
 It is built from the same functions as the routes it stands for, so it must equal what they answer. Runs against the
 local database, like tests/test_auth.py."""
@@ -66,7 +66,7 @@ def test_no_trace_when_nothing_is_signed_off(cl, monkeypatch):
 
 
 def test_kept_for_five_minutes(cl, monkeypatch):
-    from api import main
+    from api.routers import meta as main
     first = cl.get("/showcase").json()
     calls = []
     build = main._showcase_build
@@ -82,17 +82,22 @@ def test_kept_for_five_minutes(cl, monkeypatch):
 def test_a_part_that_fails_is_null_and_not_kept(cl, monkeypatch):
     from fastapi import HTTPException
 
-    from api import dbexplorer, main
+    from api import dbexplorer
+    from api.routers import meta as main
 
     def down():
         raise HTTPException(503, "the read-only database login cannot connect")
     real = dbexplorer.tables
     monkeypatch.setattr(dbexplorer, "tables", down)
-    s = cl.get("/showcase").json()
+    r = cl.get("/showcase")
+    s = r.json()
     assert s["tables"] is None and s["sources"]                          # the rest still shows
     assert main._showcase_cache is None
+    assert r.headers["cache-control"] == "no-store" and "etag" not in r.headers   # nor kept by a browser or a CDN
     monkeypatch.setattr(dbexplorer, "tables", real)
-    assert cl.get("/showcase").json()["tables"]                          # the next visitor gets it all
+    r = cl.get("/showcase")
+    assert r.json()["tables"]                                            # the next visitor gets it all
+    assert r.headers["cache-control"] == "public, max-age=300" and r.headers["etag"]
 
 
 @pytest.mark.real_auth

@@ -104,7 +104,7 @@ Both differences are deliberate: Indian imported cells come from China (A-M-20),
 
 ## 3 AI extraction
 
-The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared with the rule-based parser, triangulated, and queued for human approval (`/review`). Nothing reaches the engine without approval and the five Contribute steps (A-N3-01..10).
+The N3 pipeline is built (`curation/`, PDF Fig. 2): pdfplumber selects the BRSR Principle 6 tables, Gemini extracts each table once with a fixed JSON schema, and every value is checked for unit, plausibility range, verbatim quoted span, value-in-span and the in-report balance. It is then compared with the rule-based parser, triangulated, and queued for human approval (Calculator > Review queue, `/tools/review`). Nothing reaches the engine without approval and the five Contribute steps (A-N3-01..10).
 
 ### 3.1 Recorded runs
 

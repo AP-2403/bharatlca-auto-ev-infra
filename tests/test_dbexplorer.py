@@ -3,6 +3,7 @@ the read-only login. The security tests are the point of the file: what the publ
 decided by PostgreSQL (db/migrations/001_explorer.sql), and each refusal is checked here (A-DB-01 to A-DB-03)."""
 import json
 import os
+import re
 import time
 from decimal import Decimal
 from pathlib import Path
@@ -78,7 +79,7 @@ def test_table_schema_comes_from_the_catalogue(cl):
     t = cl.get("/db/tables/exchange").json()
     cols = {c["name"]: c for c in t["columns"]}
     assert cols["amount"]["type"] == "double precision" and cols["amount"]["category"] == "number"
-    assert "flow.unit" in cols["amount"]["description"]             # the note after the column in db/schema.sql
+    assert "unit of the flow" in cols["amount"]["description"]      # COMMENT ON COLUMN (004_upgrade.sql)
     assert cols["provider_process_id"]["nullable"] and not cols["process_id"]["nullable"]
     assert {(f["columns"][0], f["table"]) for f in t["foreign_keys"]} == {
         ("flow_id", "flow"), ("process_id", "process"), ("provenance_id", "provenance"),
@@ -145,11 +146,14 @@ def test_rows_wildcards_in_text_are_literal(cl):
 
 def test_rows_free_text_and_bad_requests(cl):
     assert cl.get("/db/tables/process/rows", params={"q": "bayer"}).json()["total"] >= 1
-    for params, code in (({"filter": "year:eq:abc"}, 400), ({"filter": "nope:eq:1"}, 400),
-                         ({"filter": "year:like:1"}, 400), ({"filter": "year"}, 400), ({"sort": "nope"}, 400),
-                         ({"columns": "id,nope"}, 400), ({"limit": 0}, 422), ({"offset": -1}, 422),
-                         ({"filter": "id:in:[1"}, 400), ({"filter": "year:in:a,b"}, 400)):
-        assert cl.get("/db/tables/process/rows", params=params).status_code == code, params
+    for params, code in (({"filter": "year:eq:abc"}, 422), ({"filter": "nope:eq:1"}, 422),
+                         ({"filter": "year:like:1"}, 422), ({"filter": "year"}, 422), ({"sort": "nope"}, 422),
+                         ({"columns": "id,nope"}, 422), ({"limit": 0}, 422), ({"offset": -1}, 422),
+                         ({"offset": 99999999999999999999}, 422),
+                         ({"filter": "id:in:[1"}, 422), ({"filter": "year:in:a,b"}, 422)):
+        r = cl.get("/db/tables/process/rows", params=params)
+        assert r.status_code == code and r.json()["code"] == "invalid_input", params      # 422: an invalid value
+        assert not re.search(r"syntax for type|out of range|bigint", r.json()["detail"]), params
     assert cl.get("/db/tables/nope/rows").status_code == 404
     assert cl.get("/db/tables/process/rows", params={"limit": 9999}).json()["limit"] == dx.PAGE_MAX
 
@@ -157,10 +161,10 @@ def test_rows_free_text_and_bad_requests(cl):
 def test_rows_identifiers_are_never_sql(cl, owner):
     before = _count(owner, "process")
     for bad in ('id"; DROP TABLE process; --', "id; select 1", 'id" OR 1=1 --'):
-        assert cl.get("/db/tables/process/rows", params={"sort": bad}).status_code == 400
-        assert cl.get("/db/tables/process/rows", params={"columns": bad}).status_code == 400
-        assert cl.get("/db/tables/process/rows", params={"filter": f"{bad}:eq:1"}).status_code == 400
-        assert cl.get(f"/db/tables/{bad}/rows").status_code in (400, 404)
+        assert cl.get("/db/tables/process/rows", params={"sort": bad}).status_code == 422
+        assert cl.get("/db/tables/process/rows", params={"columns": bad}).status_code == 422
+        assert cl.get("/db/tables/process/rows", params={"filter": f"{bad}:eq:1"}).status_code == 422
+        assert cl.get(f"/db/tables/{bad}/rows").status_code in (422, 404)
     r = cl.get("/db/tables/process/rows", params={"filter": "id:eq:x' OR '1'='1"})
     assert r.status_code == 200 and r.json()["total"] == 0
     assert _count(owner, "process") == before
@@ -246,7 +250,7 @@ def test_search_skips_link_columns_and_limits(cl):
     assert {g["table"] for g in one["groups"]} <= {"process", "flow"}
     assert all(len(g["results"]) == 1 and g["hits"] >= 1 for g in one["groups"])
     assert cl.get("/db/search", params={"q": "a"}).status_code == 422
-    assert cl.get("/db/search", params={"q": "  a  "}).status_code == 400
+    assert cl.get("/db/search", params={"q": "  a  "}).status_code == 422          # the same rule, the same answer
     assert cl.get("/db/search", params={"q": "steel", "tables": "nope"}).status_code == 404
     assert cl.get("/db/search", params={"q": "100%"}).status_code == 200          # % is text, not a pattern
 
@@ -323,7 +327,7 @@ def test_stats_bad_requests(cl):
                    {"table": "process", "group_by": "year", "measure": "sum"},
                    {"table": "process", "group_by": "year", "measure": "sum", "column": "name"},
                    {"table": "process", "group_by": ""}):
-        assert cl.get("/db/stats", params=params).status_code == 400, params
+        assert cl.get("/db/stats", params=params).status_code == 422, params
     assert cl.get("/db/stats", params={"table": "nope", "group_by": "id"}).status_code == 404
     assert cl.get("/db/stats", params={"table": "process", "group_by": "year", "measure": "drop"}).status_code == 422
 
@@ -424,13 +428,14 @@ def test_query_errors_point_at_the_mistake(cl):
     assert b["sqlstate"] == "42703" and "name" in b["hint"]
     assert "SELECT id,\n nme FROM process"[b["position"]:].startswith("nme")
     r = _q(cl, "SELECT 1/0")
-    assert r.status_code == 400 and "division by zero" in r.json()["detail"] and "position" not in r.json()
+    assert r.status_code == 400 and "division by zero" in r.json()["detail"].lower() and "position" not in r.json()
+    assert r.json()["code"] == "query_error" and r.json()["request_id"]
     assert _q(cl, "SELEC 1").status_code == 400
     for body in ({}, {"sql": ""}, {"sql": "   "}, {"sql": 5}, {"sql": "SELECT 1", "limit": 0},
                  {"sql": "SELECT 1", "limit": "5"}, {"sql": "SELECT 1", "limit": True}):
         assert cl.post("/db/query", json=body).status_code == 422, body
-    assert _q(cl, "SELECT '" + "x" * dx.QUERY_MAX_CHARS + "'").status_code == 400
-    assert _q(cl, "SELECT 'a\x00b'").status_code == 400
+    assert _q(cl, "SELECT '" + "x" * dx.QUERY_MAX_CHARS + "'").status_code == 422
+    assert _q(cl, "SELECT 'a\x00b'").status_code == 422
 
 
 WRITES = [
@@ -468,6 +473,11 @@ WRITES = [
     "SELECT * FROM vault.entry",
     "SELECT count(*) FROM vault.entry",
     "SELECT pg_terminate_backend(pg_backend_pid())",
+    "SELECT pg_cancel_backend(2147483000)",
+    "SELECT count(pg_stat_get_backend_activity(s)) FROM pg_stat_get_backend_idset() s",
+    "SELECT pg_stat_get_backend_client_addr(1)",
+    "SELECT pg_try_advisory_lock(987654321)",
+    "SELECT pg_advisory_lock(1, 2)",
     "SELECT set_config('role', 'bharatlca', false)",
     "SELECT pg_reload_conf()",
     "SELECT dblink('dbname=bharatlca', 'select 1')",
@@ -588,14 +598,19 @@ def test_reader_cannot_write_even_when_it_tries_to_lift_its_own_limits(owner):
                 c.execute(sql)
 
 
+MIGRATIONS = ["001_explorer.sql", "002_auth.sql", "003_settings.sql", "004_upgrade.sql", "005_reader_functions.sql"]
+
+
 def test_migrations_are_repeatable_and_grant_nothing_new(owner):
     from db.migrate import apply
-    assert apply(owner) == ["001_explorer.sql", "002_auth.sql"] == apply(owner)
+    assert apply(owner) == MIGRATIONS == apply(owner)
     owner.execute("CREATE TABLE secret_later (a int)")                       # a table added after the migration
     try:
+        owner.execute("TRUNCATE schema_migrations")                           # every file runs again ...
+        assert apply(owner) == MIGRATIONS
         with dbc.reader_connect(os.environ["TEST_DATABASE_URL"]) as c, pytest.raises(
                 psycopg.errors.InsufficientPrivilege):
-            c.execute("SELECT * FROM secret_later")                           # stays closed until a migration opens it
+            c.execute("SELECT * FROM secret_later")                           # ... and still grants it nothing
     finally:
         owner.execute("DROP TABLE secret_later")
 
@@ -641,13 +656,14 @@ def test_explorer_fails_closed_without_the_reader_login(cl, monkeypatch):
     monkeypatch.setattr(dx, "reader", none)
     for r in (cl.get("/db/tables"), cl.get("/db/tables/process/rows"), _q(cl, "SELECT 1"),
               cl.get("/db/search", params={"q": "steel"})):
-        assert r.status_code == 503 and "DATABASE_READER_URL" in r.json()["detail"]
+        assert r.status_code == 503 and r.json()["code"] == "not_configured" and "set up" in r.json()["detail"]
+        assert "DATABASE_READER_URL" not in r.text
 
     def down():
         raise psycopg.OperationalError('password authentication failed for user "bharatlca_reader"')
     monkeypatch.setattr(dx, "reader", down)
     r = cl.get("/db/tables")
-    assert r.status_code == 503 and "db.migrate" in r.json()["detail"]
+    assert r.status_code == 503 and r.json()["code"] == "db_unavailable" and "db.migrate" not in r.text
     assert cl.get("/db/info").status_code == 200 and cl.get("/db/query/examples").status_code == 200
 
 
@@ -693,11 +709,19 @@ def test_jsonable_is_safe_for_javascript():
     assert dx._jsonable("x" * 10, 4) == "xxxx…" and dx._jsonable(b"\x01\x02") == "\\x0102"
 
 
-def test_column_notes_are_read_from_schema_sql():
-    notes = dx.COLUMN_NOTES
-    assert "verbatim" in notes[("provenance", "quoted_span")]
-    assert "international proxy" in notes[("process", "gapfill_level")]          # the continuation lines too
-    assert ("exchange", "CHECK") not in notes and all(t and c for t, c in notes)
+def test_every_table_and_column_has_plain_help_from_the_database(cl):
+    """The help next to each table and column is the database's own COMMENT ON (A-DB-07), in plain words."""
+    s = cl.get("/db/schema").json()
+    jargon = ("PDF", "§", ".py", "/runs/", "N3", "N6", "N8", "A-", "CI check", "TODO")
+    for t in s["tables"]:
+        assert t["description"] and t["description"].endswith("."), t["name"]
+        for c in t["columns"]:
+            d = c["description"]
+            assert d and d[0].isupper() or d.split(" ")[0] in ("technosphere", "input"), (t["name"], c["name"])
+            assert not any(j in d for j in jargon), (t["name"], c["name"], d)
+    cols = {c["name"]: c["description"] for c in next(t for t in s["tables"] if t["name"] == "exchange")["columns"]}
+    assert cols["dqi_reliability"] == "How trustworthy the source is: 1 best, 5 worst."
+    assert not hasattr(dx, "COLUMN_NOTES") and not hasattr(dx, "TABLE_DESCRIPTIONS")
 
 
 def test_info_matches_the_limits(cl):
@@ -813,7 +837,7 @@ def test_rows_repeated_column_names_are_returned_once(cl):
 def test_migrations_apply_inside_a_transaction_too(owner):
     from db.migrate import apply
     with psycopg.connect(os.environ["TEST_DATABASE_URL"]) as c:                    # not autocommit
-        assert apply(c) == ["001_explorer.sql", "002_auth.sql"]
+        assert apply(c) == MIGRATIONS
         c.commit()
     with dbc.reader_connect(os.environ["TEST_DATABASE_URL"]) as c:
         assert c.execute("SELECT count(*) FROM process").fetchone()[0] > 0
@@ -892,3 +916,57 @@ def test_responses_match_the_contract(cl, owner):
     check(_q(cl, "SELECT id,\n nme FROM process"), "/db/query", "post")
     check(_q(cl, "DELETE FROM process"), "/db/query", "post")
     check(_q(cl, "SELECT 1/0"), "/db/query", "post")
+
+
+# ---------------------------------------------------------------- names of people in the change history (A-DB-11)
+@pytest.mark.parametrize("role, sees_names", [("guest", False), ("user", False), ("editor", True), ("admin", True)])
+def test_people_in_the_history_are_named_for_editors_and_admins_only(cl, owner, monkeypatch, role, sees_names):
+    from api import auth
+    from api.main import app
+    who = {"id": None if role == "guest" else 7, "email": None, "name": "x", "role": role}
+    monkeypatch.setitem(app.dependency_overrides, auth.require_session, lambda: who)
+    sid = owner.execute("SELECT id FROM source ORDER BY id LIMIT 1").fetchone()[0]
+    rows = [("Mask Person", "signoff_source"), ("Mask Person", "load_template"), ("etl:mask.loader", "load_template")]
+    ids = [owner.execute("INSERT INTO audit_log (actor, action, object_type, object_id) VALUES (%s, %s, 'source', %s) "
+                         "RETURNING id", (a, act, sid)).fetchone()[0] for a, act in rows]
+    try:
+        mine = set(ids)
+        expect = (["Mask Person", "Mask Person", "etl:mask.loader"] if sees_names
+                  else ["A reviewer", "A contributor", "etl:mask.loader"])
+        act = cl.get("/db/activity", params={"object_id": sid, "limit": 500}).json()["entries"]
+        assert [e["actor"] for e in sorted((e for e in act if e["id"] in mine), key=lambda e: e["id"])] == expect
+        hist = cl.get(f"/db/tables/source/rows/{sid}").json()["history"]
+        assert [h["actor"] for h in sorted((h for h in hist if h["id"] in mine), key=lambda h: h["id"])] == expect
+        page = cl.get("/db/tables/audit_log/rows", params={"filter": f"id:in:{','.join(map(str, ids))}",
+                                                           "sort": "id"}).json()
+        assert [r["actor"] for r in page["rows"]] == expect
+        csv_text = cl.get("/db/tables/audit_log/rows", params={"filter": f"id:in:{','.join(map(str, ids))}",
+                                                               "format": "csv"}).text
+        one = cl.get(f"/db/tables/audit_log/rows/{ids[0]}").json()["record"]
+        assert one["actor"] == expect[0]
+        found = cl.get("/db/search", params={"q": "Mask Person", "tables": "audit_log"}).json()
+        by_name = cl.get("/db/activity", params={"actor": "Mask Person"}).json()
+        machine = cl.get("/db/activity", params={"actor": "etl:mask.loader"}).json()
+        assert machine["total"] == 1 and machine["entries"][0]["actor"] == "etl:mask.loader"
+        if sees_names:
+            assert by_name["total"] == 2 and "Mask Person" in csv_text and found["total"] >= 2
+        else:
+            assert by_name == {"total": 0, "limit": 50, "offset": 0, "entries": []}
+            assert found["groups"] == []
+            for text in (json.dumps(act), json.dumps(hist), json.dumps(page), csv_text, json.dumps(one)):
+                assert "Mask Person" not in text
+    finally:
+        owner.execute("DELETE FROM audit_log WHERE id = ANY(%s)", (ids,))
+
+
+def test_masked_actor_words_match_the_web():
+    """The same words as web/src/db/read.ts actorOf for someone who may not see names."""
+    assert dx.masked_actor("Ayyam", "signoff_source") == "A reviewer"
+    assert dx.masked_actor("Ayyam", "1_template_submitted") == "A contributor"
+    assert dx.masked_actor("Ayyam", "load_template") == "A contributor"
+    assert dx.masked_actor("Ayyam", None) == "A reviewer"
+    assert dx.masked_actor("etl:ingestion.etl.brsr", "load_template") == "etl:ingestion.etl.brsr"
+    assert dx.masked_actor("system", "x") == "system"
+    assert dx.masked_actor("n3", "n3_approved") == "n3" and dx.masked_actor("someone", "n3_extracted") == "someone"
+    assert dx.masked_actor("someone", "n3_approved") == "A reviewer"
+    assert dx.names_visible({"role": "editor"}) and not dx.names_visible({"role": "user"}) and not dx.names_visible(None)

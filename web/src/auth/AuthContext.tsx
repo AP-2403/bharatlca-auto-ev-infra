@@ -1,85 +1,120 @@
 // Who is signed in, for the whole app. The session itself is an HttpOnly cookie the API sets (api/auth.py): the
-// browser keeps it, this file never sees it. Roles: guest and user read; admin also writes.
-import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
-import { Navigate, useLocation } from 'react-router-dom'
-import { API_BASE, onSessionEnded, request, type Schemas } from '../api/client'
+// browser keeps it, this file never sees it. Roles (auth/access.ts): guest and user read; editor also adds data;
+// admin also approves, publishes and administers. The API decides; these checks only choose what to show.
+// Personal settings (settings/prefs.ts) ride along: an account's come from the server (/auth/me user.prefs) and are
+// saved there (PUT /me/prefs); a guest's or visitor's stay in this browser.
+// Three things can be true after the first check: someone is signed in, nobody is, or the API could not be
+// reached at all (status 'unreachable': it is down or restarting). The last is NOT "signed out": guarded pages
+// then show a calm "cannot reach the server" screen with a retry (auth/RequireAuth.tsx) instead of the sign-in
+// form, and the check repeats by itself every few seconds until the API answers.
+// The guard (RequireAuth) and safeNext live in auth/RequireAuth.tsx and auth/next.ts; useAuth and the shared types
+// in auth/useAuth.ts (a file of components only keeps fast refresh working).
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { me as meApi } from '../api/account'
+import { ApiError, onSessionEnded, request, send } from '../api/client'
+import { applyPrefs, localPrefs, normalize, saveLocalPrefs, type Prefs } from '../settings/prefs'
+import { setTheme, setThemeSaver } from '../theme'
+import { Ctx, RETRY_MS, type Auth, type AuthStatus, type AuthUser, type Config, type Session } from './useAuth'
 
-export type AuthUser = Schemas['AuthUser']
-type Config = { google_client_id: string | null; guest: boolean; sign_up: boolean; password_min: number }
-type Session = { user: AuthUser | null }
-
-type Auth = {
-  user: AuthUser | null
-  /** the first check is still running */
-  loading: boolean
-  config: Config | null
-  signIn: (email: string, password: string) => Promise<AuthUser>
-  signUp: (email: string, password: string, name: string) => Promise<AuthUser>
-  google: (credential: string) => Promise<AuthUser>
-  guest: () => Promise<AuthUser>
-  signOut: () => Promise<void>
-}
-
-const Ctx = createContext<Auth | null>(null)
+const NO_PREFS: Prefs = {}
 const post = (path: string, body?: unknown) =>
   request<Session>(path, { method: 'POST', body: body === undefined ? undefined : JSON.stringify(body) })
 
+/** No answer at all (network down) or a server-side failure: the API cannot say who is signed in. */
+const cannotSay = (e: unknown) => !(e instanceof ApiError) || e.status >= 500
+
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  const [status, setStatus] = useState<AuthStatus>('checking')
+  const [ended, setEnded] = useState(false)
   const [config, setConfig] = useState<Config | null>(null)
+  const [local, setLocal] = useState<Prefs>(localPrefs)
+  // who is signed in, readable at once by callbacks: `put` sets it together with the state, so a 401 that arrives
+  // right after sign-in already knows there was a session to end (the effect keeps it in step with prefs changes)
+  const userRef = useRef(user)
+  useEffect(() => { userRef.current = user }, [user])
+  const put = useCallback((u: AuthUser | null) => { userRef.current = u; setUser(u) }, [])
+  const live = useRef(true)
+  useEffect(() => { live.current = true; return () => { live.current = false } }, [])
+
+  /** Ask who is signed in. A network failure or a 5xx leaves the person as they were and marks the API unreachable. */
+  const check = useCallback(() => request<Session>('/auth/me').then(
+    (s) => { if (live.current) { put(s.user); setStatus('ok') } },
+    (e: unknown) => {
+      if (!live.current) return
+      if (cannotSay(e)) setStatus('unreachable')
+      else { put(null); setStatus('ok') }
+    },
+  ), [put])
+  const loadConfig = useCallback(() => request<Config>('/auth/config').then(
+    (c) => { if (live.current) setConfig(c) },
+    () => { /* the defaults stand */ },
+  ), [])
+  useEffect(() => { void check(); void loadConfig() }, [check, loadConfig])
+  // while the API is unreachable, keep asking quietly; the screens change by themselves when it answers
   useEffect(() => {
-    let live = true
-    request<Session>('/auth/me').then((s) => { if (live) setUser(s.user) }).catch(() => { /* API down: signed out */ })
-      .finally(() => { if (live) setLoading(false) })
-    request<Config>('/auth/config').then((c) => { if (live) setConfig(c) }).catch(() => {})
-    return () => { live = false }
+    if (status !== 'unreachable') return
+    const t = setInterval(() => { void check(); if (!config) void loadConfig() }, RETRY_MS)
+    return () => clearInterval(t)
+  }, [status, check, loadConfig, config])
+  // a data call answered 401: the session has ended, so forget the user; RequireAuth sends them to /login with the reason
+  useEffect(() => onSessionEnded(() => { if (userRef.current) setEnded(true); put(null) }), [put])
+  const take = useCallback((s: Session) => { put(s.user); setStatus('ok'); setEnded(false); return s.user! }, [put])
+  const loading = status === 'checking'
+
+  const isAccount = !!user && user.role !== 'guest' && user.id != null
+  const serverPrefs = isAccount ? (user!.prefs as Prefs | undefined) ?? NO_PREFS : null
+  // put in force at once (before the screens render) for the formatters; an account's saved theme replaces this browser's
+  const prefs = useMemo(() => applyPrefs(serverPrefs ?? local), [serverPrefs, local])
+  const savedTheme = isAccount ? (serverPrefs as Prefs).theme : undefined
+  useEffect(() => { if (savedTheme) setTheme(savedTheme, { save: false }) }, [savedTheme, user?.id])
+
+  const savePrefs = useCallback(async (patch: Prefs) => {
+    const u = userRef.current
+    if (!u || u.role === 'guest' || u.id == null) {
+      if (patch.theme) setTheme(patch.theme, { save: false })
+      setLocal((p) => { const next = { ...p, ...patch }; saveLocalPrefs(next); return next })
+      return
+    }
+    const before = (u.prefs ?? {}) as Prefs
+    const merged = { ...before, ...patch }
+    setUser((x) => (x && x.id === u.id ? { ...x, prefs: merged } : x))
+    if (patch.theme) setTheme(patch.theme, { save: false })
+    try {
+      const saved = await meApi.savePrefs(merged)
+      setUser((x) => (x && x.id === u.id ? { ...x, prefs: (saved ?? merged) as AuthUser['prefs'] } : x))
+    } catch (e) {
+      setUser((x) => (x && x.id === u.id ? { ...x, prefs: before } : x))
+      if (patch.theme) setTheme(normalize(before).theme, { save: false })
+      throw e
+    }
   }, [])
-  // a data call answered 401: the session has ended, so forget the user and let RequireAuth send them to /login
-  useEffect(() => onSessionEnded(() => setUser(null)), [])
-  const take = useCallback((s: Session) => { setUser(s.user); return s.user! }, [])
+  // the theme switch in the top bar saves to the account too
+  useEffect(() => (isAccount ? setThemeSaver((theme) => { savePrefs({ theme }).catch(() => { /* the switch still works for this visit */ }) }) : undefined),
+    [isAccount, savePrefs])
+
+  const refresh = useCallback(async () => {
+    const s = await request<Session>('/auth/me')
+    put(s.user)
+    setStatus('ok')
+  }, [put])
+  const refreshConfig = useCallback(async () => {
+    const c = await request<Config>('/auth/config')
+    setConfig(c)
+  }, [])
+
   const value = useMemo<Auth>(() => ({
-    user, loading, config,
+    user, loading, status, ended, retry: check, config, prefs, isAccount,
     signIn: (email, password) => post('/auth/login', { email, password }).then(take),
     signUp: (email, password, name) => post('/auth/register', { email, password, name }).then(take),
     google: (credential) => post('/auth/google', { credential }).then(take),
     guest: () => post('/auth/guest').then(take),
     signOut: async () => {
-      await fetch(`${API_BASE}/auth/logout`, { method: 'POST', credentials: 'include' }).catch(() => {})
-      setUser(null)
+      await send('/auth/logout', { method: 'POST' }).catch(() => {})
+      setEnded(false)
+      put(null)
     },
-  }), [user, loading, config, take])
+    savePrefs, refresh, refreshConfig,
+  }), [user, loading, status, ended, check, config, prefs, isAccount, take, savePrefs, refresh, refreshConfig, put])
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
-}
-
-export function useAuth(): Auth {
-  const a = useContext(Ctx)
-  if (!a) throw new Error('useAuth outside AuthProvider')
-  return a
-}
-
-/** Screens behind a sign-in (a guest is enough). Anyone else goes to /login and comes back here afterwards. */
-export function RequireAuth({ children, role }: { children: ReactNode; role?: 'admin' }) {
-  const { user, loading } = useAuth()
-  const where = useLocation()
-  if (loading) return <div className="auth-wait" role="status">Checking your sign-in…</div>
-  if (!user) return <Navigate to={`/login?${new URLSearchParams({ next: where.pathname + where.search })}`} replace />
-  if (role === 'admin' && user.role !== 'admin') return <NotAllowed />
-  return <>{children}</>
-}
-
-function NotAllowed() {
-  return (
-    <section className="auth-denied">
-      <h1>Admins only</h1>
-      <p>Your account can read everything, but this page makes changes, so it needs an admin account.</p>
-    </section>
-  )
-}
-
-/** Where to go after signing in: only addresses inside this app, never another site. */
-export function safeNext(next: string | null): string {
-  // browsers drop tabs and newlines in an address and read "/\" like "//", so either would lead to another site
-  const n = next?.replace(/[\t\n\r]/g, '') ?? ''
-  return n.startsWith('/') && !/^\/[/\\]/.test(n) && !n.startsWith('/login') ? n : '/db'
 }

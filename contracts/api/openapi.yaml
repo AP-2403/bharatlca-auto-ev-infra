@@ -1,11 +1,29 @@
 openapi: 3.1.0
 info:
   title: BharatLCA-Auto API
-  version: "1.0.0"
+  version: "1.2.0"
   description: |
-    FROZEN CONTRACT (Day 1). The dashboard (WS-3) and the engine/API (WS-2) both build
-    against this file. Change it only with all three workstreams agreeing.
+    The contract between the dashboard (web/, whose types web/src/api/schema.d.ts are generated from this
+    file) and the API (api/). tests/test_contract.py checks that the API serves exactly the operations listed
+    here, and the API reports this file's version (FastAPI version, /health/ready). Change both together.
     Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
+
+    Changes
+    - 1.2.0 (additive): GET /admin/events takes exclude (actions to leave out, repeatable); two maintenance
+      actions, prune-log (log entries older than 180 days and expired sessions) and update-statistics (ANALYZE);
+      /admin/database counts a table that was never analysed instead of giving null; the audit log's actor is a
+      role word ("A reviewer", "A contributor") for guests and read-only accounts in /db/activity, a record's
+      history and audit_log rows and search (editors and admins see names; automatic steps keep theirs).
+      GET /review/ready carries submission (the open submission a company-year was already sent as, or null) and
+      POST /review/contribute answers 409 while that submission is open.
+    - 1.1.0 (additive): accounts, roles, settings, personal (/me) and administration (/admin) routes; the
+      database explorer (/db); the landing showcase; /health/ready; one error envelope (detail, code,
+      request_id, fields) on every error; 403 (not 409) for refusing an action on your own account and for a
+      wrong current password; 422 (not 400) for an invalid filter, sort, column or search in /db; 422 for an
+      unknown case study on /vehicles or status on /contribute; GET /contribute takes limit and offset;
+      moments in UTC with milliseconds and Z (2026-12-09T18:01:30.198Z).
+    - 1.0.0: the first contract (Day 1): catalogue, assess, compare, map, quality, provenance, contribute,
+      review, vault, exports.
 
     Conventions
     - All GHG numbers are kg CO2e (IPCC AR6 GWP100) unless `unit` says otherwise.
@@ -17,9 +35,41 @@ info:
       /auth/google or /auth/guest, or the same value as `Authorization: Bearer <token>`. A guest session
       (POST /auth/guest, no account) is enough to read. Without one the answer is 401 with
       `{"detail": "Sign in to see the data. A guest sign-in is enough to read."}` (response NoSession).
-    - Open without a session: GET /health, GET /meta/release, GET /showcase (what the public landing page
-      shows) and everything under /auth/. The released dataset itself is public on Zenodo with its DOI.
-    - Routes that write also need an admin: 403 for a guest or user.
+    - Open without a session: GET /health, GET /health/ready, GET /meta/release, GET /showcase (what the public landing page
+      shows), GET /site/banner and everything under /auth/. The released dataset itself is public on Zenodo with
+      its DOI.
+    - Roles (A-AUTH-08): guest < user < editor < admin. Routes that add data (POST /contribute,
+      /contribute/json, /contribute/check, /vault/entries) need an editor or admin: 403 for a guest or user.
+      Routes that approve, publish, sign off or administer need an admin: 403 for anyone else.
+    - API tokens (A-AUTH-10): `Authorization: Bearer blca_...` acts as its account, but at most as an editor
+      (403 on admin routes) and never on personal (/me) or administration (/admin) routes.
+    - Read-only maintenance (A-AUTH-13): while the site setting site.read_only is on, the routes that add data
+      answer 503 `{"detail": "The database is in read-only maintenance. Try again later."}` to everyone but
+      admins (response ReadOnly).
+    - A switched-off account cannot sign in (403 "This account is switched off. Ask an admin.") and its
+      sessions and tokens answer as no session (401).
+
+    Errors, headers and limits (api/errors.py, api/middleware.py, docs/api_conventions.md)
+    - Every 4xx and 5xx answer is JSON `{"detail": "<sentence>", "code": "<snake_case>", "request_id": "<id>"}`
+      (schema Error), plus `fields` for invalid values (422) and route extras (retry_after on 429; position,
+      line, column, sqlstate, hint from the SQL console). `detail` is always a string.
+    - Every answer carries X-Request-ID, X-Content-Type-Options: nosniff, Referrer-Policy, a
+      Content-Security-Policy (not on /docs) and, over https, Strict-Transport-Security. Bodies of 1 KB or
+      more are gzipped when the client accepts it.
+    - Cache-Control: public, max-age=300 with a weak ETag on /showcase, /meta/release; private, max-age=300
+      on /states, /sources (they need a session); public, max-age=30 on /site/banner; private, max-age=60 on /db/info, /db/schema, /db/query/examples,
+      /contribute/options; If-None-Match with the same ETag gets 304. Everything else is no-store.
+    - Request bodies: at most 64 KB (413), except the template routes (2 MB JSON, 5 MB file).
+    - Status codes: 400 only for a body that cannot be parsed or SQL the console cannot run; 401 not signed in;
+      403 not allowed (also: an action on your own account, a wrong current password); 404 not found; 409 a
+      real conflict with stored data (duplicate email or name, the last admin); 413 too large; 422 any invalid
+      value; 429 too many requests; 503 the database, a setting or a precomputed result is not available.
+    - Messages: `detail` is one sentence for people, in sentence case with a full stop, saying what to do. It
+      holds no Python, SQL, file paths or assumption codes, except that the SQL console (POST /db/query)
+      repeats PostgreSQL's own words about the query the person wrote.
+    - Moments (timestamptz) are UTC RFC 3339 with milliseconds and Z; dates are YYYY-MM-DD (A-API-05). Cells
+      of the database explorer keep the database's own precision, and its chart buckets are in India time
+      (A-DB-06).
 servers:
   - url: http://localhost:8000
 
@@ -35,7 +85,10 @@ tags:
   - { name: insights }
   - { name: export }
   - { name: vault, description: N8 confidential supplier vault (aggregates of >= 5 contributors only) }
-  - { name: auth, description: "Sign in (email and password, Google, guest) and sign out. Reading needs a session (a guest one is enough; 401 without); every route that writes needs an admin (403 for guest and user). api/auth.py" }
+  - { name: auth, description: "Sign in (email and password, Google, guest, API token) and sign out. Reading needs a session (a guest one is enough; 401 without); adding data needs an editor or admin, approving and administering an admin (403 otherwise). api/auth.py" }
+  - { name: site, description: "Site-wide notices set by an admin (api/settings.py)" }
+  - { name: account, description: "Your own settings, sessions, saved queries and API tokens: any account signed in to the app; a guest or an API token gets 403. api/account.py" }
+  - { name: admin, description: "Administration: users and roles, sessions, site settings, event log, database figures, maintenance and table downloads. Admins signed in to the app only (403 for everyone else and every API token). api/admin.py" }
   - { name: database, description: "Database explorer: browse, search, query and chart every table (read-only login; api/dbexplorer.py)" }
 
 paths:
@@ -44,6 +97,7 @@ paths:
       tags: [auth]
       security: []
       summary: Which ways of signing in this server offers
+      description: "Follows the site settings access.guest, access.sign_up, access.password_min and site.read_only (A-AUTH-09), within 30 s of a change."
       responses:
         "200":
           description: OK
@@ -51,12 +105,13 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [google_client_id, guest, sign_up, password_min]
+                required: [google_client_id, guest, sign_up, password_min, read_only]
                 properties:
                   google_client_id: { type: [string, "null"], description: "null when Google sign-in is not set up" }
-                  guest: { type: boolean }
-                  sign_up: { type: boolean }
-                  password_min: { type: integer }
+                  guest: { type: boolean, description: "guest access is on (access.guest)" }
+                  sign_up: { type: boolean, description: "new accounts can be made on the sign-in page (access.sign_up)" }
+                  password_min: { type: integer, minimum: 8, maximum: 64 }
+                  read_only: { type: boolean, description: "read-only maintenance is on: only admins can add or change data (A-AUTH-13)" }
   /auth/me:
     get:
       tags: [auth]
@@ -68,7 +123,7 @@ paths:
     post:
       tags: [auth]
       security: []
-      summary: Create an account (always role user) and sign in; sets the session cookie
+      summary: Create an account (role from the setting access.default_role, user or editor, never admin) and sign in; sets the session cookie
       requestBody:
         required: true
         content:
@@ -76,11 +131,13 @@ paths:
             schema:
               type: object
               required: [email, password]
-              properties: { email: { type: string }, password: { type: string, minLength: 8 }, name: { type: string } }
+              properties: { email: { type: string }, password: { type: string, minLength: 8, description: "at least access.password_min characters (GET /auth/config)" }, name: { type: string } }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
-        "409": { description: An account with this email exists }
+        "403": { description: "New accounts are switched off (access.sign_up)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: "An account with this email exists (counts as a failed sign-in, A-AUTH-02)" }
         "422": { description: Invalid email or too short a password }
+        "429": { description: "Too many failed sign-ins or sign-ups from this address (A-AUTH-02, A-DEP-01)" }
   /auth/login:
     post:
       tags: [auth]
@@ -94,6 +151,7 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
         "401": { description: Wrong email or password }
+        "403": { description: "The account is switched off (only said once the password is right)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "This account is switched off. Ask an admin." } } } }
         "429": { description: Too many failed sign-ins from this address (A-AUTH-02) }
   /auth/google:
     post:
@@ -108,14 +166,18 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
         "401": { description: Google did not accept the token }
+        "403": { description: "The account is switched off, it would be a new account while access.sign_up is off, or the email's account is tied to another Google identity. The first Google sign-in to an account made with a password removes that password and ends its sessions and API tokens (A-AUTH-04)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { description: "Too many sign-ups from this address (A-DEP-01)" }
         "503": { description: Google sign-in is not set up (no GOOGLE_CLIENT_ID) }
   /auth/guest:
     post:
       tags: [auth]
       security: []
-      summary: Continue as a guest (read-only, one day); sets the session cookie
+      summary: Continue as a guest (read-only, for access.guest_hours, 24 by default); sets the session cookie
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
+        "403": { description: "Guest access is switched off (access.guest)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "429": { description: "Too many guest sign-ins from this address (A-DEP-01)" }
   /auth/logout:
     post:
       tags: [auth]
@@ -124,12 +186,406 @@ paths:
       responses:
         "204": { description: Signed out }
 
+  /site/banner:
+    get:
+      tags: [site]
+      security: []
+      summary: The site banner an admin set (site.banner); open without a session so every page can show it
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [on, text, tone]
+                properties:
+                  on: { type: boolean, description: "show it (false when the text is empty)" }
+                  text: { type: string, maxLength: 280 }
+                  tone: { type: string, enum: [info, warning] }
+
+  /me/profile:
+    get:
+      tags: [account]
+      summary: Your account (any account signed in to the app; not a guest, not an API token)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MeProfile" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+    patch:
+      tags: [account]
+      summary: Change your display name (1 to 80 characters, no @; names are shown publicly next to what you add)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [name], additionalProperties: false, properties: { name: { type: string, minLength: 1, maxLength: 80 } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MeProfile" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /me/password:
+    post:
+      tags: [account]
+      summary: Change your password; signs you out on every other device and revokes your API tokens (event password.changed)
+      description: "current is required when the account has a password; an account that only signs in with Google sets its first password with new alone. new needs at least access.password_min characters. Ten wrong current passwords within 15 minutes answer 429 for the rest of that window (A-AUTH-14)."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [new], additionalProperties: false, properties: { current: { type: string }, new: { type: string, minLength: 8, maxLength: 256 } } } } }
+      responses:
+        "204": { description: Changed }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { description: "The current password is wrong (code wrong_password), or this is not an account signed in to the app", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "That is not your current password.", code: wrong_password } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { description: Too many wrong passwords, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+  /me/sessions:
+    get:
+      tags: [account]
+      summary: Where your account is signed in (current marks this device)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/MeSession" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+  /me/sessions/{sid}:
+    delete:
+      tags: [account]
+      summary: Sign out one of your sessions (event session.revoked)
+      parameters:
+        - { name: sid, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{12}$" }, description: "the id from GET /me/sessions" }
+      responses:
+        "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /me/sessions/revoke-others:
+    post:
+      tags: [account]
+      summary: Sign out everywhere else (event session.revoked when any were signed in)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [revoked], properties: { revoked: { type: integer, minimum: 0 } } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+  /me/prefs:
+    get:
+      tags: [account]
+      summary: Your saved preferences (also in GET /auth/me as user.prefs)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MePrefs" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+    put:
+      tags: [account]
+      summary: Change preferences; merged into what is stored, null removes a key; unknown keys or values answer 422
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/MePrefsChange" } } }
+      responses:
+        "200": { description: The preferences now stored, content: { application/json: { schema: { $ref: "#/components/schemas/MePrefs" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /me/queries:
+    get:
+      tags: [account]
+      summary: Your saved SQL console queries, by name
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/SavedQuery" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+    post:
+      tags: [account]
+      summary: Save a query (at most 200 per account; names unique per account)
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [name, sql], additionalProperties: false, properties: { name: { type: string, minLength: 1, maxLength: 80 }, sql: { type: string, minLength: 1, maxLength: 20000 } } } } }
+      responses:
+        "201": { description: Saved, content: { application/json: { schema: { $ref: "#/components/schemas/SavedQuery" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "409": { description: "A query with this name exists, or 200 are saved already", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /me/queries/{query_id}:
+    put:
+      tags: [account]
+      summary: Rename a saved query or change its SQL
+      parameters:
+        - { name: query_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, minProperties: 1, additionalProperties: false, properties: { name: { type: string, minLength: 1, maxLength: 80 }, sql: { type: string, minLength: 1, maxLength: 20000 } } } } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SavedQuery" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { description: Another of your queries has this name, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      tags: [account]
+      summary: Delete a saved query
+      parameters:
+        - { name: query_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /me/tokens:
+    get:
+      tags: [account]
+      summary: Your API tokens (never the token itself)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ApiToken" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+    post:
+      tags: [account]
+      summary: Make an API token; the token is in this answer only (event token.created)
+      description: "Use it as `Authorization: Bearer blca_...`. It acts as your account, at most as an editor, and never on /me or /admin (A-AUTH-10). At most 20 active tokens per account."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [name, days], additionalProperties: false, properties: { name: { type: string, minLength: 1, maxLength: 80 }, days: { type: integer, enum: [7, 30, 90, 365] } } } } }
+      responses:
+        "201": { description: Made, content: { application/json: { schema: { $ref: "#/components/schemas/ApiTokenNew" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "409": { description: 20 active tokens already, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /me/tokens/{token_id}:
+    delete:
+      tags: [account]
+      summary: Revoke one of your API tokens; it stops working at once (event token.revoked)
+      parameters:
+        - { name: token_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Revoked (also when it already was) }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /me/export:
+    get:
+      tags: [account]
+      summary: "Download what is kept about your account: profile, preferences, saved queries, token details, sessions and your submissions (JSON file)"
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MyData" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAccount" }
+  /me:
+    delete:
+      tags: [account]
+      summary: Delete your account (event user.deleted); signs you out
+      description: "confirm must be DELETE; password is required when the account has one. Refused for the last active admin (A-AUTH-12). Sessions, tokens and saved queries go with the account; what it added to the database stays."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, required: [confirm], additionalProperties: false, properties: { confirm: { type: string, const: DELETE }, password: { type: string } } } } }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { description: "The password is wrong (code wrong_password), or this is not an account signed in to the app", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "That is not your current password.", code: wrong_password } } } }
+        "409": { description: You are the last admin, content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "You are the last admin. Make someone else admin first." } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "429": { description: Too many wrong passwords, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+
+  /admin/users:
+    get:
+      tags: [admin]
+      summary: Accounts, with how many sessions each has open
+      parameters:
+        - { name: q, in: query, schema: { type: string, maxLength: 200 }, description: "part of the email or name" }
+        - { name: role, in: query, schema: { type: string, enum: [user, editor, admin] } }
+        - { name: status, in: query, schema: { type: string, enum: [active, disabled] } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminUser" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    post:
+      tags: [admin]
+      summary: Add an account (event user.created); without a password a temporary one is made and returned once
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email]
+              additionalProperties: false
+              properties:
+                email: { type: string }
+                name: { type: string, maxLength: 80, description: "default: the part of the email before @" }
+                role: { type: string, enum: [user, editor, admin], default: user }
+                password: { type: string, description: "at least access.password_min characters; leave out for a temporary one" }
+      responses:
+        "201": { description: Added, content: { application/json: { schema: { $ref: "#/components/schemas/AdminUserNew" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "409": { description: An account with this email exists, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /admin/users/{user_id}:
+    patch:
+      tags: [admin]
+      summary: Change an account's role, name, or switch it off or on (events role.changed, user.updated, user.disabled, user.enabled)
+      description: "You cannot change your own role or switch yourself off (403), and the last active admin cannot be demoted or switched off (409, A-AUTH-12). Switching off ends the account's sessions and revokes its API tokens."
+      parameters:
+        - { name: user_id, in: path, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              minProperties: 1
+              additionalProperties: false
+              properties:
+                role: { type: string, enum: [user, editor, admin] }
+                disabled: { type: boolean }
+                name: { type: string, minLength: 1, maxLength: 80 }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminUser" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/AdminGuard" }
+        "422": { $ref: "#/components/responses/Invalid" }
+    delete:
+      tags: [admin]
+      summary: Delete an account (event user.deleted); not your own, not the last active admin
+      parameters:
+        - { name: user_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "204": { description: Deleted }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/AdminGuard" }
+  /admin/users/{user_id}/reset-password:
+    post:
+      tags: [admin]
+      summary: Give an account a temporary password, returned once; signs it out everywhere and revokes its API tokens (event password.reset)
+      parameters:
+        - { name: user_id, in: path, required: true, schema: { type: integer } }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: object, required: [temp_password], properties: { temp_password: { type: string, minLength: 16 } } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "409": { $ref: "#/components/responses/AdminGuard" }
+  /admin/sessions:
+    get:
+      tags: [admin]
+      summary: Every open session, guests included, most recently used first (at most 1,000)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminSession" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+  /admin/sessions/{sid}:
+    delete:
+      tags: [admin]
+      summary: Sign out one session (event session.revoked)
+      parameters:
+        - { name: sid, in: path, required: true, schema: { type: string, pattern: "^[0-9a-f]{12}$" } }
+      responses:
+        "204": { description: Signed out }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/settings:
+    get:
+      tags: [admin]
+      summary: Every site setting with its value, default, bounds or choices, label and help (A-AUTH-09)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminSetting" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+    put:
+      tags: [admin]
+      summary: "Change settings: {key: value, ...}; every value is checked first and all are stored together, or none (event setting.changed per change). null puts a setting back to its default."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { type: object, minProperties: 1, additionalProperties: true } } }
+      responses:
+        "200": { description: Every setting after the change, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/AdminSetting" } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /admin/events:
+    get:
+      tags: [admin]
+      summary: The sign-in and administration event log, newest first (A-AUTH-11)
+      parameters:
+        - { name: action, in: query, schema: { type: string, maxLength: 80 }, description: "an action, or its first part (sign_in matches sign_in.ok and sign_in.failed)" }
+        - { name: q, in: query, schema: { type: string, maxLength: 200 }, description: "text in the account, target, address or detail" }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 200, default: 50 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000000, default: 0 } }
+        - { name: exclude, in: query, schema: { type: array, maxItems: 20, items: { type: string, minLength: 1, maxLength: 80 } }, style: form, explode: true, description: "actions to leave out, each a whole action or its first part (exclude=sign_in.ok leaves out successful sign-ins); repeat for more than one" }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminEvents" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /admin/database:
+    get:
+      tags: [admin]
+      summary: The database's own figures from PostgreSQL's catalogue (A-AUTH-15)
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AdminDatabase" } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+  /admin/maintenance/{action}:
+    post:
+      tags: [admin]
+      summary: Run a maintenance action; each is safe to repeat (event maintenance)
+      description: "refresh-engine: the calculation engine reads the data again (in this API process) and the data-gap ranking is rebuilt in a separate process (A-G-08); clear-showcase: the landing page is built afresh; expire-sessions: expired sessions are removed; prune-log: sign-in and administration log entries older than 180 days are removed, with expired sessions (by age only, never the whole log); update-statistics: the planner's statistics and the row counts of /admin/database are refreshed (ANALYZE)."
+      parameters:
+        - { name: action, in: path, required: true, schema: { type: string, enum: [refresh-engine, clear-showcase, expire-sessions, prune-log, update-statistics] } }
+      responses:
+        "200": { description: Done, content: { application/json: { schema: { type: object, required: [done, detail], properties: { done: { type: boolean }, detail: { type: string } } } } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /admin/export/{table}.csv:
+    get:
+      tags: [admin]
+      summary: Download one table of schema public as CSV, every row the read-write login sees (at most 200,000; event data.exported)
+      description: "Streamed. X-Truncated says whether rows were left out; X-Rows-Max is the cap. Unlike the explorer's downloads this includes rows the explorer hides, such as pending submissions (A-AUTH-15)."
+      parameters:
+        - { name: table, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: CSV, a header row then the rows in primary-key order
+          headers:
+            X-Truncated: { schema: { type: string, enum: ["true", "false"] } }
+            X-Rows-Max: { schema: { type: string } }
+          content: { text/csv: { schema: { type: string } } }
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+
   /health:
     get:
       tags: [meta]
       security: []
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { status: { const: ok } } } } } }
+
+  /health/ready:
+    get:
+      tags: [meta]
+      security: []
+      summary: "Readiness: the database answers to the read-write and read-only logins and the migrations are applied (api/main.py)"
+      responses:
+        "200":
+          description: Ready
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Readiness" }
+        "503":
+          description: "Not ready: the Readiness fields plus the error envelope (code not_ready)"
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - { $ref: "#/components/schemas/Readiness" }
+                  - { $ref: "#/components/schemas/Error" }
 
   /meta/release:
     get:
@@ -173,6 +629,7 @@ paths:
           schema: { type: string, enum: [CS-A, e-3W, all], default: CS-A }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "422": { $ref: "#/components/responses/Invalid" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/VehicleSummary" } } } }
@@ -285,10 +742,11 @@ paths:
       parameters:
         - { name: q, in: query, schema: { type: string, default: "" } }
         - { name: source, in: query, schema: { type: string }, description: only processes with values from this source }
-        - { name: limit, in: query, schema: { type: integer, default: 50 } }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ProcessSummary" } } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
   /provenance/process/{process_id}:
     get:
       tags: [provenance]
@@ -429,6 +887,7 @@ paths:
     post:
       tags: [vault]
       summary: Store one confidential supplier value; only a receipt comes back
+      description: Editor or admin (A-AUTH-08).
       requestBody:
         required: true
         content:
@@ -445,6 +904,8 @@ paths:
                 year: { type: integer, minimum: 2010, maximum: 2060 }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotEditor" }
+        "503": { $ref: "#/components/responses/ReadOnly" }
         "201":
           description: Receipt
           content:
@@ -463,8 +924,10 @@ paths:
     get:
       tags: [vault]
       summary: Aggregates per product, metric, unit and year; mean and CV only when publishable
+      description: Editor or admin (A-N8-05), also during read-only maintenance. The mean is rounded to 3 significant figures and the CV to 2.
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotEditor" }
         "200":
           description: OK
           content:
@@ -501,7 +964,7 @@ paths:
     post:
       tags: [contribute]
       summary: Step 1-2 of adding a dataset - upload a filled template, run integration checks
-      description: "The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Admin only; the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04)."
+      description: "The submitter recorded is the signed-in editor or admin as 'Name (#account)' (A-C-03). Editor or admin (A-AUTH-08); the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04)."
       requestBody:
         required: true
         content:
@@ -515,19 +978,26 @@ paths:
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "401": { description: Not signed in }
-        "403": { description: Signed in, but not as an admin }
+        "403": { $ref: "#/components/responses/NotEditor" }
+        "503": { $ref: "#/components/responses/ReadOnly" }
         "411": { description: No Content-Length, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "413": { description: File larger than 5 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { description: Template unreadable or invalid kind }
     get:
       tags: [contribute]
       summary: List submissions, newest first
-      description: "An admin sees every submission. Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins."
+      description: "An admin sees every submission. An editor sees approved and released ones and its own (A-AUTH-08). Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins and their submitter."
       parameters:
-        - { name: status, in: query, schema: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] } }
+        - { name: status, in: query, schema: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] }, description: an unknown status is refused (422) }
+        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 500 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000000, default: 0 } }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
-        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Submission" } } } } }
+        "200":
+          description: OK (the X-Total-Count header says how many match)
+          headers: { X-Total-Count: { schema: { type: integer } } }
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Submission" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
   /contribute/options:
     get:
       tags: [contribute]
@@ -539,7 +1009,7 @@ paths:
     post:
       tags: [contribute]
       summary: Steps 2-3 without saving - the checks and proposed data-quality score of a template (A-C-05)
-      description: "Runs in a transaction that is always rolled back; nothing is stored or logged. Admin only. JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it)."
+      description: "Runs in a transaction that is always rolled back; nothing is stored or logged. Editor or admin (A-AUTH-08). JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it)."
       requestBody:
         required: true
         content:
@@ -554,6 +1024,8 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContributeCheck" } } } }
+        "403": { $ref: "#/components/responses/NotEditor" }
+        "503": { $ref: "#/components/responses/ReadOnly" }
         "411": { description: A file upload without Content-Length, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
@@ -561,20 +1033,22 @@ paths:
     post:
       tags: [contribute]
       summary: Steps 1-3 from a template sent as JSON (as the Add data form builds it); same as an upload
-      description: "The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Body up to 2 MB (A-C-04)."
+      description: "The submitter recorded is the signed-in editor or admin as 'Name (#account)' (A-C-03). Editor or admin (A-AUTH-08). Body up to 2 MB (A-C-04)."
       requestBody:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/TemplateIn" } } }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "403": { $ref: "#/components/responses/NotEditor" }
+        "503": { $ref: "#/components/responses/ReadOnly" }
         "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
   /contribute/{submission_id}:
     get:
       tags: [contribute]
       summary: One submission with its checks and steps (without the template)
-      description: "Admins can open any submission; anyone else only an approved or released one, and gets 404 for the rest (A-C-09)."
+      description: "Admins can open any submission, an editor also its own; anyone else only an approved or released one, and gets 404 for the rest (A-C-09)."
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
@@ -593,7 +1067,7 @@ paths:
     post:
       tags: [contribute]
       summary: Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store
-      description: The reviewer is the signed-in admin; four-eyes means another admin account than the submitter's, compared by account number (A-C-02, A-C-03).
+      description: The reviewer is the signed-in admin (not an API token); four-eyes means another account than the submitter's (editor or admin), compared by account number (A-C-02, A-C-03).
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       requestBody:
         required: true
@@ -609,6 +1083,7 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "403": { $ref: "#/components/responses/NotAdmin" }
         "422": { description: Not decidable (status, four-eyes rule, missing score) }
   /releases:
     get:
@@ -638,10 +1113,13 @@ paths:
   /review/queue:
     get:
       tags: [review]
+      summary: AI-extracted values with their checks; admins only (values waiting for review are not public)
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, re_extract, all], default: pending } }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "422": { $ref: "#/components/responses/Invalid" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ReviewItem" } } } }
@@ -668,19 +1146,21 @@ paths:
   /review/runs:
     get:
       tags: [review]
-      summary: Recorded extraction runs (curation/runs)
+      summary: Recorded extraction runs (curation/runs); admins only
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ExtractionRun" } } } }
   /review/runs/{run_id}/replay:
     get:
       tags: [review]
-      summary: Replay a recorded run (same model outputs, checks re-run; no model call)
+      summary: Replay a recorded run (same model outputs, checks re-run; no model call); admins only
       parameters: [{ name: run_id, in: path, required: true, schema: { type: string } }]
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
         "200":
           description: OK
           content:
@@ -695,9 +1175,10 @@ paths:
   /review/ready:
     get:
       tags: [review]
-      summary: Company-years whose approved values are enough for a process template
+      summary: Company-years whose approved values are enough for a process template; admins only
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
         "200":
           description: OK
           content:
@@ -706,13 +1187,14 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [entity, period, source_id, quantities, ready]
+                  required: [entity, period, source_id, quantities, ready, submission]
                   properties:
                     entity: { type: string }
                     period: { type: string }
                     source_id: { type: string }
                     quantities: { type: array, items: { type: string } }
                     ready: { type: boolean }
+                    submission: { type: [integer, "null"], description: "The open submission this company-year was already sent as; null when it can be sent." }
   /review/contribute:
     post:
       tags: [review]
@@ -731,6 +1213,7 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "409": { description: "Already sent as a submission that is still open (submitted, checks passed or approved)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { description: Not enough approved values, or not a vehicle maker }
 
   /insights:
@@ -803,7 +1286,7 @@ paths:
       parameters:
         - { $ref: "#/components/parameters/DbTable" }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 10000 }, description: "default 50, at most 500; a download returns up to 10,000" }
-        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000000, default: 0 } }
         - { name: sort, in: query, schema: { type: string }, description: "columns, comma separated; prefix - for descending. The primary key is always the last sort key." }
         - { name: q, in: query, schema: { type: string, maxLength: 200 }, description: text anywhere in the row (case-insensitive) }
         - { $ref: "#/components/parameters/DbFilter" }
@@ -817,7 +1300,7 @@ paths:
           content:
             application/json: { schema: { $ref: "#/components/schemas/DbRows" } }
             text/csv: { schema: { type: string } }
-        "400": { $ref: "#/components/responses/Invalid" }
+        "422": { $ref: "#/components/responses/Invalid" }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/tables/{table}/rows/{pk}:
     get:
@@ -854,7 +1337,8 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbSearch" } } } }
-        "400": { $ref: "#/components/responses/Invalid" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
   /db/stats:
     get:
       tags: [database]
@@ -872,7 +1356,7 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbStats" } } } }
-        "400": { $ref: "#/components/responses/Invalid" }
+        "422": { $ref: "#/components/responses/Invalid" }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/graph:
     get:
@@ -893,10 +1377,10 @@ paths:
       summary: The audit log, newest first, with the records each entry is about
       parameters:
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 500, default: 50 } }
-        - { name: offset, in: query, schema: { type: integer, minimum: 0, default: 0 } }
+        - { name: offset, in: query, schema: { type: integer, minimum: 0, maximum: 10000000, default: 0 } }
         - { name: object_type, in: query, schema: { type: string } }
         - { name: object_id, in: query, schema: { type: string } }
-        - { name: actor, in: query, schema: { type: string } }
+        - { name: actor, in: query, schema: { type: string }, description: "who made the change; for guests and read-only accounts only automatic steps (etl:..., system) match, a person's name gives no entries" }
         - { name: action, in: query, schema: { type: string } }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
@@ -912,6 +1396,7 @@ paths:
     post:
       tags: [database]
       summary: Run one read-only SQL query (SELECT, WITH, VALUES or TABLE; 5 s; at most 1,000 rows)
+      description: "The time limit and the row cap are the site settings console.timeout_s (1 to 30 s, default 5) and console.max_rows (10 to 1,000, default 1,000); GET /db/info gives the values in force (A-DB-03)."
       requestBody:
         required: true
         content:
@@ -925,7 +1410,8 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryResult" } } } }
-        "400": { description: "The query was refused, failed or timed out", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
+        "400": { description: "The query was refused, failed or timed out (code read_only_query, query_error or query_timeout)", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
+        "422": { description: "No query, a wrong row limit, a query over 20,000 characters or one with a NUL character", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "503": { $ref: "#/components/responses/DbUnavailable" }
 
 security:
@@ -949,28 +1435,303 @@ components:
     NotFound: { description: Not found, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Invalid: { description: Invalid request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     NoSession: { description: "No session: sign in first (a guest sign-in is enough to read; A-AUTH-07)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "Sign in to see the data. A guest sign-in is enough to read." } } } }
+    NotEditor: { description: "Signed in, but this account can only read: adding data needs an editor or admin (A-AUTH-08)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NotAdmin: { description: "Signed in, but not as an admin, or with an API token (A-AUTH-08, A-AUTH-10)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    ReadOnly: { description: "Read-only maintenance is on; admins are not affected (A-AUTH-13)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "The database is in read-only maintenance. Try again later." } } } }
+    NotAccount: { description: "Personal settings need an account signed in to the app: not a guest, not an API token (A-AUTH-08, A-AUTH-10)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "Create an account to save settings." } } } }
+    AdminGuard: { description: "Refused to protect the site: the last active admin (code last_admin, A-AUTH-12). Refusing an action on your own account is 403 (code forbidden)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "This is the last admin. Make someone else admin first.", code: last_admin } } } }
     DbUnavailable: { description: "The read-only database login is not configured or cannot connect (the explorer never falls back to the read-write login)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   schemas:
     AuthUser:
       type: object
-      required: [id, email, name, role, provider, can_write]
+      required: [id, email, name, role, provider, can_write, can_approve, prefs]
       properties:
         id: { type: [integer, "null"] }
         email: { type: [string, "null"] }
         name: { type: string }
-        role: { type: string, enum: [guest, user, admin] }
+        role: { type: string, enum: [guest, user, editor, admin], description: "for an API token at most editor (A-AUTH-10)" }
         provider: { type: string, enum: [password, google, guest] }
-        can_write: { type: boolean, description: "true for admin only" }
+        can_write: { type: boolean, description: "may add data: editor or admin" }
+        can_approve: { type: boolean, description: "may approve, publish and administer: admin only" }
+        prefs: { type: object, additionalProperties: true, description: "personal settings saved on the account; {} for a guest" }
     AuthSession:
       type: object
       required: [user]
       properties: { user: { oneOf: [{ $ref: "#/components/schemas/AuthUser" }, { type: "null" }] } }
 
+    MeProfile:
+      type: object
+      required: [id, email, name, role, provider, created_at, last_login_at, has_password, can_write, can_approve]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [user, editor, admin] }
+        provider: { type: string, enum: [password, google] }
+        created_at: { type: string, format: date-time }
+        last_login_at: { type: [string, "null"], format: date-time }
+        has_password: { type: boolean, description: "false for an account that only signs in with Google" }
+        can_write: { type: boolean }
+        can_approve: { type: boolean }
+    MeSession:
+      type: object
+      required: [id, current, created_at, last_seen_at, expires_at, user_agent, ip]
+      properties:
+        id: { type: string, pattern: "^[0-9a-f]{12}$", description: "opaque: the first 12 hex characters of the session's hash" }
+        current: { type: boolean, description: "this device" }
+        created_at: { type: string, format: date-time }
+        last_seen_at: { type: [string, "null"], format: date-time }
+        expires_at: { type: string, format: date-time }
+        user_agent: { type: [string, "null"] }
+        ip: { type: [string, "null"] }
+    MePrefs:
+      type: object
+      additionalProperties: false
+      properties:
+        theme: { type: string, enum: [light, dark, system] }
+        density: { type: string, enum: [comfortable, compact] }
+        page_size: { type: integer, enum: [25, 50, 100, 200] }
+        number_format: { type: string, enum: [indian, international] }
+        time_zone: { type: string, enum: [Asia/Kolkata, UTC, local] }
+        start_page: { type: string, enum: [/db, /db/search, /db/query, /db/visualize, /tools] }
+        query_limit: { type: integer, minimum: 10, maximum: 1000 }
+    MePrefsChange:
+      type: object
+      additionalProperties: false
+      description: "the keys to change; null removes a key"
+      properties:
+        theme: { type: [string, "null"], enum: [light, dark, system, null] }
+        density: { type: [string, "null"], enum: [comfortable, compact, null] }
+        page_size: { type: [integer, "null"], enum: [25, 50, 100, 200, null] }
+        number_format: { type: [string, "null"], enum: [indian, international, null] }
+        time_zone: { type: [string, "null"], enum: [Asia/Kolkata, UTC, local, null] }
+        start_page: { type: [string, "null"], enum: [/db, /db/search, /db/query, /db/visualize, /tools, null] }
+        query_limit: { type: [integer, "null"], minimum: 10, maximum: 1000 }
+    SavedQuery:
+      type: object
+      required: [id, name, sql, created_at, updated_at]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        sql: { type: string }
+        created_at: { type: string, format: date-time }
+        updated_at: { type: string, format: date-time }
+    ApiToken:
+      type: object
+      required: [id, name, prefix, created_at, expires_at, last_used_at, revoked]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        prefix: { type: string, description: "the first 8 characters, to tell tokens apart" }
+        created_at: { type: string, format: date-time }
+        expires_at: { type: string, format: date-time }
+        last_used_at: { type: [string, "null"], format: date-time, description: "updated at most once a minute" }
+        revoked: { type: boolean }
+    ApiTokenNew:
+      type: object
+      required: [id, name, prefix, expires_at, token]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        prefix: { type: string }
+        expires_at: { type: string, format: date-time }
+        token: { type: string, pattern: "^blca_", description: "shown in this answer only; only its SHA-256 is stored" }
+    MyData:
+      type: object
+      required: [exported_at, profile, prefs, saved_queries, api_tokens, sessions, submissions]
+      properties:
+        exported_at: { type: string, format: date-time }
+        profile: { $ref: "#/components/schemas/MeProfile" }
+        prefs: { $ref: "#/components/schemas/MePrefs" }
+        saved_queries: { type: array, items: { $ref: "#/components/schemas/SavedQuery" } }
+        api_tokens: { type: array, items: { $ref: "#/components/schemas/ApiToken" } }
+        sessions:
+          type: array
+          items:
+            type: object
+            required: [created_at, last_seen_at, expires_at, user_agent, ip]
+            properties:
+              created_at: { type: string }
+              last_seen_at: { type: [string, "null"] }
+              expires_at: { type: string }
+              user_agent: { type: [string, "null"] }
+              ip: { type: [string, "null"] }
+        submissions:
+          type: array
+          items:
+            type: object
+            required: [id, kind, status, reviewer, release_version, created_at]
+            properties:
+              id: { type: integer }
+              kind: { type: string }
+              status: { type: string }
+              reviewer: { type: [string, "null"] }
+              release_version: { type: [string, "null"] }
+              created_at: { type: string }
+    AdminUser:
+      type: object
+      required: [id, email, name, role, provider, disabled, created_at, last_login_at, sessions]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+        name: { type: string }
+        role: { type: string, enum: [user, editor, admin] }
+        provider: { type: string, enum: [password, google] }
+        disabled: { type: boolean, description: "switched off: cannot sign in, no sessions or tokens work" }
+        created_at: { type: string, format: date-time }
+        last_login_at: { type: [string, "null"], format: date-time }
+        sessions: { type: integer, minimum: 0, description: "sessions open now" }
+    AdminUserNew:
+      type: object
+      required: [user]
+      properties:
+        user: { $ref: "#/components/schemas/AdminUser" }
+        temp_password: { type: string, minLength: 16, description: "only when no password was given; shown in this answer only" }
+    AdminSession:
+      type: object
+      required: [id, user_id, user_label, role, created_at, last_seen_at, expires_at, ip, user_agent, current]
+      properties:
+        id: { type: string, pattern: "^[0-9a-f]{12}$" }
+        user_id: { type: [integer, "null"], description: "null for a guest" }
+        user_label: { type: string, description: "display name and account number, or Guest" }
+        role: { type: string, enum: [guest, user, editor, admin] }
+        created_at: { type: string, format: date-time }
+        last_seen_at: { type: [string, "null"], format: date-time }
+        expires_at: { type: string, format: date-time }
+        ip: { type: [string, "null"] }
+        user_agent: { type: [string, "null"] }
+        current: { type: boolean, description: "the session making this request" }
+    AdminSetting:
+      type: object
+      required: [key, type, label, help, group, default, value, updated_at, updated_by_label]
+      properties:
+        key: { type: string }
+        type: { type: string, enum: [bool, int, choice, banner] }
+        label: { type: string }
+        help: { type: string }
+        group: { type: string, enum: [access, limits, site] }
+        default: { description: "the value when nothing is stored" }
+        value: { description: "the value in force" }
+        min: { type: integer }
+        max: { type: integer }
+        choices: { type: array, items: { type: string } }
+        max_length: { type: integer, description: "banner text" }
+        updated_at: { type: [string, "null"], format: date-time }
+        updated_by_label: { type: [string, "null"] }
+    AdminEvent:
+      type: object
+      required: [id, at, actor_label, action, target, detail, ip]
+      properties:
+        id: { type: integer }
+        at: { type: string, format: date-time }
+        actor_label: { type: [string, "null"], description: "display name and account number, a masked email for a failed sign-in, or command line" }
+        action: { type: string }
+        target: { type: [string, "null"] }
+        detail: { type: [object, "null"], additionalProperties: true }
+        ip: { type: [string, "null"] }
+    AdminEvents:
+      type: object
+      required: [total, rows, actions]
+      properties:
+        total: { type: integer, minimum: 0 }
+        rows: { type: array, items: { $ref: "#/components/schemas/AdminEvent" } }
+        actions: { type: array, items: { type: string }, description: "every action name, for a filter" }
+    AdminDatabase:
+      type: object
+      required: [postgres_version, database_size_bytes, tables, connections, migrations_applied, reader_logins, release, engine_cache]
+      properties:
+        postgres_version: { type: string }
+        database_size_bytes: { type: integer }
+        tables:
+          type: array
+          items:
+            type: object
+            required: [schema, name, rows_estimate, size_bytes]
+            properties:
+              schema: { type: string }
+              name: { type: string }
+              rows_estimate: { type: [integer, "null"], description: "from the last ANALYZE; counted (count(*)) when the table was never analysed" }
+              size_bytes: { type: integer, description: "with indexes and TOAST" }
+        connections:
+          type: object
+          required: [total, active, explorer, max]
+          properties:
+            total: { type: integer }
+            active: { type: integer }
+            explorer: { type: integer, description: "held by the read-only explorer login" }
+            max: { type: integer, description: "max_connections of the server" }
+        migrations_applied: { type: array, items: { type: string } }
+        reader_logins:
+          type: object
+          required: [public, auth]
+          properties:
+            public: { type: boolean, description: "the explorer login may read schema public" }
+            auth: { type: boolean, description: "the explorer login may see schema auth (should be false)" }
+            open_functions:
+              type: [array, "null"]
+              items: { type: string }
+              description: "server functions the explorer login can still run that 005_reader_functions.sql closes (should be empty; null before that migration)"
+        release:
+          type: object
+          required: [version, doi, data_hash]
+          properties:
+            version: { type: [string, "null"] }
+            doi: { type: [string, "null"] }
+            data_hash: { type: [string, "null"] }
+        engine_cache:
+          type: object
+          required: [model_loaded, scenario_systems, explorer_catalog, showcase_cached]
+          properties:
+            model_loaded: { type: boolean }
+            scenario_systems: { type: integer }
+            explorer_catalog: { type: boolean }
+            showcase_cached: { type: boolean }
+            gap_ranking_rebuilding: { type: boolean, description: "the data-gap ranking is being rebuilt in its own process (A-G-08)" }
+
+    Readiness:
+      type: object
+      required: [status, db, reader, migrations, engine_warm, version]
+      properties:
+        status: { type: string, enum: [ready, not_ready] }
+        db: { type: string, description: "ok, down" }
+        reader: { type: string, description: "ok, down, not_configured" }
+        migrations: { type: string, enum: [ok, missing, unknown] }
+        engine_warm: { type: boolean, description: "the calculation model is loaded in this running copy" }
+        version: { type: string }
+        pools: { type: object, description: "open connection pools: {writer|reader: {size, available, waiting}}", additionalProperties: { type: object } }
+        reader_functions:
+          type: string
+          enum: [closed, open, unknown]
+          description: "open: the managed database refused db/migrations/005_reader_functions.sql, so the read-only login can still see or stop other sessions (GET /admin/database lists the functions). Reported only; it does not make the service not ready."
+
     Error:
       type: object
-      required: [detail]
-      properties: { detail: { type: string } }
+      description: >-
+        Every 4xx and 5xx answer (api/errors.py, docs/api_conventions.md). `detail` is always one plain sentence
+        for people; `code` is for programs; `request_id` matches the X-Request-ID header and the server log.
+      required: [detail, code, request_id]
+      properties:
+        detail: { type: string }
+        code:
+          type: string
+          description: >-
+            bad_request, bad_json, read_only_query, query_error, query_timeout (400); not_signed_in,
+            wrong_password (401); forbidden, guest_not_allowed, token_not_allowed, wrong_password (403); not_found
+            (404); method_not_allowed (405); conflict, duplicate, last_admin, synthetic (409); length_required (411);
+            too_large (413); invalid_input (422, with fields); too_many_requests, too_many_tries (429); internal
+            (500); not_implemented (501); unavailable, read_only, db_unavailable, db_busy, db_timeout, not_ready,
+            not_configured (503). docs/api_conventions.md lists them with their meaning.
+        request_id: { type: [string, "null"] }
+        fields:
+          type: array
+          description: invalid values, one entry per field (422)
+          items:
+            type: object
+            required: [path, message]
+            properties: { path: { type: string }, message: { type: string } }
+        retry_after: { type: integer, description: "seconds to wait (429)" }
+      additionalProperties: true
 
     SourceEntry:
       type: object
@@ -1717,7 +2478,7 @@ components:
       required: [id, actor, action, object_type, object_id, at]
       properties:
         id: { type: integer }
-        actor: { type: string }
+        actor: { type: string, description: "who made the change: a name for editors and admins; for everyone else \"A reviewer\" or \"A contributor\" (automatic steps keep their own name, e.g. etl:...)" }
         action: { type: string }
         object_type: { type: string }
         object_id: { type: string }
@@ -1852,9 +2613,12 @@ components:
         elapsed_ms: { type: number }
     DbQueryError:
       type: object
-      required: [detail]
+      description: The error envelope (schema Error) plus where in the submitted text the mistake is
+      required: [detail, code, request_id]
       properties:
-        detail: { type: string }
+        detail: { type: string, description: "PostgreSQL's own words about the query, as a sentence" }
+        code: { type: string, enum: [read_only_query, query_error, query_timeout] }
+        request_id: { type: [string, "null"] }
         hint: { type: string }
         sqlstate: { type: string }
         position: { type: integer, description: 0-based character offset of the error in the submitted sql }

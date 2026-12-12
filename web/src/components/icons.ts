@@ -1,0 +1,15 @@
+// Outline icons drawn with one path each (24 x 24, stroked with currentColor): pass one to <Icon d={...} />.
+// The gear and shield paths are the ones in settings/icons.ts (Feather outline, MIT).
+export { GEAR_PATH, SHIELD_PATH } from '../settings/icons'
+export const SUN_PATH = 'M12 4V2m0 20v-2m8-8h2M2 12h2m13.66-5.66 1.41-1.41M4.93 19.07l1.41-1.41m0-11.32L4.93 4.93m14.14 14.14-1.41-1.41M12 7a5 5 0 1 0 0 10 5 5 0 0 0 0-10Z'
+export const MOON_PATH = 'M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5Z'
+export const DEVICE_PATH = 'M4 5h16v11H4zM9 20h6m-3-4v4'
+export const MENU_PATH = 'M4 7h16M4 12h16M4 17h16'
+export const CLOSE_PATH = 'M6 6l12 12M18 6 6 18'
+export const SEARCH_PATH = 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14Zm9 16-4-4'
+export const SIGN_OUT_PATH = 'M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 16l4-4-4-4m4 4H4'
+export const SIGN_IN_PATH = 'M9 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h3m5-4 4-4-4-4m4 4H9'
+export const HOME_PATH = 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6h-6v6H5a1 1 0 0 1-1-1v-8Z'
+export const DATABASE_PATH = 'M4 6c0-1.1 3.6-2 8-2s8 .9 8 2-3.6 2-8 2-8-.9-8-2Zm0 0v12c0 1.1 3.6 2 8 2s8-.9 8-2V6M4 12c0 1.1 3.6 2 8 2s8-.9 8-2'
+export const CALCULATOR_PATH = 'M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3'
+export const DOCS_PATH = 'M7 3h7l5 5v12a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Zm7 0v5h5M9 13h6M9 17h6'

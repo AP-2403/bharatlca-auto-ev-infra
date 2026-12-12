@@ -36,8 +36,9 @@ def client(monkeypatch, tmp_path):
     from fastapi.testclient import TestClient
 
     from api import main
+    from api.routers import provenance
     from ingestion import signoffs
-    monkeypatch.setattr(main, "connect", lambda: psycopg.connect(url, autocommit=True))
+    monkeypatch.setattr(provenance, "connect", lambda: psycopg.connect(url, autocommit=True))
     monkeypatch.setattr(signoffs, "FILE", tmp_path / "signoffs.csv")       # never the real data/signoffs.csv
     yield TestClient(main.app), c, t
     c.close()

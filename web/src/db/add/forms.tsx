@@ -1,8 +1,10 @@
 // "Fill it in here": guided forms for the three templates. Each edits its form state (payload.ts), which is turned
-// into the template payload only when it is checked or submitted.
+// into the template payload only when it is checked or submitted. Fields sit on one twelve-column grid (.dbw-form),
+// so rows line up from section to section.
 import { useEffect, useRef } from 'react'
 import type { Schemas } from '../../api/client'
-import { fmtInt } from '../shared'
+import { Button } from '../../components'
+import { fmtInt, fmtNum, fmtSig } from '../../lib/format'
 import { Check, Choice, PedigreePicker, Section, Text, Toggle } from './fields'
 import {
   emptyExchange, emptyLine, emptyRow, slug,
@@ -30,7 +32,7 @@ function IdField({ label, value, onChange, suggest }: { label: string; value: st
   return (
     <Text label={label} value={value} onChange={(v) => onChange(v.toLowerCase())} placeholder={suggest || 'lower-case-words'}
       hint={value || !suggest ? 'Lower-case letters, digits and - . _ only. It must be new.'
-        : <>Suggested: <code>{suggest}</code>{' '}<button type="button" className="db-link" onClick={() => onChange(suggest)}>Use it</button></>} />
+        : <>Suggested: <code>{suggest}</code>{' '}<button type="button" className="link" onClick={() => onChange(suggest)}>Use it</button></>} />
   )
 }
 
@@ -42,16 +44,16 @@ function Rows<T extends { key: number }>({ rows, render, onRemove, title }: { ro
     const at = removedAt.current
     if (at === null) return
     removedAt.current = null
-    const heads = list.current?.querySelectorAll<HTMLElement>('.db-row-title')
+    const heads = list.current?.querySelectorAll<HTMLElement>('.dbw-row__title')
     if (heads?.length) heads[Math.min(at, heads.length - 1)].focus()
   }, [rows.length])
   return (
-    <ol className="db-rows" ref={list}>
+    <ol className="dbw-rows" ref={list}>
       {rows.map((r, i) => (
-        <li key={r.key} className="db-row">
-          <div className="db-row-head">
-            <span className="db-row-title" tabIndex={-1}>{title(i)}</span>
-            {rows.length > 1 && <button type="button" className="db-link" onClick={() => { removedAt.current = i; onRemove(r.key) }} aria-label={`Remove ${title(i).toLowerCase()}`}>Remove</button>}
+        <li key={r.key} className="dbw-row">
+          <div className="dbw-row__head">
+            <span className="dbw-row__title" tabIndex={-1}>{title(i)}</span>
+            {rows.length > 1 && <Button variant="ghost" size="sm" onClick={() => { removedAt.current = i; onRemove(r.key) }} aria-label={`Remove ${title(i).toLowerCase()}`}>Remove</Button>}
           </div>
           {render(r, i)}
         </li>
@@ -78,7 +80,7 @@ export function ProcessFields({ f, set, o, states }: { f: ProcessForm; set: (p: 
         {src.mode === 'existing'
           ? <Picker table="source" label="Source" value={src.picked} onChange={(p) => set({ source: { mode: 'existing', picked: p } })} placeholder="Type a title, publisher or id" />
           : draft && (
-            <div className="db-form-grid">
+            <div className="dbw-form">
               <Text label="Title" value={draft.title} onChange={(v) => setDraft({ title: v })} wide />
               <Text label="Publisher" value={draft.publisher} onChange={(v) => setDraft({ publisher: v })} />
               <Text label="Year" type="number" inputMode="numeric" value={draft.year} onChange={(v) => setDraft({ year: v })} />
@@ -98,13 +100,13 @@ export function ProcessFields({ f, set, o, states }: { f: ProcessForm; set: (p: 
           ? <Picker table="flow" label="Product" filters={['kind:eq:technosphere']} value={prod.picked}
               onChange={(p) => set({ product: { mode: 'existing', picked: p }, reference_unit: f.reference_unit || p?.unit || '' })} />
           : (
-            <div className="db-form-grid">
+            <div className="dbw-form">
               <Text label="Product name" value={prod.name} onChange={(v) => set({ product: { ...prod, name: v } })} wide />
               <Choice label="Measured in" value={prod.unit} onChange={(v) => set({ product: { ...prod, unit: v }, reference_unit: f.reference_unit || v })} options={opts(UNITS)} />
               <IdField label="Product id" value={prod.id} onChange={(v) => set({ product: { ...prod, id: v } })} suggest={slug(prod.name)} />
             </div>
           )}
-        <div className="db-form-grid">
+        <div className="dbw-form">
           <Text label="Process name" value={f.name} onChange={(v) => set({ name: v })} placeholder="e.g. Bracket, pressed, Maharashtra" wide />
           <Choice label="Place" value={f.state_code} onChange={(v) => set({ state_code: v })} options={places(states)} />
           <Text label="Year" type="number" inputMode="numeric" value={f.year} onChange={(v) => set({ year: v })} />
@@ -127,7 +129,7 @@ export function ProcessFields({ f, set, o, states }: { f: ProcessForm; set: (p: 
             <>
               <Toggle label="Goes in or comes out" value={e.direction} onChange={(d) => setEx(e.key, { direction: d, provider: d === 'output' ? null : e.provider })}
                 options={[{ value: 'input', label: 'Goes in' }, { value: 'output', label: 'Comes out' }]} />
-              <div className="db-form-grid">
+              <div className="dbw-form">
                 <Picker table="flow" label={e.direction === 'input' ? 'What goes in' : 'What comes out'} value={e.flow}
                   onChange={(p) => setEx(e.key, { flow: p, unit: e.unit || p?.unit || '', provider: null })} />
                 <Text label="Amount" type="number" inputMode="decimal" value={e.amount} onChange={(v) => setEx(e.key, { amount: v })} />
@@ -143,9 +145,9 @@ export function ProcessFields({ f, set, o, states }: { f: ProcessForm; set: (p: 
               {!f.samePedigree && <PedigreePicker title="Data quality of this value" value={e.pedigree} onChange={(p) => setEx(e.key, { pedigree: p })} />}
             </>
           )} />
-        <div className="db-row-add">
-          <button type="button" className="db-btn" onClick={() => set({ exchanges: [...f.exchanges, emptyExchange('input')] })}>+ Add an input</button>
-          <button type="button" className="db-btn" onClick={() => set({ exchanges: [...f.exchanges, emptyExchange('output')] })}>+ Add an output</button>
+        <div className="dbw-row-add">
+          <Button onClick={() => set({ exchanges: [...f.exchanges, emptyExchange('input')] })}>Add an input</Button>
+          <Button onClick={() => set({ exchanges: [...f.exchanges, emptyExchange('output')] })}>Add an output</Button>
         </div>
       </Section>
 
@@ -153,7 +155,7 @@ export function ProcessFields({ f, set, o, states }: { f: ProcessForm; set: (p: 
         <Toggle label="Scores" value={f.samePedigree ? 'same' : 'each'} onChange={(v) => set({ samePedigree: v === 'same' })}
           options={[{ value: 'same', label: 'Same for every value' }, { value: 'each', label: 'One set per value' }]} />
         {f.samePedigree ? <PedigreePicker value={f.pedigree} onChange={(p) => set({ pedigree: p })} />
-          : <p className="db-hint">Set the scores under each input and output above.</p>}
+          : <p className="hint">Set the scores under each input and output above.</p>}
       </Section>
     </>
   )
@@ -172,21 +174,21 @@ export function BomFields({ f, set, o }: { f: BomForm; set: (p: Partial<BomForm>
   return (
     <>
       <Section n={1} title="Where the numbers come from" sub="The source must already be in the database. To add a new one, add a process with it first.">
-        <div className="db-form-grid">
+        <div className="dbw-form">
           <Picker table="source" label="Source" value={f.source} onChange={(p) => set({ source: p })} placeholder="Type a title, publisher or id" />
           <Text label="Page of the vehicle facts" value={f.page} onChange={(v) => set({ page: v })} />
         </div>
       </Section>
 
       <Section n={2} title="The vehicle">
-        <div className="db-form-grid">
+        <div className="dbw-form">
           <Text label="Name" value={f.name} onChange={(v) => set({ name: v })} placeholder="e.g. Compact BEV, 30 kWh" wide />
           <IdField label="Vehicle id" value={f.id} onChange={(v) => set({ id: v })} suggest={slug(f.name)} />
           <Choice label="Kind of vehicle" value={f.segment} onChange={(v) => set({ segment: v })} options={opts(o.bom.segments, SEGMENT)} />
           <Choice label="Powertrain" value={f.powertrain} onChange={(v) => set({ powertrain: v, lab_energy_unit: '' })} options={opts(o.bom.powertrains)} />
           <Text label="Kerb weight (kg)" type="number" inputMode="decimal" value={f.kerb_mass_kg} onChange={(v) => set({ kerb_mass_kg: v })} />
           <Text label="Energy use on the test cycle" type="number" inputMode="decimal" value={f.lab_energy} onChange={(v) => set({ lab_energy: v })}
-            hint={range ? `Plausible: ${range.min.toPrecision(2)} to ${range.max.toPrecision(2)} ${range.unit}` : 'Per km, as measured on the test cycle.'} />
+            hint={range ? `Plausible: ${fmtSig(range.min, 2)} to ${fmtSig(range.max, 2)} ${range.unit}` : 'Per km, as measured on the test cycle.'} />
           <Choice label="Energy unit" value={f.lab_energy_unit} onChange={(v) => set({ lab_energy_unit: v })}
             options={opts(units.length ? units.map((u) => u.unit) : o.bom.lab_energy_units)} empty={f.powertrain ? 'Choose…' : 'Choose a powertrain first'} />
           <Choice label="Test cycle" value={f.lab_cycle} onChange={(v) => set({ lab_cycle: v })} options={opts(o.bom.lab_cycles)} />
@@ -198,7 +200,7 @@ export function BomFields({ f, set, o }: { f: BomForm; set: (p: Partial<BomForm>
       <Section n={3} title="Parts" sub="Each part with its main material and weight. Materials are measured in kg.">
         <Rows rows={f.lines} onRemove={(k) => set({ lines: f.lines.filter((l) => l.key !== k) })} title={(i) => `Part ${i + 1}`}
           render={(l) => (
-            <div className="db-form-grid">
+            <div className="dbw-form">
               <Choice label="Part" value={l.component} onChange={(v) => setLine(l.key, { component: v })} options={opts(o.bom.components, Object.fromEntries(o.bom.components.map((c) => [c, cap(c.replace(/-/g, ' '))])))} />
               <Picker table="flow" label="Material" filters={['unit:eq:kg', 'kind:eq:technosphere']} value={l.material} onChange={(p) => setLine(l.key, { material: p })} />
               <Text label="Weight (kg)" type="number" inputMode="decimal" value={l.mass_kg} onChange={(v) => setLine(l.key, { mass_kg: v })} />
@@ -208,10 +210,10 @@ export function BomFields({ f, set, o }: { f: BomForm; set: (p: Partial<BomForm>
               <Text label="Quoted words (optional)" value={l.quoted_span} onChange={(v) => setLine(l.key, { quoted_span: v })} wide />
             </div>
           )} />
-        <div className="db-row-add">
-          <button type="button" className="db-btn" onClick={() => set({ lines: [...f.lines, emptyLine()] })}>+ Add a part</button>
-          <span className={`db-tally${dev !== null && Math.abs(dev) > tol ? ' off' : ''}`} role="status">
-            Parts: {fmtInt(Math.round(total))} kg{kerb ? ` of ${fmtInt(Math.round(kerb))} kg kerb weight (${dev! >= 0 ? '+' : ''}${(100 * dev!).toFixed(1)} %; the check allows ±${Math.round(tol * 100)} %)` : ''}
+        <div className="dbw-row-add">
+          <Button onClick={() => set({ lines: [...f.lines, emptyLine()] })}>Add a part</Button>
+          <span className={`dbw-tally${dev !== null && Math.abs(dev) > tol ? ' is-off' : ''}`} role="status">
+            Parts: {fmtInt(Math.round(total))} kg{kerb ? ` of ${fmtInt(Math.round(kerb))} kg kerb weight (${dev! >= 0 ? '+' : ''}${fmtNum(100 * dev!, 1)}%; the check allows ±${fmtNum(tol * 100)}%)` : ''}
           </span>
         </div>
       </Section>
@@ -222,11 +224,11 @@ export function BomFields({ f, set, o }: { f: BomForm; set: (p: Partial<BomForm>
 // ---------------------------------------------------------------- grid
 function Hours({ label, values, onChange, sum }: { label: string; values: string[]; onChange: (v: string[]) => void; sum: string }) {
   return (
-    <fieldset className="db-hours">
-      <legend>{label} <span className="db-muted">· {sum}</span></legend>
+    <fieldset className="dbw-hours">
+      <legend>{label} <span className="text-muted">· {sum}</span></legend>
       {values.map((v, h) => (
         <label key={h}><span>{String(h).padStart(2, '0')}:00</span>
-          <input className="db-input" type="number" step="any" min="0" inputMode="decimal" value={v} onChange={(e) => onChange(values.map((x, i) => (i === h ? e.target.value : x)))} />
+          <input className="input input--mono" type="number" step="any" min="0" inputMode="decimal" value={v} onChange={(e) => onChange(values.map((x, i) => (i === h ? e.target.value : x)))} />
         </label>
       ))}
     </fieldset>
@@ -247,16 +249,16 @@ export function GridFields({ f, set, o, states }: { f: GridForm; set: (p: Partia
       <Section n={2} title="State and year factors" sub="kg CO₂e per kWh. A state, year and scenario that the grid layer already has cannot be added again.">
         <Rows rows={f.rows} onRemove={(k) => set({ rows: f.rows.filter((r) => r.key !== k) })} title={(i) => `Row ${i + 1}`}
           render={(r) => (
-            <div className="db-form-grid">
+            <div className="dbw-form">
               <Choice label="State" value={r.state_code} onChange={(v) => setRow(r.key, { state_code: v })} options={states.map((s) => ({ value: s.code, label: s.name }))} />
               <Text label="Year" type="number" inputMode="numeric" value={r.year} onChange={(v) => setRow(r.key, { year: v })} hint={`${o.grid.year_min} to ${o.grid.year_max}`} />
               <Choice label="Scenario" value={r.scenario} onChange={(v) => setRow(r.key, { scenario: v })} options={opts(o.grid.scenarios, Object.fromEntries(o.grid.scenarios.map((s) => [s, cap(s)])))} />
               <Text label="Per kWh generated in the state" type="number" inputMode="decimal" value={r.ef_production} onChange={(v) => setRow(r.key, { ef_production: v })} />
               <Text label="Per kWh used in the state" type="number" inputMode="decimal" value={r.ef_consumption} onChange={(v) => setRow(r.key, { ef_consumption: v })} hint="Includes electricity bought from other states." />
-              <Text label="Lost in transmission (share)" type="number" inputMode="decimal" value={r.td_loss} onChange={(v) => setRow(r.key, { td_loss: v })} hint="0.15 means 15 %." />
+              <Text label="Lost in transmission (share)" type="number" inputMode="decimal" value={r.td_loss} onChange={(v) => setRow(r.key, { td_loss: v })} hint="0.15 means 15%." />
             </div>
           )} />
-        <div className="db-row-add"><button type="button" className="db-btn" onClick={() => set({ rows: [...f.rows, emptyRow()] })}>+ Add a row</button></div>
+        <div className="dbw-row-add"><Button onClick={() => set({ rows: [...f.rows, emptyRow()] })}>Add a row</Button></div>
       </Section>
 
       <Section n={3} title="Hourly profiles (optional)">
@@ -265,14 +267,14 @@ export function GridFields({ f, set, o, states }: { f: GridForm; set: (p: Partia
           <>
             <Choice label="Profile" value={f.charging.profile} onChange={(v) => set({ charging: { ...f.charging, profile: v } })} options={opts(o.grid.charging_profiles, PROFILE)}
               hint="A released profile replaces the built-in one of the same name." />
-            <Hours label="Share of the day's charging" values={f.charging.w} onChange={(w) => set({ charging: { ...f.charging, w } })} sum={`adds up to ${wSum.toFixed(3)} (must be 1)`} />
+            <Hours label="Share of the day's charging" values={f.charging.w} onChange={(w) => set({ charging: { ...f.charging, w } })} sum={`adds up to ${fmtNum(wSum, 3)} (must be 1)`} />
           </>
         )}
         <Check label="Add a time-of-day profile: how each hour compares with the year's average" checked={f.tod.on} onChange={(v) => set({ tod: { ...f.tod, on: v } })} />
         {f.tod.on && (
           <>
             <Text label="Year of the profile" type="number" inputMode="numeric" value={f.tod.year} onChange={(v) => set({ tod: { ...f.tod, year: v } })} />
-            <Hours label="Multiplier for each hour" values={f.tod.pi} onChange={(pi) => set({ tod: { ...f.tod, pi } })} sum={`average ${piMean.toFixed(3)}`} />
+            <Hours label="Multiplier for each hour" values={f.tod.pi} onChange={(pi) => set({ tod: { ...f.tod, pi } })} sum={`average ${fmtNum(piMean, 3)}`} />
           </>
         )}
       </Section>

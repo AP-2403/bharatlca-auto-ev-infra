@@ -3,6 +3,9 @@ then serve the dashboard and API on port 8080 and warm the result caches in the 
 the demo are instant (PDF §6.3: "Offline Docker build, cached results").
 
     python scripts/offline_start.py
+
+Every API route needs a sign-in, so the warm-up signs in as a guest first. Set BHARATLCA_DEMO_ADMIN_EMAIL and
+BHARATLCA_DEMO_ADMIN_PASSWORD to have a presenter admin made on start (needed for the Review queue).
 """
 from __future__ import annotations
 
@@ -40,42 +43,102 @@ def seeded() -> bool:
         return cur.fetchone()[0] > 0
 
 
-def warm() -> None:
-    """Request what the demo shows first; the API keeps models and results in process caches."""
-    import json
-    base = f"http://127.0.0.1:{PORT}/api"
+class _Session:
+    """A guest session for the warm-up: every engine route needs a session (A-AUTH-07), so the warm-up signs in
+    as a guest first, exactly like the "Continue as a guest" button, and sends the cookie with each request."""
+
+    def __init__(self, base: str, opener=urllib.request.urlopen):
+        self.base, self.opener, self.cookie = base, opener, ""
+
+    def sign_in(self) -> None:
+        req = urllib.request.Request(self.base + "/auth/guest", b"{}", {"content-type": "application/json"})
+        with self.opener(req, timeout=30) as r:
+            for header in r.headers.get_all("set-cookie") or []:
+                self.cookie = header.split(";", 1)[0]       # "bharatlca_session=<token>"; kept even if marked Secure
+        if not self.cookie:
+            raise RuntimeError("the server did not start a guest session")
+
+    def call(self, path: str, body: dict | None = None, timeout: int = 600):
+        import json
+        headers = {"cookie": self.cookie}
+        data = None
+        if body is not None:
+            data, headers["content-type"] = json.dumps(body).encode(), "application/json"
+        req = urllib.request.Request(self.base + path, data, headers)
+        with self.opener(req, timeout=timeout) as r:
+            return json.load(r)
+
+    def sign_out(self) -> None:
+        try:
+            req = urllib.request.Request(self.base + "/auth/logout", b"", {"cookie": self.cookie})
+            self.opener(req, timeout=10).read()
+        except OSError:
+            pass
+
+
+def warm(base: str | None = None, *, gaps: bool = True, opener=urllib.request.urlopen) -> int:
+    """Request what the demo shows first; the API keeps models and results in process caches. Every step is
+    tried on its own and reported in one plain line, so one failure never stops the rest. Returns the number of
+    steps that failed (0 = all warm) and always prints the closing line the README tells the presenter to wait for."""
+    base = base or f"http://127.0.0.1:{PORT}/api"
     for _ in range(60):
         try:
-            urllib.request.urlopen(f"{base}/health", timeout=2)
+            opener(f"{base}/health", timeout=2).read()
             break
         except OSError:
             time.sleep(1)
+    t0, failed = time.time(), 0
+    session = _Session(base, opener)
 
-    def post(path: str, body: dict) -> None:
-        req = urllib.request.Request(base + path, json.dumps(body).encode(), {"content-type": "application/json"})
+    def step(label: str, fn, *args) -> object:
+        nonlocal failed
+        t = time.time()
         try:
-            urllib.request.urlopen(req, timeout=600).read()
-        except OSError as e:
-            print(f"warm-up {path}: {e}", flush=True)
+            out = fn(*args)
+            print(f"warm-up: {label} ... done in {time.time() - t:.0f} s", flush=True)
+            return out
+        except Exception as e:  # noqa: BLE001  one slow or failing view must not stop the others
+            failed += 1
+            print(f"warm-up: {label} ... skipped ({type(e).__name__}: {e})", flush=True)
+            return None
 
-    t0 = time.time()
-    cars = json.load(urllib.request.urlopen(f"{base}/vehicles", timeout=60))
+    step("signing in as a guest", session.sign_in)
+    if not session.cookie:
+        print("warm-up skipped: guest sign-in is switched off on this site, so the first views will be slower. "
+              "Switch it on in Settings, or just wait for each view to load once.", flush=True)
+        print(f"warm-up done in {time.time() - t0:.0f} s (nothing warmed)", flush=True)
+        return failed
+    cars = step("listing the vehicles", session.call, "/vehicles") or []
     alts = lambda st, y: [{"label": v["name"], "vehicle_id": v["id"], "scenario": {"state": st, "purchase_year": y}}
                           for v in cars[:4]]
-    for st in DEMO_STATES:
-        for y in (2026, 2030):
-            post("/compare", {"alternatives": alts(st, y)})
-            post("/insights", {"alternatives": alts(st, y)})
-    for v in cars:
-        post("/assess", {"vehicle_id": v["id"], "scenario": {"state": DEMO_STATES[0], "purchase_year": 2026}})
-    post("/battery", {})
-    post("/map", {"metric": "grid_ef", "year": 2026})
-    for cs in ("CS-A", "CS-B"):                     # Sobol indices behind the data-gap ranking (Data quality page)
-        try:
-            urllib.request.urlopen(f"{base}/quality/gaps?case_study={cs}", timeout=600).read()
-        except OSError as e:
-            print(f"warm-up gaps {cs}: {e}", flush=True)
-    print(f"warm-up done in {time.time() - t0:.0f} s", flush=True)
+    if cars:
+        for st in DEMO_STATES:
+            for y in (2026, 2030):
+                step(f"Compare for {st} {y}", session.call, "/compare", {"alternatives": alts(st, y)})
+                step(f"plain-language notes for {st} {y}", session.call, "/insights", {"alternatives": alts(st, y)})
+        for v in cars:
+            step(f"Assess {v['name']}", session.call, "/assess",
+                 {"vehicle_id": v["id"], "scenario": {"state": DEMO_STATES[0], "purchase_year": 2026}})
+    step("Battery", session.call, "/battery", {})
+    step("State map", session.call, "/map", {"metric": "grid_ef", "year": 2026})
+    if gaps:
+        for cs in ("CS-A", "CS-B"):                 # Sobol indices behind the data-gap ranking (Data quality page)
+            step(f"data gaps {cs} (this can take a minute)", session.call, f"/quality/gaps?case_study={cs}")
+    session.sign_out()
+    print(f"warm-up done in {time.time() - t0:.0f} s" + (f" ({failed} step(s) skipped)" if failed else ""), flush=True)
+    return failed
+
+
+def make_demo_admin() -> None:
+    """Optional: a presenter account with full access, made from BHARATLCA_DEMO_ADMIN_EMAIL and
+    BHARATLCA_DEMO_ADMIN_PASSWORD (the Review queue needs an admin; guests cannot open it). Repeatable."""
+    email, password = os.environ.get("BHARATLCA_DEMO_ADMIN_EMAIL", "").strip(), os.environ.get("BHARATLCA_DEMO_ADMIN_PASSWORD", "")
+    if not email or not password:
+        return
+    r = subprocess.run([sys.executable, "-m", "api.auth", "create-admin", "--email", email, "--name", "Presenter"],
+                       input=password + "\n", text=True, capture_output=True, check=False)
+    print(f"presenter account {email}: " + ("ready" if r.returncode == 0 else
+          "not made (" + (r.stderr.strip() or "see the log") + ")"), flush=True)
 
 
 def main() -> int:
@@ -86,7 +149,9 @@ def main() -> int:
     # reader login, grants and search index for the database explorer; repeatable, and needed on a database
     # that was seeded by an older image
     subprocess.run([sys.executable, "-m", "db.migrate"], check=True)
+    make_demo_admin()
     threading.Thread(target=warm, daemon=True).start()
+    os.environ.setdefault("BHARATLCA_SNAPSHOT_MODE", "serve")    # committed snapshots only (A-DEP-09)
     import uvicorn
     uvicorn.run("api.offline:app", host="0.0.0.0", port=PORT)
     return 0
