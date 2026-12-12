@@ -3,6 +3,8 @@
 // and dark follow the same data-theme switch (theme.ts).
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from 'react'
 import { Link, NavLink, Outlet, Route, Routes, useLocation, useNavigate, useParams } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext'
+import UserMenu from '../auth/UserMenu'
 import '../db/db.css'
 import { useTheme, type ThemeChoice } from '../theme'
 import { baseDir, DOCS, docBySlug, githubUrl, loadDoc, slugOfPath, TOPICS, type Doc } from './catalog'
@@ -36,6 +38,7 @@ function DocsLayout() {
           <Link to="/tools">Calculator</Link>
         </nav>
         <ThemeSwitch />
+        <DocsAccount />
       </header>
       <div className="docs-body">
         <DocsNav />
@@ -277,4 +280,12 @@ function useActiveHeading(page: Rendered | undefined) {
   }, [ids])
   // a heading of the page shown before does not count
   return active && ids.includes(active) ? active : null
+}
+
+/** Signed in: the same account menu as the app (with Sign out). Signed out: a way to sign in that comes back here. */
+function DocsAccount() {
+  const { user, loading } = useAuth()
+  const { pathname } = useLocation()
+  if (loading) return null
+  return user ? <UserMenu /> : <Link to={`/login?next=${encodeURIComponent(pathname)}`} className="docs-signin">Sign in</Link>
 }

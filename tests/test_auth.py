@@ -121,8 +121,7 @@ def test_guest_reads_but_cannot_write(cl):
     assert cl.post("/provenance/signoff", json={"source_id": "x", "reviewer": "y"}).status_code == 403
 
 
-def test_without_a_session_reading_works_and_writing_does_not(cl):
-    assert cl.get("/db/tables").status_code == 200
+def test_without_a_session_nothing_is_written(cl):
     for path, body in [("/releases", {}), ("/provenance/signoff", {"source_id": "x", "reviewer": "y"}),
                        ("/review/1/decision", {"decision": "reject", "reviewer": "y"}),
                        ("/contribute/1/decision", {"decision": "reject", "reviewer": "y"}),
@@ -132,7 +131,121 @@ def test_without_a_session_reading_works_and_writing_does_not(cl):
         assert cl.post(path, json=body).status_code == 401, path
     assert cl.post("/contribute", data={"kind": "process"}, files={"file": ("x.csv", b"a")}).status_code == 401
     assert cl.get("/contribute/1/payload").status_code == 401         # templates not yet approved stay with admins
-    assert cl.get("/contribute/options").status_code == 200
+
+
+# ---------------------------------------------------------------- reading needs a session (A-AUTH-07)
+NO_SESSION = "Sign in to see the data. A guest sign-in is enough to read."
+READS = [("get", "/db/tables", None), ("get", "/db/tables/process/rows", None), ("get", "/db/info", None),
+         ("post", "/db/query", {"sql": "SELECT 1"}), ("get", "/db/search?q=steel", None),
+         ("get", "/vehicles", None), ("get", "/vehicles/CS-A-BEV", None), ("get", "/sources", None),
+         ("get", "/states", None), ("get", "/provenance/processes", None), ("get", "/provenance/exchange/1", None),
+         ("get", "/provenance/signoff", None), ("get", "/quality/summary", None), ("get", "/export/openlca", None),
+         ("get", "/templates/process", None), ("get", "/files/methodology.md", None),
+         ("get", "/contribute/options", None), ("get", "/contribute", None), ("get", "/releases", None),
+         ("get", "/vault/aggregates", None), ("get", "/review/queue", None), ("post", "/assess", {})]
+
+
+@pytest.mark.parametrize("method, path, body", READS)
+def test_without_a_session_nothing_is_read(cl, method, path, body):
+    r = getattr(cl, method)(path, **({"json": body} if body is not None else {}))
+    assert r.status_code == 401, path
+    assert r.json() == {"detail": NO_SESSION}
+
+
+@pytest.mark.parametrize("module", ["offline", "hosted"])
+def test_without_a_session_the_mounted_api_reads_nothing(cl, module):
+    """Under /api (the offline image and the hosted site) the same routes are closed and the same few are open."""
+    import importlib
+
+    from fastapi.testclient import TestClient
+    c = TestClient(importlib.import_module(f"api.{module}").app)   # not entered: the hosted start-up hook stays off
+    for path in ("/api/db/tables", "/api/sources", "/api/provenance/processes", "/api/files/methodology.md"):
+        r = c.get(path)
+        assert r.status_code == 401 and r.json() == {"detail": NO_SESSION}, path
+    assert c.post("/api/db/query", json={"sql": "SELECT 1"}).status_code == 401
+    assert c.get("/api/health").json() == {"status": "ok"}
+    assert c.get("/api/auth/me").json() == {"user": None}
+    assert c.post("/api/auth/guest").status_code == 200
+    assert c.get("/api/db/tables").status_code == 200       # the guest cookie came back with the guest sign-in
+
+
+def test_the_public_list_answers_without_a_session(cl):
+    assert cl.get("/health").json() == {"status": "ok"}
+    assert cl.get("/meta/release").status_code == 200
+    assert set(cl.get("/showcase").json()) == {"tables", "sources", "preview", "trace"}
+    assert cl.get("/auth/config").status_code == 200
+    assert cl.get("/auth/me").json() == {"user": None}
+    assert cl.post("/auth/guest").status_code == 200
+
+
+def test_a_guest_session_reads_and_still_cannot_write(cl):
+    cl.post("/auth/guest")
+    for method, path, _body in READS:
+        if method == "get" and path != "/export/openlca":   # the zip is slow to build; the rest answer quickly
+            assert cl.get(path).status_code in (200, 404), path        # 404: an id this database lacks
+    assert cl.get("/db/tables").status_code == 200
+    assert cl.post("/db/query", json={"sql": "SELECT 1 AS one"}).status_code == 200
+    for path, body in [("/releases", {}), ("/provenance/signoff", {"source_id": "x"}), ("/vault/entries", {}),
+                       ("/contribute/json", {"kind": "grid", "payload": {}})]:
+        assert cl.post(path, json=body).status_code == 403, path
+
+
+def test_an_expired_session_reads_nothing(cl):
+    from db.connect import connect
+    cl.post("/auth/guest")
+    assert cl.get("/db/tables").status_code == 200
+    token = cl.cookies.get("bharatlca_session")
+    from api import auth
+    with connect() as c, c.cursor() as cur:
+        cur.execute("UPDATE auth.app_session SET expires_at = now() - interval '1 second' WHERE token_hash = %s",
+                    (auth._digest(token),))
+    r = cl.get("/db/tables")
+    assert r.status_code == 401 and r.json() == {"detail": NO_SESSION}
+
+
+def test_a_bearer_token_is_a_session_too(cl):
+    token = cl.post("/auth/guest").cookies.get("bharatlca_session")
+    cl.cookies.clear()
+    assert cl.get("/sources").status_code == 401
+    assert cl.get("/sources", headers={"Authorization": f"Bearer {token}"}).status_code == 200
+
+
+def test_every_route_needs_a_session_unless_it_is_on_the_public_list():
+    """A new route is closed unless someone adds it to the list on purpose (A-AUTH-07)."""
+    from fastapi.routing import APIRoute
+
+    from api import auth, main
+
+    def calls(d):
+        yield d.call
+        for sub in d.dependencies:
+            yield from calls(sub)
+
+    try:                                                    # FastAPI >= 0.16x keeps included routers whole
+        from fastapi.routing import iter_route_contexts
+        routes = list(iter_route_contexts(main.app.routes))
+    except ImportError:
+        routes = main.app.routes
+    public, closed = set(), 0
+    for route in routes:
+        original = getattr(route, "original_route", route)
+        if not isinstance(original, APIRoute):              # FastAPI's own documentation pages
+            assert route.path in {"/openapi.json", "/docs", "/docs/oauth2-redirect", "/redoc"}, route.path
+            continue
+        guarded = auth.require_session in set(calls(route.dependant))
+        for method in route.methods:
+            # the check sees the route's own template (scope["route"]); it must decide as for the full path
+            assert auth.is_public(method, original.path) == auth.is_public(method, route.path), route.path
+            if auth.is_public(method, route.path):
+                public.add((method, route.path))
+            else:
+                assert guarded, f"{method} {route.path} answers without a session"
+                closed += 1
+        assert guarded, route.path                          # also on public routes: the check knows them by name
+    assert public == {("GET", "/health"), ("GET", "/meta/release"), ("GET", "/showcase"), ("GET", "/auth/config"),
+                      ("GET", "/auth/me"), ("POST", "/auth/register"), ("POST", "/auth/login"),
+                      ("POST", "/auth/google"), ("POST", "/auth/guest"), ("POST", "/auth/logout")}
+    assert closed > 40
 
 
 def test_a_user_cannot_check_or_submit_a_template(cl):
@@ -222,6 +335,7 @@ def test_cors_allows_this_machine_with_credentials_and_not_other_sites(cl):
 
 
 def test_the_read_only_login_cannot_see_accounts(cl):
+    cl.post("/auth/guest")
     r = cl.post("/db/query", json={"sql": "SELECT * FROM auth.app_user", "limit": 5})
     assert r.status_code >= 400 and "permission denied" in r.json()["detail"]
     assert all(t["name"] not in ("app_user", "app_session") for t in cl.get("/db/tables").json())

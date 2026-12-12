@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // The account button, top right: role label, the small panel it opens, and signing out.
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { within, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
 import { callsTo, CONFIG, mockApi, USERS } from '../test/mockApi'
@@ -38,9 +38,9 @@ describe('UserMenu', () => {
   })
 
   it.each([
-    ['guest', USERS.guest, 'Guest · read-only', 'G', /browsing as a guest/],
-    ['user', USERS.user, 'Read-only', 'R', /Changes need an admin account/],
-    ['admin', USERS.admin, 'Admin · can edit', 'A', /make changes/],
+    ['guest', USERS.guest, 'Guest · read-only access', 'G', /browsing as a guest/],
+    ['user', USERS.user, 'Read-only access', 'R', /Changes need an admin account/],
+    ['admin', USERS.admin, 'Full access (admin)', 'A', /make changes/],
   ] as const)('labels a %s plainly', async (_role, user, tag, initial, text) => {
     renderMenu(user)
     const btn = await button()
@@ -83,7 +83,7 @@ describe('UserMenu', () => {
   it('signs out: tells the API (with the cookie), forgets the user and goes to /login', async () => {
     const { f } = renderMenu(USERS.admin)
     fireEvent.click(await button())
-    fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' }))
     expect((await screen.findByTestId('where')).textContent).toBe('/login')
     const [out] = callsTo(f, 'POST /auth/logout')
     expect(out.init?.credentials).toBe('include')
@@ -102,9 +102,18 @@ describe('UserMenu', () => {
       </MemoryRouter>,
     )
     fireEvent.click(await button())
+    fireEvent.click(within(screen.getByRole('dialog')).getByRole('button', { name: 'Sign out' }))
+    expect((await screen.findByTestId('where')).textContent).toBe('/login')
+    expect(callsTo(f, 'POST /auth/logout')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: /Full access/ })).toBeNull() // the user is gone from the app
+  })
+
+  it('has a visible "Sign out" next to the account button that signs out without opening the menu', async () => {
+    const { f } = renderMenu(USERS.guest)
+    await button()
+    expect(screen.queryByRole('dialog')).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'Sign out' }))
     expect((await screen.findByTestId('where')).textContent).toBe('/login')
     expect(callsTo(f, 'POST /auth/logout')).toHaveLength(1)
-    expect(screen.queryByRole('button', { name: /Admin/ })).toBeNull() // the user is gone from the app
   })
 })

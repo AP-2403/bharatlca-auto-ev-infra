@@ -37,7 +37,7 @@ export default function DbLayout() {
         <Link to="/db" className="db-brand">BharatLCA <span>Database</span></Link>
         <TopSearch />
         <nav aria-label="Site">
-          <Link to="/">Home</Link>
+          <Link to="/">Main page</Link>
           <Link to="/tools">Calculator</Link>
           <Link to="/docs">Docs</Link>
         </nav>

@@ -3,13 +3,15 @@
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
+import AccessBadge from './AccessBadge'
+import { displayName } from './access'
 import { safeNext, useAuth } from './AuthContext'
 import './login.css'
 
 type Mode = 'in' | 'up'
 
 export default function Login() {
-  const { user, loading, config, signIn, signUp, guest, google } = useAuth()
+  const { user, loading, config, signIn, signUp, guest, google, signOut } = useAuth()
   const [params] = useSearchParams()
   const next = safeNext(params.get('next'))
   const go = useNavigate()
@@ -61,11 +63,15 @@ export default function Login() {
         </section>
 
         <section className="lg-card" aria-labelledby="lg-title">
-          {user && user.role !== 'guest' && !loading ? (
+          {/* already signed in (a guest too): say who, and what they may do, before going on. Not while a
+              sign-in from this form is finishing: that one moves on by itself. */}
+          {user && !loading && !busy ? (
             <div className="lg-already">
-              <h1 id="lg-title">You are signed in</h1>
-              <p>as <strong>{user.name}</strong>{user.email && <> ({user.email})</>}, {user.role === 'admin' ? 'admin' : 'read-only'}.</p>
-              <button type="button" className="lg-primary" onClick={() => go(next)}>Continue</button>
+              <h1 id="lg-title">You are signed in as {displayName(user)}</h1>
+              {user.email && <p className="lg-mail">{user.email}</p>}
+              <AccessBadge role={user.role} className="lg-badge" />
+              <button type="button" className="lg-primary" onClick={() => go(next, { replace: true })}>Continue</button>
+              <button type="button" className="lg-other" onClick={() => { void signOut(); setError(''); setPassword('') }}>Use a different account</button>
             </div>
           ) : (
             <>

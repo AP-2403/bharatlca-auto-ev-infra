@@ -397,6 +397,49 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/showcase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * What the public landing page shows, in one answer; open without a session (A-AUTH-07)
+         * @description The same answers as GET /db/tables, GET /sources, GET /db/tables/process/rows?limit=6&columns=id,name,
+         *     tech_route,gapfill_level&sort=gapfill_level,id and GET /provenance/exchange/{id} for the first signed-off
+         *     value (the provenance with the lowest id that has an approver, a quoted span and a page; its exchange with
+         *     the lowest id; null if there is none). Kept in memory for 300 seconds. A part that cannot be read is null
+         *     (and that answer is not kept). Counted in the database explorer's request budget (A-DEP-01).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Showcase"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/states": {
         parameters: {
             query?: never;
@@ -422,6 +465,7 @@ export interface paths {
                         "application/json": components["schemas"]["State"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -460,6 +504,7 @@ export interface paths {
                         "application/json": components["schemas"]["VehicleSummary"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -497,6 +542,7 @@ export interface paths {
                         "application/json": components["schemas"]["Vehicle"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -540,6 +586,7 @@ export interface paths {
                         "application/json": components["schemas"]["AssessResult"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 422: components["responses"]["Invalid"];
             };
         };
@@ -581,6 +628,7 @@ export interface paths {
                         "application/json": components["schemas"]["CompareResult"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 422: components["responses"]["Invalid"];
             };
         };
@@ -623,6 +671,7 @@ export interface paths {
                         "application/json": components["schemas"]["GridFactor"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -665,6 +714,7 @@ export interface paths {
                         "application/json": components["schemas"]["MapResult"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         delete?: never;
@@ -705,6 +755,7 @@ export interface paths {
                         "application/json": components["schemas"]["BatteryResult"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         delete?: never;
@@ -738,6 +789,7 @@ export interface paths {
                         "application/json": components["schemas"]["QualitySummary"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -777,6 +829,7 @@ export interface paths {
                         "application/json": components["schemas"]["DataGap"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -815,6 +868,7 @@ export interface paths {
                         "application/json": components["schemas"]["Trace"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -857,6 +911,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProcessSummary"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -895,6 +950,7 @@ export interface paths {
                         "application/json": components["schemas"]["ProcessDetail"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -952,6 +1008,7 @@ export interface paths {
                         }[];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -988,6 +1045,7 @@ export interface paths {
                         };
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
                 /** @description The source is synthetic; synthetic values are never approved (A-PV-02) */
                 409: {
@@ -1029,18 +1087,10 @@ export interface paths {
                         [name: string]: unknown;
                     };
                     content: {
-                        "application/json": {
-                            id: string;
-                            title: string;
-                            publisher?: string;
-                            layer?: string;
-                            tier: number;
-                            licence: string;
-                            url?: string;
-                            status: string;
-                        }[];
+                        "application/json": components["schemas"]["SourceEntry"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1080,6 +1130,7 @@ export interface paths {
                         "text/csv": string;
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1120,6 +1171,7 @@ export interface paths {
                         "text/csv": string;
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1160,6 +1212,7 @@ export interface paths {
                         "application/json": components["schemas"]["ComponentFootprint"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1204,6 +1257,7 @@ export interface paths {
                         };
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1265,6 +1319,7 @@ export interface paths {
                         };
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Invalid entry */
                 422: {
                     headers: {
@@ -1306,6 +1361,7 @@ export interface paths {
                         "application/json": components["schemas"]["VaultAggregate"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1353,6 +1409,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
                 /** @description Aggregate withheld or invalid */
                 422: {
@@ -1397,6 +1454,7 @@ export interface paths {
                         "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1439,6 +1497,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1549,6 +1608,7 @@ export interface paths {
                         "application/json": components["schemas"]["ContributeOptions"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1603,6 +1663,7 @@ export interface paths {
                         "application/json": components["schemas"]["ContributeCheck"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description A file upload without Content-Length */
                 411: {
                     headers: {
@@ -1665,6 +1726,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Template larger than 2 MB */
                 413: {
                     headers: {
@@ -1714,6 +1776,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1753,6 +1816,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -1807,6 +1871,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Not decidable (status */
                 422: {
                     headers: {
@@ -1848,6 +1913,7 @@ export interface paths {
                         "application/json": components["schemas"]["Release"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1881,6 +1947,7 @@ export interface paths {
                         "application/json": components["schemas"]["Release"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Nothing approved */
                 422: {
                     headers: {
@@ -1923,6 +1990,7 @@ export interface paths {
                         "application/json": components["schemas"]["ReviewItem"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -1971,6 +2039,7 @@ export interface paths {
                         "application/json": components["schemas"]["ReviewItem"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Approval refused: a failed check, a flag without a note, or no pedigree */
                 422: {
                     headers: {
@@ -2012,6 +2081,7 @@ export interface paths {
                         "application/json": components["schemas"]["ExtractionRun"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2054,6 +2124,7 @@ export interface paths {
                         };
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2096,6 +2167,7 @@ export interface paths {
                         }[];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2142,6 +2214,7 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 /** @description Not enough approved values */
                 422: {
                     headers: {
@@ -2189,6 +2262,7 @@ export interface paths {
                         "application/json": components["schemas"]["Insight"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         delete?: never;
@@ -2223,6 +2297,7 @@ export interface paths {
                         "application/zip": string;
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2259,6 +2334,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbInfo"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2295,6 +2371,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbTableSummary"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 503: components["responses"]["DbUnavailable"];
             };
         };
@@ -2334,6 +2411,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbTable"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2374,6 +2452,7 @@ export interface paths {
                         };
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2428,6 +2507,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["Invalid"];
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2472,6 +2552,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbRecord"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2513,6 +2594,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbProfile"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2558,6 +2640,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["Invalid"];
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2609,6 +2692,7 @@ export interface paths {
                     };
                 };
                 400: components["responses"]["Invalid"];
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2652,6 +2736,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbGraph"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 404: components["responses"]["NotFound"];
             };
         };
@@ -2696,6 +2781,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbActivity"];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2732,6 +2818,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbQueryExample"][];
                     };
                 };
+                401: components["responses"]["NoSession"];
             };
         };
         put?: never;
@@ -2790,6 +2877,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbQueryError"];
                     };
                 };
+                401: components["responses"]["NoSession"];
                 503: components["responses"]["DbUnavailable"];
             };
         };
@@ -2819,6 +2907,27 @@ export interface components {
         };
         Error: {
             detail: string;
+        };
+        SourceEntry: {
+            id: string;
+            title: string;
+            publisher?: string;
+            layer?: string;
+            tier: number;
+            licence: string;
+            url?: string;
+            status: string;
+        };
+        /** @description GET /showcase, the public landing page's data (A-AUTH-07). A part that could not be read is null. */
+        Showcase: {
+            /** @description as GET /db/tables */
+            tables: components["schemas"]["DbTableSummary"][] | null;
+            /** @description as GET /sources */
+            sources: components["schemas"]["SourceEntry"][] | null;
+            /** @description as GET /db/tables/process/rows?limit=6&columns=id,name,tech_route,gapfill_level&sort=gapfill_level,id */
+            preview: components["schemas"]["DbRows"] | null;
+            /** @description as GET /provenance/exchange/{id} for the first signed-off value; null if none */
+            trace: components["schemas"]["Trace"] | null;
         };
         Release: {
             version: string;
@@ -3749,6 +3858,20 @@ export interface components {
                 [name: string]: unknown;
             };
             content: {
+                "application/json": components["schemas"]["Error"];
+            };
+        };
+        /** @description No session: sign in first (a guest sign-in is enough to read; A-AUTH-07) */
+        NoSession: {
+            headers: {
+                [name: string]: unknown;
+            };
+            content: {
+                /**
+                 * @example {
+                 *       "detail": "Sign in to see the data. A guest sign-in is enough to read."
+                 *     }
+                 */
                 "application/json": components["schemas"]["Error"];
             };
         };

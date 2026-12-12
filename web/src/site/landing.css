@@ -190,7 +190,13 @@ html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 @media (prefers-reduced-motion: reduce) { .lp-words > span, .lp-words > em { opacity: 1; transform: none; filter: none; } .lp-net { display: none; } }
 .lp-nav-end { display: flex; align-items: center; gap: 10px; }
 .lp-who { color: var(--dim); font-size: 14px; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-@media (max-width: 560px) { .lp-nav-end .lp-btn.ghost, .lp-who { display: none; } }
+/* signed in: the name and what they may do (auth/AccessBadge.tsx) in place of "Sign in" */
+.lp-me { display: inline-flex; align-items: center; gap: 10px; min-width: 0; }
+.lp-who { color: var(--text); }
+.lp-access { color: var(--dim); border-color: var(--line); background: var(--panel); font-size: 12.5px; padding: 5px 12px; }
+.lp-access.access-admin { color: var(--saffron-2); border-color: rgba(255, 157, 61, 0.5); }
+@media (max-width: 920px) { .lp-nav-end { margin-left: auto; } }
+@media (max-width: 560px) { .lp-who { display: none; } .lp-signin { min-height: 40px; } }
 /* ---- phone: the three proof cards stack instead of overlapping, and links are 40px tap targets */
 @media (max-width: 560px) {
   .lp-visual { height: auto; display: flex; flex-direction: column; gap: 14px; perspective: none; }
@@ -202,3 +208,8 @@ html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 84px; }
   .lp-foot nav { flex-wrap: wrap; gap: 0 18px; }
   .lp-foot nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 40px; }
 }
+
+.lp-me { display: inline-flex; align-items: center; gap: 10px; }
+.lp-signout { font: inherit; font-size: 14px; cursor: pointer; color: var(--text); }
+.lp-signout:hover { border-color: var(--saffron); }
+@media (max-width: 560px) { .lp-signout { min-height: 40px; } .lp-me .lp-access { display: none; } }

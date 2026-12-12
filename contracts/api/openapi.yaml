@@ -11,6 +11,15 @@ info:
     - All GHG numbers are kg CO2e (IPCC AR6 GWP100) unless `unit` says otherwise.
     - Every number shown in the UI comes as a `Distribution` (never a bare float),
       so the UI can always draw an uncertainty band and a data-quality badge (PDF §3).
+
+    Access (api/auth.py, A-AUTH-07)
+    - Every route needs a session: the `bharatlca_session` cookie set by /auth/login, /auth/register,
+      /auth/google or /auth/guest, or the same value as `Authorization: Bearer <token>`. A guest session
+      (POST /auth/guest, no account) is enough to read. Without one the answer is 401 with
+      `{"detail": "Sign in to see the data. A guest sign-in is enough to read."}` (response NoSession).
+    - Open without a session: GET /health, GET /meta/release, GET /showcase (what the public landing page
+      shows) and everything under /auth/. The released dataset itself is public on Zenodo with its DOI.
+    - Routes that write also need an admin: 403 for a guest or user.
 servers:
   - url: http://localhost:8000
 
@@ -26,13 +35,14 @@ tags:
   - { name: insights }
   - { name: export }
   - { name: vault, description: N8 confidential supplier vault (aggregates of >= 5 contributors only) }
-  - { name: auth, description: "Sign in (email and password, Google, guest) and sign out. Reading needs no sign-in; every route that writes needs an admin (401 without a session, 403 for guest and user). api/auth.py" }
+  - { name: auth, description: "Sign in (email and password, Google, guest) and sign out. Reading needs a session (a guest one is enough; 401 without); every route that writes needs an admin (403 for guest and user). api/auth.py" }
   - { name: database, description: "Database explorer: browse, search, query and chart every table (read-only login; api/dbexplorer.py)" }
 
 paths:
   /auth/config:
     get:
       tags: [auth]
+      security: []
       summary: Which ways of signing in this server offers
       responses:
         "200":
@@ -50,12 +60,14 @@ paths:
   /auth/me:
     get:
       tags: [auth]
+      security: []
       summary: Who is signed in (user is null when nobody is)
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
   /auth/register:
     post:
       tags: [auth]
+      security: []
       summary: Create an account (always role user) and sign in; sets the session cookie
       requestBody:
         required: true
@@ -72,6 +84,7 @@ paths:
   /auth/login:
     post:
       tags: [auth]
+      security: []
       summary: Sign in with email and password; sets the session cookie
       requestBody:
         required: true
@@ -85,6 +98,7 @@ paths:
   /auth/google:
     post:
       tags: [auth]
+      security: []
       summary: Sign in with a Google ID token from Google Identity Services; sets the session cookie
       requestBody:
         required: true
@@ -98,12 +112,14 @@ paths:
   /auth/guest:
     post:
       tags: [auth]
+      security: []
       summary: Continue as a guest (read-only, one day); sets the session cookie
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
   /auth/logout:
     post:
       tags: [auth]
+      security: []
       summary: Sign out (deletes the session)
       responses:
         "204": { description: Signed out }
@@ -111,20 +127,37 @@ paths:
   /health:
     get:
       tags: [meta]
+      security: []
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: object, properties: { status: { const: ok } } } } } }
 
   /meta/release:
     get:
       tags: [meta]
+      security: []
       summary: Current data release (version, hashes, DOI)
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
+
+  /showcase:
+    get:
+      tags: [meta]
+      summary: What the public landing page shows, in one answer; open without a session (A-AUTH-07)
+      description: |
+        The same answers as GET /db/tables, GET /sources, GET /db/tables/process/rows?limit=6&columns=id,name,
+        tech_route,gapfill_level&sort=gapfill_level,id and GET /provenance/exchange/{id} for the first signed-off
+        value (the provenance with the lowest id that has an approver, a quoted span and a page; its exchange with
+        the lowest id; null if there is none). Kept in memory for 300 seconds. A part that cannot be read is null
+        (and that answer is not kept). Counted in the database explorer's request budget (A-DEP-01).
+      security: []
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Showcase" } } } }
 
   /states:
     get:
       tags: [catalogue]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/State" } } } }
@@ -139,6 +172,7 @@ paths:
           description: Case study whose vehicles to list (CS-A compact cars by default; e-3W three-wheelers; all)
           schema: { type: string, enum: [CS-A, e-3W, all], default: CS-A }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/VehicleSummary" } } } }
@@ -148,6 +182,7 @@ paths:
       tags: [catalogue]
       parameters: [{ name: vehicle_id, in: path, required: true, schema: { type: string } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Vehicle" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
 
@@ -159,6 +194,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/AssessRequest" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AssessResult" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
 
@@ -170,6 +206,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/CompareRequest" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/CompareResult" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
 
@@ -184,6 +221,7 @@ paths:
         - { name: scenario, in: query, schema: { $ref: "#/components/schemas/GridScenario" } }
         - { name: basis, in: query, schema: { $ref: "#/components/schemas/GridBasis" } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/GridFactor" } } } }
@@ -196,6 +234,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/MapRequest" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/MapResult" } } } }
 
   /battery:
@@ -206,12 +245,14 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/BatteryRequest" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/BatteryResult" } } } }
 
   /quality/summary:
     get:
       tags: [quality]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/QualitySummary" } } } }
 
   /quality/gaps:
@@ -222,6 +263,7 @@ paths:
         - { name: case_study, in: query, schema: { type: string, enum: [CS-A, CS-B] } }
         - { name: top, in: query, schema: { type: integer, default: 10 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DataGap" } } } }
@@ -232,6 +274,7 @@ paths:
       summary: One-click trace from a value to its source page and approver
       parameters: [{ name: exchange_id, in: path, required: true, schema: { type: integer } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Trace" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
 
@@ -244,6 +287,7 @@ paths:
         - { name: source, in: query, schema: { type: string }, description: only processes with values from this source }
         - { name: limit, in: query, schema: { type: integer, default: 50 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ProcessSummary" } } } } }
   /provenance/process/{process_id}:
     get:
@@ -251,6 +295,7 @@ paths:
       summary: One process with every exchange, its source and pedigree
       parameters: [{ name: process_id, in: path, required: true, schema: { type: string } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ProcessDetail" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /provenance/signoff:
@@ -258,6 +303,7 @@ paths:
       tags: [provenance]
       summary: Per source, how many values a human reviewer has approved (PDF §3)
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -308,6 +354,7 @@ paths:
                 source_id: { type: string }
                 note: { type: [string, "null"] }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -322,30 +369,21 @@ paths:
       tags: [meta]
       summary: Source register (data/sources.csv, PDF Table 5)
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
             application/json:
               schema:
                 type: array
-                items:
-                  type: object
-                  required: [id, title, tier, licence, status]
-                  properties:
-                    id: { type: string }
-                    title: { type: string }
-                    publisher: { type: string }
-                    layer: { type: string }
-                    tier: { type: integer }
-                    licence: { type: string }
-                    url: { type: string }
-                    status: { type: string }
+                items: { $ref: "#/components/schemas/SourceEntry" }
   /files/{name}:
     get:
       tags: [meta]
       summary: Methodology, validation report and assumptions register
       parameters: [{ name: name, in: path, required: true, schema: { type: string, enum: [methodology.md, validation_report.md, assumptions_register.md, assumptions_register.csv] } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: The file, content: { text/markdown: { schema: { type: string } }, text/csv: { schema: { type: string } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /quality/gaps.csv:
@@ -356,6 +394,7 @@ paths:
         - { name: case_study, in: query, schema: { type: string, enum: [CS-A, CS-B], default: CS-A } }
         - { name: top, in: query, schema: { type: integer, minimum: 1, default: 10 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: CSV, content: { text/csv: { schema: { type: string } } } }
   /vehicles/{vehicle_id}/components:
     get:
@@ -365,6 +404,7 @@ paths:
         - { name: vehicle_id, in: path, required: true, schema: { type: string } }
         - { name: reference_year, in: query, schema: { type: integer, default: 2026 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -382,6 +422,7 @@ paths:
         - { name: component, in: query, schema: { type: string } }
         - { name: reference_year, in: query, schema: { type: integer, default: 2026 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: PCF summary, content: { application/json: { schema: { type: object, additionalProperties: true } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /vault/entries:
@@ -403,6 +444,7 @@ paths:
                 value: { type: number, exclusiveMinimum: 0 }
                 year: { type: integer, minimum: 2010, maximum: 2060 }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "201":
           description: Receipt
           content:
@@ -422,6 +464,7 @@ paths:
       tags: [vault]
       summary: Aggregates per product, metric, unit and year; mean and CV only when publishable
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -441,6 +484,7 @@ paths:
               required: [key]
               properties: { key: { type: string } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
         "422": { description: Aggregate withheld or invalid }
@@ -450,6 +494,7 @@ paths:
       summary: Step 1 - download the blank Excel template
       parameters: [{ name: kind, in: path, required: true, schema: { type: string, enum: [process, bom, grid] } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: xlsx file, content: { application/vnd.openxmlformats-officedocument.spreadsheetml.sheet: { schema: { type: string, format: binary } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /contribute:
@@ -481,12 +526,14 @@ paths:
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Submission" } } } } }
   /contribute/options:
     get:
       tags: [contribute]
       summary: What the Add data form offers - allowed licences, the templates' fixed choices, gap-filling levels, limits
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContributeOptions" } } } }
   /contribute/check:
     post:
@@ -505,6 +552,7 @@ paths:
                 kind: { type: string, enum: [process, bom, grid] }
                 file: { type: string, format: binary, description: .xlsx or .json filled template }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContributeCheck" } } } }
         "411": { description: A file upload without Content-Length, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
@@ -518,6 +566,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/TemplateIn" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { $ref: "#/components/responses/Invalid" }
@@ -528,6 +577,7 @@ paths:
       description: "Admins can open any submission; anyone else only an approved or released one, and gets 404 for the rest (A-C-09)."
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /contribute/{submission_id}/payload:
@@ -536,6 +586,7 @@ paths:
       summary: One submission with its template (payload), for the admins who review it (A-DB-02)
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /contribute/{submission_id}/decision:
@@ -556,6 +607,7 @@ paths:
                 dq_score: { type: [number, "null"], minimum: 1, maximum: 5, description: "Step 3 data-quality score; required for bom and grid templates" }
                 note: { type: [string, "null"] }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "422": { description: Not decidable (status, four-eyes rule, missing score) }
   /releases:
@@ -563,6 +615,7 @@ paths:
       tags: [contribute]
       summary: Versioned releases, newest first
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Release" } } } } }
     post:
       tags: [contribute]
@@ -578,6 +631,7 @@ paths:
                 version: { type: [string, "null"], description: "semver, e.g. v1.0.0; default next patch" }
                 notes: { type: [string, "null"] }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Release" } } } }
         "422": { description: Nothing approved, or version exists }
 
@@ -587,6 +641,7 @@ paths:
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [pending, approved, rejected, re_extract, all], default: pending } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ReviewItem" } } } }
@@ -607,6 +662,7 @@ paths:
                 pedigree: { $ref: "#/components/schemas/Pedigree" }
                 note: { type: string }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewItem" } } } }
         "422": { description: "Approval refused: a failed check, a flag without a note, or no pedigree" }
   /review/runs:
@@ -614,6 +670,7 @@ paths:
       tags: [review]
       summary: Recorded extraction runs (curation/runs)
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ExtractionRun" } } } }
@@ -623,6 +680,7 @@ paths:
       summary: Replay a recorded run (same model outputs, checks re-run; no model call)
       parameters: [{ name: run_id, in: path, required: true, schema: { type: string } }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -639,6 +697,7 @@ paths:
       tags: [review]
       summary: Company-years whose approved values are enough for a process template
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -670,6 +729,7 @@ paths:
                 entity: { type: string }
                 period: { type: string, examples: ["2025-26"] }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "422": { description: Not enough approved values, or not a vehicle maker }
 
@@ -681,6 +741,7 @@ paths:
         required: true
         content: { application/json: { schema: { $ref: "#/components/schemas/CompareRequest" } } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Insight" } } } }
@@ -690,6 +751,7 @@ paths:
       tags: [export]
       summary: openLCA JSON-LD zip of the current release
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/zip: { schema: { type: string, format: binary } } } }
 
   # ---- Database explorer (api/dbexplorer.py). Read-only: every route runs as the login bharatlca_reader,
@@ -699,12 +761,14 @@ paths:
       tags: [database]
       summary: Limits of the explorer (page size, query time and row caps, filter operators)
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbInfo" } } } }
   /db/tables:
     get:
       tags: [database]
       summary: Every table the public may read, with row counts
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DbTableSummary" } } } } }
         "503": { $ref: "#/components/responses/DbUnavailable" }
   /db/tables/{table}:
@@ -713,6 +777,7 @@ paths:
       summary: Columns, keys, rules and links of one table, read from the PostgreSQL catalogue
       parameters: [{ $ref: "#/components/parameters/DbTable" }]
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbTable" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/schema:
@@ -720,6 +785,7 @@ paths:
       tags: [database]
       summary: All tables and the links between them
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -745,6 +811,7 @@ paths:
         - { name: format, in: query, schema: { type: string, enum: [json, csv], default: json } }
         - { name: download, in: query, schema: { type: boolean, default: false } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200":
           description: OK
           content:
@@ -761,6 +828,7 @@ paths:
         - { name: pk, in: path, required: true, schema: { type: string }, description: "primary key; the parts of a composite key are joined with |" }
         - { name: related, in: query, schema: { type: integer, minimum: 0, maximum: 100, default: 10 }, description: referring rows listed per link }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbRecord" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/tables/{table}/profile:
@@ -771,6 +839,7 @@ paths:
         - { $ref: "#/components/parameters/DbTable" }
         - { name: top, in: query, schema: { type: integer, minimum: 1, maximum: 25, default: 8 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbProfile" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/search:
@@ -783,6 +852,7 @@ paths:
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 50, default: 8 }, description: results per table }
         - { name: fuzzy, in: query, schema: { type: boolean, default: true } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbSearch" } } } }
         "400": { $ref: "#/components/responses/Invalid" }
   /db/stats:
@@ -800,6 +870,7 @@ paths:
         - { name: order, in: query, schema: { type: string, enum: [value, key], default: value } }
         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 1000, default: 50 } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbStats" } } } }
         "400": { $ref: "#/components/responses/Invalid" }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -813,6 +884,7 @@ paths:
         - { name: depth, in: query, schema: { type: integer, minimum: 1, maximum: 3, default: 1 } }
         - { name: fanout, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 20 }, description: rows shown per incoming link }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbGraph" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
   /db/activity:
@@ -827,12 +899,14 @@ paths:
         - { name: actor, in: query, schema: { type: string } }
         - { name: action, in: query, schema: { type: string } }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbActivity" } } } }
   /db/query/examples:
     get:
       tags: [database]
       summary: Ready-made queries for the console
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/DbQueryExample" } } } } }
   /db/query:
     post:
@@ -849,11 +923,19 @@ paths:
                 sql: { type: string, maxLength: 20000 }
                 limit: { type: integer, minimum: 1, default: 1000, description: "capped at 1,000" }
       responses:
+        "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryResult" } } } }
         "400": { description: "The query was refused, failed or timed out", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
         "503": { $ref: "#/components/responses/DbUnavailable" }
 
+security:
+  - sessionCookie: []
+  - bearerToken: []
+
 components:
+  securitySchemes:
+    sessionCookie: { type: apiKey, in: cookie, name: bharatlca_session, description: "HttpOnly session cookie (14 days for an account, 1 day for a guest; A-AUTH-03)" }
+    bearerToken: { type: http, scheme: bearer, description: "the same session value as a Bearer token" }
   parameters:
     DbTable: { name: table, in: path, required: true, schema: { type: string } }
     DbFilter:
@@ -866,6 +948,7 @@ components:
   responses:
     NotFound: { description: Not found, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
     Invalid: { description: Invalid request, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+    NoSession: { description: "No session: sign in first (a guest sign-in is enough to read; A-AUTH-07)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" }, example: { detail: "Sign in to see the data. A guest sign-in is enough to read." } } } }
     DbUnavailable: { description: "The read-only database login is not configured or cannot connect (the explorer never falls back to the read-write login)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
 
   schemas:
@@ -888,6 +971,29 @@ components:
       type: object
       required: [detail]
       properties: { detail: { type: string } }
+
+    SourceEntry:
+      type: object
+      required: [id, title, tier, licence, status]
+      properties:
+        id: { type: string }
+        title: { type: string }
+        publisher: { type: string }
+        layer: { type: string }
+        tier: { type: integer }
+        licence: { type: string }
+        url: { type: string }
+        status: { type: string }
+
+    Showcase:
+      type: object
+      description: GET /showcase, the public landing page's data (A-AUTH-07). A part that could not be read is null.
+      required: [tables, sources, preview, trace]
+      properties:
+        tables: { oneOf: [{ type: array, items: { $ref: "#/components/schemas/DbTableSummary" } }, { type: "null" }], description: as GET /db/tables }
+        sources: { oneOf: [{ type: array, items: { $ref: "#/components/schemas/SourceEntry" } }, { type: "null" }], description: as GET /sources }
+        preview: { oneOf: [{ $ref: "#/components/schemas/DbRows" }, { type: "null" }], description: "as GET /db/tables/process/rows?limit=6&columns=id,name,tech_route,gapfill_level&sort=gapfill_level,id" }
+        trace: { oneOf: [{ $ref: "#/components/schemas/Trace" }, { type: "null" }], description: "as GET /provenance/exchange/{id} for the first signed-off value; null if none" }
 
     Release:
       type: object

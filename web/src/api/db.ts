@@ -1,5 +1,5 @@
 // Database explorer client (/db routes, api/dbexplorer.py). Types come from the contract (schema.d.ts).
-import { API_BASE, request, type Schemas } from './client'
+import { API_BASE, noteStatus, request, type Schemas } from './client'
 
 export type DbInfo = Schemas['DbInfo']
 export type DbTableSummary = Schemas['DbTableSummary']
@@ -97,6 +97,7 @@ export const db = {
     const res = await fetch(`${API_BASE}/db/query`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ sql, limit }), signal, credentials: 'include',
     })
+    noteStatus('/db/query', res.status)
     if (res.ok) return { ok: true, result: (await res.json()) as DbQueryResult }
     const body = (await res.json().catch(() => null)) as { detail?: unknown } | null
     const detail = typeof body?.detail === 'string' ? body.detail : res.status === 422 ? 'The query could not be read.' : res.statusText || `Request failed (${res.status})`

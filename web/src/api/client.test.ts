@@ -1,7 +1,7 @@
 // request(): the shared fetch wrapper every screen uses. Runs in plain Node with fetch replaced (src/test/mockApi.ts).
 import { describe, expect, it, vi } from 'vitest'
 import { callsTo, mockApi } from '../test/mockApi'
-import { API_BASE, ApiError, api, request } from './client'
+import { API_BASE, ApiError, api, onSessionEnded, request } from './client'
 
 describe('request', () => {
   it('goes to the API base and returns the parsed body', async () => {
@@ -69,5 +69,55 @@ describe('api helpers', () => {
     await api.vehicle('a/b c')
     await api.vehicles('e-3W')
     expect(f.mock.calls.map((c) => c[0])).toEqual(['http://api.test/vehicles/a%2Fb%20c', 'http://api.test/vehicles?case=e-3W'])
+  })
+})
+
+describe('session ended (a 401 from a data call)', () => {
+  it('is reported for a data call answered 401, by request(), the upload path and db.query', async () => {
+    const { db } = await import('./db')
+    const ended = vi.fn()
+    const stop = onSessionEnded(ended)
+    mockApi({
+      'GET /db/tables': { status: 401, body: { detail: 'Sign in to see the data. A guest sign-in is enough to read.' } },
+      'POST /contribute': { status: 401, body: { detail: 'Sign in' } },
+      'POST /db/query': { status: 401, body: { detail: 'Sign in' } },
+    })
+    const err = await db.tables().catch((e: unknown) => e)
+    expect((err as ApiError).status).toBe(401)
+    expect((err as ApiError).message).toBe('Sign in to see the data. A guest sign-in is enough to read.')
+    expect(ended).toHaveBeenCalledTimes(1)
+    await api.contribute('process', new File(['x'], 'p.xlsx')).catch(() => {})
+    expect(ended).toHaveBeenCalledTimes(2)
+    const out = await db.query('select 1', 10)
+    expect(out.ok).toBe(false)
+    expect(ended).toHaveBeenCalledTimes(3)
+    stop()
+  })
+
+  it('is not reported for a 401 from /auth/* (a wrong password is part of signing in)', async () => {
+    const ended = vi.fn()
+    const stop = onSessionEnded(ended)
+    mockApi({ 'POST /auth/login': { status: 401, body: { detail: 'Wrong email or password.' } } })
+    await request('/auth/login', { method: 'POST', body: '{}' }).catch(() => {})
+    expect(ended).not.toHaveBeenCalled()
+    stop()
+  })
+
+  it('is not reported for other failures (403, 404) or after the listener stops', async () => {
+    const ended = vi.fn()
+    const stop = onSessionEnded(ended)
+    mockApi({ 'POST /releases': { status: 403, body: { detail: 'Admins only' } }, 'GET /vehicles/x': { status: 404, body: {} }, 'GET /db/info': { status: 401, body: {} } })
+    await api.release({}).catch(() => {})
+    await request('/vehicles/x').catch(() => {})
+    expect(ended).not.toHaveBeenCalled()
+    stop()
+    await request('/db/info').catch(() => {})
+    expect(ended).not.toHaveBeenCalled()
+  })
+
+  it('asks only GET /showcase for the public landing data', async () => {
+    const f = mockApi({ 'GET /showcase': { tables: [], sources: [], preview: null, trace: null } })
+    await expect(api.showcase()).resolves.toEqual({ tables: [], sources: [], preview: null, trace: null })
+    expect(f.mock.calls[0][0]).toBe('http://api.test/showcase')
   })
 })

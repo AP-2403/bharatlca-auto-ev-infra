@@ -7,7 +7,10 @@ through ingestion/ and curation/. Every contract endpoint is implemented.
 """
 from __future__ import annotations
 
+import logging
 import os
+import threading
+import time
 from typing import Annotated
 
 from fastapi import Body, Depends, FastAPI, HTTPException, Request
@@ -17,7 +20,9 @@ from api import auth, dbexplorer, ratelimit, service
 from db.connect import connect
 from integration.geo import STATES
 
-app = FastAPI(title="BharatLCA-Auto API", version="1.0.0")
+# Every route needs a session (a guest one is enough) except the short public list in auth.require_session
+# (A-AUTH-07); routes that write also need an admin (auth.Admin).
+app = FastAPI(title="BharatLCA-Auto API", version="1.0.0", dependencies=[Depends(auth.require_session)])
 # The web app signs in with a cookie, so CORS names the origins that may send it: this machine on any port, plus
 # BHARATLCA_ALLOWED_ORIGINS (comma separated) for a deployment on another address.
 _ORIGINS = [o.strip() for o in os.environ.get("BHARATLCA_ALLOWED_ORIGINS", "").split(",") if o.strip()]
@@ -123,6 +128,62 @@ def trace(exchange_id: int):
         },
         "candidates": cands,
     }
+
+
+# ---------------------------------------------------------------- the public landing page (A-AUTH-07)
+SHOWCASE_TTL_S = 300
+_showcase_lock = threading.Lock()
+_showcase_cache: tuple[float, dict] | None = None
+
+
+def _showcase_trace() -> dict | None:
+    """The trace of one real, signed-off value: the provenance with the lowest id that has an approver, a quoted
+    span and a page, and its exchange with the lowest id. Found through the read-only login, as the explorer does."""
+    pv = dbexplorer.rows("provenance", limit=1, sort="id",
+                         filter=["approver:notnull", "quoted_span:notnull", "page:notnull"])
+    if not pv["rows"]:
+        return None
+    ex = dbexplorer.rows("exchange", limit=1, filter=[f"provenance_id:eq:{pv['rows'][0]['_pk']}"])
+    return trace(int(ex["rows"][0]["_pk"])) if ex["rows"] else None
+
+
+def _showcase_build() -> tuple[dict, bool]:
+    """(the showcase, whether every part was read). A part that fails is null and the answer is not cached."""
+    parts = {"tables": dbexplorer.tables, "sources": sources,
+             "preview": lambda: dbexplorer.rows("process", limit=6, columns="id,name,tech_route,gapfill_level",
+                                                sort="gapfill_level,id"),
+             "trace": _showcase_trace}
+    out, complete = {}, True
+    for key, fn in parts.items():
+        try:
+            out[key] = fn()
+        except Exception:                       # the landing page still shows the rest
+            logging.getLogger("bharatlca.showcase").exception("showcase: %s could not be read", key)
+            out[key], complete = None, False
+    return out, complete
+
+
+def clear_showcase() -> None:
+    """For tests."""
+    global _showcase_cache
+    _showcase_cache = None
+
+
+@app.get("/showcase")
+def showcase():
+    """What the public landing page shows, in one answer: the table list with row counts (as GET /db/tables), the
+    source register (GET /sources), six processes (GET /db/tables/process/rows?limit=6&columns=id,name,tech_route,
+    gapfill_level&sort=gapfill_level,id) and one signed-off value traced to its source (GET /provenance/exchange/
+    {id}, or null). Kept for SHOWCASE_TTL_S seconds in memory; nothing else is readable without a session."""
+    global _showcase_cache
+    with _showcase_lock:
+        hit = _showcase_cache
+        if hit and time.monotonic() - hit[0] < SHOWCASE_TTL_S:
+            return hit[1]
+        out, complete = _showcase_build()
+        if complete:
+            _showcase_cache = (time.monotonic(), out)
+        return out
 
 
 @app.get("/provenance/processes")
@@ -358,7 +419,7 @@ def export_pcf(vehicle_id: str, component: str | None = None, reference_year: in
 # ---------------------------------------------------------------- Contribute: five steps (PDF §5)
 def _who(admin: dict) -> str:
     """The signed-in admin as recorded on a submission, decision, release or sign-off: a public label, display name
-    and account number, never the sign-in email (A-C-03). These records are readable by anyone."""
+    and account number, never the sign-in email (A-C-03). These records are readable by any session, guest included."""
     from ingestion.contribute import account_label
     if not isinstance(admin.get("id"), int) or isinstance(admin.get("id"), bool):
         raise HTTPException(403, "this account cannot be recorded as a reviewer; sign in with an admin account")

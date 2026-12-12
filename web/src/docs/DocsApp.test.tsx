@@ -4,10 +4,13 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { AuthProvider } from '../auth/AuthContext'
+import { CONFIG, mockApi } from '../test/mockApi'
 import DocsApp from './DocsApp'
 
 function renderDocs(at: string) {
-  render(<MemoryRouter initialEntries={[at]}><Routes><Route path="/docs/*" element={<DocsApp />} /></Routes></MemoryRouter>)
+  mockApi({ 'GET /auth/me': { user: null }, 'GET /auth/config': CONFIG })
+  render(<MemoryRouter initialEntries={[at]}><AuthProvider><Routes><Route path="/docs/*" element={<DocsApp />} /></Routes></AuthProvider></MemoryRouter>)
 }
 
 const scrolled = vi.fn()

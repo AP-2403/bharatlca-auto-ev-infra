@@ -6,9 +6,8 @@ SHA-256, so a copy of the table cannot be used to sign in.
 
 Assumptions:
   A-AUTH-01  Three roles. guest (no account) and user can read everything the API serves; only admin can write
-             (sign-offs, review decisions, contributions, releases, the supplier vault). Reading stays open without
-             signing in, since the data is published openly; the web app asks for a sign-in (guest is enough)
-             before its screens.
+             (sign-offs, review decisions, contributions, releases, the supplier vault). Reading needs a session
+             (A-AUTH-07).
   A-AUTH-02  Passwords are stored as scrypt hashes (N = 2^14, r = 8, p = 1, 16-byte random salt), at least 8
              characters long. Ten failed sign-ins from one client address within 15 minutes block further
              tries from that address for the rest of that window. Failures count per address only, never per
@@ -26,6 +25,12 @@ Assumptions:
              over https: the API's own scheme, or the first X-Forwarded-Proto value or Forwarded proto= set by a
              proxy that ends TLS in front of it. BHARATLCA_COOKIE_SECURE=on|off overrides this. A visitor who
              forges the header over plain http only gets a cookie their browser will not send back over http.
+  A-AUTH-07  Reading needs a session too: every API route answers 401 without one, and a guest session (one
+             click, no account) is enough to read. The data stays open: the released dataset is public on Zenodo
+             with its DOI. Only these answer without a session: the landing page's showcase (GET /showcase),
+             the release record (GET /meta/release), the health check (GET /health) and sign-in itself (/auth/...).
+             The rule is one dependency on the whole API (require_session), with that list inside it, so a new
+             route is closed unless it is added to the list.
 
 Command line:
   python -m api.auth create-admin --email you@example.org --name "Your Name"   (password read from stdin)
@@ -176,9 +181,38 @@ def current(request: Request) -> dict | None:
     return _public({"id": r[1], "email": r[2], "name": r[3], "password_hash": r[5], "google_sub": r[6]}, r[4])
 
 
+# A-AUTH-07: what answers without a session, by (method, route path template). The template is the path inside the
+# API, so the list holds when the API is mounted under /api (api/offline.py, api/hosted.py).
+PUBLIC_ROUTES = frozenset({("GET", "/health"), ("GET", "/meta/release"), ("GET", "/showcase")})
+PUBLIC_PREFIX = "/auth/"
+NO_SESSION = "Sign in to see the data. A guest sign-in is enough to read."
+
+
+def is_public(method: str, path: str) -> bool:
+    """Whether a route (method, path template) answers without a session (A-AUTH-07)."""
+    return path.startswith(PUBLIC_PREFIX) or (method, path) in PUBLIC_ROUTES
+
+
+def require_session(request: Request) -> dict:
+    """Dependency of the whole API (api/main.py): the signed-in person, guest included, or 401 (A-AUTH-07).
+    A public route gets {} without a session lookup (the health check never touches the database); a route
+    that is not found by its template (none should be) is treated as closed."""
+    path = getattr(request.scope.get("route"), "path", None)
+    if path is not None and is_public(request.method, path):
+        return {}
+    who = current(request)
+    if who is None:
+        raise HTTPException(401, NO_SESSION)
+    request.state.auth_user = who                   # require_admin reuses it: one session lookup per request
+    return who
+
+
+Session = Annotated[dict, Depends(require_session)]
+
+
 def require_admin(request: Request) -> dict:
     """Dependency of every route that writes (A-AUTH-01)."""
-    who = current(request)
+    who = getattr(request.state, "auth_user", None) or current(request)
     if who is None:
         raise HTTPException(401, "sign in as an admin to make changes")
     if who["role"] != "admin":

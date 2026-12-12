@@ -20,3 +20,12 @@
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); } }
 :root[data-theme="dark"] .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); }
 @media (max-width: 640px) { .um-tag { display: none; } .um-btn { padding: 7px; } } /* a 40px round target on phones */
+
+.um-pop .access-badge { margin-top: 6px; }
+
+/* a visible way out next to the account button (the menu keeps its own) */
+.um { display: inline-flex; align-items: center; gap: 8px; }
+.um-signout { font: inherit; font-size: 12.5px; color: inherit; cursor: pointer; background: transparent; border: 1px solid var(--line, rgba(127, 127, 127, 0.3));
+  border-radius: 99px; padding: 4px 12px; min-height: 32px; transition: background 0.15s, border-color 0.15s; }
+.um-signout:hover { background: rgba(127, 127, 127, 0.1); border-color: rgba(127, 127, 127, 0.6); }
+@media (max-width: 600px) { .um-signout { display: none; } }   /* phones: Sign out stays in the account menu */

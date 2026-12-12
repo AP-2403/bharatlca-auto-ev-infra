@@ -87,6 +87,9 @@ def test_buckets():
     assert rl.bucket("GET", "/vehicles") is None
     assert rl.bucket("POST", "/auth/login") is None
     assert rl.bucket("GET", "/dbx") is None
+    assert rl.bucket("GET", "/showcase") == "db"                     # the public landing page's data
+    assert rl.bucket("GET", "/showcase/") == "db"
+    assert rl.bucket("GET", "/meta/release") is None
 
 
 def test_sliding_window():

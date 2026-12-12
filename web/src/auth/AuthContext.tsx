@@ -2,7 +2,7 @@
 // browser keeps it, this file never sees it. Roles: guest and user read; admin also writes.
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { Navigate, useLocation } from 'react-router-dom'
-import { API_BASE, request, type Schemas } from '../api/client'
+import { API_BASE, onSessionEnded, request, type Schemas } from '../api/client'
 
 export type AuthUser = Schemas['AuthUser']
 type Config = { google_client_id: string | null; guest: boolean; sign_up: boolean; password_min: number }
@@ -35,6 +35,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     request<Config>('/auth/config').then((c) => { if (live) setConfig(c) }).catch(() => {})
     return () => { live = false }
   }, [])
+  // a data call answered 401: the session has ended, so forget the user and let RequireAuth send them to /login
+  useEffect(() => onSessionEnded(() => setUser(null)), [])
   const take = useCallback((s: Session) => { setUser(s.user); return s.user! }, [])
   const value = useMemo<Auth>(() => ({
     user, loading, config,

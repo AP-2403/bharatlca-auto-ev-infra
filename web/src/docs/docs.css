@@ -136,3 +136,5 @@
   .docs-enter { animation: none; }
   .docs-card, .docs-card:hover { transition: none; transform: none; }
 }
+.docs-signin { font-size: 14px; color: var(--ink); border: 1px solid var(--line); border-radius: 99px; padding: 5px 14px; }
+.docs-signin:hover { background: var(--hover); text-decoration: none; }

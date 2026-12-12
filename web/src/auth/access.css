@@ -1,0 +1,7 @@
+/* the access level in words (auth/access.ts); shared by the account menu, the sign-in page and the landing page */
+.access-badge { align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; line-height: 1.2;
+  padding: 3px 10px; border-radius: 99px; border: 1px solid rgba(127, 127, 127, 0.35); white-space: nowrap; }
+.access-badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: #8a94a8; }
+.access-user::before { background: #35d6c0; }
+.access-admin { border-color: rgba(255, 157, 61, 0.55); }
+.access-admin::before { background: #ff9d3d; }

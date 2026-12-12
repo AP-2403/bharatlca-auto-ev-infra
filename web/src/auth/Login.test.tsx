@@ -169,11 +169,36 @@ describe('Login', () => {
     expect((await screen.findByTestId('where', {}, { timeout: 1500 })).textContent).toBe('/db')
   })
 
-  it('tells a signed-in account holder so, and continues on request', async () => {
-    renderLogin(undefined, { 'GET /auth/me': { user: USERS.admin } })
-    expect(await screen.findByRole('heading', { name: 'You are signed in' })).toBeTruthy()
-    expect(screen.getByText('Asha Admin')).toBeTruthy()
+  it.each([
+    ['guest', USERS.guest, 'Guest', 'Guest · read-only access'],
+    ['read-only account', USERS.user, 'Riya Reader', 'Read-only access'],
+    ['admin', USERS.admin, 'Asha Admin', 'Full access (admin)'],
+  ] as const)('tells a signed-in %s who they are and what they may do, and continues to next', async (_who, user, name, access) => {
+    renderLogin(undefined, { 'GET /auth/me': { user } })
+    expect(await screen.findByRole('heading', { name: `You are signed in as ${name}` })).toBeTruthy()
+    expect(screen.getByText(access)).toBeTruthy()
+    if (user.email) expect(screen.getByText(user.email)).toBeTruthy()
+    expect(screen.queryByLabelText('Email')).toBeNull() // no form while signed in
     fireEvent.click(screen.getByRole('button', { name: 'Continue' }))
     expect((await screen.findByTestId('where')).textContent).toBe('/db/t/vehicle')
+  })
+
+  it('"Continue" from the landing page\'s Try database goes to the database home', async () => {
+    renderLogin('/login?next=%2Fdb', { 'GET /auth/me': { user: USERS.guest } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Continue' }))
+    expect((await screen.findByTestId('where')).textContent).toBe('/db')
+  })
+
+  it('"Use a different account" signs out (with the cookie) and shows the form', async () => {
+    const f = renderLogin(undefined, { 'GET /auth/me': { user: USERS.admin }, 'POST /auth/logout': { user: null } })
+    await screen.findByRole('heading', { name: 'You are signed in as Asha Admin' })
+    fireEvent.click(screen.getByRole('button', { name: 'Use a different account' }))
+    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.getByLabelText('Email')).toBeTruthy()
+    expect(screen.queryByText('Full access (admin)')).toBeNull()
+    const out = callsTo(f, 'POST /auth/logout')
+    expect(out).toHaveLength(1)
+    expect(out[0].init?.credentials).toBe('include')
+    expect(screen.queryByTestId('where')).toBeNull() // stays on the sign-in page
   })
 })

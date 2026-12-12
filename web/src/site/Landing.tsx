@@ -1,13 +1,17 @@
-// Public landing page. Every number on it is read live from the API; a block whose data cannot be loaded is
-// left out rather than filled with a made-up figure.
+// Public landing page. Every number on it is read live from the API's one public data route (GET /showcase) and
+// the release metadata; a block whose data cannot be loaded is left out rather than filled with a made-up figure.
+// The database itself needs a sign-in (a guest one is enough, A-AUTH-07), so "Try database" goes through /login.
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
-import { api, type Trace } from '../api/client'
-import { db, type DbRows, type DbTableSummary } from '../api/db'
+import { api, type Showcase, type Trace } from '../api/client'
+import AccessBadge from '../auth/AccessBadge'
+import { displayName } from '../auth/access'
 import { useAuth } from '../auth/AuthContext'
 import './landing.css'
 
 const REPO = 'https://github.com/AP-2403/bharatlca-auto-ev-infra'
+/** Every "Try database" button: sign in first (or confirm who is signed in), then the database home. */
+const TRY_DB = '/login?next=%2Fdb'
 
 // ---------------------------------------------------------------- motion helpers
 /** Adds .in to every [data-reveal] element when it scrolls into view (once). */
@@ -166,32 +170,26 @@ const STEPS = [
 ]
 
 export default function Landing() {
-  const [tables, setTables] = useState<DbTableSummary[] | null>(null)
-  const [sources, setSources] = useState<{ publisher?: string }[] | null>(null)
-  const [preview, setPreview] = useState<DbRows | null>(null)
-  const [trace, setTrace] = useState<Trace | null>(null)
+  const [show, setShow] = useState<Showcase | null>(null)
   const [doi, setDoi] = useState<{ version: string; doi?: string | null } | null>(null)
   const [solid, setSolid] = useState(false)
-  const { user } = useAuth()
+  const { user, signOut } = useAuth()
 
   useEffect(() => {
     const before = document.title
     document.title = "BharatLCA: India's open life-cycle database for vehicles"
-    db.tables().then(setTables).catch(() => {})
-    api.sources().then(setSources).catch(() => {})
+    // the only two calls this page makes, signed out or in: both are public
+    api.showcase().then(setShow).catch(() => {})
     api.release_().then(setDoi).catch(() => {})
-    db.rows('process', { limit: 6, columns: ['id', 'name', 'tech_route', 'gapfill_level'], sort: 'gapfill_level,id' }).then(setPreview).catch(() => {})
-    // one real, signed-off value to show what "traced to its source" means
-    db.rows('provenance', { limit: 1, filters: ['approver:notnull', 'quoted_span:notnull', 'page:notnull'], sort: 'id' })
-      .then((p) => (p.rows[0]?._pk ? db.rows('exchange', { limit: 1, filters: [`provenance_id:eq:${p.rows[0]._pk}`] }) : null))
-      .then((e) => (e?.rows[0]?._pk ? api.trace(Number(e.rows[0]._pk)) : null))
-      .then((t) => { if (t) setTrace(t) })
-      .catch(() => {})
     const on = () => setSolid(window.scrollY > 24)
     on()
     window.addEventListener('scroll', on, { passive: true })
     return () => { document.title = before; window.removeEventListener('scroll', on) }
   }, [])
+  const tables = show?.tables ?? null
+  const sources = show?.sources ?? null
+  const preview = show?.preview ?? null
+  const trace: Trace | null = show?.trace ?? null
   useReveal(`${!!tables}${!!sources}${!!preview}${!!trace}`)
   const steps = useProgress<HTMLOListElement>()
   usePointerEffects()
@@ -219,10 +217,10 @@ export default function Landing() {
           <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
         <div className="lp-nav-end">
-          {user && user.role !== 'guest'
-            ? <span className="lp-who" title={user.email ?? undefined}>{user.name}</span>
-            : <Link to="/login" className="lp-btn ghost small">Sign in</Link>}
-          <Link to="/db" className="lp-btn primary small">{user ? 'Open database' : 'Try database'}</Link>
+          {user
+            ? <span className="lp-me"><span className="lp-who" title={user.email ?? undefined}>{displayName(user)}</span><AccessBadge role={user.role} className="lp-access" />
+                <button type="button" className="lp-btn ghost small lp-signout" onClick={() => { void signOut() }}>Sign out</button></span>
+            : <Link to="/login?next=%2F" className="lp-btn ghost small lp-signin">Sign in</Link>}
         </div>
       </header>
 
@@ -235,7 +233,7 @@ export default function Landing() {
           <h1 className="lp-words" data-reveal>{'The open life-cycle database for'.split(' ').map((w, i) => <span key={i} style={{ '--i': i } as React.CSSProperties}>{w} </span>)}<em style={{ '--i': 5 } as React.CSSProperties}>India’s vehicles</em></h1>
           <p className="lp-lead" data-reveal style={{ '--d': '160ms' } as React.CSSProperties}>Carbon numbers for cars, batteries and the materials inside them. Every one traced to a public source, a page and a person who checked it.</p>
           <div className="lp-cta" data-reveal style={{ '--d': '240ms' } as React.CSSProperties}>
-            <Link to="/db" className="lp-btn primary">Try database</Link>
+            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
             <Link to="/tools" className="lp-btn ghost">Open the calculator</Link>
           </div>
         </div>
@@ -272,7 +270,7 @@ export default function Landing() {
             <p className="lp-kicker">The database</p>
             <h2>Look inside, not just at the result</h2>
             <p className="lp-body">Open any table. Filter it, sort it, follow a material to the process that makes it and on to the document the figure was read from. Download any view.</p>
-            <Link to="/db" className="lp-btn primary">Try database</Link>
+            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
           </div>
           <div className="lp-window" data-spot data-reveal style={{ '--d': '120ms' } as React.CSSProperties}>
             <div className="bar"><i /><i /><i /><span>process · {rows('process')} records</span></div>
@@ -321,7 +319,7 @@ export default function Landing() {
           <h2>Open source today. A desktop app next.</h2>
           <p>Everything already runs offline from one download. A desktop app is planned, so the database can be used without a browser or a server.</p>
           <div className="lp-cta">
-            <Link to="/db" className="lp-btn primary">Try database</Link>
+            <Link to={TRY_DB} className="lp-btn primary">Try database</Link>
             <a href={REPO} target="_blank" rel="noreferrer" className="lp-btn ghost">View the code</a>
           </div>
         </div>

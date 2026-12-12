@@ -4,12 +4,14 @@ One ASGI middleware, registered on the API in api/main.py. It counts requests pe
 and answers 429 with a Retry-After header and a plain JSON `detail` once a budget is used up:
 
     query    POST /db/query                     the SQL console: each query may run for up to 5 s (A-DB-03)
-    db       every other /db/... request        the database explorer: browse, search, charts, downloads
+    db       every other /db/... request        the database explorer: browse, search, charts, downloads;
+             and GET /showcase                  also the public landing page's data (api/main.py, A-AUTH-07)
     engine   POST /assess /compare /map /battery /insights, GET /quality/gaps(.csv)
                                                  calculations: Monte Carlo runs, Sobol indices
 
 Everything else (reading releases, provenance, documents, sign-in) is not counted here; sign-in has its own limit
-on failed tries (api/auth.py, A-AUTH-02).
+on failed tries (api/auth.py, A-AUTH-02). /showcase answers from a 5-minute cache, but it is the one data route that
+needs no session, so it shares the explorer's budget.
 
 Settings (environment, read when the app starts):
     BHARATLCA_RATE_LIMIT        off | on            default on; under pytest default off (tests/test_ratelimit.py
@@ -22,10 +24,11 @@ Settings (environment, read when the app starts):
 
 Assumptions:
   A-DEP-01  Limits per client address and sliding window: 30 queries a minute on the SQL console, 300 other
-            database-explorer requests a minute, 30 calculations a minute (assess, compare, map, battery, insights,
-            data-gap ranking). A person clicking through the app stays well below these; a script does not. Every
-            address behind one shared network (a campus or office NAT) shares the same budget, which is why the
-            numbers are generous and can be changed by environment.
+            database-explorer requests a minute (the public landing page's GET /showcase counts here too), 30
+            calculations a minute (assess, compare, map, battery, insights, data-gap ranking). A person clicking
+            through the app stays well below these; a script does not. Every address behind one shared network (a
+            campus or office NAT) shares the same budget, which is why the numbers are generous and can be changed
+            by environment.
   A-DEP-02  The counts live in the memory of one running copy of the API. A serverless host runs several copies
             and starts new ones at will, so the limit holds per copy, not across the whole site; a restart
             forgets them. That is enough to stop one visitor from tying up a copy, not a guarantee across copies.
@@ -90,7 +93,7 @@ def bucket(method: str, path: str) -> str | None:
         return None
     if p == "/db/query" and method == "POST":
         return "query"
-    if p == "/db" or p.startswith("/db/"):
+    if p == "/db" or p.startswith("/db/") or (p == "/showcase" and method == "GET"):
         return "db"
     if (method == "POST" and p in ENGINE_POSTS) or (method == "GET" and p in ENGINE_GETS):
         return "engine"

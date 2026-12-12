@@ -18,6 +18,16 @@ export type CompareIn = {
 export type QualitySummary = Schemas['QualitySummary']
 export type Trace = Schemas['Trace']
 export type TemplateKind = 'process' | 'bom' | 'grid'
+export type SourceItem = { id: string; title: string; publisher?: string; layer?: string; tier: number; licence: string; url?: string; status: string }
+/** GET /showcase: the only data the public landing page shows (signed out or in). Written by hand from the agreed
+ *  shape: the same JSON as GET /db/tables, GET /sources, a six-row preview of the process table, and one traced
+ *  value (null when no value is signed off with its page and quoted text). */
+export type Showcase = {
+  tables: Schemas['DbTableSummary'][]
+  sources: SourceItem[]
+  preview: Schemas['DbRows'] | null
+  trace: Trace | null
+}
 
 export const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
@@ -39,6 +49,25 @@ function detailText(d: unknown): string | null {
   return null
 }
 
+// ---------------------------------------------------------------- session expiry
+// Reading needs a session (A-AUTH-07, api/auth.py). When a data call answers 401 the session has ended (expired,
+// signed out in another tab, server restarted): the app forgets the user (auth/AuthContext.tsx), so the route
+// guard sends the person to /login and back here afterwards. A 401 from /auth/* is part of signing in (a wrong
+// password, say) and is not reported.
+const sessionEvents = new EventTarget()
+const ENDED = 'session-ended'
+
+/** Calls fn whenever a data call answers 401. Returns a function that stops listening. */
+export function onSessionEnded(fn: () => void): () => void {
+  sessionEvents.addEventListener(ENDED, fn)
+  return () => sessionEvents.removeEventListener(ENDED, fn)
+}
+
+/** Reports a 401 from any path outside /auth/ (used by every fetch in src/api). */
+export function noteStatus(path: string, status: number): void {
+  if (status === 401 && !path.startsWith('/auth/')) sessionEvents.dispatchEvent(new Event(ENDED))
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // credentials: the session cookie (api/auth.py) goes with every request, so the API knows who may write
   const res = await fetch(`${API_BASE}${path}`, {
@@ -46,6 +75,7 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
     credentials: 'include',
     ...init,
   })
+  noteStatus(path, res.status)
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }))
     throw new ApiError(res.status, detailText(body.detail) ?? res.statusText)
@@ -59,6 +89,7 @@ async function upload<T>(path: string, kind: TemplateKind, file: File): Promise<
   fd.append('kind', kind)
   fd.append('file', file)
   const res = await fetch(`${API_BASE}${path}`, { method: 'POST', body: fd, credentials: 'include' })
+  noteStatus(path, res.status)
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }))
     throw new ApiError(res.status, detailText(body.detail) ?? res.statusText)
@@ -117,7 +148,9 @@ export const api = {
     request<Schemas['Release']>('/releases', { method: 'POST', body: JSON.stringify(body) }),
   templateUrl: (kind: string) => `${API_BASE}/templates/${kind}`,
   release_: () => request<Schemas['Release']>('/meta/release'),
-  sources: () => request<{ id: string; title: string; publisher?: string; layer?: string; tier: number; licence: string; url?: string; status: string }[]>('/sources'),
+  sources: () => request<SourceItem[]>('/sources'),
+  /** Public: what the landing page shows, without a sign-in. */
+  showcase: () => request<Showcase>('/showcase'),
   url: (path: string) => `${API_BASE}${path}`,
   components: (vehicleId: string) => request<Schemas['ComponentFootprint'][]>(`/vehicles/${vehicleId}/components`),
   pcfUrl: (vehicleId: string, component?: string) =>

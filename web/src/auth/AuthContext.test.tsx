@@ -1,10 +1,12 @@
 // @vitest-environment jsdom
 // Who is signed in, and which screens they may open. The API is a stand-in (src/test/mockApi.ts).
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes, useLocation } from 'react-router-dom'
 import { describe, expect, it } from 'vitest'
+import { api, request } from '../api/client'
+import { db } from '../api/db'
 import { CONFIG, mockApi, USERS } from '../test/mockApi'
-import { AuthProvider, RequireAuth, safeNext } from './AuthContext'
+import { AuthProvider, RequireAuth, safeNext, useAuth } from './AuthContext'
 
 describe('safeNext', () => {
   it('keeps addresses inside this app', () => {
@@ -104,5 +106,79 @@ describe('RequireAuth', () => {
     renderGuarded({ user: USERS.admin }, 'admin')
     expect(await screen.findByRole('heading', { name: 'Add data' })).toBeTruthy()
     expect(screen.queryByText('Admins only')).toBeNull()
+  })
+})
+
+describe('safeNext for the main home page', () => {
+  it('lets the landing page ask to come back to itself', () => {
+    expect(safeNext('/')).toBe('/')
+  })
+})
+
+/** A data page with buttons that make calls the test answers with 401. */
+function DataPage() {
+  const { user } = useAuth()
+  return (
+    <>
+      <h1>Vehicles</h1>
+      <p data-testid="who">{user?.name}</p>
+      <button type="button" onClick={() => { db.rows('vehicle', { limit: 5 }).catch(() => {}) }}>Load rows</button>
+      <button type="button" onClick={() => { db.query('select 1', 10).catch(() => {}) }}>Run query</button>
+      <button type="button" onClick={() => { request('/auth/login', { method: 'POST', body: '{}' }).catch(() => {}) }}>Wrong password</button>
+      <button type="button" onClick={() => { api.release({}).catch(() => {}) }}>Not allowed</button>
+    </>
+  )
+}
+
+function renderData(user: unknown) {
+  const signIn = { detail: 'Sign in to see the data. A guest sign-in is enough to read.' }
+  const f = mockApi({
+    'GET /auth/me': { user }, 'GET /auth/config': CONFIG,
+    'GET /db/tables/vehicle/rows': { status: 401, body: signIn },
+    'POST /db/query': { status: 401, body: signIn },
+    'POST /auth/login': { status: 401, body: { detail: 'Wrong email or password.' } },
+    'POST /releases': { status: 403, body: { detail: 'Admins only' } },
+  })
+  render(
+    <MemoryRouter initialEntries={['/db/t/vehicle?q=car']}>
+      <AuthProvider>
+        <Routes>
+          <Route path="/db/t/vehicle" element={<RequireAuth><DataPage /></RequireAuth>} />
+          <Route path="/login" element={<Where />} />
+        </Routes>
+      </AuthProvider>
+    </MemoryRouter>,
+  )
+  return f
+}
+
+describe('a session that ends while a page is open', () => {
+  it.each([['a table read', 'Load rows'], ['a query', 'Run query']])('%s answered 401: the user is cleared and sent to /login?next=<this page>', async (_what, button) => {
+    renderData(USERS.user)
+    expect(await screen.findByRole('heading', { name: 'Vehicles' })).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: button }))
+    const where = await screen.findByTestId('where')
+    expect(where.textContent).toBe(`/login?${new URLSearchParams({ next: '/db/t/vehicle?q=car' })}`)
+    expect(screen.queryByRole('heading', { name: 'Vehicles' })).toBeNull()
+  })
+
+  it('a 401 from /auth/* (a wrong password) does not sign anyone out', async () => {
+    const f = renderData(USERS.guest)
+    await screen.findByRole('heading', { name: 'Vehicles' })
+    fireEvent.click(screen.getByRole('button', { name: 'Wrong password' }))
+    await new Promise((r) => setTimeout(r, 30))
+    expect(f.mock.calls.some(([u]) => String(u).endsWith('/auth/login'))).toBe(true)
+    expect(screen.getByRole('heading', { name: 'Vehicles' })).toBeTruthy()
+    expect(screen.getByTestId('who').textContent).toBe('Guest')
+    expect(screen.queryByTestId('where')).toBeNull()
+  })
+
+  it('a 403 (signed in, but not allowed) does not sign anyone out', async () => {
+    renderData(USERS.user)
+    await screen.findByRole('heading', { name: 'Vehicles' })
+    fireEvent.click(screen.getByRole('button', { name: 'Not allowed' }))
+    await new Promise((r) => setTimeout(r, 30))
+    expect(screen.getByRole('heading', { name: 'Vehicles' })).toBeTruthy()
+    expect(screen.queryByTestId('where')).toBeNull()
   })
 })
