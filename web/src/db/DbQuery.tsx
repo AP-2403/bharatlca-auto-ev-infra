@@ -144,7 +144,7 @@ export default function DbQuery() {
           </div>
 
           <div className={busy ? 'db-results stale' : 'db-results'} aria-live="polite">
-            {!run ? <p className="db-muted db-query-idle">Run the query, or pick an example on the right.</p>
+            {!run ? <p className="db-muted db-query-idle">Run the query, or pick one of the examples.</p>
               : 'failed' in run ? <ErrorNote error={run.failed} />
                 : error ? <QueryError e={error} canJump={errorAt !== null} onJump={() => setJump({ at: errorAt!, n: Date.now() })} />
                   : result ? <Result r={result} view={view} setView={setView} /> : null}

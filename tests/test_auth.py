@@ -98,6 +98,21 @@ def test_repeated_failures_are_blocked(cl):
     assert r.status_code == 429
 
 
+def test_failures_from_one_address_never_lock_the_owner_out(cl):
+    """A visitor who knows an admin's email can only block their own address (A-AUTH-02)."""
+    from fastapi.testclient import TestClient
+
+    from api import main
+    e = _email(cl)
+    cl.post("/auth/register", json={"email": e, "password": "longenough1"})
+    attacker = TestClient(main.app, client=("203.0.113.7", 40000))
+    for _ in range(12):
+        attacker.post("/auth/login", json={"email": e, "password": "wrong-password"})
+    assert attacker.post("/auth/login", json={"email": e, "password": "longenough1"}).status_code == 429
+    owner = TestClient(main.app, client=("198.51.100.20", 40000))
+    assert owner.post("/auth/login", json={"email": e, "password": "longenough1"}).status_code == 200
+
+
 def test_guest_reads_but_cannot_write(cl):
     r = cl.post("/auth/guest")
     assert r.json()["user"]["role"] == "guest"
@@ -111,9 +126,20 @@ def test_without_a_session_reading_works_and_writing_does_not(cl):
     for path, body in [("/releases", {}), ("/provenance/signoff", {"source_id": "x", "reviewer": "y"}),
                        ("/review/1/decision", {"decision": "reject", "reviewer": "y"}),
                        ("/contribute/1/decision", {"decision": "reject", "reviewer": "y"}),
-                       ("/vault/entries", {}), ("/vault/aggregates/contribute", {}), ("/review/contribute", {})]:
+                       ("/vault/entries", {}), ("/vault/aggregates/contribute", {}), ("/review/contribute", {}),
+                       ("/contribute/check", {"kind": "grid", "payload": {}}),
+                       ("/contribute/json", {"kind": "grid", "payload": {}})]:
         assert cl.post(path, json=body).status_code == 401, path
     assert cl.post("/contribute", data={"kind": "process"}, files={"file": ("x.csv", b"a")}).status_code == 401
+    assert cl.get("/contribute/1/payload").status_code == 401         # templates not yet approved stay with admins
+    assert cl.get("/contribute/options").status_code == 200
+
+
+def test_a_user_cannot_check_or_submit_a_template(cl):
+    cl.post("/auth/register", json={"email": _email(cl), "password": "longenough1"})
+    for path in ("/contribute/check", "/contribute/json"):
+        assert cl.post(path, json={"kind": "grid", "payload": {}}).status_code == 403, path
+    assert cl.get("/contribute/1/payload").status_code == 403
 
 
 def test_a_user_cannot_write_and_an_admin_can(cl):

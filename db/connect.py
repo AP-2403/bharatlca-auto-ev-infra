@@ -1,4 +1,18 @@
-"""Database connection helpers."""
+"""Database connection helpers.
+
+A hosted database is often reached through a connection pooler: Neon's pooled endpoint (host `ep-...-pooler....`)
+runs PgBouncer in transaction mode, where a server connection is shared between clients transaction by transaction.
+
+Assumptions:
+  A-DEP-04  A connection goes through a transaction-mode pooler when BHARATLCA_DB_POOLER=on, or, when that variable
+            is unset (auto), when a label of the host name ends in "-pooler" (Neon) or the host contains
+            ".pooler." (Supabase). Through a pooler psycopg's automatic server-side prepared statements are switched
+            off (prepare_threshold=None), since a statement prepared on one server connection may be looked up on
+            another; psycopg then ignores prepare=True as well. The query console therefore prepares nothing: it
+            sends its one statement unnamed through the extended protocol (binary=True), which PostgreSQL accepts
+            for a single statement only, with or without a pooler, and rolls its transaction back afterwards.
+            Schema changes and data loading use the direct (non-pooled) endpoint (scripts/neon_load.py).
+"""
 from __future__ import annotations
 
 import os
@@ -14,8 +28,30 @@ def url() -> str:
     return os.environ.get("DATABASE_URL", DEFAULT_URL)
 
 
+def is_pooled(conninfo: str) -> bool:
+    """Whether `conninfo` goes through a transaction-mode pooler (A-DEP-04)."""
+    flag = os.environ.get("BHARATLCA_DB_POOLER", "").strip().lower()
+    if flag in ("1", "on", "true", "yes"):
+        return True
+    if flag in ("0", "off", "false", "no"):
+        return False
+    from psycopg.conninfo import conninfo_to_dict
+    try:
+        hosts = str(conninfo_to_dict(conninfo).get("host") or "").lower()
+    except psycopg.ProgrammingError:
+        return False
+    return any(label.endswith("-pooler") or ".pooler." in h
+               for h in hosts.split(",") for label in h.split("."))
+
+
+def connect_kwargs(conninfo: str) -> dict:
+    """Extra psycopg.connect arguments for this connection string: none, or no automatic prepare behind a pooler."""
+    return {"prepare_threshold": None} if is_pooled(conninfo) else {}
+
+
 def connect(autocommit: bool = True) -> psycopg.Connection:
-    return psycopg.connect(url(), autocommit=autocommit)
+    u = url()
+    return psycopg.connect(u, autocommit=autocommit, **connect_kwargs(u))
 
 
 # ---------------------------------------------------------------- read-only login (database explorer)
@@ -51,7 +87,7 @@ def reader_connect(base: str | None = None, **kw) -> psycopg.Connection:
     u = reader_url(base)
     if not u:
         raise RuntimeError("the read-only database login is not configured: set DATABASE_READER_URL")
-    return psycopg.connect(u, **kw)
+    return psycopg.connect(u, **{**connect_kwargs(u), **kw})
 
 
 def reset_schema(conn: psycopg.Connection) -> None:

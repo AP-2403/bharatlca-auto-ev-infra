@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Schemas } from '../api/client'
+import { useAuth } from '../auth/AuthContext'
+import { recordedAs } from '../auth/recordedAs'
 
 type Item = Schemas['ReviewItem']
 type Run = Schemas['ExtractionRun']
@@ -18,6 +20,7 @@ function tally(checks: Schemas['CheckResult'][]) {
 }
 
 function Decide({ it, reviewer, onDone }: { it: Item; reviewer: string; onDone: () => void }) {
+  // reviewer: who the API records (the signed-in admin, A-C-03); shown, never sent
   const [ped, setPed] = useState<Record<string, string>>({})
   const [note, setNote] = useState('')
   const [err, setErr] = useState<string | null>(null)
@@ -25,7 +28,7 @@ function Decide({ it, reviewer, onDone }: { it: Item; reviewer: string; onDone: 
   const go = (decision: 'approve' | 'reject' | 're_extract') => {
     setErr(null)
     const pedigree = full ? (Object.fromEntries(PED.map((k) => [k, Number(ped[k])])) as Schemas['Pedigree']) : undefined
-    api.reviewDecide(it.id, { decision, reviewer, pedigree: decision === 'approve' ? pedigree : undefined, note: note || undefined })
+    api.reviewDecide(it.id, { decision, pedigree: decision === 'approve' ? pedigree : undefined, note: note || undefined })
       .then(onDone).catch((e: Error) => setErr(e.message))
   }
   if (it.status !== 'pending') {
@@ -45,7 +48,7 @@ function Decide({ it, reviewer, onDone }: { it: Item; reviewer: string; onDone: 
         <button className="reset" disabled={!reviewer || !full || it.hard_failed} onClick={() => go('approve')}>Approve</button>
         <button className="reset" disabled={!reviewer} onClick={() => go('re_extract')}>Re-extract</button>
         <button className="reset" disabled={!reviewer} onClick={() => go('reject')}>Reject</button>
-        {!reviewer && <span className="muted">Enter your name above first.</span>}
+        <span className="muted">Recorded as {reviewer}.</span>
       </div>
       {err && <p className="status bad">{err}</p>}
     </>
@@ -110,7 +113,7 @@ export default function Review() {
   const [status, setStatus] = useState<Status>('pending')
   const [items, setItems] = useState<Item[] | null>(null)
   const [open, setOpen] = useState<Item | null>(null)
-  const [reviewer, setReviewer] = useState('')
+  const reviewer = recordedAs(useAuth().user)
   const [ready, setReady] = useState<Awaited<ReturnType<typeof api.reviewReady>>>([])
   const [msg, setMsg] = useState<string | null>(null)
   const load = useCallback(() => {
@@ -130,7 +133,7 @@ export default function Review() {
         <label>Show<select value={status} onChange={(e) => setStatus(e.target.value as Status)}>
           {(['pending', 'approved', 're_extract', 'rejected', 'all'] as Status[]).map((s) => <option key={s} value={s}>{s === 'all' ? 'All' : STATUS_LABEL[s]}</option>)}
         </select></label>
-        <label>Reviewer (your name)<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
+        <span className="muted">Decisions are recorded as {reviewer}.</span>
       </div>
       {open && <Detail it={open} reviewer={reviewer} onDone={done} />}
       <div className="card">
@@ -168,7 +171,7 @@ export default function Review() {
                   <td className="txt">{r.entity}</td><td className="txt">{r.period}</td>
                   <td className="txt">{r.quantities.map((q) => Q_LABEL[q] ?? q).join(', ')}</td>
                   <td>{r.ready && <button className="reset" disabled={!reviewer}
-                    onClick={() => api.reviewContribute(r.entity, r.period, reviewer)
+                    onClick={() => api.reviewContribute(r.entity, r.period)
                       .then((s) => setMsg(`Submission #${s.id}: ${s.status.replace('_', ' ')}. Open Contribute for the second review.`))
                       .catch((e: Error) => setMsg(e.message))}>Send to Contribute</button>}</td>
                 </tr>

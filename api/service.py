@@ -73,10 +73,19 @@ def _vehicle(vehicle_id: str) -> dict:
     return v
 
 
+def _synthetic(veh: dict) -> bool:
+    """A vehicle whose BOM template says it is made-up test data (is_synthetic): badged wherever it is shown."""
+    return bool(veh.get("is_synthetic", False))
+
+
+def _mark_synthetic(dq: dict | None) -> dict | None:
+    return None if dq is None else dq | {"synthetic": True}
+
+
 def vehicles(case: str = "CS-A") -> list[dict]:
     """The vehicles of one case study (CS-A by default; 'e-3W'; 'all')."""
     return [{"id": k, "name": v["vehicle"]["name"], "segment": v["vehicle"]["segment"],
-             "powertrain": v["vehicle"]["powertrain"], "synthetic": False, "case": case_of(v)}
+             "powertrain": v["vehicle"]["powertrain"], "synthetic": _synthetic(v["vehicle"]), "case": case_of(v)}
             for k, v in sorted(_model()[2].items()) if case in ("all", case_of(v))]
 
 
@@ -84,7 +93,7 @@ def vehicle(vehicle_id: str) -> dict:
     v = _vehicle(vehicle_id)
     veh = v["vehicle"]
     return {"id": veh["id"], "name": veh["name"], "segment": veh["segment"], "powertrain": veh["powertrain"],
-            "synthetic": False, "kerb_mass_kg": veh["kerb_mass_kg"], "lab_energy": veh["lab_energy"],
+            "synthetic": _synthetic(veh), "kerb_mass_kg": veh["kerb_mass_kg"], "lab_energy": veh["lab_energy"],
             "lab_energy_unit": veh["lab_energy_unit"], "lab_cycle": veh["lab_cycle"],
             "battery_kwh": veh.get("battery_kwh"),
             "bom": [{"component": b["component"], "material": b["material_flow_id"], "mass_kg": b["mass_kg"],
@@ -329,9 +338,15 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         "maintenance": (st["maintenance"] + st["battery_replacement"], None),
         "end_of_life": (st["end_of_life"], None),
     }
+    if _synthetic(veh):            # made-up masses and lab energy: every stage they drive, and the total, say so
+        for k in ("materials", "components_battery", "assembly", "use_energy"):
+            x, dq = values[k]
+            values[k] = (x, _mark_synthetic(dq))
     stages = [{"stage": k, "value": _dist(x / div, unit, dq)} for k, (x, dq) in values.items()
               if veh["powertrain"] in ("BEV", "strong-hybrid") or k != "components_battery" or x.any()]
     total_dq = _merge([(dq, float(np.median(x))) for x, dq in values.values()])
+    if _synthetic(veh):
+        total_dq = _mark_synthetic(total_dq)
     # Sankey: deterministic contributions (hotspot ranking)
     contrib = _contrib(r["demand"], r.get("system"))
     prod_det = sum(contrib.values())

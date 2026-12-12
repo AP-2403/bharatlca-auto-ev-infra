@@ -1,0 +1,22 @@
+# Files the Vercel CLI must not upload (a Git deployment only sees committed files anyway; docs/deploy.md).
+# Secrets and local environments
+.env
+.env.*
+.dvc/config.local
+.dvc/tmp
+.dvc/cache
+.venv
+# Large or local data: data/raw is versioned with DVC, not shipped
+data/raw
+curation/cache
+# Build output and dependencies, rebuilt on Vercel
+node_modules
+web/node_modules
+web/dist
+web/dist-offline
+dist
+**/__pycache__
+.pytest_cache
+.ruff_cache
+# Working files that are not part of the repository
+design

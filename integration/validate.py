@@ -52,8 +52,13 @@ def check_schema(kind: str, payload: dict) -> list[dict]:
 
 def check_process_payload(payload: dict, known_flows: dict[str, str] | None = None,
                           known_sources: set[str] | None = None,
-                          known_processes: set[str] | None = None) -> list[dict]:
-    """Semantic checks for a process template. `known_*` describe what is already in the DB."""
+                          known_processes: set[str] | None = None,
+                          known_tiers: dict[str, int] | None = None) -> list[dict]:
+    """Semantic checks for a process template. `known_*` describe what is already in the DB.
+
+    The gap-filling checks (A-INT-04/05) use a source's tier from the source register and the database when the
+    id is known there, and the template's own tier only for a new source: a template cannot give a known source
+    a better tier (A-C-02)."""
     results = check_schema("process", payload)
     if not all(r["passed"] for r in results):
         return results
@@ -66,7 +71,7 @@ def check_process_payload(payload: dict, known_flows: dict[str, str] | None = No
         except units.UnitError as e:
             results.append(_r("unit", False, f"flow {f['id']}: {e}"))
     sources = set(known_sources or set()) | {s["id"] for s in payload["sources"]}
-    tiers = conflicts._tiers() | {s["id"]: s["tier"] for s in payload["sources"]}
+    tiers = {s["id"]: s["tier"] for s in payload["sources"]} | conflicts._tiers() | dict(known_tiers or {})
     processes = set(known_processes or set()) | {p["id"] for p in payload["processes"]}
 
     for p in payload["processes"]:

@@ -52,6 +52,12 @@ On another laptop: `docker load -i bharatlca-auto-offline.tar.gz`, then the `up`
 seeds the CS-A catalogue and warms the results (about a minute; the app log prints "warm-up done").
 The image contains no raw documents and no credentials (`.dockerignore`); results come from `data/processed`.
 
+### Public web app (Vercel + Neon)
+
+[docs/deploy.md](docs/deploy.md) puts the app on a public address: the web app and the API image on Vercel
+(`vercel.json`, `deploy/api/Dockerfile`), the database on Neon (`python -m scripts.neon_load`), with the steps that
+need your own accounts.
+
 ## Frozen contracts (Day 1)
 
 The three workstreams meet at two contracts (PDF §6.1). Change them only when all three agree.

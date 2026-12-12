@@ -268,9 +268,54 @@ def test_stats_counts_sums_and_buckets(cl, owner):
     assert [r["keys"] for r in two["rows"]] == sorted(r["keys"] for r in two["rows"])
     day = cl.get("/db/stats", params={"table": "audit_log", "group_by": "at", "bucket": "day"}).json()
     assert sum(r["value"] for r in day["rows"]) == _count(owner, "audit_log")
-    assert all(r["keys"][0].endswith("T00:00:00+00:00") for r in day["rows"])
+    assert all(r["keys"][0].endswith("T00:00:00+05:30") for r in day["rows"])          # India time (A-DB-06)
     cut = cl.get("/db/stats", params={"table": "process", "group_by": "id", "limit": 2}).json()
     assert cut["truncated"] and len(cut["rows"]) == 2 and cut["groups"] == _count(owner, "process")
+
+
+def test_stats_date_buckets_are_india_time(cl, owner):
+    """A-DB-06: 19:00 UTC on 31 March is 00:30 on 1 April in India, so it counts on 1 April and in April."""
+    rows = [("2031-03-31 18:00:00+00", "late"), ("2031-03-31 19:00:00+00", "early")]     # 23:30 and 00:30 IST
+    ids = [owner.execute("INSERT INTO audit_log (actor, action, object_type, object_id, at) "
+                         "VALUES ('tz-test', %s, 'tz-test', 'tz-test', %s) RETURNING id", (a, at)).fetchone()[0]
+           for at, a in rows]
+    try:
+        only = {"table": "audit_log", "group_by": "at", "filter": "actor:eq:tz-test", "order": "key"}
+        day = cl.get("/db/stats", params={**only, "bucket": "day"}).json()
+        assert [(r["keys"][0], r["value"]) for r in day["rows"]] == [
+            ("2031-03-31T00:00:00+05:30", 1), ("2031-04-01T00:00:00+05:30", 1)]
+        month = cl.get("/db/stats", params={**only, "bucket": "month"}).json()
+        assert [(r["keys"][0], r["value"]) for r in month["rows"]] == [
+            ("2031-03-01T00:00:00+05:30", 1), ("2031-04-01T00:00:00+05:30", 1)]
+        year = cl.get("/db/stats", params={**only, "bucket": "year", "group_by": "at,action"}).json()
+        assert {tuple(r["keys"]) for r in year["rows"]} == {("2031-01-01T00:00:00+05:30", "late"),
+                                                             ("2031-01-01T00:00:00+05:30", "early")}
+    finally:
+        owner.execute("DELETE FROM audit_log WHERE id = ANY(%s)", (ids,))
+
+
+def test_group_keys_lead_back_to_their_rows_or_say_they_cannot(cl, owner):
+    """The UI's click-through (web/src/db/shared.tsx exactFilter) writes a JSON key as JSON text, which the eq filter
+    compares as JSON; a key with text cut short at 200 characters selects nothing, so the UI does not offer it."""
+    values = [{"b": [1, "two"], "a": None}, {"note": "x" * 250}]
+    ids = [owner.execute("INSERT INTO audit_log (actor, action, object_type, object_id, after) "
+                         "VALUES ('key-test', 'k', 'key-test', 'key-test', %s) RETURNING id",
+                         (json.dumps(v),)).fetchone()[0] for v in values]
+    try:
+        keys = [r["keys"][0] for r in cl.get("/db/stats", params={
+            "table": "audit_log", "group_by": "after", "filter": "actor:eq:key-test"}).json()["rows"]]
+        short = next(k for k in keys if "b" in k)
+        cut = next(k for k in keys if "note" in k)
+        assert cut["note"].endswith("…") and len(cut["note"]) == 201
+
+        def hits(key):
+            text = json.dumps(key, separators=(",", ":"), ensure_ascii=False)        # what JSON.stringify writes
+            return cl.get("/db/tables/audit_log/rows", params={
+                "filter": ["actor:eq:key-test", f"after:eq:{text}"]}).json()["total"]
+        assert hits(short) == 1
+        assert hits(cut) == 0
+    finally:
+        owner.execute("DELETE FROM audit_log WHERE id = ANY(%s)", (ids,))
 
 
 def test_stats_bad_requests(cl):
@@ -431,8 +476,11 @@ WRITES = [
 ]
 
 
+@pytest.mark.parametrize("pooler", ["off", "on"])
 @pytest.mark.parametrize("sql", WRITES)
-def test_query_console_refuses_everything_but_reading_public_tables(cl, owner, sql):
+def test_query_console_refuses_everything_but_reading_public_tables(cl, owner, sql, pooler, monkeypatch):
+    # "on" forces the code path of a transaction-mode pooler (A-DEP-04: no automatic prepared statements)
+    monkeypatch.setenv("BHARATLCA_DB_POOLER", pooler)
     snapshot = lambda: owner.execute(
         """SELECT (SELECT count(*) FROM process), (SELECT count(*) FROM flow), (SELECT min(name) FROM process),
                   (SELECT count(*) FROM pg_tables WHERE tablename = 'zz'),
@@ -444,6 +492,60 @@ def test_query_console_refuses_everything_but_reading_public_tables(cl, owner, s
     assert "detail" in r.json()
     assert snapshot() == before, sql
     assert _q(cl, "SELECT 1").status_code == 200                                  # and the console still works
+
+
+# Ways out of the read-only transaction, or into the next visitor's session through a pooler's shared server
+# connection: each needs a second statement, a transaction command or a session setting.
+ESCAPES = [
+    "SELECT 1; COMMIT; BEGIN READ WRITE; SELECT lo_from_bytea(0, 'x'); COMMIT",
+    "SELECT 1; COMMIT; SET statement_timeout = 0",
+    "SELECT 1; COMMIT; SET default_transaction_read_only = off",
+    "SELECT 1; COMMIT; SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE",
+    "SELECT 1; COMMIT; SELECT set_config('statement_timeout', '0', false)",
+    "SELECT 1 -- note\n; COMMIT; SET statement_timeout = 0",
+    "/* x */ SELECT 1;\nEND;\nSET work_mem = '1GB'",
+    "VALUES (1); ROLLBACK; SET search_path = pg_catalog",
+    "SELECT 1; SELECT 2",
+    "COMMIT",
+    "BEGIN READ WRITE",
+    "START TRANSACTION READ WRITE",
+    "SET statement_timeout = 0",
+    "SET SESSION CHARACTERISTICS AS TRANSACTION READ WRITE",
+    "RESET ALL",
+    "SELECT set_config('statement_timeout', '0', false)",                 # one SELECT: runs, then rolled back
+    "SELECT set_config('default_transaction_read_only', 'off', false)",
+]
+SESSION = ("statement_timeout", "default_transaction_read_only", "work_mem", "search_path")
+
+
+@pytest.mark.parametrize("pooler", ["off", "on"])
+@pytest.mark.parametrize("sql", ESCAPES)
+def test_query_console_runs_one_statement_and_leaves_the_session_as_it_was(cl, owner, sql, pooler, monkeypatch):
+    """A-DB-03 one statement, on every path. Through a transaction-mode pooler the server connection outlives the
+    request and serves the next visitor, so it is kept open here and inspected after the request."""
+    monkeypatch.setenv("BHARATLCA_DB_POOLER", pooler)
+    kept = dbc.reader_connect(os.environ["TEST_DATABASE_URL"], connect_timeout=10)
+    assert (kept.prepare_threshold is None) == (pooler == "on")                  # the pooled path really is taken
+    close, kept.close = kept.close, lambda: None
+    monkeypatch.setattr(dx, "reader", lambda: kept)
+    try:
+        show = lambda: tuple(kept.execute(f"SHOW {s}").fetchone()[0] for s in SESSION)
+        before = show()
+        kept.rollback()
+        lo = owner.execute("SELECT count(*) FROM pg_largeobject_metadata").fetchone()[0]
+        r = _q(cl, sql)
+        if sql.lstrip().upper().startswith("SELECT SET_CONFIG"):
+            assert r.status_code == 200, r.text                                    # a read; its effect is undone
+        else:
+            assert r.status_code == 400, (sql, r.status_code, r.text)
+        assert "Traceback" not in r.text
+        assert show() == before, sql
+        kept.rollback()
+        assert owner.execute("SELECT count(*) FROM pg_largeobject_metadata").fetchone()[0] == lo
+        r = _q(cl, "SELECT current_setting('transaction_read_only'), current_user")
+        assert r.status_code == 200 and r.json()["rows"] == [["on", dbc.READER_ROLE]]
+    finally:
+        close()
 
 
 def test_query_is_stopped_after_five_seconds(cl):

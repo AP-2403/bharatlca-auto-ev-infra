@@ -34,14 +34,31 @@ export function useTitle(title: string) {
   }, [title])
 }
 
-export function ErrorNote({ error }: { error: Error }) {
-  const status = error instanceof ApiError ? error.status : 0
-  const setup = status === 503
+/** A plain heading for a failed request, by its HTTP status: no codes are shown to people. */
+export function errorTitle(error: Error): string {
+  if (!(error instanceof ApiError)) return 'Cannot reach the API.'
+  const s = error.status
+  if (s === 503) return 'The database is not available right now.'
+  if (s === 401) return 'Please sign in again.'
+  if (s === 403) return 'Your account cannot do this.'
+  if (s === 404) return 'That could not be found.'
+  if (s === 413) return 'That is too large to send.'
+  if (s === 429) return 'Too many requests just now. Wait a moment, then try again.'
+  if (s >= 500) return 'Something went wrong on the server. Try again in a moment.'
+  return 'That could not be done.'
+}
+
+/** A failed request: a plain heading and the server's own words under it. A screen that knows better words passes
+ *  `title` and `text`; the server's words then stay available under "Details". */
+export function ErrorNote({ error, title, text }: { error: Error; title?: string; text?: string }) {
   const unreachable = !(error instanceof ApiError)
+  const body = text ?? (unreachable ? 'Check that the API is running, then reload.' : error.message)
+  const more = !unreachable && !!text && !!error.message && error.message !== text
   return (
     <div className="db-note bad" role="alert">
-      <strong>{setup ? 'The database is not available right now.' : unreachable ? 'Cannot reach the API.' : `Request failed (${status}).`}</strong>
-      <span>{unreachable ? 'Check that the API is running, then reload.' : error.message}</span>
+      <strong>{title ?? errorTitle(error)}</strong>
+      <span>{body}</span>
+      {more && <details className="db-note-more"><summary>Details</summary><code>{error.message}</code></details>}
     </div>
   )
 }
@@ -64,6 +81,43 @@ export function plain(v: unknown): string {
   if (v === null || v === undefined) return 'null'
   if (typeof v === 'object') return JSON.stringify(v)
   return String(v)
+}
+
+/** Group keys and frequent values longer than this arrive cut short with "…" (api/dbexplorer.py: _jsonable(v, 200)). */
+export const KEY_MAX_CHARS = 200
+
+/** The table-browser filter (column:op:value) that selects exactly the rows whose `column` holds `key`, or null when
+ *  no exact filter can be written for it, so the caller offers no click-through instead of a wrong one:
+ *  - text longer than KEY_MAX_CHARS: the API sent only its start, which matches no row;
+ *  - JSON (`category` 'json'): written as JSON text, which PostgreSQL compares as JSON, unless a string inside it
+ *    was cut short; arrays and other values the filter's text form cannot carry are not offered. */
+export function exactFilter(column: string, key: unknown, category?: string): string | null {
+  if (key === null || key === undefined) return `${column}:null`
+  if (category === 'json') return cutShort(key) ? null : `${column}:eq:${JSON.stringify(key)}`
+  if (category === 'array' || typeof key === 'object') return null
+  if (typeof key === 'string' && key.length > KEY_MAX_CHARS) return null
+  return `${column}:eq:${String(key)}`
+}
+
+function cutShort(v: unknown): boolean {
+  if (typeof v === 'string') return v.length > KEY_MAX_CHARS
+  if (Array.isArray(v)) return v.some(cutShort)
+  if (v && typeof v === 'object') return Object.values(v).some(cutShort)       // keys are never cut
+  return false
+}
+
+/** A date bucket from /db/stats as text. The API rounds dates in India time and sends the bucket's start as
+ *  "2026-04-01T00:00:00+05:30" (A-DB-06), so its calendar date is read from the text itself: parsing it as a
+ *  moment would move it to the viewer's own time zone and could show the day before. */
+export function bucketLabel(iso: string, bucket: string): string {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(iso)
+  if (!m) return iso
+  const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])))
+  const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', ...o })
+  if (bucket === 'year') return f({ year: 'numeric' })
+  if (bucket === 'quarter') return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`
+  if (bucket === 'month') return f({ month: 'short', year: 'numeric' })
+  return `${bucket === 'week' ? 'week of ' : ''}${f({ day: 'numeric', month: 'short', year: 'numeric' })}`
 }
 
 /** column name -> the table its foreign key points to (single-column links, which is every link here). */

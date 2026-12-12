@@ -20,7 +20,41 @@ Assumptions register:
   A-C-01  BOM and grid templates carry no pedigree, so their data-quality score (1-5) is assigned by the reviewer
           at step 4 and stored with the submission; process scores are the mean exchange pedigree.
   A-C-02  Four-eyes rule: the reviewer must differ from the submitter. A contributed process, vehicle or grid row
-          may not reuse an id (or state-year-scenario key) already in the catalogue: corrections come as new ids.
+          may not reuse an id (or state-year-scenario key) already in the catalogue or in another approved or
+          released submission: corrections come as new ids. A source id that is already in the database must
+          come with its stored tier, licence and publisher (pick it as an existing source); a template cannot
+          give a known source a better tier.
+  A-C-03  Who is recorded. Through the web API, the submitter of a dataset, the reviewer who approves or rejects it,
+          the person who publishes a release, the reviewer of an N3 value and the reviewer of a provenance sign-off
+          are the signed-in admin account, recorded by a public label: its display name and account number,
+          'Name (#12)' (account_label()). The sign-in email is never recorded, because these records are public.
+          A name typed into a request is ignored. The four-eyes rule (A-C-02) compares the account numbers, so it
+          means two different admin accounts even if one renames itself. The command line below still takes
+          names, for an operator working on the database directly; those are compared as typed (ignoring case).
+          The confidential vault's 'contributor' is the supplier company, not a person, and is kept as entered
+          (the vault stores it only as a salted hash).
+  A-C-04  Size limits on the web: a template sent as JSON is at most 2 MB and an uploaded file at most 5 MB
+          (MAX_PAYLOAD_BYTES, MAX_UPLOAD_BYTES); larger ones are refused (413) before anything is checked. A file
+          upload must state its size (Content-Length; refused with 411 otherwise), and is read only after the
+          sender is known to be an admin.
+  A-C-05  "Check without saving" (check()) runs exactly the checks and the proposed data-quality score of steps
+          2-3 inside a database transaction that is always rolled back, so nothing is stored or logged; only a
+          submission (submit()) starts the logged five steps.
+  A-C-06  The pedigree hints in the Add data form (web/src/db/add/) paraphrase the pedigree matrix of Weidema &
+          Wesnaes (1996, integration/pedigree.py) for scores 1 and 5 of each indicator; a reminder, not a new rule.
+  A-C-07  Synthetic (made-up test) data can pass the five steps so it can be tried out in the calculator, where it
+          stays badged as synthetic, but approving the submission never signs off its values: the provenance
+          records of a synthetic process or vehicle keep no approver, as for a provenance sign-off (A-PV-02).
+  A-C-08  The database is the record of released contributions. The released submissions' templates are kept in
+          table submission; the contributed-data folder the engine reads is a copy that each release rewrites
+          from the database (all released submissions, not only the new ones). The grid key check (A-C-02) and
+          a release's data hash read the database, so every running copy of the API agrees on them. The hash is
+          sha256 over data/processed, data/templates and each released template as '<kind>-<id>.json' (sorted,
+          indent 1, sorted keys): the same bytes the folder holds, so the folder alone reproduces it.
+  A-C-09  Who sees submissions. Anyone may list and open approved and released submissions (their data is public
+          once a reviewer approved it, A-DB-02), with their checks, score and the public labels of A-C-03;
+          submissions that are pending, failed or rejected are shown to admins only, and a template itself
+          only through the admins' /contribute/{id}/payload.
 
 CLI (also `bharatlca ...` when the package is installed):
     python -m ingestion.contribute add FILE --kind process|bom|grid --submitter NAME
@@ -35,6 +69,7 @@ import hashlib
 import io
 import json
 import os
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -49,6 +84,9 @@ from integration.validate import check_bom_payload, check_process_payload, check
 ROOT = Path(__file__).resolve().parents[1]
 KINDS = ("process", "bom", "grid")
 TEMPLATE_VERSION = "1.0"
+MAX_PAYLOAD_BYTES, MAX_UPLOAD_BYTES = 2_000_000, 5_000_000          # A-C-04
+PUBLIC_STATUSES = ("approved", "released")                          # A-C-09
+_ACCOUNT = re.compile(r"\(#(\d+)\)$")
 
 
 class ContributeError(ValueError):
@@ -57,6 +95,22 @@ class ContributeError(ValueError):
 
 def contrib_dir() -> Path:
     return Path(os.environ.get("BHARATLCA_CONTRIB_DIR", ROOT / "data" / "contrib"))
+
+
+def account_label(name: str | None, account_id: int) -> str:
+    """How a signed-in admin is recorded (A-C-03): display name and account number, never the sign-in email."""
+    n = " ".join(name.split())[:60] if isinstance(name, str) else ""
+    if not n or "@" in n:
+        n = "admin"
+    return f"{n} (#{int(account_id)})"
+
+
+def same_person(a: str, b: str) -> bool:
+    """Four-eyes comparison (A-C-02, A-C-03): account numbers when both labels carry one, else the names."""
+    ma, mb = _ACCOUNT.search(a.strip()), _ACCOUNT.search(b.strip())
+    if ma and mb:
+        return ma.group(1) == mb.group(1)
+    return a.strip().lower() == b.strip().lower()
 
 
 def released_payloads(kind: str) -> list[dict]:
@@ -159,10 +213,16 @@ def xlsx_to_payload(kind: str, data: bytes, submitter: str) -> dict:
 def read_template(kind: str, filename: str, data: bytes, submitter: str) -> dict:
     if filename.lower().endswith(".json"):
         payload = json.loads(data)
+        if not isinstance(payload, dict):
+            raise ContributeError("the .json file must hold one template object")
         payload.setdefault("submitter", submitter)
         return payload
     if filename.lower().endswith((".xlsx", ".xlsm")):
-        return xlsx_to_payload(kind, data, submitter)
+        import zipfile
+        try:
+            return xlsx_to_payload(kind, data, submitter)
+        except zipfile.BadZipFile as e:                 # not an Excel file, or a damaged one
+            raise ContributeError("this file is not a readable Excel workbook; save it again as .xlsx") from e
     raise ContributeError("upload a .xlsx or .json filled template")
 
 
@@ -183,6 +243,11 @@ def _r(check: str, passed: bool, message: str = "") -> dict:
     return {"check": check, "passed": passed, "message": message}
 
 
+def _source_tiers(cur) -> dict[str, int]:
+    cur.execute("SELECT id, tier FROM source")
+    return dict(cur.fetchall())
+
+
 def _catalogue_ids() -> tuple[set[str], set[str]]:
     """Process and vehicle ids of the engine catalogue (built-in templates + released contributions)."""
     from validation import cs_a_production as csp
@@ -196,15 +261,54 @@ def _grid_keys() -> set[tuple]:
     return set(zip(g["state_code"], g["year"].astype(int), g["scenario"], strict=True))
 
 
+def _row_key(r: dict) -> tuple:
+    return geo.normalise(r["state_code"]), int(r["year"]), r["scenario"]
+
+
+def _db_grid_keys(cur, exclude: int | None = None) -> dict[tuple, int]:
+    """State-year-scenario keys of grid submissions already approved or released, from the database (A-C-08), so
+    the check does not depend on which running copy holds the released files. Key -> submission id."""
+    cur.execute("SELECT id, payload FROM submission WHERE template_kind = 'grid' AND status IN ('approved', 'released')"
+                " AND id IS DISTINCT FROM %s ORDER BY id", (exclude,))
+    out: dict[tuple, int] = {}
+    for sid, p in cur.fetchall():
+        for r in (p or {}).get("state_year", []):
+            try:
+                out.setdefault(_row_key(r), sid)
+            except (KeyError, TypeError, ValueError):
+                continue
+    return out
+
+
+def _stored_sources(cur, payload: dict) -> list[dict]:
+    """A source id already in the database must come with its stored tier, licence and publisher (A-C-02): the
+    loader keeps the stored row (ON CONFLICT DO NOTHING), so a template must not claim a better tier for it."""
+    srcs = [s for s in payload.get("sources", []) if isinstance(s, dict) and isinstance(s.get("id"), str)]
+    cur.execute("SELECT id, tier, licence, publisher FROM source WHERE id = ANY(%s)", ([s["id"] for s in srcs],))
+    stored = {r[0]: r[1:] for r in cur.fetchall()}
+    out = []
+    for s in srcs:
+        if s["id"] not in stored:
+            continue
+        tier, lic, pub = stored[s["id"]]
+        diff = [f"{k} {s.get(k)!r} (stored: {v!r})" for k, v in (("tier", tier), ("licence", lic), ("publisher", pub))
+                if (s.get(k) or None) != (v or None)]
+        out.append(_r("unique_id", not diff, f"source {s['id']} already exists with other values: {', '.join(diff)}; "
+                                             "choose it as an existing source or give the new source a new id"
+                      if diff else f"source {s['id']} matches the stored source"))
+    return out
+
+
 def run_checks(cur, kind: str, payload: dict) -> list[dict]:
     flows, sources, procs, vehicles = _known(cur)
     cat_p, cat_v = _catalogue_ids()
     if kind == "process":
-        res = check_process_payload(payload, flows, sources, procs)
+        res = check_process_payload(payload, flows, sources, procs, _source_tiers(cur))
         if all(c["passed"] for c in res):
             dup = sorted({p["id"] for p in payload["processes"]} & (procs | cat_p))
             res.append(_r("unique_id", not dup, f"process ids already in the catalogue: {dup}" if dup
                           else "new process ids"))
+            res += [c for c in _stored_sources(cur, payload) if not c["passed"]]
             from scripts.check_sources import ALLOWED, FORBIDDEN_WORDS
             for src in payload.get("sources", []):
                 lic = src["licence"]
@@ -225,7 +329,8 @@ def run_checks(cur, kind: str, payload: dict) -> list[dict]:
             return res
         if payload["source_id"] not in sources:
             res.append(_r("provenance", False, f"unknown source {payload['source_id']!r} (register it first)"))
-        keys = _grid_keys()
+        keys = _grid_keys() | set(_db_grid_keys(cur))
+        seen: set[tuple] = set()
         for i, r in enumerate(payload.get("state_year", [])):
             where = f"state_year row {i}"
             try:
@@ -233,8 +338,12 @@ def run_checks(cur, kind: str, payload: dict) -> list[dict]:
             except (KeyError, ValueError) as e:
                 res.append(_r("reference", False, f"{where}: {e}"))
                 continue
-            if (code, r["year"], r["scenario"]) in keys:
+            key = (code, r["year"], r["scenario"])
+            if key in keys:
                 res.append(_r("unique_id", False, f"{where}: {code} {r['year']} {r['scenario']} already in the grid layer"))
+            elif key in seen:
+                res.append(_r("unique_id", False, f"{where}: {code} {r['year']} {r['scenario']} appears twice"))
+            seen.add(key)
             for k in ("ef_production", "ef_consumption"):
                 if not 0.0 <= r[k] <= 1.5:
                     res.append(_r("range", False, f"{where}: {k} {r[k]} kg CO2/kWh outside 0-1.5"))
@@ -263,6 +372,21 @@ def proposed_dq(kind: str, payload: dict) -> float | None:
     return round(sum(peds) / len(peds), 2) if peds else None
 
 
+def check(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) -> dict:
+    """Steps 2-3 without saving (A-C-05): the checks and proposed score submit() would record, nothing stored."""
+    if kind not in KINDS:
+        raise ContributeError(f"kind must be one of {KINDS}")
+    if not isinstance(payload, dict):
+        raise ContributeError("the template must be a JSON object")
+    payload = dict(payload)
+    payload["submitter"] = submitter
+    with conn.transaction(force_rollback=True), conn.cursor() as cur:
+        checks = run_checks(cur, kind, payload)
+    ok = all(c["passed"] for c in checks)
+    return {"kind": kind, "submitter": submitter, "passed": ok, "checks": checks,
+            "dq_proposed": proposed_dq(kind, payload) if ok else None, "payload": payload}
+
+
 # ---------------------------------------------------------------- persistence helpers
 def _log(cur, actor: str, action: str, sid: int, before: dict | None, after: dict | None) -> None:
     cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, before, after)
@@ -289,19 +413,30 @@ def steps(cur, sid: int) -> list[dict]:
     return [{"action": a, "actor": b, "at": c.isoformat(), "detail": d} for a, b, c, d in cur.fetchall()]
 
 
-def get(conn: psycopg.Connection, sid: int, with_payload: bool = False) -> dict:
+def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: bool = False) -> dict:
+    """One submission; `public` (anyone who is not an admin) sees approved and released ones only (A-C-09)."""
     with conn.cursor() as cur:
         out = _row(cur, sid)
+        if public and out["status"] not in PUBLIC_STATUSES:
+            raise LookupError(f"submission {sid} not found")
         out["steps"] = steps(cur, sid)
     if not with_payload:
         out.pop("payload")
     return out
 
 
-def list_submissions(conn: psycopg.Connection, status: str | None = None) -> list[dict]:
+def list_submissions(conn: psycopg.Connection, status: str | None = None, public: bool = False) -> list[dict]:
+    """Newest first; `public` lists approved and released submissions only (A-C-09)."""
+    where, args = [], []
+    if status:
+        where.append("status = %s")
+        args.append(status)
+    if public:
+        where.append("status = ANY(%s)")
+        args.append(list(PUBLIC_STATUSES))
     with conn.cursor() as cur:
-        cur.execute("SELECT id FROM submission" + (" WHERE status = %s" if status else "") + " ORDER BY id DESC",
-                    (status,) if status else ())
+        cur.execute("SELECT id FROM submission" + (" WHERE " + " AND ".join(where) if where else "")
+                    + " ORDER BY id DESC", args)
         ids = [r[0] for r in cur.fetchall()]
     return [get(conn, i) for i in ids]
 
@@ -312,6 +447,8 @@ def submit(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) -
         raise ContributeError(f"kind must be one of {KINDS}")
     if not submitter or not submitter.strip():
         raise ContributeError("submitter is required")
+    if not isinstance(payload, dict):
+        raise ContributeError("the template must be a JSON object")
     payload = dict(payload)
     payload["submitter"] = submitter
     with conn.transaction(), conn.cursor() as cur:
@@ -343,7 +480,7 @@ def decide(conn: psycopg.Connection, sid: int, reviewer: str, approve: bool, dq_
         s = _row(cur, sid)
         if s["status"] != "checks_passed":
             raise ContributeError(f"submission {sid} is {s['status']}: only 'checks_passed' can be decided")
-        if reviewer.strip().lower() == s["submitter"].strip().lower():
+        if same_person(reviewer, s["submitter"]):
             raise ContributeError("the reviewer must be a different person from the submitter (A-C-02)")
         cr = {"checks": s["checks"], "dq_proposed": s["dq_proposed"], "dq_score": s["dq_score"], "note": note}
         if not approve:
@@ -369,9 +506,22 @@ def decide(conn: psycopg.Connection, sid: int, reviewer: str, approve: bool, dq_
             out = load_bom_template(conn, p)
             loaded = {"vehicle": out["vehicle"], "lines": out["lines"]}
         else:
+            taken = _db_grid_keys(cur, exclude=sid)              # another approval since the checks ran (A-C-02)
+            dup = sorted({f"{k[0]} {k[1]} {k[2]} (submission {taken[k]})" for r in p.get("state_year", [])
+                          if (k := _row_key(r)) in taken})
+            if dup:
+                raise ContributeError(f"already approved in another submission: {', '.join(dup)}")
             loaded = {"state_year": len(p.get("state_year", [])), "tod_profile": len(p.get("tod_profile", [])),
                       "charging_profile": len(p.get("charging_profile", []))}
-        cur.execute("UPDATE provenance SET approver = %s, approved_at = now() WHERE id > %s", (reviewer, prov0))
+        # Sign off the values this approval loaded, except synthetic ones: never approved as real data (A-C-07)
+        cur.execute("""UPDATE provenance SET approver = %s, approved_at = now() WHERE id > %s AND id NOT IN (
+                         SELECT x.provenance_id FROM exchange x JOIN process q ON q.id = x.process_id
+                          WHERE q.is_synthetic
+                         UNION ALL
+                         SELECT c.provenance_id FROM exchange_candidate c JOIN exchange x ON x.id = c.exchange_id
+                           JOIN process q ON q.id = x.process_id WHERE q.is_synthetic)
+                       AND NOT (%s AND %s)""",
+                    (reviewer, prov0, s["kind"] == "bom", bool((p.get("vehicle") or {}).get("is_synthetic"))))
         cur.execute("UPDATE submission SET status = 'approved', reviewer = %s, check_results = %s WHERE id = %s",
                     (reviewer, Jsonb(cr), sid))
         _log(cur, reviewer, "4_approved", sid, {"status": s["status"]},
@@ -390,15 +540,29 @@ def _git_sha() -> str:
         return "unknown"
 
 
-def data_hash() -> str:
-    """sha256 over the processed data, the built-in templates and the released contributions (sorted paths)."""
+def _payload_bytes(payload: dict) -> bytes:
+    """A released template as the contributed-data folder holds it (and as the data hash reads it, A-C-08)."""
+    return json.dumps(payload, indent=1, sort_keys=True).encode()
+
+
+def data_hash(released: dict[str, bytes] | None = None) -> str:
+    """sha256 over the processed data, the built-in templates and the released contributions (sorted names).
+
+    `released` ({'<kind>-<id>.json': bytes}) gives the released contributions from the database (release() does,
+    A-C-08); without it they are read from the contributed-data folder (scripts/release_meta.py, offline)."""
     h = hashlib.sha256()
-    roots = [ROOT / "data" / "processed", ROOT / "data" / "templates", contrib_dir()]
-    for r in roots:
+    for r in (ROOT / "data" / "processed", ROOT / "data" / "templates"):
         for p in sorted(r.rglob("*")) if r.exists() else []:
             if p.is_file() and not p.name.startswith("."):
                 h.update(p.name.encode())
                 h.update(p.read_bytes())
+    if released is None:
+        d = contrib_dir()
+        released = {p.name: p.read_bytes() for p in (d.rglob("*") if d.exists() else [])
+                    if p.is_file() and not p.name.startswith(".")}
+    for name in sorted(released):
+        h.update(name.encode())
+        h.update(released[name])
     return h.hexdigest()
 
 
@@ -431,14 +595,20 @@ def release(conn: psycopg.Connection, actor: str, version: str | None = None, no
         cur.execute("SELECT 1 FROM release WHERE version = %s", (version,))
         if cur.fetchone():
             raise ContributeError(f"release {version} exists")
+        # Every released template comes from the database, not only the new ones, so the hash and this copy's
+        # contributed-data folder cover all releases whichever running copy publishes (A-C-08).
+        cur.execute("SELECT id, template_kind, payload FROM submission WHERE status IN ('approved', 'released')"
+                    " ORDER BY id")
+        rows = cur.fetchall()
+        files = {f"{k}-{i}.json": _payload_bytes(p) for i, k, p in rows}
+        kinds = {i: k for i, k, _ in rows}
+        written = [f"{kinds[sid]}-{sid}.json" for sid in ids]
         d.mkdir(parents=True, exist_ok=True)
-        written = []
-        for sid in ids:
-            s = _row(cur, sid)
-            f = d / f"{s['kind']}-{sid}.json"
-            f.write_text(json.dumps(s["payload"], indent=1, sort_keys=True))
-            written.append(f.name)
-        hsh = data_hash()
+        for name, data in files.items():
+            f = d / name
+            if not f.exists() or f.read_bytes() != data:
+                f.write_bytes(data)
+        hsh = data_hash(files)
         cur.execute("INSERT INTO release (version, git_sha, data_hash, doi, notes) VALUES (%s,%s,%s,%s,%s)",
                     (version, _git_sha(), hsh, doi, notes))
         cur.execute("UPDATE submission SET status = 'released', release_version = %s WHERE id = ANY(%s)", (version, ids))
@@ -465,6 +635,25 @@ def list_releases(conn: psycopg.Connection) -> list[dict]:
             out.append({"version": v, "git_sha": g, "data_hash": h, "doi": doi, "notes": n, "created_at": at.isoformat(),
                         "submissions": [r[0] for r in cur.fetchall()]})
     return out
+
+
+def sync_released(conn: psycopg.Connection) -> list[str]:
+    """Write every released template from the database to this copy's contributed-data folder (A-C-08), so a
+    freshly started hosted copy calculates with the same released data as the copy that published it."""
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, template_kind, payload FROM submission WHERE status = 'released' ORDER BY id")
+        rows = cur.fetchall()
+    d = contrib_dir()
+    d.mkdir(parents=True, exist_ok=True)
+    names = []
+    for i, k, p in rows:
+        f, data = d / f"{k}-{i}.json", _payload_bytes(p)
+        if not f.exists() or f.read_bytes() != data:
+            f.write_bytes(data)
+        names.append(f.name)
+    if names:
+        refresh_engine()
+    return names
 
 
 def refresh_engine() -> None:

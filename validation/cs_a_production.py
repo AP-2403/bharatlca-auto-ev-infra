@@ -29,7 +29,8 @@ GREET_ASSEMBLY = "vehicle-assembly-greet-in-2023"
 def assembly_process(vehicle_id: str, process_ids) -> tuple[str, int]:
     """(process id, gap-filling level) for the vehicle's assembly, by the gap-filling order."""
     ids = set(process_ids)
-    own = sorted(p for p in ids if p.startswith(f"vehicle-assembly-{OEM[vehicle_id]}-in-"))
+    oem = OEM.get(vehicle_id)                       # a contributed vehicle has no maker's own (BRSR) assembly
+    own = sorted(p for p in ids if oem and p.startswith(f"vehicle-assembly-{oem}-in-"))
     if own:
         return own[-1], 1
     avg = sorted(p for p in ids if p.startswith("vehicle-assembly-in-avg-"))

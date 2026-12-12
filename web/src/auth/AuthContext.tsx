@@ -77,5 +77,7 @@ function NotAllowed() {
 
 /** Where to go after signing in: only addresses inside this app, never another site. */
 export function safeNext(next: string | null): string {
-  return next && next.startsWith('/') && !next.startsWith('//') && !next.startsWith('/login') ? next : '/db'
+  // browsers drop tabs and newlines in an address and read "/\" like "//", so either would lead to another site
+  const n = next?.replace(/[\t\n\r]/g, '') ?? ''
+  return n.startsWith('/') && !/^\/[/\\]/.test(n) && !n.startsWith('/login') ? n : '/db'
 }

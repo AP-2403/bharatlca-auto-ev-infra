@@ -182,7 +182,7 @@ export interface paths {
                     };
                     content?: never;
                 };
-                /** @description Too many failed sign-ins */
+                /** @description Too many failed sign-ins from this address (A-AUTH-02) */
                 429: {
                     headers: {
                         [name: string]: unknown;
@@ -955,7 +955,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** A reviewer approves every not-yet-approved value of one source (logged) */
+        /**
+         * A reviewer approves every not-yet-approved value of one source (logged)
+         * @description The reviewer recorded is the signed-in admin as a public label, display name and account number such as 'Asha (#12)', never the email (A-C-03); a name in the body is ignored.
+         */
         post: {
             parameters: {
                 query?: never;
@@ -967,7 +970,6 @@ export interface paths {
                 content: {
                     "application/json": {
                         source_id: string;
-                        reviewer: string;
                         note?: string | null;
                     };
                 };
@@ -1323,7 +1325,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Send one publishable aggregate into the Contribute flow as a process template */
+        /**
+         * Send one publishable aggregate into the Contribute flow as a process template
+         * @description Submitted by the signed-in admin (A-C-03).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1335,7 +1340,6 @@ export interface paths {
                 content: {
                     "application/json": {
                         key: string;
-                        submitter: string;
                     };
                 };
             };
@@ -1411,7 +1415,10 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** List submissions, newest first */
+        /**
+         * List submissions, newest first
+         * @description An admin sees every submission. Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins.
+         */
         get: {
             parameters: {
                 query?: {
@@ -1435,7 +1442,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Step 1-2 of adding a dataset - upload a filled template, run integration checks */
+        /**
+         * Step 1-2 of adding a dataset - upload a filled template, run integration checks
+         * @description The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Admin only; the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1448,7 +1458,6 @@ export interface paths {
                     "multipart/form-data": {
                         /** @enum {string} */
                         kind: "process" | "bom" | "grid";
-                        submitter?: string;
                         /**
                          * Format: binary
                          * @description .xlsx or .json filled template
@@ -1467,6 +1476,38 @@ export interface paths {
                         "application/json": components["schemas"]["Submission"];
                     };
                 };
+                /** @description Not signed in */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Signed in */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description No Content-Length */
+                411: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description File larger than 5 MB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
                 /** @description Template unreadable or invalid kind */
                 422: {
                     headers: {
@@ -1482,6 +1523,166 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/contribute/options": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** What the Add data form offers - allowed licences, the templates' fixed choices, gap-filling levels, limits */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContributeOptions"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribute/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Steps 2-3 without saving - the checks and proposed data-quality score of a template (A-C-05)
+         * @description Runs in a transaction that is always rolled back; nothing is stored or logged. Admin only. JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TemplateIn"];
+                    "multipart/form-data": {
+                        /** @enum {string} */
+                        kind: "process" | "bom" | "grid";
+                        /**
+                         * Format: binary
+                         * @description .xlsx or .json filled template
+                         */
+                        file: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ContributeCheck"];
+                    };
+                };
+                /** @description A file upload without Content-Length */
+                411: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Template larger than 2 MB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribute/json": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Steps 1-3 from a template sent as JSON (as the Add data form builds it); same as an upload
+         * @description The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Body up to 2 MB (A-C-04).
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["TemplateIn"];
+                };
+            };
+            responses: {
+                /** @description Created */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"];
+                    };
+                };
+                /** @description Template larger than 2 MB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/contribute/{submission_id}": {
         parameters: {
             query?: never;
@@ -1489,6 +1690,49 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
+        /**
+         * One submission with its checks and steps (without the template)
+         * @description Admins can open any submission; anyone else only an approved or released one, and gets 404 for the rest (A-C-09).
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    submission_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Submission"];
+                    };
+                };
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/contribute/{submission_id}/payload": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** One submission with its template (payload), for the admins who review it (A-DB-02) */
         get: {
             parameters: {
                 query?: never;
@@ -1529,7 +1773,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store */
+        /**
+         * Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store
+         * @description The reviewer is the signed-in admin; four-eyes means another admin account than the submitter's, compared by account number (A-C-02, A-C-03).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1544,7 +1791,6 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         decision: "approve" | "reject";
-                        reviewer: string;
                         /** @description Step 3 data-quality score; required for bom and grid templates */
                         dq_score?: number | null;
                         note?: string | null;
@@ -1605,7 +1851,10 @@ export interface paths {
             };
         };
         put?: never;
-        /** Step 5 - publish every approved submission in the next versioned release */
+        /**
+         * Step 5 - publish every approved submission in the next versioned release
+         * @description Recorded as published by the signed-in admin (A-C-03).
+         */
         post: {
             parameters: {
                 query?: never;
@@ -1616,7 +1865,6 @@ export interface paths {
             requestBody: {
                 content: {
                     "application/json": {
-                        actor: string;
                         /** @description semver, e.g. v1.0.0; default next patch */
                         version?: string | null;
                         notes?: string | null;
@@ -1708,7 +1956,6 @@ export interface paths {
                     "application/json": {
                         /** @enum {string} */
                         decision: "approve" | "reject" | "re_extract";
-                        reviewer: string;
                         pedigree?: components["schemas"]["Pedigree"];
                         note?: string;
                     };
@@ -1882,7 +2129,6 @@ export interface paths {
                         entity: string;
                         /** @example 2025-26 */
                         period: string;
-                        submitter: string;
                     };
                 };
             };
@@ -3065,6 +3311,7 @@ export interface components {
         Submission: {
             id: number;
             kind: string;
+            /** @description who sent it: 'Name (#account)' for an admin account (A-C-03), a typed name from the command line */
             submitter?: string;
             /** @enum {string} */
             status: "submitted" | "checks_failed" | "checks_passed" | "approved" | "rejected" | "released";
@@ -3077,6 +3324,10 @@ export interface components {
             dq_score?: number | null;
             note?: string | null;
             created_at?: string;
+            /** @description the template itself; only from /contribute/{submission_id}/payload */
+            payload?: {
+                [key: string]: unknown;
+            };
             /** @description audit log of the five steps */
             steps?: {
                 action: string;
@@ -3084,6 +3335,62 @@ export interface components {
                 at: string;
                 detail?: Record<string, never> | null;
             }[];
+        };
+        TemplateIn: {
+            /** @enum {string} */
+            kind: "process" | "bom" | "grid";
+            /** @description a template as contracts/templates/<kind>.schema.json describes it; 'submitter' is set by the API */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        ContributeCheck: {
+            /** @enum {string} */
+            kind: "process" | "bom" | "grid";
+            /** @description who would be recorded as submitter (A-C-03) */
+            submitter: string;
+            passed: boolean;
+            checks: components["schemas"]["CheckResult"][];
+            /** @description step 3: mean exchange pedigree (process); null when the reviewer assigns it (A-C-01) or a check failed */
+            dq_proposed: number | null;
+            /** @description the template as checked, submitter set; send it to /contribute/json to submit exactly this */
+            payload: {
+                [key: string]: unknown;
+            };
+        };
+        ContributeOptions: {
+            kinds: string[];
+            /** @description scripts/check_sources.py ALLOWED */
+            licences: string[];
+            tiers: number[];
+            flow_kinds: string[];
+            gapfill_levels: {
+                level: number;
+                label: string;
+            }[];
+            bom: {
+                segments: string[];
+                powertrains: string[];
+                lab_energy_units: string[];
+                lab_cycles: string[];
+                components: string[];
+                origins: string[];
+                mass_balance_tolerance: number;
+                lab_energy_ranges: {
+                    powertrain: string;
+                    unit: string;
+                    min: number;
+                    max: number;
+                }[];
+            };
+            grid: {
+                scenarios: string[];
+                charging_profiles: string[];
+                year_min: number;
+                year_max: number;
+            };
+            max_payload_bytes: number;
+            max_upload_bytes: number;
         };
         ReviewItem: {
             id: number;

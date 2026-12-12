@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useAuth } from '../auth/AuthContext'
+import { recordedAs } from '../auth/recordedAs'
 import { useSearchParams } from 'react-router-dom'
 import { api, type Schemas, type Trace } from '../api/client'
 import { fmt } from '../components/common'
@@ -54,20 +55,20 @@ function SignOff({ onSource, source }: { onSource: (s: string | null) => void; s
   const [rows, setRows] = useState<Awaited<ReturnType<typeof api.signoffStatus>> | null>(null)
   const { user } = useAuth()
   const admin = user?.role === 'admin'
-  const [reviewer, setReviewer] = useState(admin ? user.name : '')
+  const reviewer = admin ? recordedAs(user) : ''           // recorded by the API from the session (A-C-03)
   const [msg, setMsg] = useState<string | null>(null)
   const load = () => api.signoffStatus().then(setRows).catch((e: Error) => setMsg(e.message))
   useEffect(() => { load() }, [])
   const tot = (rows ?? []).reduce((a, r) => a + r.n_values, 0)
   const ok = (rows ?? []).reduce((a, r) => a + r.n_approved, 0)
-  const approve = (sid: string) => api.signoff({ source_id: sid, reviewer })
-    .then((r) => { setMsg(`${r.values_approved} values of ${sid} approved by ${reviewer}`); load() }).catch((e: Error) => setMsg(e.message))
+  const approve = (sid: string) => api.signoff({ source_id: sid })
+    .then((r) => { setMsg(`${r.values_approved} values of ${sid} approved by ${r.reviewer ?? reviewer}`); load() }).catch((e: Error) => setMsg(e.message))
   return (
     <div className="card">
       <h2>Human approval of every value</h2>
       <p className="sub">{fmt(ok)} of {fmt(tot)} values approved by a reviewer. The automatic check compares every value with the template it was loaded from and, for documents, finds each quoted number on the cited page; look at what it flags, spot-check a few traces, then sign the source off. The sign-off is logged and kept in data/signoffs.csv, so it survives a rebuild while the values stay unchanged.</p>
       <div className="filters">{admin
-          ? <label>Reviewer<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
+          ? <span className="muted">Sign-offs are recorded as {reviewer}.</span>
           : <span className="muted">Signing off needs an admin account; you can still look at every source and trace.</span>}
         {source && <button className="reset" onClick={() => onSource(null)}>Show all processes</button>}
         {msg && <span className="muted">{msg}</span>}</div>

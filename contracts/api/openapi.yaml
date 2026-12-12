@@ -81,7 +81,7 @@ paths:
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/AuthSession" } } } }
         "401": { description: Wrong email or password }
-        "429": { description: Too many failed sign-ins }
+        "429": { description: Too many failed sign-ins from this address (A-AUTH-02) }
   /auth/google:
     post:
       tags: [auth]
@@ -296,16 +296,16 @@ paths:
     post:
       tags: [provenance]
       summary: A reviewer approves every not-yet-approved value of one source (logged)
+      description: "The reviewer recorded is the signed-in admin as a public label, display name and account number such as 'Asha (#12)', never the email (A-C-03); a name in the body is ignored."
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [source_id, reviewer]
+              required: [source_id]
               properties:
                 source_id: { type: string }
-                reviewer: { type: string }
                 note: { type: [string, "null"] }
       responses:
         "200":
@@ -431,14 +431,15 @@ paths:
     post:
       tags: [vault]
       summary: Send one publishable aggregate into the Contribute flow as a process template
+      description: Submitted by the signed-in admin (A-C-03).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [key, submitter]
-              properties: { key: { type: string }, submitter: { type: string } }
+              required: [key]
+              properties: { key: { type: string } }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
@@ -455,6 +456,7 @@ paths:
     post:
       tags: [contribute]
       summary: Step 1-2 of adding a dataset - upload a filled template, run integration checks
+      description: "The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Admin only; the form is read only after that check. Files up to 5 MB, and the request must state its size (Content-Length) (A-C-04)."
       requestBody:
         required: true
         content:
@@ -464,21 +466,74 @@ paths:
               required: [kind, file]
               properties:
                 kind: { type: string, enum: [process, bom, grid] }
-                submitter: { type: string }
                 file: { type: string, format: binary, description: .xlsx or .json filled template }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "401": { description: Not signed in }
+        "403": { description: Signed in, but not as an admin }
+        "411": { description: No Content-Length, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "413": { description: File larger than 5 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "422": { description: Template unreadable or invalid kind }
     get:
       tags: [contribute]
       summary: List submissions, newest first
+      description: "An admin sees every submission. Anyone else sees approved and released ones only (A-C-09, A-DB-02): pending, failed and rejected submissions stay with the admins."
       parameters:
         - { name: status, in: query, schema: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] } }
       responses:
         "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Submission" } } } } }
+  /contribute/options:
+    get:
+      tags: [contribute]
+      summary: What the Add data form offers - allowed licences, the templates' fixed choices, gap-filling levels, limits
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContributeOptions" } } } }
+  /contribute/check:
+    post:
+      tags: [contribute]
+      summary: Steps 2-3 without saving - the checks and proposed data-quality score of a template (A-C-05)
+      description: "Runs in a transaction that is always rolled back; nothing is stored or logged. Admin only. JSON up to 2 MB, a file up to 5 MB (A-C-04). The answer carries the payload as checked (for a file: as read from it)."
+      requestBody:
+        required: true
+        content:
+          application/json: { schema: { $ref: "#/components/schemas/TemplateIn" } }
+          multipart/form-data:
+            schema:
+              type: object
+              required: [kind, file]
+              properties:
+                kind: { type: string, enum: [process, bom, grid] }
+                file: { type: string, format: binary, description: .xlsx or .json filled template }
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ContributeCheck" } } } }
+        "411": { description: A file upload without Content-Length, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
+  /contribute/json:
+    post:
+      tags: [contribute]
+      summary: Steps 1-3 from a template sent as JSON (as the Add data form builds it); same as an upload
+      description: "The submitter recorded is the signed-in admin as 'Name (#account)' (A-C-03). Body up to 2 MB (A-C-04)."
+      requestBody:
+        required: true
+        content: { application/json: { schema: { $ref: "#/components/schemas/TemplateIn" } } }
+      responses:
+        "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "413": { description: Template larger than 2 MB, content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "422": { $ref: "#/components/responses/Invalid" }
   /contribute/{submission_id}:
     get:
       tags: [contribute]
+      summary: One submission with its checks and steps (without the template)
+      description: "Admins can open any submission; anyone else only an approved or released one, and gets 404 for the rest (A-C-09)."
+      parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
+        "404": { $ref: "#/components/responses/NotFound" }
+  /contribute/{submission_id}/payload:
+    get:
+      tags: [contribute]
+      summary: One submission with its template (payload), for the admins who review it (A-DB-02)
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       responses:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
@@ -487,6 +542,7 @@ paths:
     post:
       tags: [contribute]
       summary: Step 4 - reviewer approval (reviewer must differ from the submitter); approval loads the data store
+      description: The reviewer is the signed-in admin; four-eyes means another admin account than the submitter's, compared by account number (A-C-02, A-C-03).
       parameters: [{ name: submission_id, in: path, required: true, schema: { type: integer } }]
       requestBody:
         required: true
@@ -494,10 +550,9 @@ paths:
           application/json:
             schema:
               type: object
-              required: [decision, reviewer]
+              required: [decision]
               properties:
                 decision: { type: string, enum: [approve, reject] }
-                reviewer: { type: string }
                 dq_score: { type: [number, "null"], minimum: 1, maximum: 5, description: "Step 3 data-quality score; required for bom and grid templates" }
                 note: { type: [string, "null"] }
       responses:
@@ -512,15 +567,14 @@ paths:
     post:
       tags: [contribute]
       summary: Step 5 - publish every approved submission in the next versioned release
+      description: Recorded as published by the signed-in admin (A-C-03).
       requestBody:
         required: true
         content:
           application/json:
             schema:
               type: object
-              required: [actor]
               properties:
-                actor: { type: string }
                 version: { type: [string, "null"], description: "semver, e.g. v1.0.0; default next patch" }
                 notes: { type: [string, "null"] }
       responses:
@@ -546,10 +600,10 @@ paths:
           application/json:
             schema:
               type: object
-              required: [decision, reviewer]
+              required: [decision]
+              description: The reviewer is the signed-in admin (A-C-03).
               properties:
                 decision: { type: string, enum: [approve, reject, re_extract] }
-                reviewer: { type: string }
                 pedigree: { $ref: "#/components/schemas/Pedigree" }
                 note: { type: string }
       responses:
@@ -610,11 +664,11 @@ paths:
           application/json:
             schema:
               type: object
-              required: [entity, period, submitter]
+              required: [entity, period]
+              description: Submitted by the signed-in admin (A-C-03).
               properties:
                 entity: { type: string }
                 period: { type: string, examples: ["2025-26"] }
-                submitter: { type: string }
       responses:
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "422": { description: Not enough approved values, or not a vehicle maker }
@@ -1309,7 +1363,7 @@ components:
       properties:
         id: { type: integer }
         kind: { type: string }
-        submitter: { type: string }
+        submitter: { type: string, description: "who sent it: 'Name (#account)' for an admin account (A-C-03), a typed name from the command line" }
         status: { type: string, enum: [submitted, checks_failed, checks_passed, approved, rejected, released] }
         checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
         release_version: { type: [string, "null"] }
@@ -1318,6 +1372,7 @@ components:
         dq_score: { type: [number, "null"], description: "step 3 score confirmed by the reviewer" }
         note: { type: [string, "null"] }
         created_at: { type: string }
+        payload: { type: object, additionalProperties: true, description: "the template itself; only from /contribute/{submission_id}/payload" }
         steps:
           type: array
           description: audit log of the five steps
@@ -1329,6 +1384,63 @@ components:
               actor: { type: string }
               at: { type: string }
               detail: { type: [object, "null"] }
+
+    TemplateIn:
+      type: object
+      required: [kind, payload]
+      properties:
+        kind: { type: string, enum: [process, bom, grid] }
+        payload: { type: object, additionalProperties: true, description: "a template as contracts/templates/<kind>.schema.json describes it; 'submitter' is set by the API" }
+
+    ContributeCheck:
+      type: object
+      required: [kind, submitter, passed, checks, dq_proposed, payload]
+      properties:
+        kind: { type: string, enum: [process, bom, grid] }
+        submitter: { type: string, description: "who would be recorded as submitter (A-C-03)" }
+        passed: { type: boolean }
+        checks: { type: array, items: { $ref: "#/components/schemas/CheckResult" } }
+        dq_proposed: { type: [number, "null"], description: "step 3: mean exchange pedigree (process); null when the reviewer assigns it (A-C-01) or a check failed" }
+        payload: { type: object, additionalProperties: true, description: "the template as checked, submitter set; send it to /contribute/json to submit exactly this" }
+
+    ContributeOptions:
+      type: object
+      required: [kinds, licences, tiers, flow_kinds, gapfill_levels, bom, grid, max_payload_bytes, max_upload_bytes]
+      properties:
+        kinds: { type: array, items: { type: string } }
+        licences: { type: array, items: { type: string }, description: "scripts/check_sources.py ALLOWED" }
+        tiers: { type: array, items: { type: integer } }
+        flow_kinds: { type: array, items: { type: string } }
+        gapfill_levels:
+          type: array
+          items: { type: object, required: [level, label], properties: { level: { type: integer }, label: { type: string } } }
+        bom:
+          type: object
+          required: [segments, powertrains, lab_energy_units, lab_cycles, components, origins, mass_balance_tolerance, lab_energy_ranges]
+          properties:
+            segments: { type: array, items: { type: string } }
+            powertrains: { type: array, items: { type: string } }
+            lab_energy_units: { type: array, items: { type: string } }
+            lab_cycles: { type: array, items: { type: string } }
+            components: { type: array, items: { type: string } }
+            origins: { type: array, items: { type: string } }
+            mass_balance_tolerance: { type: number }
+            lab_energy_ranges:
+              type: array
+              items:
+                type: object
+                required: [powertrain, unit, min, max]
+                properties: { powertrain: { type: string }, unit: { type: string }, min: { type: number }, max: { type: number } }
+        grid:
+          type: object
+          required: [scenarios, charging_profiles, year_min, year_max]
+          properties:
+            scenarios: { type: array, items: { type: string } }
+            charging_profiles: { type: array, items: { type: string } }
+            year_min: { type: integer }
+            year_max: { type: integer }
+        max_payload_bytes: { type: integer }
+        max_upload_bytes: { type: integer }
 
     ReviewItem:
       type: object

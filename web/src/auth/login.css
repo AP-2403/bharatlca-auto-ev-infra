@@ -66,6 +66,12 @@
 @keyframes lg-drift { to { transform: translate(60px, 40px) scale(1.1); } }
 @media (max-width: 860px) { .lg-main { grid-template-columns: minmax(0, 1fr); } .lg-pitch { display: none; } }
 @media (prefers-reduced-motion: reduce) { .lg-bg span, .lg-card { animation: none; } }
+/* phone: 40px tap targets for the small links and the show-password button */
+@media (max-width: 600px) {
+  .lg-brand, .lg-back { min-height: 40px; display: inline-flex; align-items: center; }
+  .lg-pass button { min-height: 40px; min-width: 52px; }
+  .lg-switch button { min-height: 40px; padding: 0 4px; }
+}
 
 /* shared by the route guard (auth/AuthContext.tsx) */
 .auth-wait { padding: 40px; color: #8a94a8; font-family: system-ui, sans-serif; }

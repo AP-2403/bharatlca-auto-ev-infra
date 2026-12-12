@@ -2,6 +2,7 @@
 register") from the module docstrings, where each assumption lives next to the code that applies it.
 
 An entry is a docstring line `A-<FAMILY>-<NN>  text` (any indent), continued by lines indented further than the id.
+Web app modules (web/src) keep theirs the same way in the file's leading /* ... */ comment.
 Writes docs/assumptions_register.md and .csv; `--check` fails if they are stale or an id is defined twice.
 
 Run:  python scripts/build_assumptions.py [--check]
@@ -16,7 +17,9 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DIRS = ("api", "engine", "fuels", "grid", "ingestion", "insights", "validation", "curation", "integration", "exports")
+DIRS = ("api", "db", "engine", "fuels", "grid", "ingestion", "insights", "validation", "curation", "integration",
+        "exports")
+WEB = "web/src"
 MD, CSV = ROOT / "docs" / "assumptions_register.md", ROOT / "docs" / "assumptions_register.csv"
 ENTRY = re.compile(r"^(\s*)(A-[A-Z0-9]+-\d{2})\s+(\S.*)$")
 FAMILIES = {
@@ -30,26 +33,42 @@ FAMILIES = {
     "N5": "N5 input-output closure (EXIOBASE)", "PV": "Provenance check and sign-off",
     "IND": "EF 3.1 indicators beyond GWP100 (PM, acidification, water, minerals and metals)",
     "DB": "Database explorer and query console", "AUTH": "Sign-in and roles",
+    "DOCS": "Documentation pages", "DEP": "Deployment",
 }
 PROVISIONAL = re.compile(r"PROVISIONAL|data gap|N4 gap|gap list|\buntil\b[^.;]*\bloaded\b|not (yet )?(counted|modelled)",
                          re.IGNORECASE)
 
 
-def entries() -> list[dict]:
+def _leading_comment(text: str) -> str:
+    t = text.lstrip()
+    return t[2:t.find("*/")] if t.startswith("/*") and "*/" in t else ""
+
+
+def _docs() -> list[tuple[Path, str]]:
     out = []
     for d in DIRS:
         for f in sorted((ROOT / d).rglob("*.py")) if (ROOT / d).exists() else []:
-            doc = ast.get_docstring(ast.parse(f.read_text()), clean=False) or ""
-            cur = None
-            for line in doc.splitlines():
-                m = ENTRY.match(line)
-                if m:
-                    cur = {"id": m[2], "text": m[3].strip(), "file": str(f.relative_to(ROOT)), "_ind": len(m[1])}
-                    out.append(cur)
-                elif cur and line.strip() and len(line) - len(line.lstrip()) > cur["_ind"]:
-                    cur["text"] += " " + line.strip()
-                else:
-                    cur = None
+            out.append((f, ast.get_docstring(ast.parse(f.read_text()), clean=False) or ""))
+    web = ROOT / WEB
+    for f in sorted([*web.rglob("*.ts"), *web.rglob("*.tsx")]) if web.exists() else []:
+        if ".test." not in f.name and not f.name.endswith(".d.ts"):
+            out.append((f, _leading_comment(f.read_text())))
+    return out
+
+
+def entries() -> list[dict]:
+    out = []
+    for f, doc in _docs():
+        cur = None
+        for line in doc.splitlines():
+            m = ENTRY.match(line)
+            if m:
+                cur = {"id": m[2], "text": m[3].strip(), "file": str(f.relative_to(ROOT)), "_ind": len(m[1])}
+                out.append(cur)
+            elif cur and line.strip() and len(line) - len(line.lstrip()) > cur["_ind"]:
+                cur["text"] += " " + line.strip()
+            else:
+                cur = None
     for e in out:
         e.pop("_ind")
         e["family"] = e["id"].split("-")[1]

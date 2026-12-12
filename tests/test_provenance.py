@@ -62,14 +62,15 @@ def test_hash_stamped_browse_trace_signoff(client):
     assert cl.get("/provenance/process/nope").status_code == 404
     st = {r["source_id"]: r for r in cl.get("/provenance/signoff").json()}
     assert st[src]["n_approved"] == 0 and st[src]["n_values"] > 0
-    assert cl.post("/provenance/signoff", json={"source_id": src}).status_code == 422
+    assert cl.post("/provenance/signoff", json={"reviewer": "Ravi"}).status_code == 422
+    # the reviewer is the signed-in admin (tests/conftest.py ADMIN), not the name in the body (A-C-03)
     r = cl.post("/provenance/signoff", json={"source_id": src, "reviewer": "Ravi"}).json()
-    assert r["values_approved"] == st[src]["n_values"]
+    assert r["values_approved"] == st[src]["n_values"] and r["reviewer"] == "Tests (#0)"
     st = {r["source_id"]: r for r in cl.get("/provenance/signoff").json()}
-    assert st[src]["n_approved"] == st[src]["n_values"] and st[src]["approvers"] == "Ravi"
+    assert st[src]["n_approved"] == st[src]["n_values"] and st[src]["approvers"] == "Tests (#0)"
     with c.cursor() as cur:
         cur.execute("SELECT actor, after->>'values_approved' FROM audit_log WHERE action = 'signoff_source'")
-        assert cur.fetchone() == ("Ravi", str(r["values_approved"]))
+        assert cur.fetchone() == ("Tests (#0)", str(r["values_approved"]))
 
 
 def test_signoff_survives_rebuild_until_values_change(client):
@@ -79,15 +80,15 @@ def test_signoff_survives_rebuild_until_values_change(client):
     from ingestion import signoffs
     from ingestion.templates_loader import load_process_template
     src = t["processes"][0]["exchanges"][0]["provenance"]["source_id"]
-    n = cl.post("/provenance/signoff", json={"source_id": src, "reviewer": "Ravi"}).json()["values_approved"]
+    n = cl.post("/provenance/signoff", json={"source_id": src}).json()["values_approved"]
     rows = signoffs.read()
-    assert [(r["source_id"], r["reviewer"], int(r["values_approved"])) for r in rows] == [(src, "Ravi", n)]
+    assert [(r["source_id"], r["reviewer"], int(r["values_approved"])) for r in rows] == [(src, "Tests (#0)", n)]
 
     def rebuild(payload):
         reset_schema(c)
         load_process_template(c, payload)
         return signoffs.apply(c)
-    assert rebuild(t)["applied"] == [(src, "Ravi", n)]
+    assert rebuild(t)["applied"] == [(src, "Tests (#0)", n)]
     with c.cursor() as cur:
         cur.execute("SELECT count(*), count(approver) FROM provenance WHERE source_id = %s", (src,))
         assert cur.fetchone() == (n, n)

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { BrowserRouter, Navigate, NavLink, Outlet, Route, Routes } from 'react-router-dom'
 import { api, type QualitySummary } from './api/client'
 import './App.css'
@@ -6,9 +6,13 @@ import './viz.css'
 import { AuthProvider, RequireAuth, useAuth } from './auth/AuthContext'
 import Login from './auth/Login'
 import UserMenu from './auth/UserMenu'
+import LoadBoundary from './docs/LoadBoundary'
+import { loadOnce } from './docs/loadOnce'
 import DbActivity from './db/DbActivity'
+import DbAdd from './db/DbAdd'
 import DbHome from './db/DbHome'
 import DbLayout from './db/DbLayout'
+import DbPending from './db/DbPending'
 import DbQuery from './db/DbQuery'
 import DbRecord from './db/DbRecord'
 import DbSchema from './db/DbSchema'
@@ -26,6 +30,10 @@ import Review from './pages/Review'
 import Scenarios from './pages/Scenarios'
 import StateMap from './pages/StateMap'
 import Landing from './site/Landing'
+
+/** Public documentation (/docs): its own chunk with the Markdown, marked and DOMPurify, loaded on first visit. */
+// A chunk that fails to load (a tab from before a new deploy) reloads the page once, then shows a message (A-DOCS-08).
+const DocsApp = lazy(() => loadOnce(() => import('./docs/DocsApp'), 'bharatlca-docs-reload'))
 
 const BUILT: Record<string, () => React.JSX.Element> = { '/tools': Assess, '/tools/compare': Compare, '/tools/quality': Quality, '/tools/scenarios': Scenarios, '/tools/map': StateMap, '/tools/battery': Battery, '/tools/contribute': Contribute, '/tools/provenance': Provenance, '/tools/review': Review, '/tools/about': About }
 
@@ -92,6 +100,7 @@ function Dashboard() {
             </NavLink>
           ))}
           <NavLink to="/db">Database</NavLink>
+          <NavLink to="/docs">Docs</NavLink>
         </nav>
         <StatusBar />
         <UserMenu />
@@ -118,6 +127,8 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Login />} />
+          {/* documentation is public, like the landing page */}
+          <Route path="/docs/*" element={<LoadBoundary what="documentation"><Suspense fallback={null}><DocsApp /></Suspense></LoadBoundary>} />
           <Route path="/db" element={<RequireAuth><DbLayout /></RequireAuth>}>
             <Route index element={<DbHome />} />
             <Route path="search" element={<DbSearch />} />
@@ -125,6 +136,9 @@ export default function App() {
             <Route path="query" element={<DbQuery />} />
             <Route path="visualize" element={<DbVisualize />} />
             <Route path="schema" element={<DbSchema />} />
+            {/* screens that change data: admins only (the API enforces the same, api/auth.py) */}
+            <Route path="add" element={<RequireAuth role="admin"><DbAdd /></RequireAuth>} />
+            <Route path="pending" element={<RequireAuth role="admin"><DbPending /></RequireAuth>} />
             <Route path="t/:table" element={<DbTable />} />
             <Route path="t/:table/*" element={<DbRecord />} />
           </Route>

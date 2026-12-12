@@ -2,11 +2,11 @@
 // builder for any table. Every number is read live from /db/stats, /db/tables and /db/graph; nothing is drawn
 // from sample data. Clicking a bar or a cell opens the table browser on exactly those records.
 import ReactECharts from 'echarts-for-react'
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, useSyncExternalStore } from 'react'
 import { Link, useNavigate, useOutletContext, useSearchParams } from 'react-router-dom'
 import { db, filteredPath, recordPath, tablePath, type DbGraph, type DbSchemaMap, type DbStats, type DbTable, type StatsQuery } from '../api/db'
 import { Bars, ChartCard, fmtNum, Heat, keyText, Line, Stacked, Tile, useTokens, type Datum, type Part, type TableTwin } from './DbChart'
-import { ErrorNote, fmtInt, Segmented, Spinner, useLoad, useTitle, type DbOutlet } from './shared'
+import { bucketLabel, ErrorNote, exactFilter, fmtInt, Segmented, Spinner, useLoad, useTitle, type DbOutlet } from './shared'
 
 type Tab = 'overview' | 'links' | 'builder'
 const TABS: { value: Tab; label: string }[] = [
@@ -83,8 +83,11 @@ async function loadOverview(): Promise<OverviewData> {
   return { schema, signed, dqi, gap, how, howSigned, tier, publisher, bom, bomVehicle }
 }
 
-/** The filter that selects the records of one group key. */
-const eq = (column: string, key: unknown) => (key === null || key === undefined ? `${column}:null` : `${column}:eq:${String(key)}`)
+/** The filter that selects the records of one group key, or null when no exact filter can be written (exactFilter). */
+const eq = (column: string, key: unknown, category?: string) => exactFilter(column, key, category)
+/** Address of a table narrowed to one group, or null when the group cannot be selected exactly. */
+const narrowed = (table: string, filters: (string | null)[], q?: string) =>
+  (filters.every((f): f is string => f !== null) ? filteredPath(table, filters, q) : null)
 
 function Overview() {
   const { tables } = useOutletContext<DbOutlet>()
@@ -154,9 +157,11 @@ function Overview() {
   const sources = tables.find((t) => t.name === 'source')?.rows
   const exchanges = tables.find((t) => t.name === 'exchange')?.rows ?? 0
   const link = (to: string, text: string) => <Link to={to}>{text}</Link>
-  const twin = (data: Datum[], head: [string, string], to?: (i: number) => string): TableTwin => ({
-    head, rows: data.map((d, i) => [to ? link(to(i), d.label) : d.label, fmtNum(d.value)]),
+  const linkOr = (to: string | null, text: string) => (to ? link(to, text) : text)
+  const twin = (data: Datum[], head: [string, string], to?: (i: number) => string | null): TableTwin => ({
+    head, rows: data.map((d, i) => [linkOr(to?.(i) ?? null, d.label), fmtNum(d.value)]),
   })
+  const open = (to: string | null) => { if (to) go(to) }
 
   return (
     <>
@@ -205,32 +210,32 @@ function Overview() {
           <div className="db-charts">
             {gap.length > 0 && (
               <ChartCard title="How Indian is the data?" sub={legendText(describe('process', 'gapfill_level')) ?? 'Processes by gap-fill level.'}
-                table={twin(gap, ['Gap-fill level', 'Processes'], (i) => filteredPath('process', [eq('gapfill_level', o.gap!.rows[i].keys[0])]))}>
-                <Bars data={gap} layout="columns" measure="processes" onPick={(i) => go(filteredPath('process', [eq('gapfill_level', o.gap!.rows[i].keys[0])]))} />
+                table={twin(gap, ['Gap-fill level', 'Processes'], (i) => narrowed('process', [eq('gapfill_level', o.gap!.rows[i].keys[0])]))}>
+                <Bars data={gap} layout="columns" measure="processes" onPick={(i) => open(narrowed('process', [eq('gapfill_level', o.gap!.rows[i].keys[0])]))} />
               </ChartCard>
             )}
 
             {tier.length > 0 && (
               <ChartCard title="Sources by tier" sub={legendText(describe('source', 'tier')) ?? 'Source documents by tier.'}
-                table={twin(tier, ['Tier', 'Sources'], (i) => filteredPath('source', [eq('tier', o.tier!.rows[i].keys[0])]))}>
-                <Bars data={tier} layout="columns" measure="sources" onPick={(i) => go(filteredPath('source', [eq('tier', o.tier!.rows[i].keys[0])]))} />
+                table={twin(tier, ['Tier', 'Sources'], (i) => narrowed('source', [eq('tier', o.tier!.rows[i].keys[0])]))}>
+                <Bars data={tier} layout="columns" measure="sources" onPick={(i) => open(narrowed('source', [eq('tier', o.tier!.rows[i].keys[0])]))} />
               </ChartCard>
             )}
 
             {how.labels.length > 1 && (
               <ChartCard title="How each value got in" sub="Provenance records by the way the value was read, and how many a person has approved."
                 table={{ head: ['Read by', 'Signed off', 'Waiting', 'All'], rows: how.labels.map((l, i) => [
-                  link(filteredPath('provenance', [eq('extractor', how.keys[i])]), l), fmtNum(how.parts[0].values[i]), fmtNum(how.parts[1].values[i]), fmtNum(how.parts[0].values[i] + how.parts[1].values[i]),
+                  linkOr(narrowed('provenance', [eq('extractor', how.keys[i])]), l), fmtNum(how.parts[0].values[i]), fmtNum(how.parts[1].values[i]), fmtNum(how.parts[0].values[i] + how.parts[1].values[i]),
                 ]) }}>
                 <Stacked labels={how.labels} parts={how.parts} measure="records"
-                  onPick={(i, part) => go(filteredPath('provenance', [eq('extractor', how.keys[i]), part === 0 ? 'approver:notnull' : 'approver:null']))} />
+                  onPick={(i, part) => open(narrowed('provenance', [eq('extractor', how.keys[i]), part === 0 ? 'approver:notnull' : 'approver:null']))} />
               </ChartCard>
             )}
 
             {publisher.length > 1 && (
               <ChartCard title="Who published the sources" sub={o.publisher!.truncated ? `The ${publisher.length} publishers with the most documents, of ${fmtInt(o.publisher!.groups)}.` : 'Source documents per publisher.'}
-                table={twin(publisher, ['Publisher', 'Sources'], (i) => filteredPath('source', [eq('publisher', o.publisher!.rows[i].keys[0])]))}>
-                <Bars data={publisher} measure="sources" onPick={(i) => go(filteredPath('source', [eq('publisher', o.publisher!.rows[i].keys[0])]))} />
+                table={twin(publisher, ['Publisher', 'Sources'], (i) => narrowed('source', [eq('publisher', o.publisher!.rows[i].keys[0])]))}>
+                <Bars data={publisher} measure="sources" onPick={(i) => open(narrowed('source', [eq('publisher', o.publisher!.rows[i].keys[0])]))} />
               </ChartCard>
             )}
           </div>
@@ -246,7 +251,7 @@ function Overview() {
               {bom.panels.map((p) => (
                 <div key={p.id}>
                   <h4>{p.name}</h4>
-                  <Bars data={p.data} measure="kg" max={bom.max} onPick={(i) => go(filteredPath('bom_item', [`bom_id:eq:${p.id}`, `component:eq:${bom.comps[i]}`]))} />
+                  <Bars data={p.data} measure="kg" max={bom.max} onPick={(i) => open(narrowed('bom_item', [eq('bom_id', p.id), eq('component', bom.comps[i])]))} />
                 </div>
               ))}
             </div>
@@ -277,7 +282,11 @@ function Links() {
     setParams(next, { replace: true })
   }
 
-  const list = useLoad(`viz-records:${table}`, () => (table ? db.rows(table, { limit: 500 }) : Promise.resolve(null)))
+  const loaded = useLoad(`viz-records:${table}`, () => (table ? db.rows(table, { limit: 500 }) : Promise.resolve(null)))
+  // while the next table's records load, useLoad still holds the previous table's: they must not choose the
+  // start record, or the graph is asked for the new table with a record of the old one
+  const rows = loaded.data?.table === table ? loaded.data : null
+  const list = { ...loaded, data: rows }
   const label = list.data?.label_column
   const pk = params.get('pk') ?? list.data?.rows[0]?._pk ?? ''
   const graph = useLoad(`viz-graph:${table}/${pk}/${depth}`, () => (table && pk ? db.graph(table, String(pk), Number(depth), 20) : Promise.resolve(null)))
@@ -312,6 +321,13 @@ function Links() {
   )
 }
 
+const NARROW = '(max-width: 600px)'
+const watchNarrow = (cb: () => void) => { const m = matchMedia(NARROW); m.addEventListener('change', cb); return () => m.removeEventListener('change', cb) }
+/** true on a phone-sized screen (the same width as the phone rules in db.css) */
+function useNarrow() {
+  return useSyncExternalStore(watchNarrow, () => matchMedia(NARROW).matches, () => false)
+}
+
 function GraphView({ g, sel, onSel, onStart, stale }: {
   g: DbGraph
   sel: string | null
@@ -320,6 +336,7 @@ function GraphView({ g, sel, onSel, onStart, stale }: {
   stale: boolean
 }) {
   const t = useTokens()
+  const narrow = useNarrow()
   const byId = useMemo(() => new Map(g.nodes.map((n) => [n.id, n])), [g])
   const title = useCallback((id: string) => { const n = byId.get(id); return n ? n.label ?? `${n.table} ${n.pk ?? ''}` : id }, [byId])
   // one hue: the start is the strongest step, each step away is a lighter one
@@ -350,7 +367,8 @@ function GraphView({ g, sel, onSel, onStart, stale }: {
     series: [{
       type: 'graph' as const, layout: 'force' as const, roam: true, draggable: true, cursor: 'pointer',
       // fewer records get more room each, so a small graph fills the frame and a large one still fits it
-      force: { initLayout: 'circular' as const, repulsion: g.nodes.length > 120 ? 80 : g.nodes.length > 40 ? 160 : g.nodes.length > 12 ? 240 : 420, edgeLength: g.nodes.length > 12 ? [40, 130] : [70, 190], gravity: 0.1, friction: 0.25, layoutAnimation: false },
+      // on a phone the frame is a third as wide, so records keep closer together and the graph stays inside it
+      force: { initLayout: 'circular' as const, repulsion: (g.nodes.length > 120 ? 80 : g.nodes.length > 40 ? 160 : g.nodes.length > 12 ? 240 : 420) * (narrow ? 0.4 : 1), edgeLength: (g.nodes.length > 12 ? [40, 130] : [70, 190]).map((l) => l * (narrow ? 0.55 : 1)), gravity: narrow ? 0.2 : 0.1, friction: 0.25, layoutAnimation: false },
       data: g.nodes.map((n) => ({
         id: n.id, name: n.id, symbolSize: n.depth === 0 ? 30 : n.expanded ? 18 : 12,
         itemStyle: { color: tone(n.depth), borderColor: t.surface, borderWidth: 2 },
@@ -365,7 +383,7 @@ function GraphView({ g, sel, onSel, onStart, stale }: {
       emphasis: { focus: 'adjacency' as const, lineStyle: { width: 2, opacity: 0.9 } },
       labelLayout: { hideOverlap: true },
     }],
-  }), [g, t, byId, title, tone])
+  }), [g, t, byId, title, tone, narrow])
 
   const counts = useMemo(() => {
     const m = new Map<string, number>()
@@ -386,7 +404,7 @@ function GraphView({ g, sel, onSel, onStart, stale }: {
         <div className="db-legend" aria-label="Colour: distance from the start">
           {depths.map((d) => <span key={d}><i style={{ background: tone(d) }} />{d === 0 ? 'start' : `${d} ${d === 1 ? 'step' : 'steps'} away`}</span>)}
         </div>
-        <ReactECharts option={option} notMerge style={{ height: 560 }} onEvents={events} />
+        <ReactECharts option={option} notMerge style={{ height: narrow ? 440 : 560 }} onEvents={events} />
         {g.truncated && <p className="db-hint">The graph stops at {fmtInt(g.nodes.length)} records. Follow fewer steps, or start from a record further in.</p>}
         <details className="db-chart-table">
           <summary>Table</summary>
@@ -456,22 +474,14 @@ const TOPS = ['10', '25', '50', '100']
 type Form = 'bars' | 'columns' | 'line' | 'heat' | 'stacked'
 const HEAT_MAX = { x: 24, y: 30 }
 
-function bucketLabel(iso: string, bucket: string): string {
-  const d = new Date(iso)
-  if (Number.isNaN(d.getTime())) return iso
-  const f = (o: Intl.DateTimeFormatOptions) => d.toLocaleDateString('en-IN', { timeZone: 'UTC', ...o })
-  if (bucket === 'year') return f({ year: 'numeric' })
-  if (bucket === 'quarter') return `Q${Math.floor(d.getUTCMonth() / 3) + 1} ${d.getUTCFullYear()}`
-  if (bucket === 'month') return f({ month: 'short', year: 'numeric' })
-  return `${bucket === 'week' ? 'week of ' : ''}${f({ day: 'numeric', month: 'short', year: 'numeric' })}`
-}
-
 function Builder() {
   const { tables } = useOutletContext<DbOutlet>()
   const [params, setParams] = useSearchParams()
   const withRows = useMemo(() => tables.filter((t) => t.rows > 0), [tables])
   const table = withRows.find((t) => t.name === params.get('table'))?.name ?? (withRows.find((t) => t.name === 'process') ?? withRows[0])?.name ?? ''
-  const def = useLoad(`viz-table:${table}`, () => (table ? db.table(table) : Promise.resolve(null)))
+  const loaded = useLoad(`viz-table:${table}`, () => (table ? db.table(table) : Promise.resolve(null)))
+  // the previous table's definition, kept while the next loads, would chart the old table once more: not used
+  const def = { ...loaded, data: loaded.data?.name === table ? loaded.data : null }
   const set = (patch: Record<string, string | null>) => {
     const next = new URLSearchParams(params)
     for (const [k, v] of Object.entries(patch)) { if (v === null || v === '') next.delete(k); else next.set(k, v) }
@@ -512,10 +522,12 @@ function plan(t: DbTable, params: URLSearchParams) {
   const column = m.needs === 'none' ? undefined : (pool.find((c) => c.name === params.get('of')) ?? pool[0])
   const measure = m.needs !== 'none' && !column ? MEASURES[0] : m
   const dated = [g1, g2].some((c) => c?.category === 'datetime')
+  /** a moment (timestamptz) is grouped by its day in India time; a plain date has no time zone (A-DB-06) */
+  const india = [g1, g2].some((c) => c?.category === 'datetime' && /^timestamp(\(\d\))? with time zone$/.test(c.type))
   const bucket = dated ? (BUCKETS.find((b) => b === params.get('bucket')) ?? 'month') : undefined
   const top = TOPS.includes(params.get('top') ?? '') ? params.get('top')! : '25'
   const q = params.get('q') ?? ''
-  return { groupable, numbers, g1, g2: g2 && g2.name !== g1?.name ? g2 : undefined, measure, column: measure.needs === 'none' ? undefined : column, bucket, top, q, dated }
+  return { groupable, numbers, g1, g2: g2 && g2.name !== g1?.name ? g2 : undefined, measure, column: measure.needs === 'none' ? undefined : column, bucket, top, q, dated, india }
 }
 
 function BuilderControls({ t, params, set, text, setText }: {
@@ -553,7 +565,7 @@ function BuilderControls({ t, params, set, text, setText }: {
         </label>
       )}
       {p.dated && (
-        <label className="db-field">Dates by
+        <label className="db-field" title={p.india ? 'Days, weeks and months are counted in India time (IST, UTC+05:30)' : undefined}>Dates by{p.india ? ' (India time)' : ''}
           <select value={p.bucket} onChange={(e) => set({ bucket: e.target.value })}>
             {BUCKETS.map((b) => <option key={b} value={b}>{b}</option>)}
           </select>
@@ -592,10 +604,11 @@ function BuilderChart({ t, params, set }: { t: DbTable; params: URLSearchParams;
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [p.g1?.name, p.g2?.name, p.bucket])
   const what = p.measure.needs === 'none' ? 'records' : `${p.measure.label.toLowerCase()} ${p.column?.name}`
-  /** records of one group: an exact filter per key (a date bucket is a range, which the table browser's search cannot express) */
+  /** records of one group: an exact filter per key. None for a date bucket (a range, which the table browser's
+   *  filters cannot express), nor for a key that has no exact filter (exactFilter: cut-short text, some JSON). */
   const target = (keys: unknown[]): string | null => {
     if (keys.some((_, i) => isDate(i))) return null
-    return filteredPath(t.name, keys.map((k, i) => eq(group[i], k)), p.q || undefined)
+    return narrowed(t.name, keys.map((k, i) => eq(group[i], k, (i === 0 ? p.g1 : p.g2)?.category)), p.q || undefined)
   }
 
   const one = useMemo(() => {
@@ -662,6 +675,7 @@ function BuilderChart({ t, params, set }: { t: DbTable; params: URLSearchParams;
       {!p.g2 && s.truncated && <>Showing {fmtInt(s.rows.length)} of {fmtInt(s.groups)} groups{query.order === 'value' ? ', largest first' : ''}. </>}
       {p.g2 && s.truncated && <>The table has {fmtInt(s.groups)} combinations; only the first {fmtInt(s.rows.length)} were read. </>}
       {two && (two.allX > two.x.length || two.allY > two.y.length) && <>The grid shows the {two.x.length} × {two.y.length} largest groups of {two.allX} × {two.allY}; the table below has the same ones. </>}
+      {p.dated && <>Dates are grouped by {p.bucket}{p.india ? ' in India time (IST)' : ''}{p.bucket === 'week' ? '; weeks start on Monday' : ''}. </>}
       {p.q && <>Only records containing “{p.q}”. </>}
     </>
   )

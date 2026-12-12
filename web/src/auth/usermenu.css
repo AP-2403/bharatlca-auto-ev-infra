@@ -19,4 +19,4 @@
 @media (prefers-reduced-motion: reduce) { .um-pop { animation: none; } }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); } }
 :root[data-theme="dark"] .um-pop { background: var(--surface, #1b1f27); color: var(--ink, #eef1f8); }
-@media (max-width: 640px) { .um-tag { display: none; } .um-btn { padding: 3px; } }
+@media (max-width: 640px) { .um-tag { display: none; } .um-btn { padding: 7px; } } /* a 40px round target on phones */

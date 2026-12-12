@@ -215,6 +215,7 @@ export default function Landing() {
           <a href="#how">How it works</a>
           <a href="#data">Data</a>
           <Link to="/tools">Calculator</Link>
+          <Link to="/docs">Docs</Link>
           <a href={REPO} target="_blank" rel="noreferrer">GitHub</a>
         </nav>
         <div className="lp-nav-end">
@@ -332,7 +333,7 @@ export default function Landing() {
           {doi && doi.version !== 'unreleased' && <>Release {doi.version}{doi.doi && <> · DOI <a href={`https://doi.org/${doi.doi}`} target="_blank" rel="noreferrer">{doi.doi}</a></>} · </>}
           Code under Apache-2.0
         </span>
-        <nav aria-label="Footer"><Link to="/db">Database</Link><Link to="/tools">Calculator</Link><a href={REPO} target="_blank" rel="noreferrer">GitHub</a></nav>
+        <nav aria-label="Footer"><Link to="/db">Database</Link><Link to="/tools">Calculator</Link><Link to="/docs">Docs</Link><a href={REPO} target="_blank" rel="noreferrer">GitHub</a></nav>
       </footer>
     </div>
   )

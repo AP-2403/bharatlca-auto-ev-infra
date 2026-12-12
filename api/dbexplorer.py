@@ -45,6 +45,12 @@ Assumptions register:
   A-DB-05  A record's history is the audit-log rows whose object_id names it. The log's object types are older
            than this explorer and do not always equal a table name: 'submission' rows of the ETL template loads
            list process ids, and 'bom' rows name the vehicle. Those two are mapped here (AUDIT_TABLES).
+  A-DB-06  Charts that group dates by day, week, month, quarter or year count in India time (Asia/Kolkata,
+           UTC+05:30), not UTC: an entry made at 00:30 in India on 1 April counts on 1 April and in April. Moments
+           (timestamptz) are converted to India time before they are rounded, and the bucket comes back as its
+           start in India time with the offset written out (2026-04-01T00:00:00+05:30). Plain dates and
+           timestamps without a zone are calendar values and are rounded as they are. Weeks start on Monday
+           (ISO). Only the grouping uses India time: filters on dates are read as before.
 """
 from __future__ import annotations
 
@@ -55,7 +61,7 @@ import math
 import re
 import threading
 import time
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from datetime import time as dtime
 from decimal import Decimal
 from pathlib import Path
@@ -78,6 +84,8 @@ WATCHDOG_S = 12                     # client-side cancel, should the server-side
 SEARCH_MIN_CHARS, SEARCH_FUZZY_MIN_CHARS, SEARCH_MIN_SIMILARITY = 2, 4, 0.5      # A-DB-04
 SEARCH_PER_TABLE_MAX = 50
 STATS_MAX_GROUPS = 1_000
+STATS_TIME_ZONE = "Asia/Kolkata"    # A-DB-06: date buckets are days, months ... in India time
+_IST = timezone(timedelta(hours=5, minutes=30), "IST")      # Asia/Kolkata has kept this offset since 1945
 GRAPH_MAX_NODES = 300
 CATALOG_TTL_S = 30
 PK_SEP = "|"                        # joins the parts of a composite primary key in a URL (table cf)
@@ -736,12 +744,14 @@ def stats(table: str,
         if not 1 <= len(groups) <= 2:
             raise HTTPException(400, "group_by takes one or two columns")
         exprs = []
-        for g in groups:
+        in_ist: set[int] = set()            # key positions that are moments rounded in India time (A-DB-06)
+        for i, g in enumerate(groups):
             c = _column(t, g)
             if c["type"] == "json":
                 raise HTTPException(400, f"cannot group by the json column {g!r}")
-            exprs.append(sql.SQL("date_trunc({}, {})").format(sql.Literal(bucket), _ident(g))
-                         if bucket and c["category"] == "datetime" else _ident(g))
+            exprs.append(_bucketed(c, bucket) if bucket else _ident(g))
+            if bucket and _is_moment(c):
+                in_ist.add(i)
         if measure == "count":
             agg = sql.SQL("count(*)")
         else:
@@ -765,7 +775,26 @@ def stats(table: str,
             data = cur.fetchall()
     return {"table": table, "group_by": groups, "measure": measure, "column": column, "bucket": bucket,
             "groups": n_groups, "truncated": n_groups > len(data),
-            "rows": [{"keys": [_jsonable(k, 200) for k in r[:-1]], "value": _jsonable(r[-1])} for r in data]}
+            "rows": [{"keys": [_jsonable(k.replace(tzinfo=_IST) if i in in_ist and isinstance(k, datetime) else k, 200)
+                               for i, k in enumerate(r[:-1])], "value": _jsonable(r[-1])} for r in data]}
+
+
+def _is_moment(c: dict) -> bool:
+    """timestamptz, with or without a precision: timestamp(3) with time zone"""
+    return re.fullmatch(r"timestamp(\(\d\))? with time zone", c["type"]) is not None
+
+
+def _bucketed(c: dict, bucket: str) -> sql.Composable:
+    """A date column rounded to `bucket` (A-DB-06). A moment is first read as the wall-clock time in India, so the
+    result is that day's (month's ...) start in India time, without a zone; the caller labels it +05:30. A plain
+    date or timestamp is rounded as it is. Columns that are not dates are grouped by their own value."""
+    ident = _ident(c["name"])
+    if _is_moment(c):
+        return sql.SQL("date_trunc({}, {} AT TIME ZONE {})").format(sql.Literal(bucket), ident,
+                                                                     sql.Literal(STATS_TIME_ZONE))
+    if c["type"] == "date" or re.fullmatch(r"timestamp(\(\d\))? without time zone", c["type"]):
+        return sql.SQL("date_trunc({}, {}::timestamp)").format(sql.Literal(bucket), ident)
+    return ident
 
 
 # ---------------------------------------------------------------- graph (linked records)
@@ -1015,7 +1044,9 @@ def query(body: Annotated[dict, Body()]):
 
     The statement is opened as a cursor (`DECLARE ... CURSOR FOR <sql>`) through the extended protocol, which
     PostgreSQL accepts only for a single SELECT, VALUES or TABLE statement, inside a read-only transaction, as the
-    read-only login. Each of the three alone refuses a write; the login's grants also decide what can be read."""
+    read-only login. Each of the three alone refuses a write; the login's grants also decide what can be read.
+    The same holds with and without a connection pooler; the transaction is always rolled back, so a setting
+    changed inside the query (set_config) does not outlast the request."""
     text = body.get("sql")
     if not isinstance(text, str) or not text.strip():
         raise HTTPException(422, "sql is required")
@@ -1041,11 +1072,14 @@ def query(body: Annotated[dict, Body()]):
             watchdog.start()
             try:
                 with conn.cursor() as cur:
-                    # prepare=True sends the statement through the extended protocol, which takes exactly one
-                    # statement; the newline keeps a trailing `-- comment` of the query from swallowing anything.
-                    # (Deploy check: a transaction-mode pooler must support prepared statements, else connect the
-                    # reader to the database directly.)
-                    cur.execute(_DECLARE + text + "\n", prepare=True)
+                    # binary=True makes psycopg use the extended protocol (PQsendQueryParams), which PostgreSQL
+                    # accepts for exactly one statement, whatever the prepare setting: `prepare=True` alone is
+                    # ignored behind a pooler (prepare_threshold=None, A-DEP-04), and the simple protocol would run
+                    # `SELECT 1; COMMIT; BEGIN READ WRITE; ...`. prepare=False keeps both paths identical (an
+                    # unnamed statement, nothing left on a pooler's shared server connection). DECLARE returns no
+                    # rows, so the binary result format changes nothing; the FETCH below returns text. The newline
+                    # keeps a trailing `-- comment` of the query from swallowing anything.
+                    cur.execute(_DECLARE + text + "\n", prepare=False, binary=True)
                     cur.execute(f"FETCH FORWARD {limit + 1} FROM bq")
                     cols = [{"name": d.name, "type": _type_name(conn, d.type_code)} for d in cur.description]
                     data = cur.fetchall()

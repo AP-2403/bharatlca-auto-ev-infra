@@ -191,3 +191,14 @@ html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .lp-nav-end { display: flex; align-items: center; gap: 10px; }
 .lp-who { color: var(--dim); font-size: 14px; max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 @media (max-width: 560px) { .lp-nav-end .lp-btn.ghost, .lp-who { display: none; } }
+/* ---- phone: the three proof cards stack instead of overlapping, and links are 40px tap targets */
+@media (max-width: 560px) {
+  .lp-visual { height: auto; display: flex; flex-direction: column; gap: 14px; perspective: none; }
+  .lp-wires { display: none; }
+  .lp-card, .lp-card.c1, .lp-card.c2, .lp-card.c3 { position: relative; inset: auto; width: 88%; transform: none; }
+  .lp-card.c2 { align-self: flex-end; }
+  .lp-logo { min-height: 40px; }
+  .lp-features article > a { display: inline-flex; align-items: center; min-height: 40px; }
+  .lp-foot nav { flex-wrap: wrap; gap: 0 18px; }
+  .lp-foot nav a { display: inline-flex; align-items: center; justify-content: center; min-height: 40px; min-width: 40px; }
+}

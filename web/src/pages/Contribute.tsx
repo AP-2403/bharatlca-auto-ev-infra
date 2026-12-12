@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { api, type Schemas } from '../api/client'
+import { useAuth } from '../auth/AuthContext'
+import { isMine, recordedAs } from '../auth/recordedAs'
 
 type Sub = Schemas['Submission']
 type Kind = 'process' | 'bom' | 'grid'
@@ -52,24 +54,31 @@ function Timeline({ s }: { s: Sub }) {
   )
 }
 
+/** Who the API records for a change: the signed-in admin's name and account number (A-C-03). */
+function useRecordedAs(): string {
+  const { user } = useAuth()
+  return recordedAs(user)
+}
+
 function Review({ s, onDone }: { s: Sub; onDone: () => void }) {
-  const [reviewer, setReviewer] = useState('')
+  const me = useRecordedAs()
+  const own = isMine(useAuth().user, s.submitter)
   const [dq, setDq] = useState(s.dq_proposed != null ? String(s.dq_proposed) : '')
   const [note, setNote] = useState('')
   const [err, setErr] = useState<string | null>(null)
   const go = (decision: 'approve' | 'reject') => {
     setErr(null)
-    api.decide(s.id, { decision, reviewer, dq_score: dq ? Number(dq) : null, note: note || null })
+    api.decide(s.id, { decision, dq_score: dq ? Number(dq) : null, note: note || null })
       .then(onDone).catch((e: Error) => setErr(e.message))
   }
   return (
     <div className="filters">
-      <label>Reviewer (not the submitter)<input value={reviewer} onChange={(e) => setReviewer(e.target.value)} /></label>
       <label>Data-quality score, 1 best – 5 worst{s.dq_proposed != null ? ` (proposed ${s.dq_proposed})` : ' (assign)'}
         <input type="number" min={1} max={5} step={0.1} value={dq} onChange={(e) => setDq(e.target.value)} style={{ width: '6rem' }} /></label>
       <label>Note<input value={note} onChange={(e) => setNote(e.target.value)} /></label>
-      <button className="reset" disabled={!reviewer} onClick={() => go('approve')}>Approve</button>
-      <button className="reset" disabled={!reviewer} onClick={() => go('reject')}>Reject</button>
+      <button className="reset" disabled={own} onClick={() => go('approve')}>Approve</button>
+      <button className="reset" disabled={own} onClick={() => go('reject')}>Reject</button>
+      <span className="muted">{own ? 'You submitted this, so another admin must review it (four-eyes rule).' : `Recorded as ${me}.`}</span>
       {err && <span className="err">{err}</span>}
     </div>
   )
@@ -80,7 +89,7 @@ const METRIC_LABEL: Record<string, string> = { gwp100_kg_co2e: 'kg CO₂e', elec
 function Vault({ onSent }: { onSent: (id: number) => void }) {
   const [aggs, setAggs] = useState<Schemas['VaultAggregate'][] | null>(null)
   const [f, setF] = useState({ contributor: '', product: 'steel', product_unit: 'kg', metric: 'gwp100_kg_co2e', value: '', year: '2025' })
-  const [who, setWho] = useState('')
+  const me = useRecordedAs()
   const [msg, setMsg] = useState<string | null>(null)
   const load = useCallback(() => { api.vaultAggregates().then(setAggs).catch(() => setAggs([])) }, [])
   useEffect(load, [load])
@@ -110,7 +119,7 @@ function Vault({ onSent }: { onSent: (id: number) => void }) {
       {msg && <p className="muted">{msg}</p>}
       {aggs && aggs.length > 0 && (
         <>
-          <div className="filters"><label>Send as (your name)<input value={who} onChange={(e) => setWho(e.target.value)} /></label></div>
+          <p className="muted">Sending an average to the checks is recorded as {me}.</p>
           <table className="data">
             <thead><tr><th className="txt">Product</th><th className="txt">Metric</th><th>Year</th><th>Companies</th><th>Mean</th><th>CV</th><th className="txt">Status</th><th /></tr></thead>
             <tbody>
@@ -120,8 +129,8 @@ function Vault({ onSent }: { onSent: (id: number) => void }) {
                   <td>{a.year}</td><td>{a.n_contributors}</td>
                   <td>{a.mean != null ? a.mean.toPrecision(3) : '–'}</td><td>{a.cv != null ? `${(100 * a.cv).toFixed(0)}%` : '–'}</td>
                   <td className="txt">{a.publishable ? 'Publishable' : `Withheld: ${a.withheld}`}</td>
-                  <td>{a.publishable && <button className="reset" disabled={!who}
-                    onClick={() => api.vaultContribute(a.key, who).then((s) => onSent(s.id)).catch((e: Error) => setMsg(e.message))}>Send to checks</button>}</td>
+                  <td>{a.publishable && <button className="reset"
+                    onClick={() => api.vaultContribute(a.key).then((s) => onSent(s.id)).catch((e: Error) => setMsg(e.message))}>Send to checks</button>}</td>
                 </tr>
               ))}
             </tbody>
@@ -134,14 +143,13 @@ function Vault({ onSent }: { onSent: (id: number) => void }) {
 
 export default function Contribute() {
   const [kind, setKind] = useState<Kind>('process')
-  const [submitter, setSubmitter] = useState('')
+  const me = useRecordedAs()
   const [file, setFile] = useState<File | null>(null)
   const [subs, setSubs] = useState<Sub[] | null>(null)
   const [rels, setRels] = useState<Schemas['Release'][]>([])
   const [open, setOpen] = useState<Sub | null>(null)
   const [err, setErr] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [actor, setActor] = useState('')
   const [version, setVersion] = useState('')
   const [notes, setNotes] = useState('')
 
@@ -161,11 +169,11 @@ export default function Contribute() {
     if (!file) return
     setBusy(true)
     setErr(null)
-    api.contribute(kind, submitter, file).then((s) => reload(s.id)).catch((e: Error) => setErr(e.message)).finally(() => setBusy(false))
+    api.contribute(kind, file).then((s) => reload(s.id)).catch((e: Error) => setErr(e.message)).finally(() => setBusy(false))
   }
   const publish = () => {
     setErr(null)
-    api.release({ actor, version: version || null, notes: notes || null }).then(() => reload(open?.id)).catch((e: Error) => setErr(e.message))
+    api.release({ version: version || null, notes: notes || null }).then(() => reload(open?.id)).catch((e: Error) => setErr(e.message))
   }
   const approved = (subs ?? []).filter((s) => s.status === 'approved').length
 
@@ -186,10 +194,10 @@ export default function Contribute() {
           <label>Template<select value={kind} onChange={(e) => setKind(e.target.value as Kind)}>
             {(Object.keys(KIND_LABEL) as Kind[]).map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
           </select></label>
-          <label>Your name<input value={submitter} onChange={(e) => setSubmitter(e.target.value)} /></label>
           <label>Filled template (.xlsx or .json)<input type="file" accept=".xlsx,.json" onChange={(e) => setFile(e.target.files?.[0] ?? null)} /></label>
-          <button className="reset" disabled={!file || !submitter || busy} onClick={upload}>{busy ? 'Checking…' : 'Upload and check'}</button>
+          <button className="reset" disabled={!file || busy} onClick={upload}>{busy ? 'Checking…' : 'Upload and check'}</button>
         </div>
+        <p className="muted">Submitted as {me}. The Add data page in the database app has a guided form for the same templates.</p>
       </div>
 
       {open && (
@@ -230,11 +238,11 @@ export default function Contribute() {
         <h2>5 Publish a release</h2>
         <p className="sub">{approved} approved submission{approved === 1 ? '' : 's'} waiting. A release writes them to the catalogue the engine reads and records a data hash.</p>
         <div className="filters">
-          <label>Released by<input value={actor} onChange={(e) => setActor(e.target.value)} /></label>
           <label>Version (default: next)<input value={version} placeholder="v1.0.0" onChange={(e) => setVersion(e.target.value)} style={{ width: '7rem' }} /></label>
           <label>Notes<input value={notes} onChange={(e) => setNotes(e.target.value)} /></label>
-          <button className="reset" disabled={!actor || approved === 0} onClick={publish}>Publish release</button>
+          <button className="reset" disabled={approved === 0} onClick={publish}>Publish release</button>
         </div>
+        <p className="muted">Published as {me}.</p>
         {rels.length > 0 && (
           <table className="data">
             <thead><tr><th className="txt">Version</th><th className="txt">Date</th><th className="txt">Submissions</th><th className="txt">Data hash</th><th className="txt">Notes</th></tr></thead>

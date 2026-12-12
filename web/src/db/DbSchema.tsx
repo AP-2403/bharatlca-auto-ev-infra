@@ -6,14 +6,12 @@ import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as
 import { Link } from 'react-router-dom'
 import { db, tablePath, type DbRelation, type DbSchemaMap, type DbTable } from '../api/db'
 import { ErrorNote, fmtInt, Segmented, Spinner, useLoad, useTitle } from './shared'
+import { readMoved, savePositions, type Detail, type Pt } from './schemaPositions'
 
-type Detail = 'keys' | 'all' | 'none'
-type Pt = { x: number; y: number }
 type Box = Pt & { w: number; h: number; rows: { name: string; type: string; pk: boolean; fk: string | null }[]; more: number }
 type View = { x: number; y: number; k: number }
 
 const W = 204, HEAD = 34, ROW = 22, GAP_X = 72, GAP_Y = 24, PAD = 20
-const POS_KEY = 'bharatlca.db.schema.positions'
 
 /** What a box lists at each level of detail. */
 function rowsOf(t: DbTable, detail: Detail): Pick<Box, 'rows' | 'more'> {
@@ -83,13 +81,6 @@ function layout(s: DbSchemaMap, detail: Detail): Record<string, Box> {
   return boxes
 }
 
-function readMoved(): Record<string, Pt> {
-  try {
-    const v = JSON.parse(localStorage.getItem(POS_KEY) ?? '{}') as Record<string, Pt>
-    return v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).filter(([, p]) => p && Number.isFinite(p.x) && Number.isFinite(p.y))) : {}
-  } catch { return {} }
-}
-
 export default function DbSchema() {
   useTitle('Schema')
   const res = useLoad('schema', db.schema)
@@ -99,8 +90,10 @@ export default function DbSchema() {
 }
 
 function Diagram({ s }: { s: DbSchemaMap }) {
-  const [detail, setDetail] = useState<Detail>('keys')
-  const [moved, setMoved] = useState<Record<string, Pt>>(readMoved)
+  // the level and the boxes moved at that level change together, so a drag is never saved under another level
+  const [pos, setPos] = useState<{ detail: Detail; moved: Record<string, Pt> }>(() => ({ detail: 'keys', moved: readMoved('keys') }))
+  const { detail, moved } = pos
+  const setMoved = (f: (m: Record<string, Pt>) => Record<string, Pt>) => setPos((p) => ({ ...p, moved: f(p.moved) }))
   const [sel, setSel] = useState<string | null>(null)
   const [hover, setHover] = useState<string | null>(null)
   const [view, setView] = useState<View>({ x: 0, y: 0, k: 1 })
@@ -122,7 +115,7 @@ function Diagram({ s }: { s: DbSchemaMap }) {
   const fit = useCallback(() => {
     const el = frame.current
     if (!el || !extent.w) return
-    const k = Math.min(1.2, Math.max(0.25, Math.min(el.clientWidth / extent.w, el.clientHeight / extent.h)))
+    const k = Math.min(1.2, Math.max(0.2, Math.min(el.clientWidth / extent.w, el.clientHeight / extent.h))) // 0.2: the whole diagram fits a phone
     setView({ k, x: (el.clientWidth - extent.w * k) / 2 - extent.x * k, y: (el.clientHeight - extent.h * k) / 2 - extent.y * k })
   }, [extent])
   useEffect(() => { if (!fitted.current && frame.current?.clientWidth) { fitted.current = true; fit() } }, [fit])
@@ -175,11 +168,20 @@ function Diagram({ s }: { s: DbSchemaMap }) {
     frame.current?.releasePointerCapture(e.pointerId)
     if (!d.far) setSel(d.table === sel ? null : d.table) // a click, not a drag
   }
-  // saved a moment after the last move, not on every pixel of a drag
+  // saved a moment after the last move, not on every pixel of a drag; at once when the level changes or the page closes
+  const latest = useRef(pos)
   useEffect(() => {
-    const id = setTimeout(() => { try { localStorage.setItem(POS_KEY, JSON.stringify(moved)) } catch { /* the layout is then only kept for this visit */ } }, 300)
+    latest.current = pos
+    const id = setTimeout(() => savePositions(pos.detail, pos.moved), 300)
     return () => clearTimeout(id)
-  }, [moved])
+  }, [pos])
+  useEffect(() => () => savePositions(latest.current.detail, latest.current.moved), [])
+  const changeDetail = (d: Detail) => {
+    if (d === detail) return
+    savePositions(detail, moved)
+    setPos({ detail: d, moved: readMoved(d) })
+    fitted.current = false
+  }
 
   const focus = hover ?? sel
   const lit = useMemo(() => {
@@ -201,14 +203,14 @@ function Diagram({ s }: { s: DbSchemaMap }) {
           </p>
         </div>
         <div className="db-head-tools">
-          <Segmented label="Columns shown" value={detail} onChange={(d) => { if (d !== detail) { setDetail(d); fitted.current = false } }}
+          <Segmented label="Columns shown" value={detail} onChange={changeDetail}
             options={[{ value: 'none', label: 'Names' }, { value: 'keys', label: 'Keys' }, { value: 'all', label: 'All columns' }]} />
           <div className="db-seg" role="group" aria-label="Zoom">
             <button type="button" onClick={() => zoom(1 / 1.25)} aria-label="Zoom out">−</button>
             <button type="button" onClick={fit}>Fit</button>
             <button type="button" onClick={() => zoom(1.25)} aria-label="Zoom in">+</button>
           </div>
-          <button type="button" className="db-btn" disabled={!hasMoved} onClick={() => { setMoved({}); fitted.current = false }}>Reset layout</button>
+          <button type="button" className="db-btn" disabled={!hasMoved} onClick={() => { setMoved(() => ({})); fitted.current = false }}>Reset layout</button>
         </div>
       </div>
 

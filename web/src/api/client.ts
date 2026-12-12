@@ -17,6 +17,7 @@ export type CompareIn = {
 }
 export type QualitySummary = Schemas['QualitySummary']
 export type Trace = Schemas['Trace']
+export type TemplateKind = 'process' | 'bom' | 'grid'
 
 export const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8000'
 
@@ -28,6 +29,16 @@ export class ApiError extends Error {
   }
 }
 
+/** FastAPI sends a string, or for a validation error a list of {loc, msg}: turn either into one readable line. */
+function detailText(d: unknown): string | null {
+  if (typeof d === 'string') return d
+  if (Array.isArray(d)) {
+    const msgs = d.map((e) => (e && typeof e === 'object' && 'msg' in e ? String((e as { msg: unknown }).msg) : '')).filter(Boolean)
+    return msgs.length ? msgs.join('; ') : null
+  }
+  return null
+}
+
 export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   // credentials: the session cookie (api/auth.py) goes with every request, so the API knows who may write
   const res = await fetch(`${API_BASE}${path}`, {
@@ -37,7 +48,20 @@ export async function request<T>(path: string, init?: RequestInit): Promise<T> {
   })
   if (!res.ok) {
     const body = await res.json().catch(() => ({ detail: res.statusText }))
-    throw new ApiError(res.status, body.detail ?? res.statusText)
+    throw new ApiError(res.status, detailText(body.detail) ?? res.statusText)
+  }
+  return res.json() as Promise<T>
+}
+
+/** A filled template file and its kind, as a multipart form (the browser sets the boundary). */
+async function upload<T>(path: string, kind: TemplateKind, file: File): Promise<T> {
+  const fd = new FormData()
+  fd.append('kind', kind)
+  fd.append('file', file)
+  const res = await fetch(`${API_BASE}${path}`, { method: 'POST', body: fd, credentials: 'include' })
+  if (!res.ok) {
+    const body = await res.json().catch(() => ({ detail: res.statusText }))
+    throw new ApiError(res.status, detailText(body.detail) ?? res.statusText)
   }
   return res.json() as Promise<T>
 }
@@ -59,8 +83,9 @@ export const api = {
     request<Schemas['ProcessSummary'][]>(`/provenance/processes?q=${encodeURIComponent(q)}${source ? `&source=${encodeURIComponent(source)}` : ''}&limit=200`),
   process: (id: string) => request<Schemas['ProcessDetail']>(`/provenance/process/${encodeURIComponent(id)}`),
   signoffStatus: () => request<paths['/provenance/signoff']['get']['responses']['200']['content']['application/json']>('/provenance/signoff'),
-  signoff: (body: { source_id: string; reviewer: string; note?: string | null }) =>
-    request<{ values_approved: number }>('/provenance/signoff', { method: 'POST', body: JSON.stringify(body) }),
+  // write routes record the signed-in admin (A-C-03): no name goes in the body
+  signoff: (body: { source_id: string; note?: string | null }) =>
+    request<{ values_approved: number; reviewer?: string }>('/provenance/signoff', { method: 'POST', body: JSON.stringify(body) }),
   trace: (exchangeId: number) => request<Trace>(`/provenance/exchange/${exchangeId}`),
   assess: (body: AssessIn) =>
     request<Schemas['AssessResult']>('/assess', { method: 'POST', body: JSON.stringify(body) }),
@@ -74,22 +99,21 @@ export const api = {
   submissions: (status?: string) =>
     request<Schemas['Submission'][]>(`/contribute${status ? `?status=${status}` : ''}`),
   submission: (id: number) => request<Schemas['Submission']>(`/contribute/${id}`),
-  contribute: async (kind: 'process' | 'bom' | 'grid', submitter: string, file: File) => {
-    const fd = new FormData()
-    fd.append('kind', kind)
-    fd.append('submitter', submitter)
-    fd.append('file', file)
-    const res = await fetch(`${API_BASE}/contribute`, { method: 'POST', body: fd, credentials: 'include' })
-    if (!res.ok) {
-      const body = await res.json().catch(() => ({ detail: res.statusText }))
-      throw new ApiError(res.status, body.detail ?? res.statusText)
-    }
-    return res.json() as Promise<Schemas['Submission']>
-  },
-  decide: (id: number, body: { decision: 'approve' | 'reject'; reviewer: string; dq_score?: number | null; note?: string | null }) =>
+  contribute: (kind: TemplateKind, file: File) => upload<Schemas['Submission']>('/contribute', kind, file),
+  /** Steps 2-3 of a filled file without saving; the answer carries the payload read from it. */
+  contributeCheckFile: (kind: TemplateKind, file: File) => upload<Schemas['ContributeCheck']>('/contribute/check', kind, file),
+  /** Template of one submission (admins only: not yet public, A-DB-02). */
+  submissionPayload: (id: number) => request<Schemas['Submission']>(`/contribute/${id}/payload`),
+  contributeOptions: () => request<Schemas['ContributeOptions']>('/contribute/options'),
+  /** Steps 2-3 without saving anything. */
+  contributeCheck: (kind: TemplateKind, payload: object) =>
+    request<Schemas['ContributeCheck']>('/contribute/check', { method: 'POST', body: JSON.stringify({ kind, payload }) }),
+  contributeJson: (kind: TemplateKind, payload: object) =>
+    request<Schemas['Submission']>('/contribute/json', { method: 'POST', body: JSON.stringify({ kind, payload }) }),
+  decide: (id: number, body: { decision: 'approve' | 'reject'; dq_score?: number | null; note?: string | null }) =>
     request<Schemas['Submission']>(`/contribute/${id}/decision`, { method: 'POST', body: JSON.stringify(body) }),
   releases: () => request<Schemas['Release'][]>('/releases'),
-  release: (body: { actor: string; version?: string | null; notes?: string | null }) =>
+  release: (body: { version?: string | null; notes?: string | null }) =>
     request<Schemas['Release']>('/releases', { method: 'POST', body: JSON.stringify(body) }),
   templateUrl: (kind: string) => `${API_BASE}/templates/${kind}`,
   release_: () => request<Schemas['Release']>('/meta/release'),
@@ -100,20 +124,20 @@ export const api = {
     `${API_BASE}/export/pcf/${vehicleId}${component ? `?component=${encodeURIComponent(component)}` : ''}`,
   reviewQueue: (status: 'pending' | 'approved' | 'rejected' | 're_extract' | 'all' = 'pending') =>
     request<Schemas['ReviewItem'][]>(`/review/queue?status=${status}`),
-  reviewDecide: (id: number, body: { decision: 'approve' | 'reject' | 're_extract'; reviewer: string; pedigree?: Schemas['Pedigree']; note?: string }) =>
+  reviewDecide: (id: number, body: { decision: 'approve' | 'reject' | 're_extract'; pedigree?: Schemas['Pedigree']; note?: string }) =>
     request<Schemas['ReviewItem']>(`/review/${id}/decision`, { method: 'POST', body: JSON.stringify(body) }),
   reviewRuns: () => request<Schemas['ExtractionRun'][]>('/review/runs'),
   reviewReplay: (runId: string) =>
     request<{ run_id: string; log: string[]; summary: Schemas['ExtractionSummary'] }>(`/review/runs/${encodeURIComponent(runId)}/replay`),
   reviewReady: () =>
     request<{ entity: string; period: string; source_id: string; quantities: string[]; ready: boolean }[]>('/review/ready'),
-  reviewContribute: (entity: string, period: string, submitter: string) =>
-    request<Schemas['Submission']>('/review/contribute', { method: 'POST', body: JSON.stringify({ entity, period, submitter }) }),
+  reviewContribute: (entity: string, period: string) =>
+    request<Schemas['Submission']>('/review/contribute', { method: 'POST', body: JSON.stringify({ entity, period }) }),
   vaultAggregates: () => request<Schemas['VaultAggregate'][]>('/vault/aggregates'),
   vaultSubmit: (body: { contributor: string; product: string; product_unit: string; metric: string; value: number; year: number }) =>
     request<{ receipt: number; received_at: string }>('/vault/entries', { method: 'POST', body: JSON.stringify(body) }),
-  vaultContribute: (key: string, submitter: string) =>
-    request<Schemas['Submission']>('/vault/aggregates/contribute', { method: 'POST', body: JSON.stringify({ key, submitter }) }),
+  vaultContribute: (key: string) =>
+    request<Schemas['Submission']>('/vault/aggregates/contribute', { method: 'POST', body: JSON.stringify({ key }) }),
   insights: (body: CompareIn) =>
     request<Schemas['Insight'][]>('/insights', { method: 'POST', body: JSON.stringify(body) }),
 }

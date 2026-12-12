@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, Outlet, useLocation, useNavigate, useParams } from 'react-router-dom'
 import { db, searchPath, tablePath } from '../api/db'
+import { useAuth } from '../auth/AuthContext'
 import UserMenu from '../auth/UserMenu'
 import { useTheme, type ThemeChoice } from '../theme'
 import './db.css'
@@ -15,12 +16,19 @@ const PAGES: [string, string][] = [
   ['/db/schema', 'Schema'],
   ['/db/activity', 'Change history'],
 ]
+/** Screens that change data: shown to admins only (the routes also check, App.tsx; the API decides, api/auth.py). */
+const ADMIN_PAGES: [string, string][] = [
+  ['/db/add', 'Add data'],
+  ['/db/pending', 'Pending changes'],
+]
 
 export default function DbLayout() {
   const tables = useLoad('tables', db.tables)
   const { table } = useParams()
   const go = useNavigate()
   const { pathname } = useLocation()
+  const admin = useAuth().user?.role === 'admin'
+  const pages = admin ? [...PAGES, ...ADMIN_PAGES] : PAGES
   return (
     <div className="db-app">
       {/* soft colour fields and a faint grid behind every screen; decoration only */}
@@ -31,6 +39,7 @@ export default function DbLayout() {
         <nav aria-label="Site">
           <Link to="/">Home</Link>
           <Link to="/tools">Calculator</Link>
+          <Link to="/docs">Docs</Link>
         </nav>
         <ThemeSwitch />
         <UserMenu />
@@ -39,6 +48,12 @@ export default function DbLayout() {
         <aside className="db-side" aria-label="Tables">
           <NavLink to="/db" end className="db-side-item">Home</NavLink>
           {PAGES.map(([to, label]) => <NavLink key={to} to={to} className="db-side-item">{label}</NavLink>)}
+          {admin && (
+            <nav className="db-side-group" aria-label="Changes">
+              <h2>Changes</h2>
+              {ADMIN_PAGES.map(([to, label]) => <NavLink key={to} to={to} className="db-side-item">{label}</NavLink>)}
+            </nav>
+          )}
           <h2>Tables</h2>
           {tables.data && (
             <>
@@ -52,10 +67,10 @@ export default function DbLayout() {
                 ))}
               </ul>
               {/* narrow screens: the list becomes one menu */}
-              <select className="db-side-select" aria-label="Go to" value={table ?? (PAGES.some(([to]) => to === pathname) ? pathname : '')}
+              <select className="db-side-select" aria-label="Go to" value={table ?? (pages.some(([to]) => to === pathname) ? pathname : '')}
                 onChange={(e) => go(e.target.value.startsWith('/') ? e.target.value : e.target.value ? tablePath(e.target.value) : '/db')}>
                 <option value="">Home</option>
-                {PAGES.map(([to, label]) => <option key={to} value={to}>{label}</option>)}
+                {pages.map(([to, label]) => <option key={to} value={to}>{label}</option>)}
                 <optgroup label="Tables">
                   {tables.data.map((t) => <option key={t.name} value={t.name}>{t.name} ({fmtInt(t.rows)})</option>)}
                 </optgroup>

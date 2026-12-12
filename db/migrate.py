@@ -9,7 +9,9 @@ have them.
 The reader login `bharatlca_reader` is created here, not in a .sql file, because its password must not be in the
 repository for a hosted database: it comes from $BHARATLCA_READER_PASSWORD. On a local database (host localhost or
 the compose service `db`) a fixed development password is used when the variable is unset; on any other host the
-variable is required.
+variable is required. The password is set as a SCRAM verifier where the server accepts one (stock PostgreSQL), and
+as plain text, hashed by the server, where it does not (Neon accepts plain passwords only, and needs about 60 bits
+of entropy: a `secrets.token_urlsafe(24)` password has 192).
 """
 from __future__ import annotations
 
@@ -51,6 +53,31 @@ def reader_password(conn: psycopg.Connection) -> str:
                          "development password of the read-only login is refused")
 
 
+def set_reader_password(conn: psycopg.Connection, cur: psycopg.Cursor, pw: str) -> str:
+    """Give the reader login its password; -> "verifier" or "plaintext", whichever the server took.
+
+    The SCRAM verifier is sent first, so the password itself is in no server log or activity view. A server that
+    takes plain passwords only refuses it (Neon: "Neon only supports being given plaintext passwords"); then the
+    password is sent as it is, over the same (TLS) connection, and the server hashes it. Neither is ever printed."""
+    stmt = sql.SQL("ALTER ROLE {} LOGIN CONNECTION LIMIT {} PASSWORD {}")
+    limit = sql.Literal(READER_CONNECTION_LIMIT)
+    try:
+        secret = conn.pgconn.encrypt_password(pw.encode(), READER_ROLE.encode(), b"scram-sha-256").decode()
+    except (psycopg.Error, NotImplementedError):
+        secret = None
+    if secret:
+        try:
+            with conn.transaction():                       # a savepoint inside the caller's transaction
+                cur.execute(stmt.format(sql.Identifier(READER_ROLE), limit, sql.Literal(secret)))
+            return "verifier"
+        except psycopg.errors.InsufficientPrivilege:
+            raise                                          # not about the password's form: plaintext would not help
+        except psycopg.DatabaseError:                      # Neon's error code is not documented: any other refusal
+            pass
+    cur.execute(stmt.format(sql.Identifier(READER_ROLE), limit, sql.Literal(pw)))
+    return "plaintext"
+
+
 def ensure_reader(conn: psycopg.Connection, password: str | None = None) -> None:
     role = sql.Identifier(READER_ROLE)
     pw = password or reader_password(conn)
@@ -62,13 +89,7 @@ def ensure_reader(conn: psycopg.Connection, password: str | None = None) -> None
                     cur.execute(sql.SQL("CREATE ROLE {} LOGIN").format(role))
             except psycopg.errors.DuplicateObject:         # created by a parallel run
                 pass
-        try:                                               # send the SCRAM verifier, not the password itself, so the
-            secret = conn.pgconn.encrypt_password(         # password is in no server log or activity view
-                pw.encode(), READER_ROLE.encode(), b"scram-sha-256").decode()
-        except (psycopg.Error, NotImplementedError):
-            secret = pw
-        cur.execute(sql.SQL("ALTER ROLE {} LOGIN CONNECTION LIMIT {} PASSWORD {}").format(
-            role, sql.Literal(READER_CONNECTION_LIMIT), sql.Literal(secret)))
+        set_reader_password(conn, cur, pw)
         for k, v in READER_SETTINGS.items():
             try:
                 with conn.transaction():

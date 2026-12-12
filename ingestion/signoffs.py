@@ -4,6 +4,10 @@ The Provenance page's "Approve all" writes the approver into the database and ap
 
   data/signoffs.csv   source_id, reviewer, approved_at, values_approved, fingerprint, note
 
+$BHARATLCA_SIGNOFFS_FILE moves the file: the hosted API image (deploy/api/Dockerfile) cannot write to /app and sets
+/tmp/signoffs.csv, a per-copy record that is lost when that copy stops; there the database rows (provenance.approver
+and the audit log) are the record of the sign-off (A-DEP-07 in api/hosted.py).
+
 `fingerprint` is the SHA-256 of the source's values as they stood when the reviewer approved them (amounts, pages,
 quoted spans; ingestion.provenance_check.fingerprint). `python -m db.seed.seed` re-applies a sign-off only while the
 fingerprint is unchanged: a source whose values changed after approval comes back unapproved and must be signed
@@ -17,10 +21,11 @@ Assumptions register:
 from __future__ import annotations
 
 import csv
+import os
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-FILE = ROOT / "data" / "signoffs.csv"
+FILE = Path(os.environ.get("BHARATLCA_SIGNOFFS_FILE") or ROOT / "data" / "signoffs.csv")
 FIELDS = ["source_id", "reviewer", "approved_at", "values_approved", "fingerprint", "note"]
 
 
@@ -35,6 +40,7 @@ def read(path: Path | None = None) -> list[dict]:
 def record(row: dict, path: Path | None = None) -> None:
     path = path or FILE
     new = not path.exists()
+    path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "a", newline="") as f:
         w = csv.DictWriter(f, FIELDS)
         if new:

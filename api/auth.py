@@ -10,8 +10,11 @@ Assumptions:
              signing in, since the data is published openly; the web app asks for a sign-in (guest is enough)
              before its screens.
   A-AUTH-02  Passwords are stored as scrypt hashes (N = 2^14, r = 8, p = 1, 16-byte random salt), at least 8
-             characters long. Ten failed sign-ins for one email or one address within 15 minutes block further
-             tries for the rest of that window.
+             characters long. Ten failed sign-ins from one client address within 15 minutes block further
+             tries from that address for the rest of that window. Failures count per address only, never per
+             email, so a visitor who knows an admin's email can only lock out their own address, never the
+             owner signing in from another one; guessing one password from many addresses is slowed by
+             scrypt, not blocked.
   A-AUTH-03  A session lasts 14 days for an account and 1 day for a guest. Signing out deletes it.
   A-AUTH-04  Google sign-in uses Google Identity Services: the browser receives an ID token, and the API checks it
              with Google's tokeninfo endpoint (audience = GOOGLE_CLIENT_ID, issuer Google, email verified, not
@@ -19,6 +22,10 @@ Assumptions:
              matches an existing account signs into that account.
   A-AUTH-05  The first admin is made from the command line (python -m api.auth create-admin), never through the
              web: a new account from the sign-up form is always a plain user.
+  A-AUTH-06  The session cookie is marked Secure (sent over https only) when the request reached the deployment
+             over https: the API's own scheme, or the first X-Forwarded-Proto value or Forwarded proto= set by a
+             proxy that ends TLS in front of it. BHARATLCA_COOKIE_SECURE=on|off overrides this. A visitor who
+             forges the header over plain http only gets a cookie their browser will not send back over http.
 
 Command line:
   python -m api.auth create-admin --email you@example.org --name "Your Name"   (password read from stdin)
@@ -129,8 +136,24 @@ def _start(response: Response, request: Request, user_id: int | None, role: str)
                     "VALUES (%s, %s, %s, now() + make_interval(days => %s))", (_digest(token), user_id, role, days))
         if user_id is not None:
             cur.execute("UPDATE auth.app_user SET last_login_at = now() WHERE id = %s", (user_id,))
-    https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
-    response.set_cookie(COOKIE, token, max_age=days * 86400, httponly=True, samesite="lax", secure=https, path="/")
+    response.set_cookie(COOKIE, token, max_age=days * 86400, httponly=True, samesite="lax",
+                        secure=secure_cookie(request), path="/")
+
+
+def secure_cookie(request: Request) -> bool:
+    """Whether the visitor reached us over https, also behind a proxy that ends TLS (A-AUTH-06)."""
+    force = os.environ.get("BHARATLCA_COOKIE_SECURE", "").strip().lower()
+    if force in ("1", "on", "true", "yes", "always"):
+        return True
+    if force in ("0", "off", "false", "no", "never"):
+        return False
+    if request.url.scheme == "https":
+        return True
+    xfp = request.headers.get("x-forwarded-proto", "")
+    if xfp.split(",")[0].strip().lower() == "https":           # "https" or "https, http" (the client-facing hop first)
+        return True
+    fwd = request.headers.get("forwarded", "").split(",")[0]    # RFC 7239: for=...;proto=https;host=...
+    return any(p.strip().lower() == "proto=https" for p in fwd.split(";"))
 
 
 def current(request: Request) -> dict | None:
@@ -223,7 +246,7 @@ def register(request: Request, response: Response, body: Annotated[dict, Body()]
 def login(request: Request, response: Response, body: Annotated[dict, Body()]):
     email = _email(body.get("email"))
     password = body.get("password") if isinstance(body.get("password"), str) else ""
-    keys = ("email:" + email.lower(), _client(request))
+    keys = (_client(request),)                   # A-AUTH-02: per address, never per email alone
     if _blocked(*keys):
         raise HTTPException(429, "too many failed sign-ins; try again in 15 minutes")
     with connect() as c, c.cursor() as cur:

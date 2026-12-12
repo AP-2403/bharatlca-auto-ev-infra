@@ -10,10 +10,10 @@ from __future__ import annotations
 import os
 from typing import Annotated
 
-from fastapi import Body, FastAPI, File, Form, HTTPException, UploadFile
+from fastapi import Body, Depends, FastAPI, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
 
-from api import auth, dbexplorer, service
+from api import auth, dbexplorer, ratelimit, service
 from db.connect import connect
 from integration.geo import STATES
 
@@ -21,7 +21,11 @@ app = FastAPI(title="BharatLCA-Auto API", version="1.0.0")
 # The web app signs in with a cookie, so CORS names the origins that may send it: this machine on any port, plus
 # BHARATLCA_ALLOWED_ORIGINS (comma separated) for a deployment on another address.
 _ORIGINS = [o.strip() for o in os.environ.get("BHARATLCA_ALLOWED_ORIGINS", "").split(",") if o.strip()]
-app.add_middleware(CORSMiddleware, allow_origins=_ORIGINS, allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
+# Requests per visitor and the visitor's address behind a proxy (api/ratelimit.py). Added before CORS so that CORS
+# is the outer layer and a 429 answer still carries the CORS headers the browser needs to read it.
+app.add_middleware(ratelimit.RateLimit)
+app.add_middleware(CORSMiddleware, allow_origins=_ORIGINS,
+                   allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?",
                    allow_credentials=True, allow_methods=["*"], allow_headers=["*"])
 app.include_router(auth.router)                # /auth/...: sign in, guest, sign out; who may write (api/auth.py)
 app.include_router(dbexplorer.router)          # /db/...: browse, search, query (read-only login; api/dbexplorer.py)
@@ -189,11 +193,12 @@ def signoff_status():
 
 @app.post("/provenance/signoff")
 def signoff(body: Annotated[dict, Body()], _admin: auth.Admin):
-    """Reviewer signs off every not-yet-approved value of one source after checking them on this page."""
+    """Reviewer signs off every not-yet-approved value of one source after checking them on this page.
+    The reviewer is the signed-in admin (A-C-03); a 'reviewer' in the body is ignored."""
     from psycopg.types.json import Jsonb
-    sid, reviewer = body.get("source_id"), (body.get("reviewer") or "").strip()
-    if not sid or not reviewer:
-        raise HTTPException(422, "source_id and reviewer are required")
+    sid, reviewer = body.get("source_id"), _who(_admin)
+    if not sid or not isinstance(sid, str):
+        raise HTTPException(422, "source_id is required")
     with connect() as c, c.transaction(), c.cursor() as cur:
         cur.execute("SELECT 1 FROM source WHERE id = %s", (sid,))
         if not cur.fetchone():
@@ -351,6 +356,24 @@ def export_pcf(vehicle_id: str, component: str | None = None, reference_year: in
 
 
 # ---------------------------------------------------------------- Contribute: five steps (PDF §5)
+def _who(admin: dict) -> str:
+    """The signed-in admin as recorded on a submission, decision, release or sign-off: a public label, display name
+    and account number, never the sign-in email (A-C-03). These records are readable by anyone."""
+    from ingestion.contribute import account_label
+    if not isinstance(admin.get("id"), int) or isinstance(admin.get("id"), bool):
+        raise HTTPException(403, "this account cannot be recorded as a reviewer; sign in with an admin account")
+    return account_label(admin.get("name"), admin["id"])
+
+
+def _admin_or_none(request: Request) -> dict | None:
+    """The signed-in admin, or None for anyone else: read routes that also have a public view (A-C-09)."""
+    who = auth.current(request)
+    return who if who and who.get("role") == "admin" else None
+
+
+MaybeAdmin = Annotated[dict | None, Depends(_admin_or_none)]
+
+
 def _contrib(fn, *a, **k):
     from ingestion import contribute as ct
     try:
@@ -360,6 +383,60 @@ def _contrib(fn, *a, **k):
         raise HTTPException(404, str(e)) from e
     except (ct.ContributeError, ValueError, KeyError) as e:
         raise HTTPException(422, str(e)) from e
+
+
+async def _template_body(request: Request) -> tuple[str, dict]:
+    """{kind, payload} from a JSON body of at most MAX_PAYLOAD_BYTES (A-C-04), read before it is parsed."""
+    import json
+
+    from ingestion import contribute as ct
+    limit = ct.MAX_PAYLOAD_BYTES
+    size = request.headers.get("content-length", "")
+    if size.isdigit() and int(size) > limit:
+        raise HTTPException(413, f"the template is larger than {limit // 1_000_000} MB")
+    buf = bytearray()
+    async for chunk in request.stream():
+        buf += chunk
+        if len(buf) > limit:
+            raise HTTPException(413, f"the template is larger than {limit // 1_000_000} MB")
+    try:
+        body = json.loads(buf)
+    except ValueError as e:
+        raise HTTPException(422, "the request body is not JSON") from e
+    if not isinstance(body, dict):
+        raise HTTPException(422, "send {kind, payload}")
+    kind, payload = body.get("kind"), body.get("payload")
+    if kind not in ct.KINDS:
+        raise HTTPException(422, f"kind must be one of {', '.join(ct.KINDS)}")
+    if not isinstance(payload, dict):
+        raise HTTPException(422, "payload must be a template object")
+    return kind, payload
+
+
+async def _template_file(request: Request, who: str) -> tuple[str, dict]:
+    """{kind, file} from a multipart form: a filled .xlsx or .json template of at most MAX_UPLOAD_BYTES (A-C-04)."""
+    from starlette.datastructures import UploadFile as FormFile
+
+    from ingestion import contribute as ct
+    limit = ct.MAX_UPLOAD_BYTES
+    size = request.headers.get("content-length", "")
+    if not size.isdigit():          # the server reads no more than the declared length, so the limit below holds
+        raise HTTPException(411, "send the file with its size (a Content-Length header)")
+    if int(size) > limit + 64_000:                                    # the file plus the form's own few lines
+        raise HTTPException(413, f"the file is larger than {limit // 1_000_000} MB")
+    form = await request.form(max_files=1, max_fields=4)
+    kind, file = form.get("kind"), form.get("file")
+    if kind not in ct.KINDS:
+        raise HTTPException(422, f"kind must be one of {', '.join(ct.KINDS)}")
+    if not isinstance(file, FormFile):
+        raise HTTPException(422, "attach the filled template (.xlsx or .json)")
+    data = await file.read(limit + 1)
+    if len(data) > limit:
+        raise HTTPException(413, f"the file is larger than {limit // 1_000_000} MB")
+    try:
+        return kind, ct.read_template(kind, file.filename or "", data, who)
+    except (ct.ContributeError, ValueError, KeyError) as e:
+        raise HTTPException(422, f"could not read the template: {e}") from e
 
 
 @app.get("/templates/{kind}")
@@ -376,36 +453,113 @@ def template_file(kind: str):
 
 
 @app.post("/contribute", status_code=201)
-async def contribute(_admin: auth.Admin, kind: Annotated[str, Form()], file: Annotated[UploadFile, File()],
-                     submitter: Annotated[str, Form()] = ""):
+async def contribute(request: Request, _admin: auth.Admin):
+    """Steps 1-3 from a filled template file (multipart {kind, file}). The submitter is the signed-in admin
+    (A-C-03). The form is read here, after the admin check, never before it, and within the size limit (A-C-04)."""
+    from fastapi.concurrency import run_in_threadpool
+
     from ingestion import contribute as ct
-    data = await file.read()
-    try:
-        payload = ct.read_template(kind, file.filename or "", data, submitter)
-    except (ct.ContributeError, ValueError, KeyError) as e:
-        raise HTTPException(422, f"could not read the template: {e}") from e
-    return _contrib(ct.submit, kind, payload, submitter)
+    who = _who(_admin)
+    if not request.headers.get("content-type", "").startswith("multipart/form-data"):
+        raise HTTPException(422, "attach the filled template (.xlsx or .json) as a form upload")
+    kind, payload = await _template_file(request, who)
+    return await run_in_threadpool(_contrib, ct.submit, kind, payload, who)
+
+
+@app.get("/contribute/options")
+def contribute_options():
+    """What the Add data form offers: allowed licences, the templates' fixed choices (read from the JSON Schemas),
+    gap-filling levels, plausibility ranges and size limits. Nothing here is a second copy of a rule."""
+    import json
+    from pathlib import Path
+
+    from ingestion import contribute as ct
+    from integration.gapfill import LEVELS
+    from integration.validate import LAB_ENERGY_RANGES, MASS_BALANCE_TOL
+    from scripts.check_sources import ALLOWED
+    d = Path(__file__).resolve().parents[1] / "contracts" / "templates"
+    proc = json.loads((d / "process.schema.json").read_text())["$defs"]
+    bom = json.loads((d / "bom.schema.json").read_text())["properties"]
+    grid = json.loads((d / "grid.schema.json").read_text())["properties"]
+    v, line = bom["vehicle"]["properties"], bom["bom"]["items"]["properties"]
+    sy, ch = grid["state_year"]["items"]["properties"], grid["charging_profile"]["items"]["properties"]
+    return {
+        "kinds": list(ct.KINDS), "licences": sorted(ALLOWED), "tiers": proc["source"]["properties"]["tier"]["enum"],
+        "flow_kinds": proc["flow"]["properties"]["kind"]["enum"],
+        "gapfill_levels": [{"level": k, "label": lab} for k, lab in sorted(LEVELS.items())],
+        "bom": {"segments": v["segment"]["enum"], "powertrains": v["powertrain"]["enum"],
+                "lab_energy_units": v["lab_energy_unit"]["enum"], "lab_cycles": v["lab_cycle"]["enum"],
+                "components": line["component"]["enum"], "origins": line["origin"]["enum"],
+                "mass_balance_tolerance": MASS_BALANCE_TOL,
+                "lab_energy_ranges": [{"powertrain": p, "unit": u, "min": lo, "max": hi}
+                                      for (p, u), (lo, hi) in LAB_ENERGY_RANGES.items()]},
+        "grid": {"scenarios": sy["scenario"]["enum"], "charging_profiles": ch["profile"]["enum"],
+                 "year_min": sy["year"]["minimum"], "year_max": sy["year"]["maximum"]},
+        "max_payload_bytes": ct.MAX_PAYLOAD_BYTES, "max_upload_bytes": ct.MAX_UPLOAD_BYTES,
+    }
+
+
+@app.post("/contribute/check")
+async def contribute_check(request: Request, _admin: auth.Admin):
+    """Steps 2-3 without saving (A-C-05): the checks and proposed data-quality score of a template, sent as JSON
+    {kind, payload} or as a filled file (multipart {kind, file}). The answer includes the payload as checked."""
+    from fastapi.concurrency import run_in_threadpool
+
+    from ingestion import contribute as ct
+    who = _who(_admin)
+    if request.headers.get("content-type", "").startswith("multipart/form-data"):
+        kind, payload = await _template_file(request, who)
+    else:
+        kind, payload = await _template_body(request)
+    return await run_in_threadpool(_contrib, ct.check, kind, payload, who)
+
+
+@app.post("/contribute/json", status_code=201)
+async def contribute_json(request: Request, _admin: auth.Admin):
+    """Steps 1-3 from a template sent as JSON {kind, payload}, as the Add data form builds it (same as an upload)."""
+    from fastapi.concurrency import run_in_threadpool
+
+    from ingestion import contribute as ct
+    who = _who(_admin)
+    kind, payload = await _template_body(request)
+    return await run_in_threadpool(_contrib, ct.submit, kind, payload, who)
 
 
 @app.get("/contribute")
-def contributions(status: str | None = None):
+def contributions(viewer: MaybeAdmin, status: str | None = None):
+    """Submissions, newest first: all of them for an admin, approved and released ones for anyone else (A-C-09)."""
     from ingestion import contribute as ct
-    return _contrib(ct.list_submissions, status)
+    return _contrib(ct.list_submissions, status, viewer is None)
 
 
 @app.get("/contribute/{submission_id}")
-def contribution(submission_id: int):
+def contribution(submission_id: int, viewer: MaybeAdmin):
+    """One submission; one not yet approved (or rejected) is found by admins only (A-C-09)."""
     from ingestion import contribute as ct
-    return _contrib(ct.get, submission_id)
+    return _contrib(ct.get, submission_id, False, viewer is None)
+
+
+@app.get("/contribute/{submission_id}/payload")
+def contribution_payload(submission_id: int, _admin: auth.Admin):
+    """One submission with the template itself, for the admins who review it: a dataset is public once a reviewer
+    has approved it (A-DB-02), and the review screen has to show it before that."""
+    from ingestion import contribute as ct
+    return _contrib(ct.get, submission_id, True)
 
 
 @app.post("/contribute/{submission_id}/decision")
 def contribution_decision(submission_id: int, body: Annotated[dict, Body()], _admin: auth.Admin):
+    """Step 4. The reviewer is the signed-in admin and must be another account than the submitter (A-C-02, A-C-03)."""
     from ingestion import contribute as ct
     if body.get("decision") not in ("approve", "reject"):
         raise HTTPException(422, "decision must be 'approve' or 'reject'")
-    return _contrib(ct.decide, submission_id, body.get("reviewer", ""), body["decision"] == "approve",
-                    body.get("dq_score"), body.get("note"))
+    dq = body.get("dq_score")
+    if dq is not None and (isinstance(dq, bool) or not isinstance(dq, int | float)):
+        raise HTTPException(422, "dq_score must be a number from 1 to 5")
+    note = body.get("note")
+    if note is not None and not isinstance(note, str):
+        raise HTTPException(422, "note must be text")
+    return _contrib(ct.decide, submission_id, _who(_admin), body["decision"] == "approve", dq, note or None)
 
 
 @app.get("/releases")
@@ -416,8 +570,12 @@ def releases():
 
 @app.post("/releases", status_code=201)
 def make_release(body: Annotated[dict, Body()], _admin: auth.Admin):
+    """Step 5. Recorded as published by the signed-in admin (A-C-03)."""
     from ingestion import contribute as ct
-    return _contrib(ct.release, body.get("actor", ""), body.get("version"), body.get("notes"))
+    version, notes = body.get("version") or None, body.get("notes") or None
+    if not all(x is None or isinstance(x, str) for x in (version, notes)):
+        raise HTTPException(422, "version and notes must be text")
+    return _contrib(ct.release, _who(_admin), version, notes)
 
 
 # ---------------------------------------------------------------- N8 confidential supplier vault
@@ -451,13 +609,15 @@ def vault_aggregates():
 
 @app.post("/vault/aggregates/contribute", status_code=201)
 def vault_to_contribute(body: dict, _admin: auth.Admin):
-    """Send one publishable aggregate into the five-step Contribute flow as a process template."""
+    """Send one publishable aggregate into the five-step Contribute flow as a process template, submitted by the
+    signed-in admin (A-C-03)."""
     from ingestion import contribute as ct
     from ingestion import vault
-    if not body.get("key") or not body.get("submitter"):
-        raise HTTPException(422, "key and submitter are required")
+    who = _who(_admin)
+    if not body.get("key") or not isinstance(body["key"], str):
+        raise HTTPException(422, "key is required")
     payload = _vault(vault.to_template, body["key"])
-    return _contrib(ct.submit, "process", payload, body["submitter"])
+    return _contrib(ct.submit, "process", payload, who)
 
 
 # ---------------------------------------------------------------- N3 review queue (PDF Fig. 2 "Approve")
@@ -483,11 +643,13 @@ def review_queue(status: str = "pending"):
 
 @app.post("/review/{item_id}/decision")
 def review_decision(item_id: int, body: dict, _admin: auth.Admin):
-    """Human sign-off: approve (pedigree required; not on a failed check; a flag needs a note), reject, re_extract."""
+    """Human sign-off: approve (pedigree required; not on a failed check; a flag needs a note), reject, re_extract.
+    The reviewer is the signed-in admin (A-C-03)."""
     from curation import queue
-    if not body.get("decision") or not body.get("reviewer"):
-        raise HTTPException(422, "decision and reviewer are required")
-    return _review(queue.decide, item_id, body["reviewer"], body["decision"], body.get("pedigree"), body.get("note"))
+    who = _who(_admin)
+    if not body.get("decision"):
+        raise HTTPException(422, "decision is required")
+    return _review(queue.decide, item_id, who, body["decision"], body.get("pedigree"), body.get("note"))
 
 
 @app.get("/review/runs")
@@ -522,10 +684,11 @@ def review_to_contribute(body: dict, _admin: auth.Admin):
     """Approved values of one company-year -> process template -> the five Contribute steps."""
     from curation import queue
     from ingestion import contribute as ct
-    if not body.get("entity") or not body.get("period") or not body.get("submitter"):
-        raise HTTPException(422, "entity, period and submitter are required")
+    who = _who(_admin)
+    if not body.get("entity") or not body.get("period"):
+        raise HTTPException(422, "entity and period are required")
     payload = _review(queue.to_template, body["entity"], body["period"])
-    return _contrib(ct.submit, "process", payload, body["submitter"])
+    return _contrib(ct.submit, "process", payload, who)
 
 
 @app.get("/export/openlca")
