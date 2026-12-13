@@ -52,3 +52,11 @@ def test_cng_matches_icct_india_mix():
     assert cng.slip_g_per_mj(0.01) == pytest.approx(0.01 * 20 * 29.8)
     assert cng.cng_ci(0.5, 0.1) < cng.cng_ci(0.5, 0.0)
     assert cng.cng_ci(1.0, 0.0, 0.0) > cng.cng_ci(0.0, 0.0, 0.0)
+
+
+def test_every_pathway_row_cites_a_registered_source():
+    import csv
+    from pathlib import Path
+    with open(Path(__file__).resolve().parents[1] / "data" / "sources.csv", encoding="utf-8", newline="") as f:
+        registered = {r["id"] for r in csv.DictReader(f)}
+    assert set(e20.pathways()["source_id"]) <= registered

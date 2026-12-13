@@ -11,7 +11,7 @@ b_heavy_molasses,wtt,9,,,icct-global-lca-2021,Table A.17 molasses WTT excl. ILUC
 c_heavy_molasses,wtt,9,,,icct-global-lca-2021,Table A.17 molasses WTT excl. ILUC,2,3,4,3,2,
 maize,iluc,12,8,16,eu-red-ii-2018-2001,Annex VIII cereals and other starch-rich crops,3,3,3,4,3,LUC toggle
 fci_rice,iluc,12,8,16,eu-red-ii-2018-2001,Annex VIII cereals and other starch-rich crops,3,3,3,4,3,LUC toggle; surplus FCI rice displaces food stocks
-damaged_grain,iluc,0,0,12,assumption,A-N2-02,4,4,3,4,3,Grain unfit for food treated as residue (no ILUC); high = cereals value
+damaged_grain,iluc,0,0,12,eu-red-ii-2018-2001,Annex V Part C: residues zero emissions up to collection (no Annex VIII ILUC value); high = Annex VIII cereals; residue classification A-N2-02,4,4,3,4,3,Grain unfit for food treated as residue (no ILUC); high = cereals value
 cane_juice,iluc,13,4,17,eu-red-ii-2018-2001,Annex VIII sugars,3,3,3,4,3,LUC toggle
 b_heavy_molasses,iluc,32,26,44,icct-global-lca-2021,Table A.17 molasses ILUC (range from El Takriti 2017 total 35-53),3,3,4,3,2,Displacement of molasses from feed/potable alcohol
 c_heavy_molasses,iluc,32,26,44,icct-global-lca-2021,Table A.17 molasses ILUC,3,3,4,3,2,
