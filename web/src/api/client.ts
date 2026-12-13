@@ -8,7 +8,8 @@ export type DQBadge = Schemas['DQBadge']
 export type Scenario = Schemas['Scenario']
 // Request-side scenario: the contract gives every field but state and purchase_year a server default.
 export type ScenarioIn = Pick<Scenario, 'state' | 'purchase_year'> & Partial<Scenario>
-export type AssessIn = { vehicle_id: string; scenario: ScenarioIn; uncertainty?: boolean; n_runs?: number }
+export type BomOverride = { component: string; material: string; mass_kg: number }
+export type AssessIn = { vehicle_id: string; scenario: ScenarioIn; uncertainty?: boolean; n_runs?: number; bom_overrides?: BomOverride[] }
 export type CompareIn = {
   alternatives: { label: string; vehicle_id: string; scenario: ScenarioIn }[]
   grid_scenarios?: Schemas['GridScenario'][]
@@ -46,6 +47,7 @@ export const api = {
   vehicles: (caseId: 'CS-A' | 'e-3W' | 'all' = 'CS-A') =>
     request<Schemas['VehicleSummary'][]>(`/vehicles?case=${encodeURIComponent(caseId)}`),
   vehicle: (id: string) => request<Schemas['Vehicle']>(`/vehicles/${encodeURIComponent(id)}`),
+  materials: () => request<Schemas['Material'][]>('/materials'),
   gridFactors: (q: { state?: string; year_from?: number; year_to?: number; scenario?: string; basis?: string }) =>
     request<Schemas['GridFactor'][]>(
       `/grid/factors?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))}`,

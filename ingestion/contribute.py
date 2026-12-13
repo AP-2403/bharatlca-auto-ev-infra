@@ -475,6 +475,7 @@ def refresh_engine() -> None:
     try:
         from api import service
         service._model.cache_clear()
+        service._materials.cache_clear()            # the build-your-own allowlist is derived from the model
     except ImportError:
         pass
 

@@ -71,6 +71,13 @@ paths:
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/Vehicle" } } } }
         "404": { $ref: "#/components/responses/NotFound" }
 
+  /materials:
+    get:
+      tags: [catalogue]
+      summary: Materials a build-your-own vehicle may use (A-V-14); those already in a bill of materials first
+      responses:
+        "200": { description: OK, content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/Material" } } } } }
+
   /assess:
     post:
       tags: [assess]
@@ -683,10 +690,17 @@ components:
         scenario: { $ref: "#/components/schemas/Scenario" }
         bom_overrides:
           type: array
-          description: Build-your-own vehicle in the Assess view
+          description: "Build-your-own vehicle in the Assess view (A-V-14..17): each item sets the total mass of one material
+            in one component (0 removes it; a new pair adds a line). Kerb mass follows the mass change and lab energy use
+            scales with it by the GREET mass elasticity; at most +/-30 % of kerb mass. The result has `built_vehicle`."
+          maxItems: 100
           items:
             type: object
-            properties: { component: { type: string }, material: { type: string }, mass_kg: { type: number } }
+            required: [component, material, mass_kg]
+            properties:
+              component: { type: string, description: "A component of contracts/templates/bom.schema.json" }
+              material: { type: string, description: "A material id from GET /materials; cathode-* only in battery-pack, one chemistry per car" }
+              mass_kg: { type: number, minimum: 0 }
         uncertainty: { type: boolean, default: true }
         n_runs: { type: integer, default: 1000, minimum: 1, maximum: 10000 }
 
@@ -726,6 +740,35 @@ components:
           type: [array, "null"]
           items: { $ref: "#/components/schemas/OtherIndicator" }
         sankey: { $ref: "#/components/schemas/Sankey" }
+        built_vehicle: { $ref: "#/components/schemas/BuiltVehicle" }
+
+    Material:
+      type: object
+      required: [id, name, in_bom]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        in_bom: { type: boolean, description: used in a catalogue bill of materials }
+
+    BuiltVehicle:
+      description: Present when bom_overrides were applied (A-V-14..17)
+      type: object
+      required: [base_vehicle_id, base_kerb_mass_kg, kerb_mass_kg, mass_change_kg, base_lab_energy, lab_energy, lab_energy_unit, changes]
+      properties:
+        base_vehicle_id: { type: string }
+        base_kerb_mass_kg: { type: number }
+        kerb_mass_kg: { type: number }
+        mass_change_kg: { type: number }
+        base_lab_energy: { type: number }
+        lab_energy: { type: number }
+        lab_energy_unit: { type: string }
+        mass_elasticity: { type: number }
+        changes:
+          type: array
+          items:
+            type: object
+            required: [component, material, base_mass_kg, mass_kg]
+            properties: { component: { type: string }, material: { type: string }, base_mass_kg: { type: number }, mass_kg: { type: number } }
 
     OtherIndicator:
       type: object

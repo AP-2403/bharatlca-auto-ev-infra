@@ -92,6 +92,10 @@ Deadlines from PDF §6.1:
 - [x] **Cut-off rule check.** All 4 cars pass: cut-off lines total about 0.2% of mass and GWP, no energy flow cut off
       (validation/cutoff.py, in the validation report).
 - [x] **Supplier footprint summary.** Cradle-to-gate per component, on the Assess page (exports/pcf.py, A-X-04).
+- [x] **Build-your-own vehicle on Assess** (10 Dec). "Build or pick a vehicle" (Assess view): edit the mass of any
+      material in any component of a catalogue car, or add one; kerb mass follows and energy use scales with the
+      GREET mass elasticity, up to +/-30 % (engine/vehicle.py `build`, A-V-14..17; `bom_overrides` on `/assess`,
+      `GET /materials`; tests/test_build_vehicle.py). Example: Tigor EV body steel 326 -> 250 kg gives 162 -> 156 g/km.
 - [x] **ICAT ranked list.** CSV download on the Data quality page (`/quality/gaps.csv`), with what to collect and where.
 - [x] **Insight generator check.** 209 live sentences re-derived, 0 failures (validation/insights_check.py, in the
       validation report). Fixed: 'a'/'an' before names, likelihood word now matches the rounded percent.

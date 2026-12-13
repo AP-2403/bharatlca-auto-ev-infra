@@ -1,6 +1,7 @@
 import ReactECharts from 'echarts-for-react'
 import { useEffect, useMemo, useState } from 'react'
-import { api, type ScenarioIn, type Schemas } from '../api/client'
+import { api, type BomOverride, type ScenarioIn, type Schemas } from '../api/client'
+import Builder from '../components/Builder'
 import { cssVar, DQ, fmt, PT_LABEL, STAGE_LABEL, useCatalogue, useScheme } from '../components/common'
 
 type Result = Schemas['AssessResult']
@@ -12,7 +13,7 @@ function SupplierFootprints({ vehicleId }: { vehicleId: string }) {
   useEffect(() => { setRows(null); api.components(vehicleId).then(setRows).catch(() => setRows([])) }, [vehicleId])
   return (
     <div className="card">
-      <h2>Supplier footprints, cradle to gate</h2>
+      <h2>Supplier footprints, cradle to gate <span className="muted">(catalogue car)</span></h2>
       <p className="sub">Each component's materials and their processing (PDF §4.1), reference year 2026 · PCF summary downloads use
         PACT-style fields; they are summaries from open reference data, not verified PCFs ·{' '}
         <a href={api.pcfUrl(vehicleId)}>whole vehicle at the factory gate (JSON)</a></p>
@@ -42,18 +43,21 @@ export default function Assess() {
     state: 'IN-MH', purchase_year: 2026, grid_scenario: 'planned', charging_profile: 'home_night',
     functional_unit: 'vehicle_km',
   })
+  const [overrides, setOverrides] = useState<BomOverride[]>([])
   const [res, setRes] = useState<Result | null>(null)
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState<string | null>(null)
   const isBev = vehicles.find((v) => v.id === vehicleId)?.powertrain === 'BEV'
 
   useEffect(() => {
+    let current = true // only the latest request (vehicle, scenario, overrides) may update the page
     setLoading(true)
-    api.assess({ vehicle_id: vehicleId, scenario: sc })
-      .then((r) => { setRes(r); setErr(null) })
-      .catch((e: Error) => setErr(e.message))
-      .finally(() => setLoading(false))
-  }, [vehicleId, sc])
+    api.assess({ vehicle_id: vehicleId, scenario: sc, ...(overrides.length ? { bom_overrides: overrides } : {}) })
+      .then((r) => { if (current) { setRes(r); setErr(null) } })
+      .catch((e: Error) => { if (current) setErr(e.message) })
+      .finally(() => { if (current) setLoading(false) })
+    return () => { current = false }
+  }, [vehicleId, sc, overrides])
 
   // per km: show g CO2e/km (kg x 1000); per vehicle: tonnes
   const perKm = res?.total.unit === 'kg CO2e/km'
@@ -113,7 +117,7 @@ export default function Assess() {
       {catErr && <p className="err">API unreachable: {catErr}</p>}
       <div className="filters">
         <label>Vehicle
-          <select value={vehicleId} onChange={(e) => setVehicleId(e.target.value)}>
+          <select value={vehicleId} onChange={(e) => { setVehicleId(e.target.value); setOverrides([]) }}>
             {vehicles.map((v) => <option key={v.id} value={v.id}>{v.name} ({PT_LABEL[v.powertrain] ?? v.powertrain})</option>)}
           </select>
         </label>
@@ -150,11 +154,12 @@ export default function Assess() {
           </select>
         </label>
       </div>
+      <Builder vehicleId={vehicleId} applied={overrides} built={overrides.length && res?.built_vehicle?.base_vehicle_id === vehicleId ? res.built_vehicle : null} onApply={setOverrides} />
       {err && <p className="err">{err}</p>}
       {res && (
         <div className={loading ? 'loading' : ''}>
           <div className="card">
-            <h2>Life-cycle greenhouse gases</h2>
+            <h2>Life-cycle greenhouse gases{res.built_vehicle ? ' · built vehicle' : ''}</h2>
             <p className="sub">{fmt(sc.lifetime_km ?? 150000)} km over {sc.lifetime_years ?? 15} years · GWP100 (IPCC AR6) · median of {fmt(res.total.n)} Monte Carlo runs</p>
             <div className="hero">
               <span className="value">{fmt(res.total.median * scale, perKm ? 0 : 1)}</span>

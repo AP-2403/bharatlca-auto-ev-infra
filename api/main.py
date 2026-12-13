@@ -255,12 +255,18 @@ def vehicle(vehicle_id: str):
 
 @app.post("/assess")
 def assess(body: Annotated[dict, Body()]):
-    if body.get("bom_overrides"):
-        raise HTTPException(501, "bom_overrides: build-your-own vehicle is not implemented yet")
     if "vehicle_id" not in body or not isinstance(body.get("scenario"), dict):
         raise HTTPException(422, "vehicle_id and scenario are required")
+    overrides = body.get("bom_overrides")
+    if overrides is not None and not isinstance(overrides, list):
+        raise HTTPException(422, "bom_overrides must be a list of {component, material, mass_kg}")
     return _call(service.assess, body["vehicle_id"], body["scenario"], None, body.get("uncertainty", True),
-                 body.get("n_runs", 1000))
+                 body.get("n_runs", 1000), bom_overrides=overrides or None)
+
+
+@app.get("/materials")
+def materials():
+    return service.materials()
 
 
 @app.post("/compare")
