@@ -56,6 +56,8 @@ export const calc = {
   battery: (body: BatteryIn, o?: Opts) => retrying((s) => api.battery(body, s), o),
   gaps: (caseStudy: 'CS-A' | 'CS-B', top: number, o?: Opts) => retrying((s) => api.qualityGaps({ case_study: caseStudy, top }, s), o),
   components: (vehicleId: string, o?: Opts) => retrying((s) => api.components(vehicleId, s), o),
+  vehicle: (vehicleId: string, o?: Opts) => retrying((s) => api.vehicle(vehicleId, s), o),
+  materials: (o?: Opts) => retrying((s) => api.materials(s), o),
   processes: (q: string, source: string | null, o?: Opts) => retrying((s) => api.processes(q, source ?? undefined, s), o),
 }
 

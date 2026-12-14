@@ -160,7 +160,7 @@ def test_without_a_session_nothing_is_written(cl):
 NO_SESSION = "Sign in to see the data. A guest sign-in is enough to read."
 READS = [("get", "/db/tables", None), ("get", "/db/tables/process/rows", None), ("get", "/db/info", None),
          ("post", "/db/query", {"sql": "SELECT 1"}), ("get", "/db/search?q=steel", None),
-         ("get", "/vehicles", None), ("get", "/vehicles/CS-A-BEV", None), ("get", "/sources", None),
+         ("get", "/vehicles", None), ("get", "/vehicles/CS-A-BEV", None), ("get", "/materials", None), ("get", "/sources", None),
          ("get", "/states", None), ("get", "/provenance/processes", None), ("get", "/provenance/exchange/1", None),
          ("get", "/provenance/signoff", None), ("get", "/quality/summary", None), ("get", "/export/openlca", None),
          ("get", "/templates/process", None), ("get", "/files/methodology.md", None),

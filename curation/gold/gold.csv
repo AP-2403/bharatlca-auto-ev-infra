@@ -257,24 +257,24 @@ f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-20
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,162,scope2,2024-25,,,,,
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,162,ghg_intensity_physical,2025-26,,,,,
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,162,ghg_intensity_physical,2024-25,,,,,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_total,2025-26,GJ,254.21,,254.21,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_total,2024-25,GJ,257.39,,257.39,
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_total,2025-26,Million GJ,254.21,,254.21,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_total,2024-25,Million GJ,257.39,,257.39,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_intensity_physical,2025-26,GJ/tonne,193.64,,193.64,
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,254,energy_intensity_physical,2024-25,GJ/tonne,196.01,,196.01,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope1,2025-26,tCO2e,24.91,,24.91,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope1,2024-25,tCO2e,25.19,,25.19,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope2,2025-26,tCO2e,0.39,,0.39,
-f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope2,2024-25,tCO2e,0.41,,0.41,
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope1,2025-26,Million tonnes CO2e,24.91,,24.91,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope1,2024-25,Million tonnes CO2e,25.19,,25.19,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope2,2025-26,Million tonnes CO2e,0.39,,0.39,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,scope2,2024-25,Million tonnes CO2e,0.41,,0.41,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,ghg_intensity_physical,2025-26,tCO2e/t,19.2,,19.2,
 f12bf079a35789390ea92b06f2417fc7479e55fde7d1f0b4269ac33d09c4c1c1,hindalco-iar-2025-26,255,ghg_intensity_physical,2024-25,tCO2e/t,19.4,,19.4,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_total,2025-26,GJ,254.21,,254.21,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_total,2024-25,GJ,257.39,,257.39,
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_total,2025-26,Million GJ,254.21,,254.21,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_total,2024-25,Million GJ,257.39,,257.39,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
 f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_intensity_physical,2025-26,GJ/tonne,193.64,,193.64,
 f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,19,energy_intensity_physical,2024-25,GJ/tonne,196.01,,196.01,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope1,2025-26,tCO2e,24.91,,24.91,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope1,2024-25,tCO2e,25.19,,25.19,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope2,2025-26,tCO2e,0.39,,0.39,
-f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope2,2024-25,tCO2e,0.41,,0.41,
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope1,2025-26,Million tonnes CO2e,24.91,,24.91,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope1,2024-25,Million tonnes CO2e,25.19,,25.19,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope2,2025-26,Million tonnes CO2e,0.39,,0.39,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
+f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,scope2,2024-25,Million tonnes CO2e,0.41,,0.41,unit as printed in the table heading (was recorded without 'Million'; fixed 10 Dec 2026)
 f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,ghg_intensity_physical,2025-26,tCO2e/tonne,19.2,,19.2,
 f7912a75caa5cae1f091b04a304556a1898bc03349ad6fc8b8300e1dae78a3b0,hindalco-brsr-2025-26,20,ghg_intensity_physical,2024-25,tCO2e/tonne,19.4,,19.4,
 39a3a2babb6c91287a6aa7311a5bfad79a4e0f5445cd70dce7f29a4c24806e9b,vedanta-iar-2025-26,204,energy_total,2025-26,GJ,728626770,,728626770,

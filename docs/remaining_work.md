@@ -92,6 +92,13 @@ Deadlines from PDF §6.1:
 - [x] **Cut-off rule check.** All 4 cars pass: cut-off lines total about 0.2% of mass and GWP, no energy flow cut off
       (validation/cutoff.py, in the validation report).
 - [x] **Supplier footprint summary.** Cradle-to-gate per component, on the Assess page (exports/pcf.py, A-X-04).
+- [x] **Build-your-own vehicle on Assess** (14 Dec, from the Codex review branch, checked and rebuilt on the
+      current app). "Build or pick a vehicle" (Assess view): change the mass of any material in any component of a
+      catalogue vehicle, or add one; kerb mass follows and energy use scales with the GREET mass elasticity, up to
+      +/-30 % (engine/vehicle.py `build`, A-V-14..17; `bom_overrides` on `/assess`, `GET /materials`, contract
+      1.3.0; web/src/tools/Builder.tsx; tests/test_build_vehicle.py). Same review: Hindalco gold-set units
+      ("Million"), the damaged-grain ILUC row now cites RED II, the Treo quote marks the printed "kW" as [sic: kWh].
+      Still open from that review: check the date on the Dzire brochure the fuel-economy figures come from.
 - [x] **ICAT ranked list.** CSV download on the Data quality page (`/quality/gaps.csv`), with what to collect and where.
 - [x] **Insight generator check.** 209 live sentences re-derived, 0 failures (validation/insights_check.py, in the
       validation report). Fixed: 'a'/'an' before names, likelihood word now matches the rounded percent.

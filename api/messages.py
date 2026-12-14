@@ -60,7 +60,6 @@ VEHICLE_AND_SCENARIO = "Choose a vehicle and fill in the scenario."
 ALTERNATIVES = "Send two to four alternatives, each with a label, a vehicle and a scenario."
 METRIC_AND_YEAR = "Choose what to show on the map and a year."
 YEAR_WHOLE = "The year must be a whole number, such as 2030."
-BOM_OVERRIDES = "Building your own vehicle is not available yet. Choose one of the listed vehicles."
 
 # ---------------------------------------------------------------- contributions and review
 TEMPLATE_KIND = "Choose the kind of template: process, bom or grid."
@@ -209,6 +208,22 @@ _ENGINE: list[tuple[re.Pattern, str]] = [
     (re.compile(r"^vehicle .+ not found$"), "That vehicle was not found. Choose one from the list."),
     (re.compile(r"^bio_energy_share must be in"), "The bio-energy share must be between 0 and 1."),
     (re.compile(r"^lambda must be in"), "The share must be between 0 and 1."),
+    # build-your-own vehicle (engine/vehicle.build, A-V-14..17)
+    (re.compile(r"^bom_overrides must be a non-empty list$"), "Send the changes to the vehicle as a list."),
+    (re.compile(r"^bom_overrides: at most \d+ items$"), "Change at most 100 materials at a time."),
+    (re.compile(r"^bom_overrides\[\d+\]: component, material and mass_kg are required$"),
+     "Each change needs a component, a material and a mass in kg."),
+    (re.compile(r"^bom_overrides\[\d+\]: unknown component "), "Choose a component from the list."),
+    (re.compile(r"^bom_overrides\[\d+\]: .+ is not a material in the database$"), "Choose a material from the list."),
+    (re.compile(r"^bom_overrides\[\d+\]: mass_kg must be a number >= 0$"), "Enter a mass of 0 kg or more."),
+    (re.compile(r"^bom_overrides\[\d+\]: cathode materials go only in battery-pack"),
+     "Cathode materials can only go in the battery pack."),
+    (re.compile(r"^bom_overrides\[\d+\]: .+ is given twice$"),
+     "Each material in a component can be changed only once."),
+    (re.compile(r"^bom_overrides leave .+ a battery has one cathode chemistry"),
+     "A battery has one cathode chemistry. Set the other cathode material to 0 to change the chemistry."),
+    (re.compile(r"^bom_overrides change the mass by "),
+     "The changes move the vehicle's mass by more than 30% of its kerb mass. Keep the total change within 30%."),
 ]
 
 

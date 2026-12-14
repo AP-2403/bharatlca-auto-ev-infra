@@ -673,8 +673,8 @@ def sync_released(conn: psycopg.Connection) -> list[str]:
 
 def refresh_engine() -> None:
     """Drop the engine caches so released data is used by the next request: the model, the LCI systems built from
-    it, their sampled tables and the shared recent results (a release and the admin's 'Reload the calculator data'
-    clear the same things, and the old ones do not stay in memory)."""
+    it, their sampled tables, the materials a built vehicle may use and the shared recent results (a release and
+    the admin's 'Reload the calculator data' clear the same things, and the old ones do not stay in memory)."""
     from engine import scenario as scn
     from engine import uncertainty as unc
     for f in (scn.grid_table, scn.tod_pi, scn.charging, unc._intensities):
@@ -683,7 +683,7 @@ def refresh_engine() -> None:
         from api import dbexplorer, service
     except ImportError:
         return
-    for f in (service._model, service._system, service._fuel_dq, service._compare_recent):
+    for f in (service._model, service._system, service._materials, service._fuel_dq, service._compare_recent):
         f.cache_clear()
     dbexplorer.clear_cache()
 

@@ -8,7 +8,9 @@ export type DQBadge = Schemas['DQBadge']
 export type Scenario = Schemas['Scenario']
 // Request-side scenario: the contract gives every field but state and purchase_year a server default.
 export type ScenarioIn = Pick<Scenario, 'state' | 'purchase_year'> & Partial<Scenario>
-export type AssessIn = { vehicle_id: string; scenario: ScenarioIn; uncertainty?: boolean; n_runs?: number }
+/** One change of a build-your-own vehicle: the total mass of one material in one component (0 removes it). */
+export type BomOverride = NonNullable<Schemas['AssessRequest']['bom_overrides']>[number]
+export type AssessIn = { vehicle_id: string; scenario: ScenarioIn; bom_overrides?: BomOverride[]; uncertainty?: boolean; n_runs?: number }
 export type CompareIn = {
   alternatives: { label: string; vehicle_id: string; scenario: ScenarioIn }[]
   grid_scenarios?: Schemas['GridScenario'][]
@@ -160,6 +162,7 @@ export const api = {
   vehicles: (caseId: 'CS-A' | 'e-3W' | 'all' = 'CS-A', signal?: AbortSignal) =>
     request<Schemas['VehicleSummary'][]>(`/vehicles?case=${encodeURIComponent(caseId)}`, { signal }),
   vehicle: (id: string, signal?: AbortSignal) => request<Schemas['Vehicle']>(`/vehicles/${encodeURIComponent(id)}`, { signal }),
+  materials: (signal?: AbortSignal) => request<Schemas['Material'][]>('/materials', { signal }),
   gridFactors: (q: { state?: string; year_from?: number; year_to?: number; scenario?: string; basis?: string }, signal?: AbortSignal) =>
     request<Schemas['GridFactor'][]>(
       `/grid/factors?${new URLSearchParams(Object.entries(q).filter(([, v]) => v !== undefined).map(([k, v]) => [k, String(v)]))}`, { signal },

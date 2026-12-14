@@ -1970,6 +1970,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/materials": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Materials a build-your-own vehicle may use (A-V-14); those already in a bill of materials first */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Material"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/assess": {
         parameters: {
             query?: never;
@@ -2003,6 +2040,7 @@ export interface paths {
                     };
                 };
                 401: components["responses"]["NoSession"];
+                404: components["responses"]["NotFound"];
                 422: components["responses"]["Invalid"];
             };
         };
@@ -4809,11 +4847,13 @@ export interface components {
         AssessRequest: {
             vehicle_id: string;
             scenario: components["schemas"]["Scenario"];
-            /** @description Build-your-own vehicle in the Assess view */
+            /** @description Build-your-own vehicle in the Assess view (A-V-14..17): each item sets the total mass of one material in one component (0 removes it; a new pair adds a line). Kerb mass follows the mass change and lab energy use scales with it by the GREET mass elasticity; at most +/-30 % of kerb mass. The result then has `built_vehicle`. An empty list is the catalogue car; anything that is not a list is refused (422). */
             bom_overrides?: {
-                component?: string;
-                material?: string;
-                mass_kg?: number;
+                /** @description A component of contracts/templates/bom.schema.json */
+                component: string;
+                /** @description A material id from GET /materials; cathode-* only in battery-pack, one chemistry per car */
+                material: string;
+                mass_kg: number;
             }[];
             /** @default true */
             uncertainty: boolean;
@@ -4854,6 +4894,30 @@ export interface components {
             /** @description EF 3.1 particulate matter, acidification, water use, minerals and metals, deterministic, by stage (representative, A-IND-01..08); last item: the air-pollutant and water inventory. Null if not built. */
             other_indicators?: components["schemas"]["OtherIndicator"][] | null;
             sankey?: components["schemas"]["Sankey"];
+            built_vehicle?: components["schemas"]["BuiltVehicle"];
+        };
+        Material: {
+            id: string;
+            name: string;
+            /** @description used in a catalogue bill of materials */
+            in_bom: boolean;
+        };
+        /** @description Present when bom_overrides were applied (A-V-14..17) */
+        BuiltVehicle: {
+            base_vehicle_id: string;
+            base_kerb_mass_kg: number;
+            kerb_mass_kg: number;
+            mass_change_kg: number;
+            base_lab_energy: number;
+            lab_energy: number;
+            lab_energy_unit: string;
+            mass_elasticity?: number;
+            changes: {
+                component: string;
+                material: string;
+                base_mass_kg: number;
+                mass_kg: number;
+            }[];
         };
         OtherIndicator: {
             /** @enum {string} */

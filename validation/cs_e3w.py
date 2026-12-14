@@ -116,7 +116,7 @@ def templates() -> dict[str, dict]:
                     "lab_energy_unit": "kWh/km", "lab_cycle": "on-road (ITF)", "battery_kwh": TREO_KWH,
                     "profile": profile(TREO_KERB, cars[SOURCE_CAR["e3w-treo-bev"]]["vehicle"]["kerb_mass_kg"]),
                     "provenance": _prov("wri-e-auto-guidebook", "86", "Annexure A: Mahindra Treo",
-                                        "Kerb Weight 387 kg ... Battery Type Lithium ion 48V Battery Size 7.37 kW"
+                                        "Kerb Weight 387 kg ... Battery Type Lithium ion 48V Battery Size 7.37 kW [sic: kWh]"
                                         " | ITF p.19: EV energy efficiency 0.08 kWh/km")},
         "bom": bom}
 

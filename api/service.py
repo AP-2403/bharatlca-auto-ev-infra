@@ -47,7 +47,7 @@ from engine.from_templates import system_from_templates
 from engine.lca import summarise
 from engine.lifecycle import PT_CLASS, annual_use, battery_demand
 from engine.memo import shared_cache
-from engine.vehicle import demand_by_component, producers
+from engine.vehicle import CUT_OFF, build, demand_by_component, producers
 from ingestion.etl import greet_car
 from integration import conflicts, gapfill
 from validation import cs_a_production as csp
@@ -77,6 +77,44 @@ def _model():
                              "synthetic": bool(p.get("is_synthetic", False))}
     vehicles = {v["vehicle"]["id"]: v for v in csp.vehicles() + other_vehicles()}
     return system, meta, vehicles
+
+
+@shared_cache
+def _materials() -> dict[str, dict]:
+    """Materials a built vehicle may use (A-V-14): kg flows with one producer that a CS-A or e-3W bill of materials
+    uses, plus finished materials no process consumes (e.g. GFRP, ABS). Intermediates such as alumina or ingot are not
+    offered: a car is not built from them. Cleared with the model when data is released (refresh_engine)."""
+    system, _, vehicles = _model()
+    prod = producers(system)
+    flows = {f["id"]: f for t in csp.templates() for f in t["flows"]}
+    consumed = {e.flow_id for e in system.exchanges if e.kind == "technosphere" and e.direction == "input"}
+    in_bom = {ln["material_flow_id"] for v in vehicles.values() for ln in v["bom"]}
+    return {fid: {"id": fid, "name": f["name"], "in_bom": fid in in_bom}
+            for fid, f in sorted(flows.items())
+            if f["kind"] == "technosphere" and f["unit"] == "kg" and fid in prod and fid not in CUT_OFF
+            and (fid in in_bom or fid not in consumed)}
+
+
+def materials() -> list[dict]:
+    """GET /materials: the materials a built vehicle may use, those already in a bill of materials first."""
+    return sorted(_materials().values(), key=lambda m: (not m["in_bom"], m["name"].lower()))
+
+
+@lru_cache
+def _components() -> frozenset[str]:
+    """The component names of the frozen BOM template (contracts/templates/bom.schema.json)."""
+    path = Path(__file__).resolve().parents[1] / "contracts" / "templates" / "bom.schema.json"
+    schema = json.loads(path.read_text(encoding="utf-8"))
+    return frozenset(schema["properties"]["bom"]["items"]["properties"]["component"]["enum"])
+
+
+def built_vehicle(vehicle_id: str, overrides: list[dict]) -> tuple[dict, dict]:
+    """Build-your-own vehicle: the catalogue car with `overrides` applied (engine/vehicle.build, A-V-14..17).
+    Nothing is stored: the copy lives for one request."""
+    from validation.cs_c_body import PT_GREET, elasticity
+    base = _vehicle(vehicle_id)
+    return build(base, overrides, set(_materials()), set(_components()),
+                 elasticity(PT_GREET[base["vehicle"]["powertrain"]]))
 
 
 def other_vehicles() -> list[dict]:
@@ -335,9 +373,12 @@ def _ghg_split(r: dict, s: dict, div: float, unit: str) -> dict:
 
 
 def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty: bool = True,
-           n_runs: int = unc.N_RUNS, seed: int = unc.SEED) -> dict:
+           n_runs: int = unc.N_RUNS, seed: int = unc.SEED, bom_overrides: list[dict] | None = None) -> dict:
+    """One vehicle under one scenario. `bom_overrides`: a build-your-own vehicle (A-V-14..17), run through the
+    same life cycle on a modified copy of the catalogue car; the answer then has `built_vehicle`."""
     s = scn.resolve(with_defaults(vehicle_id, scenario))
-    r = run or _run(vehicle_id, s, _n(uncertainty, n_runs), seed)
+    template, built = built_vehicle(vehicle_id, bom_overrides) if bom_overrides else (None, None)
+    r = run or _run(vehicle_id, s, _n(uncertainty, n_runs), seed, template=template)
     veh, lc, parts = r["veh"], r["lc"], r["parts"]
     fu = s["functional_unit"]
     if fu == "vehicle_km":
@@ -390,7 +431,7 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
         links.append({"source": "production-other", "target": "production", "value": rest / div})
     links.append({"source": "production", "target": "total", "value": prod_det / div})
     det = {k: float(np.median(x)) if x.size == 1 else None for k, (x, _) in values.items()}
-    r1 = r if lc["total"].size == 1 else _run(vehicle_id, s, 1)
+    r1 = r if lc["total"].size == 1 else _run(vehicle_id, s, 1, template=template)
     if lc["total"].size > 1:                                   # Sankey values are the deterministic run
         d1 = r1["lc"]["stages"]
         det.update(distribution=float(d1["distribution"][0]), use_energy=float(d1["use"][0]), maintenance=float(d1["maintenance"][0] + d1["battery_replacement"][0]),
@@ -404,7 +445,8 @@ def assess(vehicle_id: str, scenario: dict, run: dict | None = None, uncertainty
             "ghg_split": _ghg_split(r, s, div, unit),
             "other_indicators": other_indicators(r1, s, div, {"vehicle_km": "/km", "vehicle": "",
                                                                "battery_kwh": "/kWh"}[fu]),
-            "sankey": {"nodes": nodes, "links": links}}
+            "sankey": {"nodes": nodes, "links": links},
+            **({"built_vehicle": built} if built else {})}
 
 
 def compare(alternatives: list[dict], grid_scenarios: list[str] | None = None, n_runs: int = unc.N_RUNS,

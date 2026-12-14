@@ -63,7 +63,7 @@ def entries() -> list[dict]:
         for line in doc.splitlines():
             m = ENTRY.match(line)
             if m:
-                cur = {"id": m[2], "text": m[3].strip(), "file": str(f.relative_to(ROOT)), "_ind": len(m[1])}
+                cur = {"id": m[2], "text": m[3].strip(), "file": f.relative_to(ROOT).as_posix(), "_ind": len(m[1])}
                 out.append(cur)
             elif cur and line.strip() and len(line) - len(line.lstrip()) > cur["_ind"]:
                 cur["text"] += " " + line.strip()

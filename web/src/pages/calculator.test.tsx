@@ -124,6 +124,54 @@ describe('Assess', () => {
     expect(await screen.findByRole('heading', { name: 'Life-cycle greenhouse gases' }, { timeout: 3000 })).toBeTruthy()
     expect(callsTo(f, 'POST /assess')).toHaveLength(2)
   })
+
+  it('build your own vehicle: loads only when asked, sends the changes, and an empty box is not zero', async () => {
+    const BUILT = { base_vehicle_id: 'compact-tigor-bev', base_kerb_mass_kg: 1235, kerb_mass_kg: 1159, mass_change_kg: -76,
+      base_lab_energy: 0.108, lab_energy: 0.104, lab_energy_unit: 'kWh/km', changes: [{ component: 'body', material: 'steel', base_mass_kg: 326, mass_kg: 250 }] }
+    const f = open('/tools', {
+      'POST /assess': (init: RequestInit | undefined) => (JSON.parse(String(init?.body)).bom_overrides ? { ...ASSESS, built_vehicle: BUILT } : ASSESS),
+      'GET /vehicles/compact-tigor-bev/components': [],
+      'GET /materials': [{ id: 'steel', name: 'Steel', in_bom: true }, { id: 'cathode-lfp', name: 'LFP cathode', in_bom: true }, { id: 'gfrp', name: 'Glass-fibre plastic', in_bom: false }],
+      'GET /vehicles/compact-tigor-bev': { id: 'compact-tigor-bev', name: 'Tata Tigor EV (2024)', kerb_mass_kg: 1235, bom: [
+        { component: 'body', material: 'steel', mass_kg: 300 }, { component: 'body', material: 'steel', mass_kg: 26 },
+        { component: 'battery-pack', material: 'cathode-lfp', mass_kg: 60 }, { component: 'other', material: 'other', mass_kg: 100 }] },
+    })
+    expect(await screen.findByRole('heading', { name: 'Build your own vehicle' })).toBeTruthy()
+    expect(callsTo(f, 'GET /materials')).toHaveLength(0)                       // nothing extra until the editor is opened
+    fireEvent.click(screen.getByRole('button', { name: 'Change the materials' }))
+    const steel = await screen.findByLabelText('New mass of Steel in Body, kg') as HTMLInputElement
+    expect(steel.value).toBe('326')                                            // the two body-steel lines as one row
+    const apply = screen.getByRole('button', { name: 'Apply the changes' }) as HTMLButtonElement
+    expect(apply.disabled).toBe(true)
+    fireEvent.change(steel, { target: { value: '' } })
+    expect(await screen.findByText(/An empty box is not zero/)).toBeTruthy()
+    expect(apply.disabled).toBe(true)
+    fireEvent.change(steel, { target: { value: '1000' } })                     // +674 kg on a 1,235 kg vehicle
+    expect(await screen.findByText(/at most 30% of the kerb mass/)).toBeTruthy()
+    expect(apply.disabled).toBe(true)
+    // cathode materials are offered for the battery pack only
+    const material = screen.getByLabelText('Material to add') as HTMLSelectElement
+    expect([...material.options].map((o) => o.value)).toEqual(['', 'gfrp'])
+    fireEvent.change(steel, { target: { value: '250' } })
+    fireEvent.change(screen.getByLabelText('Component'), { target: { value: 'other' } })
+    expect(await screen.findByText('Fixed')).toBeTruthy()                      // the cut-off line cannot be edited
+    await waitFor(() => expect(apply.disabled).toBe(false))
+    fireEvent.click(apply)
+    await waitFor(() => expect(callsTo(f, 'POST /assess').at(-1)!.body.bom_overrides).toEqual([{ component: 'body', material: 'steel', mass_kg: 250 }]))
+    expect(await screen.findByRole('heading', { name: 'Life-cycle greenhouse gases of your vehicle' })).toBeTruthy()
+    expect(await screen.findByText('−76.0 kg against the catalogue vehicle')).toBeTruthy()
+    expect(visibleText()).not.toMatch(CODES)
+    // back to the catalogue vehicle: the next calculation carries no changes
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the catalogue vehicle' }))
+    await waitFor(() => expect(callsTo(f, 'POST /assess').at(-1)!.body.bom_overrides).toBeUndefined())
+  })
+
+  it('build your own vehicle says which list failed to load', async () => {
+    open('/tools', { 'POST /assess': ASSESS, 'GET /vehicles/compact-tigor-bev/components': [],
+      'GET /materials': { status: 500, body: { detail: 'x' } }, 'GET /vehicles/compact-tigor-bev': { id: 'compact-tigor-bev', kerb_mass_kg: 1235, bom: [] } })
+    fireEvent.click(await screen.findByRole('button', { name: 'Change the materials' }))
+    expect(await screen.findByText('The list of materials could not be loaded.')).toBeTruthy()
+  })
 })
 
 describe('Compare', () => {

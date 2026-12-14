@@ -1,13 +1,15 @@
 // Assess (/tools): the life-cycle greenhouse gases of one vehicle, in one state, bought in one year, with the stages,
 // other impacts, production hotspots and the footprint of each component. The calculation can take a minute when
 // the engine is busy: the page says so, can cancel it, and never lets an older answer overwrite a newer one.
+// "Build your own vehicle" (tools/Builder.tsx) changes the materials of the chosen vehicle for the same calculation.
 import ReactECharts from 'echarts-for-react'
 import { useMemo, useState } from 'react'
-import { api, type ScenarioIn, type Schemas } from '../api/client'
+import { api, type BomOverride, type ScenarioIn, type Schemas } from '../api/client'
 import { Button, Card, ChartFrame, DataTable, ErrorNote, Field, Loading, PageShell, Segmented, Select, Stat, type Column } from '../components'
 import { useLoad, type ChartTheme } from '../hooks'
 import { fmtNum, fmtPct, fmtRange, fmtSig, fmtUnit, MISSING } from '../lib/format'
 import { labelOf, STAGE_LABEL } from '../lib/labels'
+import { Builder } from '../tools/Builder'
 import { calc } from '../tools/calc'
 import { useCatalogue, vehicleLabel } from '../tools/catalogue'
 import { base, categoryAxis, muted, tooltip, valueAxis } from '../tools/chart'
@@ -59,7 +61,7 @@ function stageOption(t: ChartTheme, stages: Stage[], scale: number, unit: string
   }
 }
 
-function SupplierFootprints({ vehicleId }: { vehicleId: string }) {
+function SupplierFootprints({ vehicleId, built }: { vehicleId: string; built: boolean }) {
   const q = useLoad(`components:${vehicleId}`, (signal) => calc.components(vehicleId, { signal }))
   const cols: Column<Schemas['ComponentFootprint']>[] = [
     { key: 'component', header: 'Component', rowHeader: true, render: (r) => compLabel(r.component) },
@@ -74,7 +76,7 @@ function SupplierFootprints({ vehicleId }: { vehicleId: string }) {
   ]
   return (
     <Card title="Footprint of each component, cradle to gate"
-      intro="Each component's materials and their processing, reference year 2026. The files use PACT-style fields; they summarise open reference data and are not verified product footprints."
+      intro={`${built ? 'For the catalogue vehicle, without your changes. ' : ''}Each component's materials and their processing, reference year 2026. The files use PACT-style fields; they summarise open reference data and are not verified product footprints.`}
       actions={<Button size="sm" href={api.pcfUrl(vehicleId)} download>Whole vehicle (JSON)</Button>}>
       {q.error ? <ErrorNote error={q.error} onRetry={q.reload} />
         : <DataTable caption="Footprint of each component" rows={q.data} loading={q.loading} rowKey={(r) => r.component} columns={cols}
@@ -99,8 +101,11 @@ export default function Assess() {
     return isBev ? { ...rest, charging_profile } : rest
   }, [sc, isBev])
   // nothing is sent until the vehicles are known (whether charging applies), so the first run is not thrown away
-  const key = cat.data ? JSON.stringify([vehicleId, scenario]) : null
-  const q = useCalc<Result>(key, (signal) => calc.assess({ vehicle_id: vehicleId, scenario }, { signal }))
+  // changes to the materials belong to one vehicle: choosing another vehicle goes back to its catalogue figures
+  const [own, setOwn] = useState<{ vehicleId: string; overrides: BomOverride[] }>({ vehicleId, overrides: [] })
+  const overrides = useMemo(() => (own.vehicleId === vehicleId ? own.overrides : []), [own, vehicleId])
+  const key = cat.data ? JSON.stringify([vehicleId, scenario, overrides]) : null
+  const q = useCalc<Result>(key, (signal) => calc.assess({ vehicle_id: vehicleId, scenario, ...(overrides.length ? { bom_overrides: overrides } : {}) }, { signal }))
   const names = useLoad('process-names', (signal) => calc.processes('', null, { signal }))
   const nameOf = useMemo(() => new Map((names.data ?? []).map((p) => [p.id, p.name])), [names.data])
   const res = q.data
@@ -112,6 +117,9 @@ export default function Assess() {
   const d = perKm ? 1 : 2
   const stages = useMemo(() => (res?.stages ?? []).filter((s) => s.value.median !== 0), [res])
   const top = [...stages].sort((a, b) => b.value.median - a.value.median)[0]
+  const chosen = vehicles.find((v) => v.id === vehicleId)
+  // the summary of a built vehicle only while the result on the page is that vehicle's
+  const built = overrides.length && !q.stale && res?.built_vehicle?.base_vehicle_id === vehicleId ? res.built_vehicle : null
 
   return (
     <PageShell title="Assess" intro="The life-cycle greenhouse gases of one vehicle, in one Indian state, bought in one year.">
@@ -151,11 +159,14 @@ export default function Assess() {
         )}
       </Card>
 
+      {cat.data && <Builder vehicleId={vehicleId} vehicleName={chosen?.name ?? ''} applied={overrides} built={built}
+        onApply={(o) => setOwn({ vehicleId, overrides: o })} />}
+
       <CalcStatus q={q} />
 
       {res && (
         <div className={q.stale ? 'stack is-stale' : 'stack'} aria-busy={q.loading || undefined}>
-          <Card title="Life-cycle greenhouse gases"
+          <Card title={res.built_vehicle ? 'Life-cycle greenhouse gases of your vehicle' : 'Life-cycle greenhouse gases'}
             intro={`${fmtUnit(sc.lifetime_km ?? 150000, 'km')} over ${sc.lifetime_years ?? 15} years · 100-year warming (IPCC AR6) · middle value of ${fmtNum(res.total.n)} simulation runs`}>
             <div className="stats">
               <Stat size="lg" label="Middle value (median)" value={res.total.median * scale} digits={perKm ? 0 : 1} unit={unit} />
@@ -197,7 +208,7 @@ export default function Assess() {
           </Card>
         </div>
       )}
-      <SupplierFootprints vehicleId={vehicleId} />
+      <SupplierFootprints vehicleId={vehicleId} built={overrides.length > 0} />
     </PageShell>
   )
 }

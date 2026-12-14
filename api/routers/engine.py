@@ -11,6 +11,7 @@ from fastapi import APIRouter, Body, HTTPException
 from fastapi.responses import JSONResponse
 
 from api import messages, service
+from engine.vehicle import MAX_OVERRIDES
 
 router = APIRouter()
 log = logging.getLogger("bharatlca.api")
@@ -140,10 +141,39 @@ def vehicle(vehicle_id: str):
     return _call(service.vehicle, vehicle_id)
 
 
+@router.get("/materials")
+def materials():
+    """The materials a build-your-own vehicle may use (A-V-14), those already in a bill of materials first."""
+    return _call(service.materials)
+
+
+def _override_problems(body: dict) -> list[dict]:
+    """The shape of `bom_overrides` (a list of {component, material, mass_kg}); what the changes mean for the car
+    (known names, one cathode chemistry, at most 30% of kerb mass) is the engine's to check (engine/vehicle.build).
+    Anything that is not a list is refused, never ignored; an empty list is the catalogue car."""
+    ov = body.get("bom_overrides")
+    if ov is None:
+        return []
+    if not isinstance(ov, list):
+        return [{"path": "bom_overrides", "message": "Send the changes as a list."}]
+    if len(ov) > MAX_OVERRIDES:
+        return [{"path": "bom_overrides", "message": f"Change at most {MAX_OVERRIDES} materials at a time."}]
+    out = []
+    for i, o in enumerate(ov):
+        if not isinstance(o, dict):
+            out.append({"path": f"bom_overrides.{i}", "message": "Give a component, a material and a mass in kg."})
+            continue
+        for k, word in (("component", "component"), ("material", "material")):
+            if not isinstance(o.get(k), str) or not o[k]:
+                out.append({"path": f"bom_overrides.{i}.{k}", "message": f"Choose a {word}."})
+        m = o.get("mass_kg")
+        if not _is_number(m) or not math.isfinite(m) or m < 0:
+            out.append({"path": f"bom_overrides.{i}.mass_kg", "message": "Enter a mass of 0 kg or more."})
+    return out
+
+
 @router.post("/assess")
 def assess(body: Annotated[dict, Body()]):
-    if body.get("bom_overrides"):
-        raise HTTPException(501, messages.BOM_OVERRIDES)
     problems = []
     if not isinstance(body.get("vehicle_id"), str):
         problems.append({"path": "vehicle_id", "message": "Choose a vehicle."})
@@ -151,11 +181,12 @@ def assess(body: Annotated[dict, Body()]):
     if body.get("uncertainty") is not None and not isinstance(body["uncertainty"], bool):
         problems.append({"path": "uncertainty", "message": "Enter true or false."})
     problems += _runs_problems(body)
+    problems += _override_problems(body)
     if problems:
         _refuse(messages.VEHICLE_AND_SCENARIO if any(p["path"] in ("vehicle_id", "scenario") for p in problems)
                 else messages.INVALID, problems)
     return _call(service.assess, body["vehicle_id"], body["scenario"], None, body.get("uncertainty", True),
-                 body.get("n_runs", 1000))
+                 body.get("n_runs", 1000), bom_overrides=body.get("bom_overrides") or None)
 
 
 @router.post("/compare")
