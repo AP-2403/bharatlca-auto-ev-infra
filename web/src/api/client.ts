@@ -218,6 +218,14 @@ export const api = {
     request<Schemas['ReviewItem'][]>(`/review/queue?status=${status}`, { signal }),
   reviewDecide: (id: number, body: { decision: 'approve' | 'reject' | 're_extract'; pedigree?: Schemas['Pedigree']; note?: string }) =>
     request<Schemas['ReviewItem']>(`/review/${id}/decision`, { method: 'POST', body: JSON.stringify(body) }),
+  /** Suggested scores, decision, note and explanation by written rules; no ids: every waiting value. */
+  reviewAssist: (ids: number[], signal?: AbortSignal) =>
+    request<{ assistant: boolean; items: Schemas['ReviewAssist'][] }>('/review/assist', { method: 'POST', body: JSON.stringify({ ids }), signal }),
+  reviewAssistApprove: (ids: number[]) =>
+    request<{ approved: number[]; held: { id: number; why: string }[] }>('/review/assist/approve', { method: 'POST', body: JSON.stringify({ ids }) }),
+  reviewQuestions: (id: number, signal?: AbortSignal) => request<Schemas['ReviewAnswer'][]>(`/review/${id}/questions`, { signal }),
+  reviewAsk: (id: number, question: string) =>
+    request<Schemas['ReviewAnswer']>(`/review/${id}/ask`, { method: 'POST', body: JSON.stringify({ question }) }),
   reviewRuns: (signal?: AbortSignal) => request<Schemas['ExtractionRun'][]>('/review/runs', { signal }),
   reviewReplay: (runId: string, signal?: AbortSignal) =>
     request<{ run_id: string; log: string[]; summary: Schemas['ExtractionSummary'] }>(`/review/runs/${encodeURIComponent(runId)}/replay`, { signal }),

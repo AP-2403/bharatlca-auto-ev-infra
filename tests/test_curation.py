@@ -443,3 +443,164 @@ def test_blank_gold_rows_are_not_scored():
             for r in blank]
     sc = gold.score(done, [rec])
     assert sc["documents"] == 1 and sc["values"] == 1
+
+
+# ---------------------------------------------------------------- assisted review (curation/assist.py)
+def _item(i, q, per, val, checks, **extra):
+    """A queue row as queue.queue() returns it, for the rules (no database)."""
+    e = {"entity": "Acme Motors Ltd", "quantity": q, "period": per, "value": val, "unit": spec.QUANTITIES[q]["unit"],
+         "value_canonical": float(val), "quoted_span": f"row {val}", "extractor": "gemini"}
+    return {"id": i, "source_id": "s", "doc_sha256": "d" * 64, "page": "12", "table_ref": "BRSR P6 Q1",
+            "extracted": e, "model_version": "fake-1", "checks": checks, "status": "pending", "run_id": "r",
+            "hard_failed": bool(ck.hard_failures(checks)), "flagged": bool(ck.flags(checks))} | extra
+
+
+def _checks(**failed):
+    names = ("schema", "unit", "range", "verbatim_span", "value_in_span", "extractor_agreement", "triangulation")
+    return [ck.r(n, n not in failed, failed.get(n, "")) for n in names]
+
+
+def test_assist_suggests_scores_a_decision_and_says_why():
+    import datetime as dt
+
+    from curation import assist
+    day = dt.date(2026, 12, 14)
+    clean = assist.suggest(_item(1, "energy_total", "2025-26", 7738000, _checks()), today=day)
+    assert clean["decision"] == "approve" and clean["note"].startswith("Assisted review")
+    assert clean["pedigree"] == {"reliability": 1, "completeness": 2, "temporal": 1, "geographic": 1, "technological": 2}
+    assert [s["key"] for s in clean["scores"]] == list(assist.PEDIGREE) and all(s["why"] for s in clean["scores"])
+    assert "page 12" in clean["explanation"]["read"] and "7,738,000" in clean["explanation"]["read"]
+    assert {c["result"] for c in clean["explanation"]["checks"]} == {"passed"}
+    # one printed figure with nothing to confirm it: still approvable, reliability 2, and the note says so
+    single = assist.suggest(_item(2, "scope1", "2025-26", 297556, _checks(
+        triangulation="single source: no second document and no balance")), today=day)
+    assert single["decision"] == "approve" and single["pedigree"]["reliability"] == 2
+    assert "single source" in single["note"]
+    # not on the page -> reject; unit in doubt -> another look; neither carries scores to approve with
+    gone = assist.suggest(_item(3, "scope1", "2025-26", 1, _checks(verbatim_span="not on the cited page: 'x'")))
+    unit = assist.suggest(_item(4, "scope1", "2025-26", 1, _checks(unit="unit 'kg' does not convert")))
+    assert (gone["decision"], unit["decision"]) == ("reject", "re_extract")
+    assert gone["pedigree"] is None and gone["note"] is None and gone["reasons"]
+    twice = assist.suggest(_item(5, "scope1", "2025-26", 1, [*_checks(), ck.r(
+        "balance", False, "not the balancing value: the report's scope1 that balances is 9 p.3")]))
+    assert twice["decision"] == "reject" and "more than once" in twice["reasons"][0]
+    norange = assist.suggest(_item(6, "ghg_intensity_physical", "2025-26", 1, _checks(
+        range="no plausibility range for ghg_intensity_physical per 'mah' (A-N3-03): add one first")))
+    assert norange["decision"] == "hold"
+    # held for a person: the readings differ, the year before is far off, or the report gives two numbers
+    differs = assist.suggest(_item(7, "scope1", "2025-26", 5, _checks(extractor_agreement="rule: 6 (differs)")))
+    assert differs["decision"] == "hold" and differs["pedigree"] is None
+    now, before = _item(8, "scope1", "2025-26", 900, _checks()), _item(9, "scope1", "2024-25", 100, _checks())
+    assert assist.suggest(now, [now, before])["decision"] == "hold"
+    assert assist.suggest(before, [now, before])["decision"] == "approve"
+    a, b = _item(10, "scope2", "2025-26", 500, _checks()), _item(11, "scope2", "2025-26", 520, _checks())
+    assert assist.suggest(a, [a, b])["decision"] == "hold" and "page 12" in assist.suggest(a, [a, b])["reasons"][0]
+    assert assist.temporal_score("2015-16", day)[0] == 3 and assist.temporal_score("2005-06", day)[0] == 5
+    assert assist.temporal_score(None, day)[0] == 3
+
+
+def test_assist_change_from_the_assistant_is_limited_to_what_a_reviewer_may_change():
+    from curation import assist
+    ok = _item(1, "scope1", "2025-26", 5, _checks())
+    assert assist.clean_change({"decision": "approve", "reliability": 1, "temporal": 9, "value": 7, "note": " x "},
+                               ok) == {"decision": "approve", "pedigree": {"reliability": 1}, "note": "x"}
+    bad = _item(2, "scope1", "2025-26", 5, _checks(unit="no"))
+    assert assist.clean_change({"decision": "approve"}, bad) is None        # never approve over a failed check
+    assert assist.clean_change({"decision": "delete everything"}, ok) is None and assist.clean_change("x", ok) is None
+
+
+def _answer(verdict="reviewer_right", change=None, text="Yes: the balance confirms it."):
+    def post(url, body, key):
+        post.calls.append((url, body, key))
+        return 200, {"modelVersion": "fake-2", "candidates": [{"content": {"parts": [{"text": json.dumps(
+            {"answer": text, "verdict": verdict, "change": change})}]}}]}
+    post.calls = []
+    return post
+
+
+def test_assisted_approval_and_questions(conn):
+    from curation import assist, queue
+    bad = json.loads(json.dumps(GOOD))
+    bad["BRSR P6 Q7"][0]["value"] = 279556                         # scope 1 misread: fails its checks
+    rec = _recorded(bad)
+    queue.load(conn, rec)
+    pipeline.RUNS.mkdir(parents=True)
+    (pipeline.RUNS / "test-run.json").write_text(json.dumps(rec))
+    plan = {s["id"]: s for s in assist.suggest_all(conn)}
+    rows = {(i["extracted"]["quantity"], i["extracted"]["period"]): i for i in queue.queue(conn)}
+    wrong, fine = rows[("scope1", "2025-26")], rows[("energy_total", "2024-25")]
+    assert len(plan) == 10 and plan[wrong["id"]]["decision"] != "approve" and plan[fine["id"]]["decision"] == "approve"
+    with pytest.raises(assist.AssistError):
+        assist.approve(conn, [], "Meera")
+    with pytest.raises(LookupError):
+        assist.suggest_all(conn, [999999])
+    out = assist.approve(conn, [wrong["id"], fine["id"]], "Meera")
+    assert out["approved"] == [fine["id"]] and [h["id"] for h in out["held"]] == [wrong["id"]]
+    got = queue.get(conn, fine["id"])
+    assert got["status"] == "approved" and got["reviewer"] == "Meera" and got["pedigree"] == plan[fine["id"]]["pedigree"]
+    assert queue.get(conn, wrong["id"])["status"] == "pending"
+    with conn.cursor() as cur:
+        cur.execute("SELECT after FROM audit_log WHERE action = 'n3_approved' AND object_id = %s", (str(fine["id"]),))
+        assert cur.fetchone()[0]["assisted"] is True
+    assert assist.approve(conn, [fine["id"]], "Meera") == {"approved": [], "held": [{"id": fine["id"],
+                                                                                    "why": "already approved"}]}
+    with pytest.raises(queue.ReviewError, match="person"):         # the rules never approve by themselves
+        queue.decide(conn, rows[("scope2", "2025-26")]["id"], "n3", "approve", PED, assisted=True)
+
+    # the question assistant: the value's record and page text go to the model, the reviewer's name does not
+    with pytest.raises(assist.AssistUnavailable):
+        assist.ask(conn, wrong["id"], "why?", "Meera", key="")
+    post = _answer(change={"decision": "approve", "reliability": 3, "note": "see p.4"})
+    a = assist.ask(conn, wrong["id"], "I think  this is right", "Meera Nair", post=post, key="k")
+    sent = post.calls[0][1]["contents"][0]["parts"][0]["text"]
+    assert "Total Scope 1 emissions tCO2e 297,556 250,608" in sent and "I think this is right" in sent
+    assert "Meera" not in sent and post.calls[0][2] == "k"
+    assert a["verdict"] == "reviewer_right" and a["change"] == {"pedigree": {"reliability": 3}, "note": "see p.4"}
+    assert queue.get(conn, wrong["id"])["status"] == "pending"      # nothing is applied by an answer
+    no = assist.ask(conn, wrong["id"], "again", "Meera", post=_answer("reviewer_wrong", {"reliability": 1}), key="k")
+    assert no["change"] is None
+    kept = assist.questions(conn, wrong["id"])
+    assert [k["question"] for k in kept] == ["I think this is right", "again"] and kept[0]["change"] == a["change"]
+    second = _answer("question_only")
+    assist.ask(conn, wrong["id"], "third", "Meera", post=second, key="k")
+    assert "Reviewer: again" in second.calls[0][1]["contents"][0]["parts"][0]["text"]     # earlier exchanges are sent
+    with pytest.raises(assist.AssistError):
+        assist.ask(conn, wrong["id"], " ", "Meera", post=post, key="k")
+    with pytest.raises(assist.AssistError, match="words"):
+        assist.ask(conn, wrong["id"], "w " * 401, "Meera", post=post, key="k")
+    with pytest.raises(assist.AssistUnavailable):
+        assist.ask(conn, wrong["id"], "q", "Meera", post=lambda *a: (429, {}), key="k")
+    with pytest.raises(assist.AssistUnavailable):
+        assist.ask(conn, wrong["id"], "q", "Meera", post=lambda *a: (200, {"candidates": []}), key="k")
+    assert len(assist.questions(conn, wrong["id"])) == 3
+
+
+def test_assisted_review_api(conn, monkeypatch):
+    from fastapi.testclient import TestClient
+
+    from api import main
+    from api.routers import review
+    from curation import assist, queue
+    monkeypatch.setattr(review, "connect", lambda: psycopg.connect(os.environ["TEST_DATABASE_URL"], autocommit=True))
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
+    queue.load(conn, _recorded())
+    cl = TestClient(main.app)
+    r = cl.post("/review/assist", json={}).json()
+    assert r["assistant"] is False and len(r["items"]) == 10 and {i["decision"] for i in r["items"]} == {"approve"}
+    one = r["items"][0]["id"]
+    assert [i["id"] for i in cl.post("/review/assist", json={"ids": [one]}).json()["items"]] == [one]
+    assert cl.post("/review/assist", json={"ids": ["x"]}).status_code == 422
+    assert cl.post("/review/assist", json={"ids": [999999]}).status_code == 404
+    assert cl.post("/review/assist/approve", json={"ids": []}).status_code == 422
+    done = cl.post("/review/assist/approve", json={"ids": [one]})
+    assert done.status_code == 200 and done.json() == {"approved": [one], "held": []}
+    assert cl.get(f"/review/{one}/questions").json() == [] and cl.get("/review/999999/questions").status_code == 404
+    assert cl.post(f"/review/{one}/ask", json={}).status_code == 422
+    off = cl.post(f"/review/{one}/ask", json={"question": "why 2?"})
+    assert off.status_code == 503 and off.json()["code"] == "assistant_unavailable"
+    monkeypatch.setenv("GEMINI_API_KEY", "k")
+    monkeypatch.setattr(assist, "_post", _answer("question_only", text="Because nothing else confirms it."))
+    ans = cl.post(f"/review/{one}/ask", json={"question": "why 2?"})
+    assert ans.status_code == 200 and ans.json()["answer"].startswith("Because") and ans.json()["change"] is None
+    assert cl.post("/review/assist", json={}).json()["assistant"] is True
+    assert [q["question"] for q in cl.get(f"/review/{one}/questions").json()] == ["why 2?"]

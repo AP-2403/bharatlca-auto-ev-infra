@@ -48,6 +48,8 @@
 .calc-pre { margin: 0; padding: var(--s-2) var(--s-3); overflow-x: auto; border-radius: var(--r-sm); background: var(--surface-2); font-family: var(--font-mono); font-size: var(--fs-xs); line-height: var(--lh-ui); white-space: pre-wrap; }
 .calc-log { max-height: 420px; white-space: pre; }
 .calc-quote { margin: 0; padding: var(--s-2) var(--s-3); border-left: 3px solid var(--line); font-family: var(--font-mono); font-size: var(--fs-sm); overflow-wrap: anywhere; }
+.calc-why { display: grid; gap: var(--s-1); margin: 0; padding-left: var(--s-4); font-size: var(--fs-sm); max-width: var(--read-w); }
+.calc-qa { display: grid; gap: var(--s-1); padding: var(--s-2) var(--s-3); border-left: 3px solid var(--line); }
 
 /* facts as a two-column list (About, a trace) */
 .calc-facts { display: grid; grid-template-columns: minmax(120px, max-content) 1fr; gap: var(--s-2) var(--s-4); margin: 0; font-size: var(--fs-md); }

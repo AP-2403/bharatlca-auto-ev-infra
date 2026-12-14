@@ -76,9 +76,16 @@ published the same day (DOI 10.5281/zenodo.25188295) and the review queue was lo
         the first run and the 6 of the Endurance BRSR. A reload of the database empties the queue; fill it again
         from the recorded runs, without the reports or the API key:
         `for f in curation/runs/*-gemini.json; do python -m curation.pipeline replay "$f" --load; done`.
-        Done on the local database on 14 Dec (247 pending, 23 reports); not yet on the hosted one.
+        Loaded on the local and the hosted database on 14 Dec (247 pending, 23 reports).
+        Assisted review (14 Dec, A-N3-11 to A-N3-14): tick values, "Prepare review", and written rules suggest
+        the five scores, a decision and a note for each, with the reasons. On the 247 values they suggest
+        approving 116, rejecting 47 (not on the cited page, or not the number that balances), another look for 82
+        and leave 2 for a person. One confirmed press approves the suggested ones under the reviewer's name.
+        Each value's card explains the suggestion and has a question box answered by the AI model from that
+        value's record (needs `GEMINI_API_KEY`; set it on Vercel to use it on the hosted site).
 - [x] **Review queue page** (`/tools/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
-      `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
+      `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`; assisted review: `/review/assist`,
+      `/review/assist/approve`, `/review/{id}/ask`, `/review/{id}/questions`).
 - [x] **AI-extraction validation.** Scored on 10 Dec (`python -m curation.gold score`): Gemini precision 80.2 %
       (95 % interval 67–94), recall 100 %, precision after the checks 95.0 % on 182 gold values; in validation
       report section 3. Below the 300-value target and single-labelled (see A).

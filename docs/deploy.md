@@ -154,6 +154,7 @@ for the direct address: `DATABASE_URL` is what they use, and on a pooled host th
    | `BHARATLCA_VAULT_SALT` | a long random string (the supplier vault hashes contributor names with it) |
    | `GOOGLE_CLIENT_ID` | optional, see step 5 |
    | `BHARATLCA_ADMIN_EMAILS` | optional: the team's Google email addresses, comma separated. A Google sign-in with one of them is an admin (A-AUTH-05); needs `GOOGLE_CLIENT_ID` |
+   | `GEMINI_API_KEY` | optional: the key of the AI model. With it the Review queue's question box answers (A-N3-14); without it the written explanations and the assisted review still work |
 
    Optional: `BHARATLCA_RATE_QUERY`, `BHARATLCA_RATE_DB`, `BHARATLCA_RATE_ENGINE` (format `N/S`, e.g. `30/60`),
    `BHARATLCA_RATE_LIMIT=off`, `GIT_SHA` (recorded on releases; otherwise "unknown").

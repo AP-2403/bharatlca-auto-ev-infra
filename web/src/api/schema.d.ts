@@ -3527,6 +3527,207 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/review/assist": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Suggested scores, decision, note and explanation for chosen values (rules only, A-N3-11, A-N3-12); admins only */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        /** @description Review item ids; empty or absent: every waiting value */
+                        ids?: number[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @description The question assistant is set up on this copy (an AI key is present) */
+                            assistant: boolean;
+                            items: components["schemas"]["ReviewAssist"][];
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/assist/approve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** The signed-in admin approves the chosen values the rules suggest approving (A-N3-13); admins only */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: number[];
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            approved: number[];
+                            held: {
+                                id: number;
+                                why: string;
+                            }[];
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/{item_id}/questions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Questions asked about one value and the answers given (A-N3-14); admins only */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    item_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewAnswer"][];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/review/{item_id}/ask": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One question about one value, answered from that value's record; nothing is applied (A-N3-14); admins only */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    item_id: number;
+                };
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        question: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ReviewAnswer"];
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
+                /** @description The question assistant is not set up (no AI key) or did not answer (code assistant_unavailable) */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/runs": {
         parameters: {
             query?: never;
@@ -5312,6 +5513,62 @@ export interface components {
             };
             max_payload_bytes: number;
             max_upload_bytes: number;
+        };
+        /** @description What the written rules suggest for one value of the review queue, and why (curation/assist.py). */
+        ReviewAssist: {
+            id: number;
+            /**
+             * @description hold: no suggestion, a person has to look
+             * @enum {string}
+             */
+            decision: "approve" | "re_extract" | "reject" | "hold";
+            decision_label: string;
+            /** @description The reason in one line, for a list */
+            summary: string;
+            reasons: string[];
+            /** @description The suggested scores, when the suggestion is approve */
+            pedigree?: components["schemas"]["Pedigree"] | null;
+            scores: {
+                /** @enum {string} */
+                key: "reliability" | "completeness" | "temporal" | "geographic" | "technological";
+                score: number;
+                why: string;
+            }[];
+            note?: string | null;
+            explanation: {
+                /** @description What was read, from where */
+                read: string;
+                checks: {
+                    check: string;
+                    meaning: string;
+                    /** @enum {string} */
+                    result: "passed" | "flagged" | "failed";
+                    detail: string;
+                }[];
+                /** @description What the rules cannot see */
+                limits: string;
+            };
+        };
+        ReviewAnswer: {
+            question: string;
+            answer: string;
+            /** @enum {string} */
+            verdict: "reviewer_right" | "partly_right" | "reviewer_wrong" | "question_only";
+            /** @description What the assistant proposes to change; applied only when the reviewer applies it and decides */
+            change?: null | {
+                /** @enum {string} */
+                decision?: "approve" | "re_extract" | "reject";
+                pedigree?: {
+                    reliability?: number;
+                    completeness?: number;
+                    temporal?: number;
+                    geographic?: number;
+                    technological?: number;
+                };
+                note?: string;
+            };
+            /** Format: date-time */
+            at: string;
         };
         ReviewItem: {
             id: number;

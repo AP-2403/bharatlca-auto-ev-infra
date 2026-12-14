@@ -1,6 +1,8 @@
 """N3, the review queue (PDF Fig. 2 "Approve"): values an AI extracted from company reports wait here for a
-person to approve, reject or send back; approved values of one company-year become a process template. Admins only
-(A-AUTH-08): values still waiting for review are not public."""
+person to approve, reject or send back; approved values of one company-year become a process template. The
+assisted review suggests scores and a decision by written rules and explains them, and a question assistant answers
+about one value (curation/assist.py); a person still decides. Admins only (A-AUTH-08): values still waiting for
+review are not public."""
 from __future__ import annotations
 
 import json
@@ -49,6 +51,67 @@ def review_decision(item_id: int, body: dict, _admin: auth.Admin):
         raise HTTPException(422, {"detail": messages.REVIEW_DECISION, "code": "invalid_input",
                                   "fields": [{"path": "decision", "message": "This value is required."}]})
     return _review(queue.decide, item_id, who, body["decision"], body.get("pedigree"), body.get("note"))
+
+
+def _assist(fn, *a):
+    """The assisted review (curation/assist.py): 404 unknown value, 422 refused, 503 the question assistant is off
+    or did not answer."""
+    from curation import assist, queue
+    try:
+        with connect() as c:
+            return fn(c, *a)
+    except LookupError as e:
+        raise HTTPException(404, messages.plain(e.args[0] if e.args else "")) from e
+    except (assist.AssistError, queue.ReviewError) as e:
+        raise HTTPException(422, messages.plain(e.args[0] if e.args else "")) from e
+    except assist.AssistUnavailable as e:
+        raise HTTPException(503, {"detail": str(e), "code": "assistant_unavailable"}) from e
+
+
+def _ids(body: dict) -> list[int]:
+    ids = body.get("ids") or []
+    if not isinstance(ids, list) or len(ids) > 2000 or not all(isinstance(i, int) and not isinstance(i, bool)
+                                                              for i in ids):
+        raise HTTPException(422, {"detail": "Choose the values by their numbers.", "code": "invalid_input",
+                                  "fields": [{"path": "ids", "message": "A list of whole numbers."}]})
+    return ids
+
+
+@router.post("/review/assist")
+def review_assist(body: dict, _admin: auth.Admin):
+    """Suggested scores, decision, note and a written explanation for the chosen values, by written rules and with
+    no model call (A-N3-11, A-N3-12); every waiting value when `ids` is empty. `assistant` says whether the
+    question assistant is set up on this copy."""
+    from curation import assist
+    return {"assistant": assist.available(), "items": _assist(assist.suggest_all, _ids(body))}
+
+
+@router.post("/review/assist/approve")
+def review_assist_approve(body: dict, _admin: auth.Admin):
+    """The signed-in admin approves the chosen values that the rules suggest approving, with the suggested scores
+    and note; the others are held back with the reason (A-N3-13)."""
+    from curation import assist
+    return _assist(assist.approve, _ids(body), recorded_label(_admin))
+
+
+@router.get("/review/{item_id}/questions")
+def review_questions(item_id: int, _admin: auth.Admin):
+    """The questions asked about one value and the answers given (A-N3-14)."""
+    from curation import assist, queue
+    _review(queue.get, item_id)
+    return _assist(assist.questions, item_id)
+
+
+@router.post("/review/{item_id}/ask")
+def review_ask(item_id: int, body: dict, _admin: auth.Admin):
+    """One question about one value, answered by the language model from that value's record. It may propose other
+    scores, another decision or note; nothing is applied until the reviewer decides (A-N3-14)."""
+    from curation import assist
+    q = body.get("question")
+    if not isinstance(q, str) or not q.strip():
+        raise HTTPException(422, {"detail": "Write a question.", "code": "invalid_input",
+                                  "fields": [{"path": "question", "message": "This value is required."}]})
+    return _assist(assist.ask, item_id, q, recorded_label(_admin))
 
 
 @router.get("/review/runs")

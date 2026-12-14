@@ -131,7 +131,9 @@ def queue(conn: psycopg.Connection, status: str | None = "pending") -> list[dict
 
 
 def decide(conn: psycopg.Connection, item_id: int, reviewer: str, decision: str, pedigree: dict | None = None,
-           note: str | None = None) -> dict:
+           note: str | None = None, assisted: bool = False) -> dict:
+    """`assisted`: the reviewer approved the scores and note the rules suggested (curation/assist.py, A-N3-13);
+    the audit log says so."""
     reviewer = (reviewer or "").strip()
     if not reviewer:
         raise ReviewError("reviewer is required")
@@ -160,7 +162,8 @@ def decide(conn: psycopg.Connection, item_id: int, reviewer: str, decision: str,
         cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, before, after)
                        VALUES (%s, %s, 'review_item', %s, %s, %s)""",
                     (reviewer, f"n3_{STATUS[decision]}", str(item_id), Jsonb({"status": "pending"}),
-                     Jsonb({"status": STATUS[decision], "pedigree": pedigree, "note": note})))
+                     Jsonb({"status": STATUS[decision], "pedigree": pedigree, "note": note}
+                           | ({"assisted": True} if assisted else {}))))
     return get(conn, item_id)
 
 

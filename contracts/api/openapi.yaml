@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BharatLCA-Auto API
-  version: "1.3.1"
+  version: "1.4.0"
   description: |
     The contract between the dashboard (web/, whose types web/src/api/schema.d.ts are generated from this
     file) and the API (api/). tests/test_contract.py checks that the API serves exactly the operations listed
@@ -9,6 +9,11 @@ info:
     Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
 
     Changes
+    - 1.4.0 (additive): assisted review. POST /review/assist gives suggested scores, a suggested decision, a
+      note and a written explanation for chosen values of the review queue (written rules, no model call);
+      POST /review/assist/approve lets the signed-in admin approve the chosen values the rules suggest
+      approving; POST /review/{item_id}/ask answers one question about one value (503 assistant_unavailable
+      when no AI key is set) and GET /review/{item_id}/questions lists the exchanges kept for it.
     - 1.3.1 (additive): POST /db/query answers 400 closed_function for a query that names a server function or
       view of other visitors' sessions (A-DB-12).
     - 1.3.0 (additive): build-your-own vehicle on Assess. POST /assess takes bom_overrides (it answered 501
@@ -1156,6 +1161,101 @@ paths:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewItem" } } } }
         "422": { description: "Approval refused: a failed check, a flag without a note, or no pedigree" }
+  /review/assist:
+    post:
+      tags: [review]
+      summary: Suggested scores, decision, note and explanation for chosen values (rules only, A-N3-11, A-N3-12); admins only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                ids: { type: array, items: { type: integer }, description: "Review item ids; empty or absent: every waiting value" }
+      responses:
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [assistant, items]
+                properties:
+                  assistant: { type: boolean, description: "The question assistant is set up on this copy (an AI key is present)" }
+                  items: { type: array, items: { $ref: "#/components/schemas/ReviewAssist" } }
+  /review/assist/approve:
+    post:
+      tags: [review]
+      summary: The signed-in admin approves the chosen values the rules suggest approving (A-N3-13); admins only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids]
+              properties:
+                ids: { type: array, items: { type: integer }, minItems: 1 }
+      responses:
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [approved, held]
+                properties:
+                  approved: { type: array, items: { type: integer } }
+                  held:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, why]
+                      properties:
+                        id: { type: integer }
+                        why: { type: string }
+  /review/{item_id}/questions:
+    get:
+      tags: [review]
+      summary: Questions asked about one value and the answers given (A-N3-14); admins only
+      parameters: [{ name: item_id, in: path, required: true, schema: { type: integer } }]
+      responses:
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "200":
+          description: OK
+          content: { application/json: { schema: { type: array, items: { $ref: "#/components/schemas/ReviewAnswer" } } } }
+  /review/{item_id}/ask:
+    post:
+      tags: [review]
+      summary: One question about one value, answered from that value's record; nothing is applied (A-N3-14); admins only
+      parameters: [{ name: item_id, in: path, required: true, schema: { type: integer } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [question]
+              properties:
+                question: { type: string }
+      responses:
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "503": { description: "The question assistant is not set up (no AI key) or did not answer (code assistant_unavailable)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/ReviewAnswer" } } } }
   /review/runs:
     get:
       tags: [review]
@@ -2358,6 +2458,69 @@ components:
             year_max: { type: integer }
         max_payload_bytes: { type: integer }
         max_upload_bytes: { type: integer }
+
+    ReviewAssist:
+      type: object
+      description: What the written rules suggest for one value of the review queue, and why (curation/assist.py).
+      required: [id, decision, decision_label, summary, reasons, scores, explanation]
+      properties:
+        id: { type: integer }
+        decision: { type: string, enum: [approve, re_extract, reject, hold], description: "hold: no suggestion, a person has to look" }
+        decision_label: { type: string }
+        summary: { type: string, description: "The reason in one line, for a list" }
+        reasons: { type: array, items: { type: string } }
+        pedigree: { oneOf: [{ $ref: "#/components/schemas/Pedigree" }, { type: "null" }], description: "The suggested scores, when the suggestion is approve" }
+        scores:
+          type: array
+          items:
+            type: object
+            required: [key, score, why]
+            properties:
+              key: { type: string, enum: [reliability, completeness, temporal, geographic, technological] }
+              score: { type: integer, minimum: 1, maximum: 5 }
+              why: { type: string }
+        note: { type: [string, "null"] }
+        explanation:
+          type: object
+          required: [read, checks, limits]
+          properties:
+            read: { type: string, description: "What was read, from where" }
+            checks:
+              type: array
+              items:
+                type: object
+                required: [check, meaning, result, detail]
+                properties:
+                  check: { type: string }
+                  meaning: { type: string }
+                  result: { type: string, enum: [passed, flagged, failed] }
+                  detail: { type: string }
+            limits: { type: string, description: "What the rules cannot see" }
+
+    ReviewAnswer:
+      type: object
+      required: [question, answer, verdict, at]
+      properties:
+        question: { type: string }
+        answer: { type: string }
+        verdict: { type: string, enum: [reviewer_right, partly_right, reviewer_wrong, question_only] }
+        change:
+          description: What the assistant proposes to change; applied only when the reviewer applies it and decides
+          oneOf:
+            - { type: "null" }
+            - type: object
+              properties:
+                decision: { type: string, enum: [approve, re_extract, reject] }
+                pedigree:
+                  type: object
+                  properties:
+                    reliability: { type: integer }
+                    completeness: { type: integer }
+                    temporal: { type: integer }
+                    geographic: { type: integer }
+                    technological: { type: integer }
+                note: { type: string }
+        at: { type: string, format: date-time }
 
     ReviewItem:
       type: object

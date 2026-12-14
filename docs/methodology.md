@@ -138,6 +138,15 @@ verify the SHA-256 of each source file and the exact quoted text before a value 
 source changes (ingestion/etl/). Values that are provisional or name a data gap are marked in the register
 (18 of 135). Each source is signed off by a reviewer on the Provenance page.
 
+Values read by the AI-assisted extraction (N3) wait in the review queue until a signed-in person decides them. To
+make that decision quick and explainable, written rules suggest the five pedigree scores, a decision and a note
+for each value and give the reason for each (curation/assist.py, A-N3-11 and A-N3-12). The rules use only the
+checks already run, the same quantity one year earlier in the same report and any second number the report gives
+for the same quantity. The reviewer can change every score, and can ask a question about one value: the language
+model answers from that value's record and the recorded page text, may propose a change, and applies nothing
+(A-N3-14). An approval made from the suggestions is recorded under the reviewer's account and marked as assisted
+in the audit log (A-N3-13). The rules never approve by themselves.
+
 Conflicting sources for the same exchange are kept side by side: the value with the best mean pedigree score is
 used (ties to the lower source tier) and the spread of the logarithms of all values is added to its uncertainty
 (integration/conflicts.py, A-INT-01, A-INT-02). Every process carries its gap-filling level (1 Indian value at
