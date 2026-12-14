@@ -99,7 +99,11 @@ export default function Login() {
       <main className="lg-main" id={MAIN_ID} tabIndex={-1}>
         <section className="lg-pitch" aria-labelledby="lg-pitch-title">
           <Typed id="lg-pitch-title" lines={PITCH} />
-          <p>Sign in to browse the database, run queries and use the vehicle calculator.</p>
+          <ul className="lg-has" aria-label="What is inside">
+            <li>Open database</li>
+            <li>SQL console</li>
+            <li>Vehicle calculator</li>
+          </ul>
         </section>
 
         <div className="lg-side">
