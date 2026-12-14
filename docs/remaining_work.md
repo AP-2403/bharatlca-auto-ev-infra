@@ -6,6 +6,12 @@ Deadlines from PDF §6.1:
 - Week 7 is 13–15 Dec: demo video and three rehearsals.
 - Grand Finale: 16–18 Dec.
 
+Updated 14 December 2026: the app is live at <https://bharatlca-auto-ev-infra.vercel.app> (docs/deploy.md), with
+sign-in, Google sign-in for the team and the artwork. The data now has a worked conflicting-sources example
+(BF-BOF steel, A-M-27); the data-gap rankings and the result documents were regenerated after it. Still to do from
+this update: release v1.0.3 so the published version matches the running one, rebuild the offline image from it,
+and load the review queue on the hosted database (it is empty after every reload, see section C).
+
 "Team" means a person has to do it. "Input" means a file or account we don't have yet.
 
 ## A. Team actions (no code)
@@ -66,7 +72,11 @@ Deadlines from PDF §6.1:
     - [x] **Endurance BRSR FY 2025-26** (`endurance-brsr-2025-26`, 9 Dec): 5 tables on 4 pages of 70, 6 values
           (energy, Scope 1 and 2, both years) in the review queue and 26 rows in the gold set; the physical
           intensities are abstained because the report says "Not Applicable".
-  - [ ] **Review the queue** (team): approve or reject the 241 values on `/tools/review` (admin sign-in).
+  - [ ] **Review the queue** (team): approve or reject the 247 values on `/tools/review` (admin sign-in): the 241 of
+        the first run and the 6 of the Endurance BRSR. A reload of the database empties the queue; fill it again
+        from the recorded runs, without the reports or the API key:
+        `for f in curation/runs/*-gemini.json; do python -m curation.pipeline replay "$f" --load; done`.
+        Done on the local database on 14 Dec (247 pending, 23 reports); not yet on the hosted one.
 - [x] **Review queue page** (`/tools/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`).
 - [x] **AI-extraction validation.** Scored on 10 Dec (`python -m curation.gold score`): Gemini precision 80.2 %
@@ -98,7 +108,8 @@ Deadlines from PDF §6.1:
       +/-30 % (engine/vehicle.py `build`, A-V-14..17; `bom_overrides` on `/assess`, `GET /materials`, contract
       1.3.0; web/src/tools/Builder.tsx; tests/test_build_vehicle.py). Same review: Hindalco gold-set units
       ("Million"), the damaged-grain ILUC row now cites RED II, the Treo quote marks the printed "kW" as [sic: kWh].
-      Still open from that review: check the date on the Dzire brochure the fuel-economy figures come from.
+      The date on the Dzire brochure was checked on 14 Dec: "2024" in its source id is the model generation; the file on
+      record is the edition with artwork dated 25 Aug 2026 (PDF created 3 Nov 2026), now noted in `data/sources.csv`.
 - [x] **ICAT ranked list.** CSV download on the Data quality page (`/quality/gaps.csv`), with what to collect and where.
 - [x] **Insight generator check.** 209 live sentences re-derived, 0 failures (validation/insights_check.py, in the
       validation report). Fixed: 'a'/'an' before names, likelihood word now matches the rounded percent.
