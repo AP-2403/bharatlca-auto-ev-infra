@@ -1,8 +1,8 @@
 # 04 The database: schema and everything in it
 
-Last generated: 10 Dec 2026 at commit 316e81d, by a script from the repository files and the live database (tables are exact; regenerate after data changes).
+Last updated: 14 Dec 2026 at commit d3ed612, by hand against the local database (tables are exact; update again after data changes).
 
-PostgreSQL 16, database `bharatlca` (service `db` in `docker-compose.yml`). The schema is `db/schema.sql`; `db/seed/seed.py` fills it from the processed templates and re-applies the recorded sign-offs (`data/signoffs.csv`). Query it with `docker compose exec -T db psql -U bharatlca -d bharatlca`. The API (`api/main.py`) is the supported way to read it; endpoints are listed in 08_reference_tables.md.
+PostgreSQL 16, database `bharatlca` (service `db` in `docker-compose.yml`). The schema is `db/schema.sql` plus the migrations in `db/migrations/` (001 to 005, recorded in `public.schema_migrations`); `db/seed/seed.py` fills it from the processed templates and re-applies the recorded sign-offs (`data/signoffs.csv`). Query it with `docker compose exec -T db psql -U bharatlca -d bharatlca`. The API (`api/main.py`) is the supported way to read it; endpoints are listed in 08_reference_tables.md.
 
 ## Contents
 1. Row counts
@@ -21,24 +21,27 @@ PostgreSQL 16, database `bharatlca` (service `db` in `docker-compose.yml`). The 
 
 | Table | Rows | Holds |
 |---|---|---|
-| `audit_log` | 22 | append-only log of changes and approvals |
+| `audit_log` | 257 | append-only log of changes and approvals |
 | `bom` | 4 | one bill of materials per vehicle |
 | `bom_item` | 219 | bill-of-materials lines |
 | `cf` | 6 | characterisation factors (IPCC AR6 GWP100) |
 | `exchange` | 130 | one input or output of a process: amount, pedigree scores, uncertainty, link to provenance |
-| `exchange_candidate` | 0 | contributed values awaiting approval |
+| `exchange_candidate` | 2 | conflicting sourced values kept side by side; the selected one feeds the exchange amount (BF-BOF steel, A-M-27) |
 | `flow` | 49 | things exchanged: products, energy, emissions |
 | `grid_scenario` | 3 | future grid scenarios |
 | `impact_category` | 1 | impact categories in the database |
 | `process` | 49 | unit processes (a material, a fuel, a manufacturing step, a grid mix) |
-| `provenance` | 353 | where a value comes from: source, document hash, page, quoted text, extractor, approver |
+| `provenance` | 354 | where a value comes from: source, document hash, page, quoted text, extractor, approver |
 | `release` | 0 | release records created through the API |
-| `review_item` | 0 | AI-extracted values awaiting human review (filled by the curation pipeline with --load) |
-| `source` | 75 | sources loaded into the database (subset of data/sources.csv actually cited by a value) |
+| `review_item` | 247 | AI-extracted values awaiting human review (filled by the curation pipeline with --load) |
+| `schema_migrations` | 5 | migration files applied to this database, with their hash and time |
+| `source` | 77 | sources loaded into the database (subset of data/sources.csv actually cited by a value) |
 | `submission` | 0 | datasets uploaded through Contribute |
 | `vehicle` | 4 | the case-study vehicles |
 
-Empty tables are expected on a freshly seeded database: `review_item`, `exchange_candidate`, `submission` and `release` fill only when someone uses the Review, Contribute or release functions.
+Empty tables are expected on a freshly seeded database: `submission` and `release` fill only when someone uses the Contribute or release functions. `review_item` holds 247 rows, all with status pending, and `exchange_candidate` holds 2 rows.
+
+Two more schemas hold the sign-in and vault data (row counts only; see section 2): `auth.app_user` 10, `auth.app_session` 44, `auth.event` 123, `auth.api_token` 0, `auth.saved_query` 0, `auth.setting` 0, `vault.entry` 0.
 
 ## 2 Tables and columns
 
@@ -206,6 +209,14 @@ Empty tables are expected on a freshly seeded database: `review_item`, `exchange
 | run_id | text | YES |  |
 | created_at | timestamp with time zone | NO | now() |
 
+### `schema_migrations`
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| filename | text | NO |  |
+| sha256 | text | NO |  |
+| applied_at | timestamp with time zone | NO | now() |
+
 ### `source`
 
 | Column | Type | Nullable | Default |
@@ -234,6 +245,8 @@ Empty tables are expected on a freshly seeded database: `review_item`, `exchange
 | reviewer | text | YES |  |
 | release_version | text | YES |  |
 | created_at | timestamp with time zone | NO | now() |
+| decided_at | timestamp with time zone | YES |  |
+| updated_at | timestamp with time zone | NO | now() |
 
 ### `vehicle`
 
@@ -251,7 +264,102 @@ Empty tables are expected on a freshly seeded database: `review_item`, `exchange
 | is_synthetic | boolean | NO | false |
 | provenance_id | bigint | YES |  |
 
-Check constraints, indexes and triggers are in `../db/schema.sql`.
+Check constraints, indexes and triggers are in `../db/schema.sql` and `../db/migrations/`.
+
+### Other schemas: `auth` and `vault`
+
+Added by the migrations in `db/migrations/` (002 to 005). Only table names, columns and row counts are listed here; nothing from these tables is reproduced in this file. `auth.app_session.token_hash` and `auth.api_token.token_hash` hold only a fingerprint of the cookie or token.
+
+`auth.api_token` (0 rows): API tokens; only a fingerprint of each token is kept.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| id | bigint | NO | nextval('auth.api_token_id_seq'::regclass) |
+| user_id | bigint | NO |  |
+| name | text | NO |  |
+| token_hash | bytea | NO |  |
+| prefix | text | NO |  |
+| created_at | timestamp with time zone | NO | now() |
+| expires_at | timestamp with time zone | NO |  |
+| last_used_at | timestamp with time zone | YES |  |
+| revoked_at | timestamp with time zone | YES |  |
+
+`auth.app_session` (44 rows): signed-in sessions, guests included.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| token_hash | bytea | NO |  |
+| user_id | bigint | YES |  |
+| role | text | NO |  |
+| created_at | timestamp with time zone | NO | now() |
+| expires_at | timestamp with time zone | NO |  |
+| last_seen_at | timestamp with time zone | YES |  |
+| user_agent | text | YES |  |
+| ip | text | YES |  |
+
+`auth.app_user` (10 rows): accounts that can sign in.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| id | bigint | NO | nextval('auth.app_user_id_seq'::regclass) |
+| email | text | NO |  |
+| name | text | NO |  |
+| password_hash | text | YES |  |
+| google_sub | text | YES |  |
+| role | text | NO | 'user'::text |
+| created_at | timestamp with time zone | NO | now() |
+| last_login_at | timestamp with time zone | YES |  |
+| disabled | boolean | NO | false |
+| prefs | jsonb | NO | '{}'::jsonb |
+| password_changed_at | timestamp with time zone | YES |  |
+
+`auth.event` (123 rows): sign-in and administration events, kept for 180 days.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| id | bigint | NO | nextval('auth.event_id_seq'::regclass) |
+| at | timestamp with time zone | NO | now() |
+| actor_id | bigint | YES |  |
+| actor_label | text | YES |  |
+| action | text | NO |  |
+| target | text | YES |  |
+| detail | jsonb | YES |  |
+| ip | text | YES |  |
+
+`auth.saved_query` (0 rows): saved queries of the query console, per account.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| id | bigint | NO | nextval('auth.saved_query_id_seq'::regclass) |
+| user_id | bigint | NO |  |
+| name | text | NO |  |
+| sql | text | NO |  |
+| created_at | timestamp with time zone | NO | now() |
+| updated_at | timestamp with time zone | NO | now() |
+
+`auth.setting` (0 rows): site settings that differ from their default.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| key | text | NO |  |
+| value | jsonb | NO |  |
+| updated_by | bigint | YES |  |
+| updated_at | timestamp with time zone | NO | now() |
+
+`auth.reader_open_functions` is a view with one column, `signature` (text).
+
+`vault.entry` (0 rows): confidential supplier figures; only aggregates of at least five suppliers leave this table.
+
+| Column | Type | Nullable | Default |
+|---|---|---|---|
+| id | bigint | NO | nextval('vault.entry_id_seq'::regclass) |
+| contributor_hash | text | NO |  |
+| product | text | NO |  |
+| product_unit | text | NO |  |
+| metric | text | NO |  |
+| value | double precision | NO |  |
+| year | smallint | NO |  |
+| created_at | timestamp with time zone | NO | now() |
 
 ## 3 Foreign keys
 
@@ -275,6 +383,10 @@ Check constraints, indexes and triggers are in `../db/schema.sql`.
 | review_item | FOREIGN KEY (source_id) REFERENCES source(id) |
 | submission | FOREIGN KEY (release_version) REFERENCES release(version) |
 | vehicle | FOREIGN KEY (provenance_id) REFERENCES provenance(id) |
+| auth.api_token | FOREIGN KEY (user_id) REFERENCES auth.app_user(id) ON DELETE CASCADE |
+| auth.app_session | FOREIGN KEY (user_id) REFERENCES auth.app_user(id) ON DELETE CASCADE |
+| auth.saved_query | FOREIGN KEY (user_id) REFERENCES auth.app_user(id) ON DELETE CASCADE |
+| auth.setting | FOREIGN KEY (updated_by) REFERENCES auth.app_user(id) ON DELETE SET NULL |
 
 ## 4 Processes
 
@@ -411,7 +523,7 @@ Check constraints, indexes and triggers are in `../db/schema.sql`.
 | compact-dzire-petrol-bom | 41 |
 | compact-tigor-bev-bom | 64 |
 
-## 7 Sources in the database (75)
+## 7 Sources in the database (77)
 
 `data/sources.csv` registers 107 sources; the `source` table holds only those the seed loads because a value or document in the database cites them. The others are used by file-based parts of the model (grid, fuels, prices, EXIOBASE, indicators) or are registered for reference.
 
@@ -426,6 +538,7 @@ Check constraints, indexes and triggers are in `../db/schema.sql`.
 | ccts-gei-gsr25e-2026 | GHG Emission Intensity Target (Amendment) Rules (G.S.R. 25(E)) | MoEFCC | 2026 | 1 | public-gov-publication | 1 |
 | cea-general-review-2025 | All India Electricity Statistics, General Review 2025 | Central Electricity Authority | 2025 | 1 | public-gov-publication | 1 |
 | hcil-city-brochure-2026 | Honda City brochure (Dec 2026) incl. City e:HEV specifications | Honda Cars India Ltd |  | 2 | public-disclosure | 1 |
+| sail-brsr-2025-26 | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd | 2026 | 2 | public-disclosure | 1 |
 | tata-motors-integrated-report-2024-25 | Tata Motors Ltd (passenger vehicles: TMPVL + TPEML) Integrated Annual Report FY 2024-25 (BRSR) | Tata Motors Ltd (passenger vehicles: TMPVL + TPEML) | 2025 | 2 | public-disclosure | 1 |
 | tml-tigor-ev-brochure-2023 | Tata Tigor.ev brochure (MY2023) technical specifications | Tata Motors Ltd |  | 2 | public-disclosure | 1 |
 | amara-raja-brsr-2025-26 | Amara Raja Energy & Mobility Ltd Business Responsibility & Sustainability Report FY 2025-26 | Amara Raja Energy & Mobility Ltd |  | 2 | public-disclosure | 0 |
@@ -451,6 +564,7 @@ Check constraints, indexes and triggers are in `../db/schema.sql`.
 | grid-india-hourly | NLDC daily Power Supply Position reports ('TimeSeries' 15-min SCADA by source) - data days 14 Jan/Apr/Jul/Oct 2026 | Grid Controller of India |  | 1 | public-gov-publication | 0 |
 | hindalco-brsr-2025-26 | Hindalco Industries Ltd Business Responsibility & Sustainability Report 2025-26 | Hindalco Industries Ltd |  | 2 | public-disclosure | 0 |
 | hindalco-iar-2025-26 | Hindalco Industries Ltd Integrated Annual Report 2025-26 (BRSR) | Hindalco Industries Ltd |  | 2 | public-disclosure | 0 |
+| icct-bs6-2016 | India Bharat Stage VI emission standards (ICCT policy update April 2016) | ICCT |  | 2 | citation-only | 0 |
 | icct-eol-india-2026 | End-of-life vehicles in India (ID-424) | ICCT |  | 2 | citation-only | 0 |
 | icct-global-lca-2021 | A global comparison of the life-cycle GHG emissions of combustion engine and electric passenger cars (Jul 2021) | ICCT |  | 2 | citation-only | 0 |
 | icct-india-lca-2025 | Review of GHG life-cycle assessments of passenger cars in India | ICCT |  | 2 | citation-only | 0 |
@@ -477,11 +591,11 @@ Check constraints, indexes and triggers are in `../db/schema.sql`.
 | motherson-ar-2025-26 | Samvardhana Motherson International Ltd Annual Report 2025-26 (BRSR) | Samvardhana Motherson International Ltd |  | 2 | public-disclosure | 0 |
 | nalco-ar-2025-26 | National Aluminium Company Ltd 45th Annual Report 2025-26 (BRSR) | National Aluminium Company Ltd |  | 2 | public-disclosure | 0 |
 | niti-ethanol-roadmap-2021 | Roadmap for Ethanol Blending in India 2020-25 | NITI Aayog / MoPNG |  | 1 | public-gov-publication | 0 |
+| ntpc-brsr-2025-26 | NTPC Ltd Business Responsibility and Sustainability Report FY 2025-26 (NSE filing 04 Aug 2026) | NTPC Ltd |  | 2 | public-disclosure | 0 |
 | pib-cafe-notified-2026 | New Corporate Average Fuel Economy (CAFE) norms notified (press release, 30 Sep 2026) | Press Information Bureau, Ministry of Power |  | 1 | public-gov-publication | 0 |
 | pib-gst-2-0-autos-2025 | GST rate rationalisation for automobiles (GST 2.0) from 22 September 2025 | Press Information Bureau (Ministry of Road Transport & Highways) |  | 1 | public-gov-publication | 0 |
 | ppac-ready-reckoner-2025-26 | PPAC Ready Reckoner FY 2025-26 (Tables 3.4 3.7 6.10 6.10A) | Petroleum Planning & Analysis Cell |  | 1 | public-gov-publication | 0 |
 | rbi-handbook-t135-2024 | Handbook of Statistics on Indian Economy: Table 135 exchange rate of the rupee (calendar-year average) | Reserve Bank of India |  | 1 | public-gov-publication | 0 |
-| sail-brsr-2025-26 | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd |  | 2 | public-disclosure | 0 |
 | sona-comstar-ar-2025-26 | Sona BLW Precision Forgings Ltd (Sona Comstar) Annual Report 2025-26 (BRSR) | Sona BLW Precision Forgings Ltd |  | 2 | public-disclosure | 0 |
 | synthetic-day1 | Synthetic toy system for Day 1 pipeline test | BharatLCA-Auto team |  | 3 | CC-BY-4.0 | 0 |
 | tata-steel-brsr-2025-26 | Tata Steel Ltd Business Responsibility and Sustainability Report FY 2025-26 | Tata Steel Ltd |  | 2 | public-disclosure | 0 |
@@ -510,6 +624,9 @@ Every exchange value points to one provenance record. Sign-off = a named reviewe
 | ccts-gei-gsr25e-2026 | template | 1 | 1 | Ayyam |
 | tata-motors-integrated-report-2024-25 | template | 1 | 1 | Ayyam |
 | hcil-city-brochure-2026 | template | 1 | 1 | Ayyam |
+| sail-brsr-2025-26 | template | 1 | 0 |  |
+
+`sail-brsr-2025-26` has one record and no approval, so it has no sign-off row.
 
 `data/signoffs.csv`: 11 rows; columns: source_id, reviewer, approved_at, values_approved, fingerprint, note.
 
@@ -519,7 +636,7 @@ Each exchange carries five pedigree scores (1 best to 5 worst: reliability, comp
 
 | Exchanges | Mean reliability | Mean completeness | Mean temporal | Mean geographic | Mean technological | Mean GSD | Max GSD |
 |---|---|---|---|---|---|---|---|
-| 130 | 2.82 | 2.06 | 1.90 | 4.15 | 2.83 | 1.392 | 1.420 |
+| 130 | 2.82 | 2.06 | 1.90 | 4.15 | 2.83 | 1.393 | 1.420 |
 
 | Synthetic processes | Processes | Gap-fill level | Count |
 |---|---|---|---|

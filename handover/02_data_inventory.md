@@ -1,6 +1,6 @@
 # 02 Data inventory: every source and every file, labelled
 
-Last generated: 10 Dec 2026 at commit 316e81d, by a script from the repository files and the live database (tables are exact; regenerate after data changes).
+Last updated: 14 Dec 2026 at commit d3ed612, by hand from the repository files (tables are exact; update them after data changes).
 
 This file lists every data source the project registered, every raw document under `data/raw/` (versioned with DVC, Data Version Control, on a Google Drive remote; not in git), and every other data file in the repository.
 
@@ -50,7 +50,7 @@ Columns: id, title, publisher, layer, tier, licence, url, status, owner, notes. 
 | `acma` | Auto component industry data | Automotive Component Manufacturers Association | 2 | citation-only | to_download | 0 |  |  |
 | `ieefa-acc-pli` | ACC-PLI battery manufacturing capacity status | IEEFA | 2 | citation-only | to_download | 0 |  | cell origin (PDF ref 4) |
 | `greet-2025-rev1` | R&D GREET 2025 Rev1 (GREET1 + GREET2; vehicle BOMs; materials; fuel pathways) | Argonne National Laboratory | 3 | GREET-public | loaded | 1 | ingestion/etl/greet.py | Tier-3 proxy, re-run with Indian electricity (gap-filling level 4); zip sha256 a584c6d74b07147195853576a62e49874f81cf80a69d45f3c7da01b3d723cebc |
-| `msil-dzire-brochure-2024` | Maruti Suzuki Dzire brochure (2024) technical specifications | Maruti Suzuki India Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/vehicles_in.py | CS-A petrol-E20 and CNG: kerb weight, MIDC (CMVR Rule 115) fuel efficiency, p.5; sha256 18d02a09... |
+| `msil-dzire-brochure-2024` | Maruti Suzuki Dzire brochure (2024) technical specifications | Maruti Suzuki India Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/vehicles_in.py | CS-A petrol-E20 and CNG: kerb weight, MIDC (CMVR Rule 115) fuel efficiency, p.5; sha256 18d02a09...; 2024 is the model generation: the file on record is the brochure edition with artwork dated 25 Aug 2026 (PDF created 3 Nov 2026) |
 | `tml-tigor-ev-brochure-2023` | Tata Tigor.ev brochure (MY2023) technical specifications | Tata Motors Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/vehicles_in.py | CS-A BEV: 26 kWh, ARAI range 315 km, p.24-25; sha256 3e97bc5c... |
 | `hcil-city-brochure-2026` | Honda City brochure (Dec 2026) incl. City e:HEV specifications | Honda Cars India Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/vehicles_in.py | CS-A strong hybrid: kerb 1294 kg, 27.26 km/L (CMVR Rule 115), p.30; sha256 e0435a4f... |
 | `tml-tigor-ev-owner-manual-2024` | Tata Tigor.ev Owner's Manual (Rev04 Mar 2024) technical information | Tata Motors Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/vehicles_in.py | CS-A BEV: kerb 1170-1190 kg, HV battery 75 Ah (24 kWh) 345 V, p.234-235; sha256 bfce455e... |
@@ -167,7 +167,7 @@ Columns: id, title, publisher, layer, tier, licence, url, status, owner, notes. 
 | `nalco-ar-2025-26` | National Aluminium Company Ltd 45th Annual Report 2025-26 (BRSR) | National Aluminium Company Ltd | 2 | public-disclosure | loaded | 1 |  | BRSR Principle 6 (N3 AI curation, review queue) |
 | `jsw-steel-iar-2025-26` | JSW Steel Ltd Integrated Annual Report FY 2025-26 (BRSR) | JSW Steel Ltd | 2 | public-disclosure | loaded | 1 |  | BRSR Principle 6 (N3 AI curation, review queue) |
 | `jindal-stainless-brsr-2025-26` | Jindal Stainless Ltd Business Responsibility & Sustainability Report 2025-26 | Jindal Stainless Ltd | 2 | public-disclosure | loaded | 1 |  | BRSR Principle 6 (N3 AI curation, review queue) |
-| `sail-brsr-2025-26` | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd | 2 | public-disclosure | loaded | 1 |  | BRSR Principle 6 (N3 AI curation, review queue) |
+| `sail-brsr-2025-26` | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/mos_steel.py | BRSR Principle 6 (N3 AI curation, review queue) |
 | `tata-steel-brsr-2025-26` | Tata Steel Ltd Business Responsibility and Sustainability Report FY 2025-26 | Tata Steel Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/indicators.py | BRSR Principle 6 (N3 AI curation, review queue) |
 | `hindalco-iar-2025-26` | Hindalco Industries Ltd Integrated Annual Report 2025-26 (BRSR) | Hindalco Industries Ltd | 2 | public-disclosure | loaded | 1 |  | BRSR Principle 6 (N3 AI curation, review queue) |
 | `hindalco-brsr-2025-26` | Hindalco Industries Ltd Business Responsibility & Sustainability Report 2025-26 | Hindalco Industries Ltd | 2 | public-disclosure | loaded | 1 | ingestion/etl/indicators.py | BRSR Principle 6 (N3 AI curation, review queue) |
@@ -330,7 +330,7 @@ Columns: id, title, publisher, layer, tier, licence, url, status, owner, notes. 
 | brsr/JSWSL-Integrated-Annual-Report-FY-2025-26.pdf | 27.85 | `jsw-steel-iar-2025-26` | JSW Steel Ltd Integrated Annual Report FY 2025-26 (BRSR) | JSW Steel Ltd |  |
 | brsr/Jindal-Stainless-2025-26_BRSR.pdf | 1.21 | `jindal-stainless-brsr-2025-26` | Jindal Stainless Ltd Business Responsibility & Sustainability Report 2025-26 | Jindal Stainless Ltd |  |
 | brsr/NTPC_04082026185539_20260804_STEX_INTIMATIONBRSR_Signed.pdf | 2.05 | `ntpc-brsr-2025-26` | NTPC Ltd Business Responsibility and Sustainability Report FY 2025-26 (NSE filing 04 Aug 2026) | NTPC Ltd | ingestion/etl/indicators.py |
-| brsr/SAIL_01092026170118_BRSR_2526.pdf | 1.26 | `sail-brsr-2025-26` | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd |  |
+| brsr/SAIL_01092026170118_BRSR_2526.pdf | 1.26 | `sail-brsr-2025-26` | Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26 | Steel Authority of India Ltd |  ingestion/etl/mos_steel.py |
 | brsr/SAMIL-AnnualReport-2026.pdf | 40.39 | `motherson-ar-2025-26` | Samvardhana Motherson International Ltd Annual Report 2025-26 (BRSR) | Samvardhana Motherson International Ltd |  |
 | brsr/annual-report-2025-26 (1).pdf | 17.99 | `endurance-ar-2025-26` | Endurance Technologies Ltd Annual Report 2025-26 | Endurance Technologies Ltd |  |
 | brsr/annual-report-2025-26.pdf | 13.04 | `sona-comstar-ar-2025-26` | Sona BLW Precision Forgings Ltd (Sona Comstar) Annual Report 2025-26 (BRSR) | Sona BLW Precision Forgings Ltd |  |
@@ -568,7 +568,7 @@ Sources with no file in the documents register (33): these are web pages, datase
 |---|---|---|
 | `curation/batch.csv` | 23 rows; columns: path, source_id, entity, fy, output | curation/pipeline.py, curation/label_tool.py |
 | `curation/gold/README.md` | 2 kB md | validation/report.py |
-| `curation/gold/gold.csv` | 350 rows; columns: doc_sha256, source_id, page, quantity, period, unit, value_a, value_b, value, note | curation/gold.py, curation/label_tool.py, validation/report.py |
+| `curation/gold/gold.csv` | 350 rows; columns: doc_sha256, source_id, page, quantity, period, unit, value_a, value_b, value, note | curation/gold.py, curation/label_tool.py, ingestion/etl/mos_steel.py, validation/report.py |
 | `curation/gold/labeller_a_raw.csv` | 350 rows; columns: doc_sha256, source_id, page, quantity, period, unit, value_a, value_b, value, note, labelled | validation/report.py |
 | `data/documents.csv` | 89 rows; columns: source_id, path, primary, sha256 | ingestion/provenance_check.py, scripts/build_documents.py |
 | `data/gap_cost_class.csv` | 23 rows; columns: group_pattern, cost_class, suggested_source, rationale, rel, comp, temp, geo, tech | engine/sensitivity.py |
@@ -585,6 +585,8 @@ Sources with no file in the documents register (33): these are web pages, datase
 | `data/processed/exiobase2024_in_motor_vehicles.csv` | 4484 rows; columns: region, product, a_eur_per_eur, total_kgco2e_per_eur, kgco2e_per_eur_of_vehicle | ingestion/etl/exiobase.py, validation/n5_io_closure.py |
 | `data/processed/exiobase2024_in_multipliers.csv` | 200 rows; columns: region, product, output_meur, direct_kgco2e_per_eur, total_kgco2e_per_eur, covered_paths_kgco2e_per_eur, covered | engine/io_closure.py, ingestion/etl/exiobase.py |
 | `data/processed/exiobase2024_pollutant_intensities.csv` | 600 rows; columns: region, product, nox_per_eur, sox_per_eur, pm25_per_eur, pm10_per_eur, nh3_per_eur, water_blue_per_eur, co2_fossil_per_eur | ingestion/etl/exiobase.py, ingestion/etl/indicators.py |
+| `data/processed/gaps_CS-A.json` | keys: case_study, built_at, seconds, n_params, groups, ranking | api/service.py, scripts/build_gaps.py |
+| `data/processed/gaps_CS-B.json` | keys: case_study, built_at, seconds, n_params, groups, ranking | api/service.py, scripts/build_gaps.py |
 | `data/processed/greet_fuel_factors.parquet` | 4 kB parquet | ingestion/etl/greet_ethanol.py |
 | `data/processed/grid_india_15min.parquet` | 21 kB parquet | ingestion/etl/grid_india_psp.py |
 | `data/processed/grid_state_year.parquet` | 40 kB parquet | grid/scenarios.py |
@@ -612,12 +614,12 @@ Sources with no file in the documents register (33): these are web pages, datase
 | `data/processed/snapshot/ppac.read_feedstock_shares.json` | keys: __df__ |  |
 | `data/processed/snapshot/ppac.read_gas_balance.json` | keys: __df__ |  |
 | `data/processed/tod_profile.parquet` | 6 kB parquet | grid/tod_profiles.py |
-| `data/release.json` | keys: version, git_tag, date, data_hash, doi, repository | api/main.py, scripts/release_meta.py |
-| `data/signoffs.csv` | 11 rows; columns: source_id, reviewer, approved_at, values_approved, fingerprint, note | db/seed/seed.py, ingestion/signoffs.py |
-| `data/sources.csv` | 107 rows; columns: id, title, publisher, layer, tier, licence, url, status, owner, notes | api/main.py, db/seed/seed.py, integration/conflicts.py, ingestion/etl/cea_baseline.py (+5 more) |
+| `data/release.json` | keys: version, git_tag, date, data_hash, doi, repository | api/routers/meta.py, scripts/release_meta.py |
+| `data/signoffs.csv` | 11 rows; columns: source_id, reviewer, approved_at, values_approved, fingerprint, note | api/hosted.py, db/seed/seed.py, ingestion/signoffs.py, scripts/neon_load.py |
+| `data/sources.csv` | 107 rows; columns: id, title, publisher, layer, tier, licence, url, status, owner, notes | api/routers/meta.py, db/seed/seed.py, integration/conflicts.py, ingestion/etl/cea_baseline.py (+5 more) |
 | `db/seed/cf_ipcc_ar6_gwp100.csv` | 9 rows; columns: impact_category_id, flow_id, value, note | db/seed/seed.py, engine/from_templates.py, ingestion/etl/ef31.py, ingestion/etl/aluminium.py (+2 more) |
 | `db/seed/sample_synthetic.json` | keys: template_version, submitter, sources, flows, processes | db/seed/seed.py |
-| `docs/assumptions_register.csv` | 207 rows; columns: id, family, status, text, file | api/main.py, scripts/build_assumptions.py |
+| `docs/assumptions_register.csv` | 274 rows; columns: id, family, status, text, file | api/routers/meta.py, scripts/build_assumptions.py |
 
 `curation/runs/` holds 26 recorded extraction runs (JSON, listed in 08_reference_tables.md). `data/raw.dvc` is the DVC pointer to the raw folder.
 
