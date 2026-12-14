@@ -4359,7 +4359,7 @@ export interface paths {
                         "application/json": components["schemas"]["DbQueryResult"];
                     };
                 };
-                /** @description The query was refused, failed or timed out (code read_only_query, query_error or query_timeout) */
+                /** @description The query was refused, failed or timed out (code read_only_query, closed_function, query_error or query_timeout) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -4681,7 +4681,7 @@ export interface components {
         /** @description Every 4xx and 5xx answer (api/errors.py, docs/api_conventions.md). `detail` is always one plain sentence for people; `code` is for programs; `request_id` matches the X-Request-ID header and the server log. */
         Error: {
             detail: string;
-            /** @description bad_request, bad_json, read_only_query, query_error, query_timeout (400); not_signed_in, wrong_password (401); forbidden, guest_not_allowed, token_not_allowed, wrong_password (403); not_found (404); method_not_allowed (405); conflict, duplicate, last_admin, synthetic (409); length_required (411); too_large (413); invalid_input (422, with fields); too_many_requests, too_many_tries (429); internal (500); not_implemented (501); unavailable, read_only, db_unavailable, db_busy, db_timeout, not_ready, not_configured (503). docs/api_conventions.md lists them with their meaning. */
+            /** @description bad_request, bad_json, read_only_query, closed_function, query_error, query_timeout (400); not_signed_in, wrong_password (401); forbidden, guest_not_allowed, token_not_allowed, wrong_password (403); not_found (404); method_not_allowed (405); conflict, duplicate, last_admin, synthetic (409); length_required (411); too_large (413); invalid_input (422, with fields); too_many_requests, too_many_tries (429); internal (500); not_implemented (501); unavailable, read_only, db_unavailable, db_busy, db_timeout, not_ready, not_configured (503). docs/api_conventions.md lists them with their meaning. */
             code: string;
             request_id: string | null;
             /** @description invalid values, one entry per field (422) */
@@ -5650,7 +5650,7 @@ export interface components {
             /** @description PostgreSQL's own words about the query, as a sentence */
             detail: string;
             /** @enum {string} */
-            code: "read_only_query" | "query_error" | "query_timeout";
+            code: "read_only_query" | "closed_function" | "query_error" | "query_timeout";
             request_id: string | null;
             hint?: string;
             sqlstate?: string;

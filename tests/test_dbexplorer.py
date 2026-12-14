@@ -762,6 +762,29 @@ def test_reader_cannot_write_through_a_plain_statement_either(owner):
         assert _count(owner, "process") == before
 
 
+@pytest.mark.parametrize("sql", [
+    "SELECT query FROM pg_stat_activity", "SELECT pg_cancel_backend(1)", "select PG_TERMINATE_BACKEND(1)",
+    "SELECT pg_stat_get_backend_activity(1)", "SELECT pg_try_advisory_lock(1)", "SELECT pg_advisory_lock_shared(1, 2)",
+    "SELECT pg_advisory_unlock(1)", "SELECT * FROM pg_locks", 'SELECT "pg_cancel_backend"(1)',
+    "SELECT query_to_xml('select pg_can' || 'cel_backend(1)', true, false, '')", 'SELECT U&"pg\\005fcancel_backend"(1)',
+])
+def test_console_refuses_session_functions_before_the_database(cl, sql, monkeypatch):
+    """A-DB-12: refused by the API itself, so it also holds where the database keeps these functions open (Neon)."""
+    from api import dbexplorer
+
+    def never(*a, **k):
+        raise AssertionError("the query reached the database")
+    monkeypatch.setattr(dbexplorer, "_Session", never)
+    r = cl.post("/db/query", json={"sql": sql})
+    assert r.status_code == 400 and r.json()["code"] == "closed_function", r.text
+    assert r.json()["line"] == 1 and r.json()["column"] >= 1
+
+
+def test_console_still_runs_ordinary_queries_and_the_migration_lock_name(cl):
+    r = cl.post("/db/query", json={"sql": "SELECT count(*) FROM process WHERE name NOT LIKE 'pg_x%'"})
+    assert r.status_code == 200, r.text
+
+
 def test_visitors_cannot_read_each_others_queries(owner):
     with dbc.reader_connect(os.environ["TEST_DATABASE_URL"], autocommit=True) as a, \
             dbc.reader_connect(os.environ["TEST_DATABASE_URL"], autocommit=True) as b:

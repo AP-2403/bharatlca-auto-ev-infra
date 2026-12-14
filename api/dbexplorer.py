@@ -77,6 +77,13 @@ Assumptions register:
   A-DB-10  The sign-in and administration log (auth.event) keeps 180 days: older events are removed whenever a
            session starts, in the same statement-level trigger, which is one index range scan. Expired sessions
            are removed on sign-in (api/auth.py); auth.prune_old_rows(days) removes both, for an admin action.
+  A-DB-12  The query console refuses, before it reaches the database, a query that names a server function or view
+           through which one visitor could see or stop another's queries or hold a lock (the names that
+           db/migrations/005_reader_functions.sql closes, pg_stat_activity and pg_locks), a function that runs
+           SQL given as text (query_to_xml and its family, which could hide such a name) or a Unicode-escaped
+           identifier (U&"..."). The database's own grants stay the first barrier; this second one is what
+           holds on a managed database (Neon) that refuses to change the grants of built-in functions. It
+           looks at the text, so a query that only mentions such a name in a string is refused as well.
   A-DB-11  Who made a change (audit_log.actor) is shown by name to editors and admins. For everyone else (guests
            and read-only accounts) the rows pages put a role word in its place, as the web app words it
            (web/src/db/read.ts actorOf): "A contributor" for a submission or template load, otherwise "A reviewer".
@@ -1152,6 +1159,12 @@ ORDER BY e.amount DESC"""},
 _DECLARE = "DECLARE bq NO SCROLL CURSOR FOR "
 _LEADING = re.compile(r"\A(?:\s+|--[^\n]*(?:\n|\Z)|/\*.*?\*/)*", re.DOTALL)
 _ALLOWED_FIRST = ("select", "with", "values", "table", "(")
+# A-DB-12: other visitors' sessions (shared login), session locks, SQL passed as text, escaped identifiers
+_CLOSED_NAMES = re.compile(
+    r"pg_terminate_backend|pg_cancel_backend|pg_stat_get_backend|pg_stat_get_activity|pg_stat_activity|"
+    r"pg_stat_replication|pg_stat_ssl|pg_stat_gssapi|pg_blocking_pids|pg_safe_snapshot_blocking_pids|"
+    r"pg_isolation_test_session_is_blocked|pg_(?:try_)?advisory_(?:xact_)?lock|pg_advisory_unlock|pg_locks|pg_lock_status|"
+    r"(?:query|cursor|table|schema|database)_to_xml|u&\s*[\"']", re.IGNORECASE)
 
 
 @router.get("/query/examples")
@@ -1196,6 +1209,12 @@ def query(body: Annotated[dict, Body()]):
     if not first.startswith(_ALLOWED_FIRST):
         return _query_error(400, "Only reading queries run here (SELECT, WITH, VALUES or TABLE): the console is "
                                  "read-only.", "read_only_query")
+    closed = _CLOSED_NAMES.search(text)
+    if closed:                                         # A-DB-12
+        line, col = _line_col(submitted, lead + closed.start())
+        return _query_error(400, "This query uses a server function or view that is not available in the console. "
+                                 "Query the tables of the database instead.", "closed_function",
+                            position=lead + closed.start() + 1, line=line, column=col)
     t0 = time.perf_counter()
     try:
         with _Session(console=True) as conn:

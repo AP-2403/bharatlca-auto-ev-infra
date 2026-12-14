@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BharatLCA-Auto API
-  version: "1.3.0"
+  version: "1.3.1"
   description: |
     The contract between the dashboard (web/, whose types web/src/api/schema.d.ts are generated from this
     file) and the API (api/). tests/test_contract.py checks that the API serves exactly the operations listed
@@ -9,6 +9,8 @@ info:
     Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
 
     Changes
+    - 1.3.1 (additive): POST /db/query answers 400 closed_function for a query that names a server function or
+      view of other visitors' sessions (A-DB-12).
     - 1.3.0 (additive): build-your-own vehicle on Assess. POST /assess takes bom_overrides (it answered 501
       before) and then returns built_vehicle; GET /materials lists the materials such a vehicle may use.
     - 1.2.0 (additive): GET /admin/events takes exclude (actions to leave out, repeatable); two maintenance
@@ -1421,7 +1423,7 @@ paths:
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryResult" } } } }
-        "400": { description: "The query was refused, failed or timed out (code read_only_query, query_error or query_timeout)", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
+        "400": { description: "The query was refused, failed or timed out (code read_only_query, closed_function, query_error or query_timeout)", content: { application/json: { schema: { $ref: "#/components/schemas/DbQueryError" } } } }
         "422": { description: "No query, a wrong row limit, a query over 20,000 characters or one with a NUL character", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
         "503": { $ref: "#/components/responses/DbUnavailable" }
 
@@ -1727,7 +1729,7 @@ components:
         code:
           type: string
           description: >-
-            bad_request, bad_json, read_only_query, query_error, query_timeout (400); not_signed_in,
+            bad_request, bad_json, read_only_query, closed_function, query_error, query_timeout (400); not_signed_in,
             wrong_password (401); forbidden, guest_not_allowed, token_not_allowed, wrong_password (403); not_found
             (404); method_not_allowed (405); conflict, duplicate, last_admin, synthetic (409); length_required (411);
             too_large (413); invalid_input (422, with fields); too_many_requests, too_many_tries (429); internal
@@ -2665,7 +2667,7 @@ components:
       required: [detail, code, request_id]
       properties:
         detail: { type: string, description: "PostgreSQL's own words about the query, as a sentence" }
-        code: { type: string, enum: [read_only_query, query_error, query_timeout] }
+        code: { type: string, enum: [read_only_query, closed_function, query_error, query_timeout] }
         request_id: { type: [string, "null"] }
         hint: { type: string }
         sqlstate: { type: string }
