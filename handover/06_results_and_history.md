@@ -116,10 +116,10 @@ provenance check passes all 353 values; all 11 real sources signed off.
 Concept DOI (all versions): 10.5281/zenodo.24971624. Recorded in `CITATION.cff` and `data/release.json`
 (`scripts/release_meta.py` writes the latter; the About page shows it). A GitHub release triggers Zenodo through a
 webhook. Licence: Apache-2.0 for the code (`pyproject.toml`); data licences per source in `data/sources.csv`.
-The gold set and labelling tool (commit 316e81d) are not in a release yet.
+The gold set and labelling tool (commit 316e81d) are in v1.0.3.
 
-Offline bundle: `dist/bharatlca-auto-offline.tar.gz` (git-ignored, about 777 MB), built 10 Dec 00:29 IST from v1.0.2,
-before the gold-set commit. It must be rebuilt (see 07).
+Offline bundle: `dist/bharatlca-auto-offline.tar.gz` (git-ignored, 801 MB), rebuilt 14 Dec 16:43 IST from v1.0.3 and
+checked from an empty database (v1.0.3 with its DOI, guest sign-in, all data). Left: the clean-laptop test (see 07).
 
 ## 5 What was delivered
 

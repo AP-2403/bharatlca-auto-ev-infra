@@ -151,7 +151,9 @@ published the same day (DOI 10.5281/zenodo.25188295) and the review queue was lo
       10 Dec 00:29 IST from v1.0.2 (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored); checked from an empty
       database: v1.0.2 with its DOI, 353/353 values approved, EF 3.1 indicators, all documents. That bundle predates
       mandatory sign-in: its warm-up failed on the 401 and the demo had no admin. Rebuild it (the warm-up now signs in
-      as a guest; `BHARATLCA_DEMO_ADMIN_EMAIL` / `_PASSWORD` make a presenter admin). Left: the rebuild and the
+      as a guest; `BHARATLCA_DEMO_ADMIN_EMAIL` / `_PASSWORD` make a presenter admin). Rebuilt 14 Dec 16:43 IST from
+      v1.0.3 (801 MB) and checked from an empty database: warm-up done in 6 s, About data shows v1.0.3 with DOI
+      10.5281/zenodo.25188295, guest sign-in works, 49 processes, 354 provenance rows, both steel values. Left: the
       clean-laptop test with Wi-Fi off, signed in (team).
 - [x] **Final checks.** 9 Dec, after N5, the provenance check and the pedigree rule (A-INT-05: a Tier 3 value
       cannot score geographic 1 or 2; seven GREET yield factors rescored 2 → 3): full test suite, ruff, web build,
