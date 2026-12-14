@@ -78,8 +78,10 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
-from psycopg.types.json import Jsonb
+from sqlalchemy import func, select, update
 
+from db.orm import AuditLog, Release, Submission
+from db.transaction import joined_session
 from integration import geo
 from integration.validate import check_bom_payload, check_process_payload, check_schema
 
@@ -391,29 +393,23 @@ def check(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) ->
 
 
 # ---------------------------------------------------------------- persistence helpers
-def _log(cur, actor: str, action: str, sid: int, before: dict | None, after: dict | None) -> None:
-    cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, before, after)
-                   VALUES (%s, %s, 'submission', %s, %s, %s)""",
-                (actor, action, str(sid), Jsonb(before) if before is not None else None,
-                 Jsonb(after) if after is not None else None))
+def _log(db, actor: str, action: str, sid: int, before: dict | None, after: dict | None) -> None:
+    db.add(AuditLog(actor=actor, action=action, object_type="submission", object_id=str(sid),
+                     before=before, after=after))
 
 
-def _row(cur, sid: int) -> dict:
-    cur.execute("""SELECT id, submitter, template_kind, payload, check_results, status, reviewer, release_version,
-                          created_at FROM submission WHERE id = %s""", (sid,))
-    r = cur.fetchone()
-    if r is None:
-        raise LookupError(f"submission {sid} not found")
-    cr = r[4] or {}
-    return {"id": r[0], "submitter": r[1], "kind": r[2], "payload": r[3], "status": r[5], "reviewer": r[6],
-            "release_version": r[7], "created_at": r[8].isoformat(), "checks": cr.get("checks", []),
+def _row(item: Submission) -> dict:
+    cr = item.check_results or {}
+    return {"id": item.id, "submitter": item.submitter, "kind": item.template_kind, "payload": item.payload,
+            "status": item.status, "reviewer": item.reviewer, "release_version": item.release_version,
+            "created_at": item.created_at.isoformat(), "checks": cr.get("checks", []),
             "dq_score": cr.get("dq_score"), "dq_proposed": cr.get("dq_proposed"), "note": cr.get("note")}
 
 
-def steps(cur, sid: int) -> list[dict]:
-    cur.execute("""SELECT action, actor, at, after FROM audit_log WHERE object_type = 'submission' AND object_id = %s
-                   ORDER BY id""", (str(sid),))
-    return [{"action": a, "actor": b, "at": c.isoformat(), "detail": d} for a, b, c, d in cur.fetchall()]
+def steps(db, sid: int) -> list[dict]:
+    rows = db.scalars(select(AuditLog).where(AuditLog.object_type == "submission",
+                      AuditLog.object_id == str(sid)).order_by(AuditLog.id))
+    return [{"action": r.action, "actor": r.actor, "at": r.at.isoformat(), "detail": r.after} for r in rows]
 
 
 def submitted_by(label: str | None, account_id: int | None) -> bool:
@@ -426,11 +422,14 @@ def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: 
         own: int | None = None) -> dict:
     """One submission; `public` (anyone who is not an admin) sees approved and released ones only, plus those
     submitted by account `own` (A-C-09)."""
-    with conn.cursor() as cur:
-        out = _row(cur, sid)
+    with joined_session(conn) as db:
+        item = db.get(Submission, sid)
+        if item is None:
+            raise LookupError(f"submission {sid} not found")
+        out = _row(item)
         if public and out["status"] not in PUBLIC_STATUSES and not submitted_by(out["submitter"], own):
             raise LookupError(f"submission {sid} not found")
-        out["steps"] = steps(cur, sid)
+        out["steps"] = steps(db, sid)
     if not with_payload:
         out.pop("payload")
     return out
@@ -439,20 +438,16 @@ def get(conn: psycopg.Connection, sid: int, with_payload: bool = False, public: 
 def list_submissions(conn: psycopg.Connection, status: str | None = None, public: bool = False,
                      own: int | None = None) -> list[dict]:
     """Newest first; `public` lists approved and released submissions only, plus those of account `own` (A-C-09)."""
-    where, args = [], []
+    stmt = select(Submission.id).order_by(Submission.id.desc())
     if status:
-        where.append("status = %s")
-        args.append(status)
-    if public and own is not None:
-        where.append(r"(status = ANY(%s) OR btrim(submitter) ~ ('\(#' || %s::bigint || '\)$'))")
-        args += [list(PUBLIC_STATUSES), int(own)]
-    elif public:
-        where.append("status = ANY(%s)")
-        args.append(list(PUBLIC_STATUSES))
-    with conn.cursor() as cur:
-        cur.execute("SELECT id FROM submission" + (" WHERE " + " AND ".join(where) if where else "")
-                    + " ORDER BY id DESC", args)
-        ids = [r[0] for r in cur.fetchall()]
+        stmt = stmt.where(Submission.status == status)
+    if public:
+        allowed = Submission.status.in_(PUBLIC_STATUSES)
+        if own is not None:
+            allowed |= func.btrim(Submission.submitter).endswith(f"(#{int(own)})")
+        stmt = stmt.where(allowed)
+    with joined_session(conn) as db:
+        ids = db.scalars(stmt).all()
     return [get(conn, i) for i in ids]
 
 
@@ -466,22 +461,23 @@ def submit(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) -
         raise ContributeError("the template must be a JSON object")
     payload = dict(payload)
     payload["submitter"] = submitter
-    with conn.transaction(), conn.cursor() as cur:
-        cur.execute("INSERT INTO submission (submitter, template_kind, payload) VALUES (%s, %s, %s) RETURNING id",
-                    (submitter, kind, Jsonb(payload)))
-        sid = cur.fetchone()[0]
-        _log(cur, submitter, "1_template_submitted", sid, None, {"kind": kind})
+    with joined_session(conn) as db, conn.cursor() as cur:
+        item = Submission(submitter=submitter, template_kind=kind, payload=payload)
+        db.add(item)
+        db.flush()
+        sid = item.id
+        _log(db, submitter, "1_template_submitted", sid, None, {"kind": kind})
         checks = run_checks(cur, kind, payload)
         ok = all(c["passed"] for c in checks)
         status = "checks_passed" if ok else "checks_failed"
-        _log(cur, "system", "2_checks_run", sid, None,
+        _log(db, "system", "2_checks_run", sid, None,
              {"passed": ok, "failed": [c["message"] for c in checks if not c["passed"]][:20]})
         dq = proposed_dq(kind, payload) if ok else None
         if ok:
-            _log(cur, "system", "3_dq_scored", sid, None,
+            _log(db, "system", "3_dq_scored", sid, None,
                  {"dq_proposed": dq, "rule": "mean exchange pedigree" if dq is not None else "reviewer assigns (A-C-01)"})
-        cur.execute("UPDATE submission SET check_results = %s, status = %s WHERE id = %s",
-                    (Jsonb({"checks": checks, "dq_proposed": dq, "dq_score": dq}), status, sid))
+        item.check_results = {"checks": checks, "dq_proposed": dq, "dq_score": dq}
+        item.status = status
     return get(conn, sid)
 
 
@@ -491,17 +487,20 @@ def decide(conn: psycopg.Connection, sid: int, reviewer: str, approve: bool, dq_
     from ingestion.templates_loader import load_bom_template, load_process_template
     if not reviewer or not reviewer.strip():
         raise ContributeError("reviewer is required")
-    with conn.transaction(), conn.cursor() as cur:
-        s = _row(cur, sid)
+    with joined_session(conn) as db, conn.cursor() as cur:
+        item = db.get(Submission, sid, with_for_update=True)
+        if item is None:
+            raise LookupError(f"submission {sid} not found")
+        s = _row(item)
         if s["status"] != "checks_passed":
             raise ContributeError(f"submission {sid} is {s['status']}: only 'checks_passed' can be decided")
         if same_person(reviewer, s["submitter"]):
             raise ContributeError("the reviewer must be a different person from the submitter (A-C-02)")
         cr = {"checks": s["checks"], "dq_proposed": s["dq_proposed"], "dq_score": s["dq_score"], "note": note}
         if not approve:
-            cur.execute("UPDATE submission SET status = 'rejected', reviewer = %s, check_results = %s WHERE id = %s",
-                        (reviewer, Jsonb(cr), sid))
-            _log(cur, reviewer, "4_rejected", sid, {"status": s["status"]}, {"status": "rejected", "note": note})
+            item.status, item.reviewer, item.check_results = "rejected", reviewer, cr
+            _log(db, reviewer, "4_rejected", sid, {"status": s["status"]}, {"status": "rejected", "note": note})
+            db.flush()
             return get(conn, sid)
         dq = dq_score if dq_score is not None else s["dq_proposed"]
         if dq is None:
@@ -537,9 +536,8 @@ def decide(conn: psycopg.Connection, sid: int, reviewer: str, approve: bool, dq_
                            JOIN process q ON q.id = x.process_id WHERE q.is_synthetic)
                        AND NOT (%s AND %s)""",
                     (reviewer, prov0, s["kind"] == "bom", bool((p.get("vehicle") or {}).get("is_synthetic"))))
-        cur.execute("UPDATE submission SET status = 'approved', reviewer = %s, check_results = %s WHERE id = %s",
-                    (reviewer, Jsonb(cr), sid))
-        _log(cur, reviewer, "4_approved", sid, {"status": s["status"]},
+        item.status, item.reviewer, item.check_results = "approved", reviewer, cr
+        _log(db, reviewer, "4_approved", sid, {"status": s["status"]},
              {"status": "approved", "dq_score": cr["dq_score"], "loaded": loaded, "note": note})
     return get(conn, sid)
 
@@ -601,20 +599,18 @@ def release(conn: psycopg.Connection, actor: str, version: str | None = None, no
     if not actor or not actor.strip():
         raise ContributeError("actor is required")
     d = contrib_dir()
-    with conn.transaction(), conn.cursor() as cur:
-        cur.execute("SELECT id FROM submission WHERE status = 'approved' ORDER BY id")
-        ids = [r[0] for r in cur.fetchall()]
+    with joined_session(conn) as db, conn.cursor() as cur:
+        ids = db.scalars(select(Submission.id).where(Submission.status == "approved")
+                         .order_by(Submission.id).with_for_update()).all()
         if not ids:
             raise ContributeError("nothing to release: no approved submissions")
         version = version or _next_version(cur)
-        cur.execute("SELECT 1 FROM release WHERE version = %s", (version,))
-        if cur.fetchone():
+        if db.get(Release, version) is not None:
             raise ContributeError(f"release {version} exists")
         # Every released template comes from the database, not only the new ones, so the hash and this copy's
         # contributed-data folder cover all releases whichever running copy publishes (A-C-08).
-        cur.execute("SELECT id, template_kind, payload FROM submission WHERE status IN ('approved', 'released')"
-                    " ORDER BY id")
-        rows = cur.fetchall()
+        rows = db.execute(select(Submission.id, Submission.template_kind, Submission.payload)
+                          .where(Submission.status.in_(("approved", "released"))).order_by(Submission.id)).all()
         files = {f"{k}-{i}.json": _payload_bytes(p) for i, k, p in rows}
         kinds = {i: k for i, k, _ in rows}
         written = [f"{kinds[sid]}-{sid}.json" for sid in ids]
@@ -624,32 +620,28 @@ def release(conn: psycopg.Connection, actor: str, version: str | None = None, no
             if not f.exists() or f.read_bytes() != data:
                 f.write_bytes(data)
         hsh = data_hash(files)
-        cur.execute("INSERT INTO release (version, git_sha, data_hash, doi, notes) VALUES (%s,%s,%s,%s,%s)",
-                    (version, _git_sha(), hsh, doi, notes))
-        cur.execute("UPDATE submission SET status = 'released', release_version = %s WHERE id = ANY(%s)", (version, ids))
+        db.add(Release(version=version, git_sha=_git_sha(), data_hash=hsh, doi=doi, notes=notes))
+        db.flush()
+        db.execute(update(Submission).where(Submission.id.in_(ids)).values(status="released", release_version=version))
         cur.execute("""UPDATE process SET status = 'released' WHERE id IN (
                          SELECT jsonb_array_elements(payload->'processes')->>'id' FROM submission WHERE id = ANY(%s))""",
                     (ids,))
         for sid in ids:
-            _log(cur, actor, "5_released", sid, {"status": "approved"}, {"status": "released", "version": version})
-        cur.execute("""INSERT INTO audit_log (actor, action, object_type, object_id, after)
-                       VALUES (%s, 'release', 'release', %s, %s)""",
-                    (actor, version, Jsonb({"submissions": ids, "files": written, "data_hash": hsh})))
+            _log(db, actor, "5_released", sid, {"status": "approved"}, {"status": "released", "version": version})
+        db.add(AuditLog(actor=actor, action="release", object_type="release", object_id=version,
+                        after={"submissions": ids, "files": written, "data_hash": hsh}))
     refresh_engine()
     out = next(r for r in list_releases(conn) if r["version"] == version)
     return out | {"files": written}
 
 
 def list_releases(conn: psycopg.Connection) -> list[dict]:
-    with conn.cursor() as cur:
-        cur.execute("SELECT version, git_sha, data_hash, doi, notes, created_at FROM release ORDER BY created_at DESC")
-        rows = cur.fetchall()
-        out = []
-        for v, g, h, doi, n, at in rows:
-            cur.execute("SELECT id FROM submission WHERE release_version = %s ORDER BY id", (v,))
-            out.append({"version": v, "git_sha": g, "data_hash": h, "doi": doi, "notes": n, "created_at": at.isoformat(),
-                        "submissions": [r[0] for r in cur.fetchall()]})
-    return out
+    with joined_session(conn) as db:
+        rows = db.scalars(select(Release).order_by(Release.created_at.desc()))
+        return [{"version": r.version, "git_sha": r.git_sha, "data_hash": r.data_hash, "doi": r.doi,
+                 "notes": r.notes, "created_at": r.created_at.isoformat(),
+                 "submissions": db.scalars(select(Submission.id).where(Submission.release_version == r.version)
+                                           .order_by(Submission.id)).all()} for r in rows]
 
 
 def sync_released(conn: psycopg.Connection) -> list[str]:

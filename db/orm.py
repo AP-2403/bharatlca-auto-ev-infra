@@ -82,3 +82,38 @@ class SavedQuery(Base):
     sql: Mapped[str]
     created_at: Mapped[datetime] = mapped_column(server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Submission(Base):
+    __tablename__ = "submission"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    submitter: Mapped[str]
+    template_kind: Mapped[str]
+    payload: Mapped[dict] = mapped_column(JSONB)
+    check_results: Mapped[dict | None] = mapped_column(JSONB)
+    status: Mapped[str] = mapped_column(server_default="submitted")
+    reviewer: Mapped[str | None]
+    release_version: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class AuditLog(Base):
+    __tablename__ = "audit_log"
+    id: Mapped[int] = mapped_column(primary_key=True)
+    actor: Mapped[str]
+    action: Mapped[str]
+    object_type: Mapped[str]
+    object_id: Mapped[str]
+    before: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    after: Mapped[dict | None] = mapped_column(JSONB(none_as_null=True))
+    at: Mapped[datetime] = mapped_column(server_default=func.now())
+
+
+class Release(Base):
+    __tablename__ = "release"
+    version: Mapped[str] = mapped_column(primary_key=True)
+    git_sha: Mapped[str]
+    data_hash: Mapped[str]
+    doi: Mapped[str | None]
+    notes: Mapped[str | None]
+    created_at: Mapped[datetime] = mapped_column(server_default=func.now())
