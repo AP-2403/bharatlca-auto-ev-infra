@@ -28,9 +28,16 @@ Assumptions:
              google-link); the owner can set a new password afterwards. An account already tied to another Google
              identity is refused. While new accounts are switched off (access.sign_up) Google signs in existing
              accounts only.
-  A-AUTH-05  The first admin is made from the command line (python -m api.auth create-admin), never through the
-             web: a new account from the sign-up form or Google starts with the role of access.default_role (user
-             or editor), never admin.
+  A-AUTH-05  An admin is made in two ways only. From the command line (python -m api.auth create-admin), or by
+             the team list: BHARATLCA_ADMIN_EMAILS, a comma-separated list of email addresses set where the API
+             runs. A Google sign-in whose verified email is on the list is an admin: a new account starts as one
+             (also while new accounts are switched off), and an existing account is raised to admin at that
+             sign-in (event role.changed, how team-list). Only Google counts, because Google proves who owns the
+             email and the sign-up form does not; a switched-off account stays switched off. While an email is on
+             the list a lower role given by hand lasts until that person's next Google sign-in: take the email
+             off the list to lower it for good. Every other new account, from the sign-up form or Google, starts
+             with the role of access.default_role (user, which only reads, or editor), never admin; an admin
+             then gives more access by hand under Settings > Accounts.
   A-AUTH-06  The session cookie is marked Secure (sent over https only) when the request reached the deployment
              over https: the API's own scheme, or the first X-Forwarded-Proto value or Forwarded proto= set by a
              proxy that ends TLS in front of it. BHARATLCA_COOKIE_SECURE=on|off overrides this. A visitor who
@@ -131,6 +138,12 @@ _SECRET_KEYS = {"password", "current", "current_password", "new_password", "toke
 
 def google_client_id() -> str | None:
     return os.environ.get("GOOGLE_CLIENT_ID") or None
+
+
+def admin_emails() -> frozenset[str]:
+    """The team list (A-AUTH-05): emails whose Google sign-in is an admin. Read on every sign-in."""
+    raw = os.environ.get("BHARATLCA_ADMIN_EMAILS", "")
+    return frozenset(e.strip().lower() for e in raw.replace(";", ",").split(",") if "@" in e)
 
 
 # ---------------------------------------------------------------- roles (A-AUTH-08)
@@ -652,6 +665,7 @@ def google(request: Request, response: Response, body: Annotated[dict, Body()]):
     sub, email = str(claims["sub"]), _email(claims.get("email"))
     name = signup_name(claims.get("name"), email)
     ip = client_ip(request)
+    team = email.lower() in admin_emails()                           # A-AUTH-05: Google has proved this email
     with connect() as c, c.cursor() as cur:
         row = _row(cur, "google_sub = %s", sub) or _row(cur, "lower(email) = lower(%s)", email)
         if row is not None and row["google_sub"] and row["google_sub"] != sub:
@@ -659,9 +673,9 @@ def google(request: Request, response: Response, body: Annotated[dict, Body()]):
             log_event(cur, row, "sign_in.failed", None, {"method": "google", "reason": "other google account"}, ip)
             raise ApiError(403, messages.GOOGLE_OTHER_ACCOUNT, "forbidden")
         if row is None:
-            if not settings.get("access.sign_up"):
+            if not team and not settings.get("access.sign_up"):
                 raise HTTPException(403, NO_SIGN_UP)
-            role = _new_role()
+            role = "admin" if team else _new_role()
             cur.execute("INSERT INTO auth.app_user (email, name, google_sub, role) VALUES (%s, %s, %s, %s) "
                         "RETURNING id", (email, name, sub, role))
             row = _row(cur, "id = %s", cur.fetchone()[0])
@@ -689,6 +703,12 @@ def google(request: Request, response: Response, body: Annotated[dict, Body()]):
             else:
                 cur.execute("UPDATE auth.app_user SET google_sub = %s WHERE id = %s", (sub, row["id"]))
             row["google_sub"] = sub
+        # the account's own email decides, not the token's: an account found by its Google identity keeps its email
+        if team and row["role"] != "admin" and str(row["email"]).lower() in admin_emails():
+            cur.execute("UPDATE auth.app_user SET role = 'admin' WHERE id = %s", (row["id"],))
+            log_event(cur, row, "role.changed", account_label(row["name"], row["id"]),
+                      {"old": row["role"], "new": "admin", "how": "team-list"}, ip)
+            row["role"] = "admin"
     _start(response, request, row["id"], row["role"])
     with connect() as c:
         log_event(c, row, "sign_in.ok", None, {"method": "google"}, ip)

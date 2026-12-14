@@ -149,6 +149,7 @@ for the direct address: `DATABASE_URL` is what they use, and on a pooled host th
    | `BHARATLCA_ALLOWED_ORIGINS` | `https://<your-project>.vercel.app` (and your own domain later, comma separated) |
    | `BHARATLCA_VAULT_SALT` | a long random string (the supplier vault hashes contributor names with it) |
    | `GOOGLE_CLIENT_ID` | optional, see step 5 |
+   | `BHARATLCA_ADMIN_EMAILS` | optional: the team's Google email addresses, comma separated. A Google sign-in with one of them is an admin (A-AUTH-05); needs `GOOGLE_CLIENT_ID` |
 
    Optional: `BHARATLCA_RATE_QUERY`, `BHARATLCA_RATE_DB`, `BHARATLCA_RATE_ENGINE` (format `N/S`, e.g. `30/60`),
    `BHARATLCA_RATE_LIMIT=off`, `GIT_SHA` (recorded on releases; otherwise "unknown").
@@ -162,6 +163,12 @@ In [Google Cloud Console](https://console.cloud.google.com/apis/credentials) ope
 **Web application**, add `https://<your-project>.vercel.app` (and your own domain) under **Authorised JavaScript
 origins**, save, and set its client id as `GOOGLE_CLIENT_ID` on Vercel. Redeploy. Without it the Google button says
 it is not set up, and email sign-in still works.
+
+To make your team admins by their Google accounts, also set `BHARATLCA_ADMIN_EMAILS` on Vercel to their email
+addresses, comma separated, and redeploy. Each of them is an admin from their next Google sign-in. Anyone else who
+signs in, with Google or with the sign-up form (name, email, password), can only read until an admin changes their
+role under **Settings > Accounts**. The sign-up form never makes an admin, because it does not prove who owns an
+email; Google does.
 
 ### 6. Check the live site
 
@@ -196,6 +203,7 @@ Open `https://<your-project>.vercel.app` and go through this list:
 | `BHARATLCA_CONTRIB_DIR`, `BHARATLCA_SIGNOFFS_FILE` | API image | Set in `deploy/api/Dockerfile` to `/tmp/contrib` and `/tmp/signoffs.csv`: the only files the API writes (A-DEP-07). Leave them. |
 | `BHARATLCA_VAULT_SALT` | API | Salt for contributor names in the supplier vault. |
 | `GOOGLE_CLIENT_ID` | API | Turns Google sign-in on. |
+| `BHARATLCA_ADMIN_EMAILS` | API | The team list: comma-separated emails whose Google sign-in is an admin (A-AUTH-05). Everyone else starts read-only and an admin gives more access under Settings > Accounts. |
 | `GIT_SHA` | API | Recorded on releases. |
 | `PORT` | API | Listening port of the image (8080). |
 | `VITE_API_BASE` | web build | Set to `/api` by `vercel.json`. |

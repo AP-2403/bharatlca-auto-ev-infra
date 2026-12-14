@@ -353,6 +353,33 @@ def test_admin_command_line_prints_what_the_readme_shows(cl, monkeypatch, capsys
     assert "pooler" not in capsys.readouterr().err
 
 
+def test_google_team_list_makes_admins(cl, monkeypatch):
+    """A-AUTH-05: a Google sign-in on BHARATLCA_ADMIN_EMAILS is an admin; the sign-up form never is."""
+    from api import auth
+    monkeypatch.setenv("GOOGLE_CLIENT_ID", "cid.apps.googleusercontent.com")
+    lead, mate, other = (f"{uuid.uuid4().hex[:8]}-{n}@example.org" for n in ("lead", "mate", "other"))
+    monkeypatch.setenv("BHARATLCA_ADMIN_EMAILS", f" {lead.upper()} , {mate};not-an-email")
+
+    def sign_in(email, name="A Person"):
+        monkeypatch.setattr(auth, "verify_google", lambda _c: {
+            "aud": "cid.apps.googleusercontent.com", "iss": "https://accounts.google.com", "sub": "g-" + email,
+            "email": email, "email_verified": "true", "name": name, "exp": time.time() + 60})
+        return cl.post("/auth/google", json={"credential": "x"})
+    r = sign_in(lead, "Team Lead")
+    assert r.status_code == 200 and r.json()["user"]["role"] == "admin" and r.json()["user"]["name"] == "Team Lead"
+    assert sign_in(other).json()["user"]["role"] == "user"                       # everyone else only reads
+    # a password account with a listed email is not an admin until Google proves the email
+    made = cl.post("/auth/register", json={"email": mate, "name": "Mate", "password": "a-long-password-1"})
+    assert made.status_code == 201 and made.json()["user"]["role"] == "user"
+    r = sign_in(mate)
+    assert r.status_code == 200 and r.json()["user"]["role"] == "admin"
+    assert cl.get("/auth/me").json()["user"]["role"] == "admin"
+    # off the list: the account keeps what it has; nobody new is raised
+    monkeypatch.setenv("BHARATLCA_ADMIN_EMAILS", "")
+    assert sign_in(lead).json()["user"]["role"] == "admin"
+    assert sign_in(f"{uuid.uuid4().hex[:8]}@example.org").json()["user"]["role"] == "user"
+
+
 def test_google_sign_in(cl, monkeypatch):
     from api import auth
     assert cl.post("/auth/google", json={"credential": "x"}).status_code == 503     # not set up
