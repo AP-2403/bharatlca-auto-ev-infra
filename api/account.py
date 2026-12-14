@@ -24,15 +24,18 @@ from __future__ import annotations
 
 import hmac
 import secrets
+from datetime import timedelta
 from typing import Annotated, Any
 
-import psycopg
 from fastapi import APIRouter, Body, HTTPException, Request, Response
 from fastapi.responses import JSONResponse
+from sqlalchemy import delete, func, insert, select, update
+from sqlalchemy.exc import IntegrityError
 
 from api import auth
 from api.http import ts
 from db.connect import connect
+from db.orm import ApiToken, LoginSession, SavedQuery, Session, User
 
 router = APIRouter(prefix="/me", tags=["account"])
 
@@ -122,9 +125,8 @@ def _uid(who: dict) -> int:
 
 
 def _profile(cur, uid: int) -> dict:
-    cur.execute("""SELECT id, email, name, role, password_hash, google_sub, created_at, last_login_at
-                   FROM auth.app_user WHERE id = %s""", (uid,))
-    r = cur.fetchone()
+    r = cur.execute(select(User.id, User.email, User.name, User.role, User.password_hash, User.google_sub,
+                           User.created_at, User.last_login_at).where(User.id == uid)).first()
     if r is None:                                        # deleted while this request ran
         raise HTTPException(401, "Sign in to see your account.")
     role = r[3]
@@ -136,7 +138,7 @@ def _profile(cur, uid: int) -> dict:
 # ---------------------------------------------------------------- profile
 @router.get("/profile")
 def get_profile(who: auth.Account):
-    with connect() as c, c.cursor() as cur:
+    with Session.begin() as cur:
         return _profile(cur, _uid(who))
 
 
@@ -146,11 +148,11 @@ def patch_profile(request: Request, who: auth.Account, body: Annotated[Any, Body
     if "name" not in body:
         raise HTTPException(422, "Send the new name.")
     name, uid = clean_name(body["name"]), _uid(who)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT name FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))
-        old = cur.fetchone()[0]
+    with Session.begin() as cur:
+        account = cur.get(User, uid, with_for_update=True)
+        old = account.name
         if old != name:
-            cur.execute("UPDATE auth.app_user SET name = %s WHERE id = %s", (name, uid))
+            account.name = name
             auth.log_event(cur, {"id": uid, "name": name}, "user.updated", auth.account_label(name, uid),
                            {"name": {"old": old, "new": name}, "by": "self"}, auth.client_ip(request))
         return _profile(cur, uid)
@@ -166,23 +168,20 @@ def change_password(request: Request, who: auth.Account, body: Annotated[Any, Bo
         raise HTTPException(429, TOO_MANY_TRIES, headers={"Retry-After": str(auth.FAIL_WINDOW_S)})
     new = auth.check_new_password(body.get("new"))
     current = body.get("current")
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT password_hash FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))
-        stored = cur.fetchone()[0]
+    with Session.begin() as cur:
+        account = cur.get(User, uid, with_for_update=True)
+        stored = account.password_hash
         if stored is not None:
             if not isinstance(current, str) or not auth.check_password(current, stored):
                 auth._failed(key)
                 raise HTTPException(403, {"detail": WRONG_PASSWORD, "code": "wrong_password"})
             if hmac.compare_digest(current.encode(), new.encode()):
                 raise HTTPException(422, "Choose a new password that differs from the current one.")
-        cur.execute("UPDATE auth.app_user SET password_hash = %s, password_changed_at = now() WHERE id = %s",
-                    (auth.hash_password(new), uid))
-        cur.execute("DELETE FROM auth.app_session WHERE user_id = %s AND token_hash IS DISTINCT FROM %s",
-                    (uid, auth.session_hash(request)))
-        ended = cur.rowcount
-        # a token made from a stolen session must not outlive the change (as an admin's reset, api/admin.py)
-        cur.execute("UPDATE auth.api_token SET revoked_at = now() WHERE user_id = %s AND revoked_at IS NULL", (uid,))
-        revoked = cur.rowcount
+        account.password_hash = auth.hash_password(new)
+        account.password_changed_at = func.now()
+        ended = _end_others(cur, uid, request)
+        revoked = cur.execute(update(ApiToken).where(ApiToken.user_id == uid, ApiToken.revoked_at.is_(None))
+                              .values(revoked_at=func.now())).rowcount
         auth.log_event(cur, who, "password.changed", auth.account_label(who.get("name"), uid),
                        {"first_password": stored is None, "other_sessions_ended": ended, "tokens_revoked": revoked},
                        auth.client_ip(request))
@@ -193,11 +192,11 @@ def change_password(request: Request, who: auth.Account, body: Annotated[Any, Bo
 @router.get("/sessions")
 def list_sessions(request: Request, who: auth.Account):
     mine = auth.session_hash(request)
-    with connect() as c, c.cursor() as cur:
-        cur.execute("""SELECT token_hash, created_at, last_seen_at, expires_at, user_agent, ip FROM auth.app_session
-                       WHERE user_id = %s AND expires_at > now()
-                       ORDER BY coalesce(last_seen_at, created_at) DESC""", (_uid(who),))
-        rows = cur.fetchall()
+    with Session.begin() as cur:
+        rows = cur.execute(select(LoginSession.token_hash, LoginSession.created_at, LoginSession.last_seen_at,
+                                  LoginSession.expires_at, LoginSession.user_agent, LoginSession.ip)
+                           .where(LoginSession.user_id == _uid(who), LoginSession.expires_at > func.now())
+                           .order_by(func.coalesce(LoginSession.last_seen_at, LoginSession.created_at).desc())).all()
     return [{"id": session_id(r[0]), "current": mine is not None and bytes(r[0]) == bytes(mine),
              "created_at": iso(r[1]), "last_seen_at": iso(r[2]), "expires_at": iso(r[3]), "user_agent": r[4],
              "ip": r[5]} for r in rows]
@@ -206,10 +205,10 @@ def list_sessions(request: Request, who: auth.Account):
 @router.delete("/sessions/{sid}", status_code=204)
 def end_session(sid: str, request: Request, who: auth.Account):
     key, uid = session_key(sid), _uid(who)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("""DELETE FROM auth.app_session WHERE user_id = %s AND substring(token_hash FROM 1 FOR %s) = %s
-                       RETURNING token_hash""", (uid, len(key), key))
-        gone = cur.fetchall()
+    with Session.begin() as cur:
+        gone = cur.execute(delete(LoginSession).where(LoginSession.user_id == uid,
+                           func.substr(LoginSession.token_hash, 1, len(key)) == key)
+                           .returning(LoginSession.token_hash)).all()
         if not gone:
             raise HTTPException(404, "That session is not signed in any more.")
         mine = auth.session_hash(request)
@@ -220,13 +219,16 @@ def end_session(sid: str, request: Request, who: auth.Account):
     return Response(status_code=204)
 
 
+def _end_others(db, uid, request):
+    return db.execute(delete(LoginSession).where(LoginSession.user_id == uid,
+                      LoginSession.token_hash.is_distinct_from(auth.session_hash(request)))).rowcount
+
+
 @router.post("/sessions/revoke-others")
 def end_other_sessions(request: Request, who: auth.Account):
     uid = _uid(who)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("DELETE FROM auth.app_session WHERE user_id = %s AND token_hash IS DISTINCT FROM %s",
-                    (uid, auth.session_hash(request)))
-        n = cur.rowcount
+    with Session.begin() as cur:
+        n = _end_others(cur, uid, request)
         if n:
             auth.log_event(cur, who, "session.revoked", auth.account_label(who.get("name"), uid),
                            {"count": n, "by": "self", "others": True}, auth.client_ip(request))
@@ -272,26 +274,23 @@ def _known_prefs(stored: Any) -> dict:
 
 @router.get("/prefs")
 def get_prefs(who: auth.Account):
-    with connect() as c, c.cursor() as cur:
-        cur.execute("SELECT prefs FROM auth.app_user WHERE id = %s", (_uid(who),))
-        r = cur.fetchone()
-    return _known_prefs(r[0] if r else {})
+    with Session.begin() as cur:
+        return _known_prefs(cur.scalar(select(User.prefs).where(User.id == _uid(who))) or {})
 
 
 @router.put("/prefs")
 def put_prefs(who: auth.Account, body: Annotated[Any, Body()] = None):
     change = check_prefs(body)
     uid = _uid(who)
-    from psycopg.types.json import Jsonb
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT prefs FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))
-        prefs = _known_prefs(cur.fetchone()[0])
+    with Session.begin() as cur:
+        account = cur.get(User, uid, with_for_update=True)
+        prefs = _known_prefs(account.prefs)
         for k, v in change.items():
             if v is None:
                 prefs.pop(k, None)
             else:
                 prefs[k] = v
-        cur.execute("UPDATE auth.app_user SET prefs = %s WHERE id = %s", (Jsonb(prefs), uid))
+        account.prefs = prefs
     return prefs
 
 
@@ -316,14 +315,18 @@ def _query_sql(v: Any) -> str:
 
 
 DUPLICATE_QUERY = "You already have a saved query with that name."
-_Q = "id, name, sql, created_at, updated_at"
+_Q = (SavedQuery.id, SavedQuery.name, SavedQuery.sql, SavedQuery.created_at, SavedQuery.updated_at)
+
+
+def _queries(db, uid):
+    rows = db.execute(select(*_Q).where(SavedQuery.user_id == uid).order_by(func.lower(SavedQuery.name), SavedQuery.id))
+    return [_query_out(r) for r in rows]
 
 
 @router.get("/queries")
 def list_queries(who: auth.Account):
-    with connect() as c, c.cursor() as cur:
-        cur.execute(f"SELECT {_Q} FROM auth.saved_query WHERE user_id = %s ORDER BY lower(name), id", (_uid(who),))
-        return [_query_out(r) for r in cur.fetchall()]
+    with Session.begin() as cur:
+        return _queries(cur, _uid(who))
 
 
 @router.post("/queries", status_code=201)
@@ -331,15 +334,15 @@ def save_query(who: auth.Account, body: Annotated[Any, Body()] = None):
     body = body_object(body, {"name", "sql"})
     name, text, uid = _query_name(body.get("name")), _query_sql(body.get("sql")), _uid(who)
     try:
-        with connect() as c, c.transaction(), c.cursor() as cur:
-            cur.execute("SELECT 1 FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))   # one change at a time
-            cur.execute("SELECT count(*) FROM auth.saved_query WHERE user_id = %s", (uid,))
-            if cur.fetchone()[0] >= QUERIES_MAX:
+        with Session.begin() as cur:
+            cur.get(User, uid, with_for_update=True)
+            if cur.scalar(select(func.count()).select_from(SavedQuery).where(SavedQuery.user_id == uid)) >= QUERIES_MAX:
                 raise HTTPException(409, f"You have {QUERIES_MAX} saved queries, the most allowed. Delete one first.")
-            cur.execute(f"INSERT INTO auth.saved_query (user_id, name, sql) VALUES (%s, %s, %s) RETURNING {_Q}",
-                        (uid, name, text))
-            return _query_out(cur.fetchone())
-    except psycopg.errors.UniqueViolation as e:
+            return _query_out(cur.execute(insert(SavedQuery).values(user_id=uid, name=name, sql=text)
+                                          .returning(*_Q)).one())
+    except IntegrityError as e:
+        if getattr(e.orig, "sqlstate", None) != "23505":
+            raise
         raise HTTPException(409, DUPLICATE_QUERY) from e
 
 
@@ -348,19 +351,18 @@ def update_query(query_id: int, who: auth.Account, body: Annotated[Any, Body()] 
     body = body_object(body, {"name", "sql"})
     if not body:
         raise HTTPException(422, "Send a new name or query.")
-    sets, args = [], []
+    values = {}
     if "name" in body:
-        sets.append("name = %s")
-        args.append(_query_name(body["name"]))
+        values["name"] = _query_name(body["name"])
     if "sql" in body:
-        sets.append("sql = %s")
-        args.append(_query_sql(body["sql"]))
+        values["sql"] = _query_sql(body["sql"])
     try:
-        with connect() as c, c.transaction(), c.cursor() as cur:
-            cur.execute(f"UPDATE auth.saved_query SET {', '.join(sets)}, updated_at = now() "
-                        f"WHERE id = %s AND user_id = %s RETURNING {_Q}", (*args, query_id, _uid(who)))
-            r = cur.fetchone()
-    except psycopg.errors.UniqueViolation as e:
+        with Session.begin() as cur:
+            r = cur.execute(update(SavedQuery).where(SavedQuery.id == query_id, SavedQuery.user_id == _uid(who))
+                            .values(**values, updated_at=func.now()).returning(*_Q)).first()
+    except IntegrityError as e:
+        if getattr(e.orig, "sqlstate", None) != "23505":
+            raise
         raise HTTPException(409, DUPLICATE_QUERY) from e
     if r is None:
         raise HTTPException(404, "That saved query was not found.")
@@ -369,9 +371,8 @@ def update_query(query_id: int, who: auth.Account, body: Annotated[Any, Body()] 
 
 @router.delete("/queries/{query_id}", status_code=204)
 def delete_query(query_id: int, who: auth.Account):
-    with connect() as c, c.cursor() as cur:
-        cur.execute("DELETE FROM auth.saved_query WHERE id = %s AND user_id = %s", (query_id, _uid(who)))
-        if not cur.rowcount:
+    with Session.begin() as cur:
+        if not cur.execute(delete(SavedQuery).where(SavedQuery.id == query_id, SavedQuery.user_id == _uid(who))).rowcount:
             raise HTTPException(404, "That saved query was not found.")
     return Response(status_code=204)
 
@@ -382,15 +383,17 @@ def _token_out(r) -> dict:
             "last_used_at": iso(r[5]), "revoked": r[6] is not None}
 
 
-_T = "id, name, prefix, created_at, expires_at, last_used_at, revoked_at"
+def _tokens(db, uid):
+    rows = db.execute(select(ApiToken.id, ApiToken.name, ApiToken.prefix, ApiToken.created_at, ApiToken.expires_at,
+                             ApiToken.last_used_at, ApiToken.revoked_at).where(ApiToken.user_id == uid)
+                      .order_by(ApiToken.created_at.desc(), ApiToken.id.desc()))
+    return [_token_out(r) for r in rows]
 
 
 @router.get("/tokens")
 def list_tokens(who: auth.Account):
-    with connect() as c, c.cursor() as cur:
-        cur.execute(f"SELECT {_T} FROM auth.api_token WHERE user_id = %s ORDER BY created_at DESC, id DESC",
-                    (_uid(who),))
-        return [_token_out(r) for r in cur.fetchall()]
+    with Session.begin() as cur:
+        return _tokens(cur, _uid(who))
 
 
 @router.post("/tokens", status_code=201)
@@ -405,16 +408,14 @@ def make_token(request: Request, who: auth.Account, body: Annotated[Any, Body()]
         raise HTTPException(422, "Choose how long the token lasts: 7, 30, 90 or 365 days.")
     uid = _uid(who)
     token = auth.TOKEN_PREFIX + secrets.token_urlsafe(32)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT 1 FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))       # one change at a time
-        cur.execute("""SELECT count(*) FROM auth.api_token
-                       WHERE user_id = %s AND revoked_at IS NULL AND expires_at > now()""", (uid,))
-        if cur.fetchone()[0] >= TOKENS_MAX:
+    with Session.begin() as cur:
+        cur.get(User, uid, with_for_update=True)
+        if cur.scalar(select(func.count()).select_from(ApiToken).where(
+                ApiToken.user_id == uid, ApiToken.revoked_at.is_(None), ApiToken.expires_at > func.now())) >= TOKENS_MAX:
             raise HTTPException(409, f"You have {TOKENS_MAX} active tokens, the most allowed. Revoke one first.")
-        cur.execute("""INSERT INTO auth.api_token (user_id, name, token_hash, prefix, expires_at)
-                       VALUES (%s, %s, %s, %s, now() + make_interval(days => %s)) RETURNING id, expires_at""",
-                    (uid, name, auth._digest(token), token[:8], days))
-        tid, expires = cur.fetchone()
+        tid, expires = cur.execute(insert(ApiToken).values(
+            user_id=uid, name=name, token_hash=auth._digest(token), prefix=token[:8],
+            expires_at=func.now() + timedelta(days=days)).returning(ApiToken.id, ApiToken.expires_at)).one()
         auth.log_event(cur, who, "token.created", auth.account_label(who.get("name"), uid),
                        {"id": tid, "name": name, "prefix": token[:8], "days": days}, auth.client_ip(request))
     return JSONResponse({"id": tid, "name": name, "prefix": token[:8], "expires_at": iso(expires), "token": token},
@@ -424,14 +425,13 @@ def make_token(request: Request, who: auth.Account, body: Annotated[Any, Body()]
 @router.delete("/tokens/{token_id}", status_code=204)
 def revoke_token(token_id: int, request: Request, who: auth.Account):
     uid = _uid(who)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT name, prefix, revoked_at FROM auth.api_token WHERE id = %s AND user_id = %s FOR UPDATE",
-                    (token_id, uid))
-        r = cur.fetchone()
+    with Session.begin() as cur:
+        r = cur.execute(select(ApiToken.name, ApiToken.prefix, ApiToken.revoked_at)
+                        .where(ApiToken.id == token_id, ApiToken.user_id == uid).with_for_update()).first()
         if r is None:
             raise HTTPException(404, "That token was not found.")
         if r[2] is None:
-            cur.execute("UPDATE auth.api_token SET revoked_at = now() WHERE id = %s", (token_id,))
+            cur.execute(update(ApiToken).where(ApiToken.id == token_id).values(revoked_at=func.now()))
             auth.log_event(cur, who, "token.revoked", auth.account_label(who.get("name"), uid),
                            {"id": token_id, "name": r[0], "prefix": r[1], "by": "self"}, auth.client_ip(request))
     return Response(status_code=204)
@@ -443,25 +443,21 @@ def export_mine(who: auth.Account):
     """Everything kept about this account, as one JSON file."""
     from ingestion.contribute import submitted_by
     uid = _uid(who)
-    with connect() as c, c.cursor() as cur:
+    with Session.begin() as cur:
         profile = _profile(cur, uid)
-        cur.execute("SELECT prefs FROM auth.app_user WHERE id = %s", (uid,))
-        prefs = _known_prefs(cur.fetchone()[0])
-        cur.execute(f"SELECT {_Q} FROM auth.saved_query WHERE user_id = %s ORDER BY lower(name), id", (uid,))
-        queries = [_query_out(r) for r in cur.fetchall()]
-        cur.execute(f"SELECT {_T} FROM auth.api_token WHERE user_id = %s ORDER BY created_at DESC, id DESC", (uid,))
-        tokens = [_token_out(r) for r in cur.fetchall()]
-        cur.execute("""SELECT created_at, last_seen_at, expires_at, user_agent, ip FROM auth.app_session
-                       WHERE user_id = %s AND expires_at > now() ORDER BY created_at""", (uid,))
-        sessions = [{"created_at": iso(r[0]), "last_seen_at": iso(r[1]), "expires_at": iso(r[2]),
-                     "user_agent": r[3], "ip": r[4]} for r in cur.fetchall()]
-        cur.execute(r"""SELECT id, template_kind, status, submitter, reviewer, release_version, created_at
+        prefs = _known_prefs(cur.scalar(select(User.prefs).where(User.id == uid)))
+        queries = _queries(cur, uid)
+        tokens = _tokens(cur, uid)
+        rows = cur.scalars(select(LoginSession).where(LoginSession.user_id == uid,
+                           LoginSession.expires_at > func.now()).order_by(LoginSession.created_at))
+        sessions = [{"created_at": iso(r.created_at), "last_seen_at": iso(r.last_seen_at),
+                     "expires_at": iso(r.expires_at), "user_agent": r.user_agent, "ip": r.ip} for r in rows]
+        now = cur.scalar(select(func.now()))
+        rows = cur.connection().exec_driver_sql(r"""SELECT id, template_kind, status, submitter, reviewer, release_version, created_at
                         FROM submission WHERE btrim(submitter) ~ ('\(#' || %s::bigint || '\)$') ORDER BY id""",
                     (uid,))
         subs = [{"id": r[0], "kind": r[1], "status": r[2], "reviewer": r[4], "release_version": r[5],
-                 "created_at": iso(r[6])} for r in cur.fetchall() if submitted_by(r[3], uid)]
-        cur.execute("SELECT now()")
-        now = cur.fetchone()[0]
+                 "created_at": iso(r[6])} for r in rows if submitted_by(r[3], uid)]
     out = {"exported_at": iso(now), "profile": profile, "prefs": prefs, "saved_queries": queries,
            "api_tokens": tokens, "sessions": sessions, "submissions": subs}
     return JSONResponse(out, headers={**NO_STORE,
