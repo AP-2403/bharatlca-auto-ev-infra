@@ -648,8 +648,73 @@
     },
     {
       "component": "battery-pack",
+      "material_flow_id": "aluminium-wrought",
+      "mass_kg": 7.531,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
       "material_flow_id": "cathode-lfp",
       "mass_kg": 14.2395,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "coolant",
+      "mass_kg": 2.5376,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "copper",
+      "mass_kg": 5.5243,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electrolyte",
+      "mass_kg": 4.2234,
+      "origin": "imported",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "electronics-board",
+      "mass_kg": 0.9042,
       "origin": "imported",
       "provenance": {
         "source_id": "greet-2025-rev1",
@@ -700,47 +765,21 @@
     },
     {
       "component": "battery-pack",
-      "material_flow_id": "copper",
-      "mass_kg": 5.5243,
-      "origin": "unknown",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
-      "material_flow_id": "aluminium-wrought",
-      "mass_kg": 7.531,
-      "origin": "unknown",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
-      "material_flow_id": "electrolyte",
-      "mass_kg": 4.2234,
-      "origin": "imported",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
       "material_flow_id": "plastic-pp",
       "mass_kg": 0.0467,
+      "origin": "unknown",
+      "provenance": {
+        "source_id": "greet-2025-rev1",
+        "page": "GREET2 'Car' rows 314-346",
+        "table_ref": "Li-ion pack composition, LFP",
+        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
+      },
+      "battery_id": "BPA-DRAFT:e3w-treo-bev"
+    },
+    {
+      "component": "battery-pack",
+      "material_flow_id": "rubber",
+      "mass_kg": 0.0292,
       "origin": "unknown",
       "provenance": {
         "source_id": "greet-2025-rev1",
@@ -768,45 +807,6 @@
       "material_flow_id": "steel-stainless",
       "mass_kg": 3.9026,
       "origin": "unknown",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
-      "material_flow_id": "rubber",
-      "mass_kg": 0.0292,
-      "origin": "unknown",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
-      "material_flow_id": "coolant",
-      "mass_kg": 2.5376,
-      "origin": "unknown",
-      "provenance": {
-        "source_id": "greet-2025-rev1",
-        "page": "GREET2 'Car' rows 314-346",
-        "table_ref": "Li-ion pack composition, LFP",
-        "quoted_span": "7.37 kWh / 126.3 Wh/kg (GREET EV-150 LFP pack) = 58.3 kg (A-E3W-02)"
-      },
-      "battery_id": "BPA-DRAFT:e3w-treo-bev"
-    },
-    {
-      "component": "battery-pack",
-      "material_flow_id": "electronics-board",
-      "mass_kg": 0.9042,
-      "origin": "imported",
       "provenance": {
         "source_id": "greet-2025-rev1",
         "page": "GREET2 'Car' rows 314-346",
