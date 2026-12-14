@@ -1,6 +1,6 @@
 # 08 Reference tables (generated)
 
-Last updated: 14 Dec 2026 at commit 05a6919, by hand from the repository files (tables are exact; update them after changes).
+Last updated: 14 Dec 2026 at commit d019595, by hand from the repository files (tables are exact; update them after changes).
 
 ## Contents
 1. Repository map: every Python module
@@ -190,7 +190,7 @@ First line of each module's docstring.
 | `scripts/build_templates.py` | Generate the Excel data-entry templates from the frozen JSON Schemas (PDF §5 step 1). | 108 |
 | `scripts/check_sources.py` | CI guard for the source register (PDF §5 'Licensing': no licensed database is redistributed). | 41 |
 | `scripts/neon_load.py` | Load a new hosted PostgreSQL database (Neon) with the same data as the local and offline seed (docs/deploy.md). | 160 |
-| `scripts/offline_start.py` | Start the offline demo (docker-compose.offline.yml): wait for PostgreSQL, seed the CS-A catalogue on first start, then serve the dashboard and API on port 8080 and warm the result caches in the background so the first clicks of the demo are instant (PDF §6.3: "Offline Docker build, cached results"). | 161 |
+| `scripts/offline_start.py` | Start the offline demo (docker-compose.offline.yml): wait for PostgreSQL, seed the CS-A catalogue on first start, then serve the dashboard and API on port 8080 and warm the result caches in the background so the first clicks of the demo are instant (PDF §6.3: "Offline Docker build, cached results"). | 186 |
 | `scripts/release_meta.py` | Release metadata committed with the code (data/release.json): version, git tag, data hash and the Zenodo DOI. | 41 |
 
 ### `tests/`
@@ -218,7 +218,7 @@ First line of each module's docstring.
 | `tests/test_contribute.py` | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid (Excel) submissions go template -> checks -> data-quality score -> reviewer approval -> release, every step is in the audit log, and the released data reaches the engine without a code change. | 615 |
 | `tests/test_cs_c_body.py` | CS-C body materials (validation/cs_c_body.py): elasticities, taxonomy bands, the per-car arithmetic. | 34 |
 | `tests/test_cs_e3w.py` | e-3W case (validation/cs_e3w.py): BOMs match the kerb masses, the deterministic run is consistent, ITF benchmark. | 68 |
-| `tests/test_curation.py` | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake transport), cache and throttle, replay, gold-set scoring, and the review queue with its API. | 681 |
+| `tests/test_curation.py` | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake transport), cache and throttle, replay, gold-set scoring, and the review queue with its API. | 699 |
 | `tests/test_cutoff.py` | PDF §4.1 cut-off rule on the CS-A vehicles (validation/cutoff.py). | 15 |
 | `tests/test_dbexplorer.py` | Database explorer (api/dbexplorer.py): every /db route against the CS-A catalogue in the test database, through the read-only login. The security tests are the point of the file: what the public query console can reach is decided by PostgreSQL (db/migrations/001_explorer.sql), and each refusal is checked here (A-DB-01 to A-DB-03 | 995 |
 | `tests/test_deploy.py` | Deployment pieces (docs/deploy.md): pooler-safe connections (db/connect.py, A-DEP-04), the Secure session cookie behind a TLS proxy (api/auth.py, A-AUTH-06), the hosted entry point (api/hosted.py) and the Neon loader's guards (scripts/neon_load.py). Only the loader's refusal of a database that holds data uses PostgreSQL (a throw | 223 |
@@ -416,7 +416,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-EF | EF 3.1 reference package | 2 |
 | A-PV | Provenance check and sign-off | 2 |
 
-## 4 Tests (69 files, 579 test functions; parametrised cases bring the collected total to 925)
+## 4 Tests (69 files, 580 test functions; parametrised cases bring the collected total to 926)
 
 Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; give it its own test database, see `tests/conftest.py`).
 
@@ -442,7 +442,7 @@ Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; giv
 | `tests/test_contribute.py` | 19 | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid |
 | `tests/test_cs_c_body.py` | 3 | CS-C body materials (validation/cs_c_body.py): elasticities, taxonomy bands, the per-car arithmetic. |
 | `tests/test_cs_e3w.py` | 4 | e-3W case (validation/cs_e3w.py): BOMs match the kerb masses, the deterministic run is consistent, ITF benchmark. |
-| `tests/test_curation.py` | 24 | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake |
+| `tests/test_curation.py` | 25 | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake |
 | `tests/test_cutoff.py` | 1 | PDF §4.1 cut-off rule on the CS-A vehicles (validation/cutoff.py). |
 | `tests/test_dbexplorer.py` | 54 | Database explorer (api/dbexplorer.py): every /db route against the CS-A catalogue in the test database, through the |
 | `tests/test_deploy.py` | 13 | Deployment pieces (docs/deploy.md): pooler-safe connections (db/connect.py, A-DEP-04), the Secure session cookie |
@@ -551,7 +551,7 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | uno-minda-iar-2025-26 | 10 | 10 | 304, 307 |  |
 | endurance-brsr-2025-26 | 26 | 6 | 19, 51, 53, 54 |  |
 
-## 7 Commit history (71 commits)
+## 7 Commit history (73 commits)
 
 `git show --stat <hash>` lists the files of each.
 
@@ -628,6 +628,8 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | 69 | `6677221` | 2026-12-14 | Review queue: select all, and approve the selected values in one confirmed step |  |
 | 70 | `d70b43e` | 2026-12-14 | Review queue: the suggestion on every row, one-step reject and another look for selected values, clearer Open buttons |  |
 | 71 | `05a6919` | 2026-12-14 | Review queue: steel makers become a crude-steel process; one document per template (A-N3-15, A-N3-16) |  |
+| 72 | `3d4110a` | 2026-12-14 | Handover tables: steel maker templates, the bulk-decision route, 280 assumptions, 925 tests |  |
+| 73 | `d019595` | 2026-12-14 | Offline demo: the review queue is filled on first start; demo script for ten minutes with Linux steps |  |
 
 ## 8 Documentation files (`docs/`)
 
@@ -640,11 +642,11 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | [cs_c_body_materials.md](../docs/cs_c_body_materials.md) | CS-C body materials: lighter body-in-white vs its production emissions | 127 |
 | [cs_e3w.md](../docs/cs_e3w.md) | e-3W case: L5 electric three-wheeler vs CNG auto-rickshaw | 61 |
 | [data_collection_framework.md](../docs/data_collection_framework.md) | BharatLCA-Auto: data-collection framework | 191 |
-| [demo_script.md](../docs/demo_script.md) | BharatLCA-Auto: Grand Finale demo script (8 minutes) | 57 |
+| [demo_script.md](../docs/demo_script.md) | BharatLCA-Auto: Grand Finale demo script (8 minutes) | 89 |
 | [deploy.md](../docs/deploy.md) | Putting BharatLCA-Auto on the web | 254 |
 | [ef31_indicators.md](../docs/ef31_indicators.md) | EF 3.1 indicators beyond climate change | 135 |
 | [methodology.md](../docs/methodology.md) | BharatLCA-Auto: methodology | 180 |
 | [n5_io_closure.md](../docs/n5_io_closure.md) | N5: closing the truncated supply chain with EXIOBASE India | 54 |
-| [remaining_work.md](../docs/remaining_work.md) | BharatLCA-Auto: remaining work to the Grand Finale | 193 |
+| [remaining_work.md](../docs/remaining_work.md) | BharatLCA-Auto: remaining work to the Grand Finale | 196 |
 | [scalability_roadmap.md](../docs/scalability_roadmap.md) | BharatLCA-Auto: scalability roadmap | 149 |
 | [validation_report.md](../docs/validation_report.md) | BharatLCA-Auto: validation report | 189 |
