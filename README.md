@@ -98,7 +98,7 @@ give it write access.
 - [What is left to the Grand Finale](docs/remaining_work.md)
 - [Putting the app on a public address](docs/deploy.md)
 
-## Run it on your own computer
+## Quick start: run it on your own computer
 
 Everything runs offline in Docker.
 
@@ -119,8 +119,7 @@ The first `docker compose up` creates `bharatlca_test` via `db/init/`. If your `
 volume already existed, create it once:
 `docker compose exec db psql -U bharatlca -c "CREATE DATABASE bharatlca_test OWNER bharatlca;"`
 
-<details>
-<summary><b>Accounts and roles from the command line</b></summary>
+### Accounts and roles from the command line
 
 Sign-up never makes an admin; make the first one from the command line (the password is read from stdin). In the
 command line the roles are called `user` (Read-only), `editor` (Read & write) and `admin`:
@@ -151,10 +150,7 @@ Google sign-in stays switched off until `GOOGLE_CLIENT_ID` (a Google Cloud "Web 
 with `http://localhost:5173` and `http://localhost:4173` as authorised JavaScript origins) is set in `.env`.
 A deployment on another address lists its web origin in `BHARATLCA_ALLOWED_ORIGINS`.
 
-</details>
-
-<details>
-<summary><b>Offline demo image (one laptop, no network)</b></summary>
+### Offline demo image (one laptop, no network)
 
 ```bash
 scripts/offline_bundle.sh                                   # once, with network: dashboard, image, dist/ bundle
@@ -169,16 +165,11 @@ a presenter account made on start, set `BHARATLCA_DEMO_ADMIN_EMAIL` and `BHARATL
 needs a network, so it is not used offline.
 The image contains no raw documents and no credentials (`.dockerignore`); results come from `data/processed`.
 
-</details>
-
-<details>
-<summary><b>Hosting it yourself (Vercel + Neon)</b></summary>
+### Hosting it yourself (Vercel + Neon)
 
 [docs/deploy.md](docs/deploy.md) puts the app on a public address: the web app and the API image on Vercel
 (`vercel.json`, `deploy/api/Dockerfile`), the database on Neon (`python -m scripts.neon_load`), with the steps that
 need your own accounts.
-
-</details>
 
 ## For developers
 

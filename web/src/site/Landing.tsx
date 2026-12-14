@@ -17,6 +17,7 @@ import artDatabase from '../assets/art/feature-database.webp'
 import artChain from '../assets/art/feature-chain.webp'
 import artChart from '../assets/art/feature-chart.webp'
 import artConsole from '../assets/art/feature-console.webp'
+import artFormats from '../assets/art/feature-formats.webp'
 import artVehicle from '../assets/art/vehicle-ev.webp'
 import artCollect from '../assets/art/step-collect.webp'
 import artExtract from '../assets/art/step-extract.webp'
@@ -176,7 +177,7 @@ const FEATURES: { art: string; icon: string; title: string; text: string; to?: s
   { art: artVehicle, icon: 'M5 17h14M6 17l1.5-6h9L18 17M8 11l1-4h6l1 4M7.5 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Zm9 0a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3Z', title: 'A vehicle calculator', text: 'Compare petrol, CNG, hybrid and electric cars over their whole life, for any Indian state and year.', to: '/tools', cta: 'Open the calculator' },
   { art: artChart, icon: 'M4 19V5m0 14h16M8 16v-5m4 5V8m4 8v-3', title: 'Honest about uncertainty', text: 'Every value has five data-quality scores, and every result comes as a range, not a single figure.' },
   { art: artConsole, icon: 'M12 3v3m0 12v3M3 12h3m12 0h3M7 7l1.5 1.5M15.5 15.5 17 17M7 17l1.5-1.5M15.5 8.5 17 7M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z', title: 'AI reads, people decide', text: 'An AI pipeline pulls figures out of company reports. Nothing enters the database until a person checks it against the page.' },
-  { art: artPublish, icon: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14', title: 'Open formats', text: 'Export to openLCA, CSV or JSON. Each release has a DOI, so a result can be cited and repeated.' },
+  { art: artFormats, icon: 'M12 4v11m0 0-4-4m4 4 4-4M5 19h14', title: 'Open formats', text: 'Export to openLCA, CSV or JSON. Each release has a DOI, so a result can be cited and repeated.' },
 ]
 
 const STEPS = [
