@@ -319,6 +319,15 @@ export default function Review() {
   const waiting = (items.data ?? []).filter((it) => it.status === 'pending')
   const chosen = waiting.filter((it) => picked.has(it.id)).map((it) => it.id)
   const pick = (id: number, on: boolean) => setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
+  const allPicked = waiting.length > 0 && chosen.length === waiting.length
+  const pickAll = (on: boolean) => setPicked(on ? new Set(waiting.map((it) => it.id)) : new Set())
+  const bulk = useAction()
+  // approve the selected values in one step: the API approves those the rules suggest approving and holds the rest
+  const approveAll = () => {
+    void bulk.run('approve', () => api.reviewAssistApprove(chosen),
+      (r) => `${fmtCount(r.approved.length, 'value')} approved as ${reviewer}.${r.held.length ? ` ${fmtCount(r.held.length, 'value')} held back: they have a failed check or need a look. Prepare the review to see why.` : ''}`)
+      .then((r) => { if (r) { setPicked(new Set()); setPlan(null); items.reload(); ready.reload() } })
+  }
   const openOne = (it: Item) => { setOpen(it); window.scrollTo?.({ top: 0, behavior: 'smooth' }) }
   const words = SHOW.find((s) => s.value === status)?.label.toLowerCase()
 
@@ -334,15 +343,17 @@ export default function Review() {
         {plan && <Prepared ids={plan} items={items.data ?? []} reviewer={reviewer} onOpen={openOne} onClose={() => setPlan(null)}
           onDone={() => { setPicked(new Set()); items.reload(); ready.reload() }} />}
         <Card title="Values"
-          intro={waiting.length > 0 ? 'Tick the values you want help with, then prepare the review: rules suggest scores and a decision for each, and say why.' : undefined}
+          intro={waiting.length > 0 ? 'Select values, then either prepare the review to read what the rules suggest for each and why, or approve the selected ones straight away. Approving takes the suggested scores and note; a value with a failed check or a doubt is never approved this way and stays in the queue.' : undefined}
           actions={waiting.length > 0 ? (
             <div className="cluster">
-              <Button size="sm" variant="ghost" onClick={() => setPicked(chosen.length === waiting.length ? new Set() : new Set(waiting.map((it) => it.id)))}>
-                {chosen.length === waiting.length ? 'Choose none' : `Choose all ${fmtInt(waiting.length)}`}
+              <Button size="sm" variant="ghost" onClick={() => pickAll(!allPicked)}>
+                {allPicked ? 'Select none' : `Select all ${fmtInt(waiting.length)}`}
               </Button>
-              <Button size="sm" variant="primary" disabled={chosen.length === 0} onClick={() => { setPlan(chosen); setOpen(null) }}>
+              <Button size="sm" disabled={chosen.length === 0} onClick={() => { setPlan(chosen); setOpen(null) }}>
                 Prepare review{chosen.length ? ` (${fmtInt(chosen.length)})` : ''}
               </Button>
+              <ConfirmButton size="sm" label={`Approve selected${chosen.length ? ` (${fmtInt(chosen.length)})` : ''}`} yes="Approve" disabled={!reviewer || chosen.length === 0} busy={bulk.busy === 'approve'}
+                question={`Of the ${fmtCount(chosen.length, 'selected value')}, approve those the rules suggest approving, with the suggested scores and note, recorded as ${reviewer}? The others stay in the queue.`} onYes={approveAll} />
             </div>
           ) : undefined}>
           {items.error ? <ErrorNote error={items.error} onRetry={items.reload} /> : (
@@ -350,9 +361,11 @@ export default function Review() {
               empty={<EmptyNote title={status === 'all' ? 'Nothing in the queue' : `Nothing ${words === 'waiting' ? 'waiting for review' : `marked “${words}”`}`}
                 hint={status === 'pending' ? 'New values appear here after the next extraction run.' : undefined} />}
               columns={[
-                { key: 'x', header: <span className="sr-only">Choose</span>, render: (it) => (it.status === 'pending' ? (
+                { key: 'x', header: waiting.length > 0
+                  ? <Checkbox checked={allPicked} onChange={pickAll} label={<span className="sr-only">Select all waiting values</span>} />
+                  : <span className="sr-only">Select</span>, render: (it) => (it.status === 'pending' ? (
                   <Checkbox checked={picked.has(it.id)} onChange={(on) => pick(it.id, on)}
-                    label={<span className="sr-only">Choose {String(ex(it).entity)}, {quantity(ex(it).quantity)}, {String(ex(it).period)}</span>} />
+                    label={<span className="sr-only">Select {String(ex(it).entity)}, {quantity(ex(it).quantity)}, {String(ex(it).period)}</span>} />
                 ) : null) },
                 { key: 'c', header: 'Company', rowHeader: true, render: (it) => String(ex(it).entity) },
                 { key: 'q', header: 'Quantity', render: (it) => quantity(ex(it).quantity) },
@@ -368,6 +381,7 @@ export default function Review() {
                 ) },
               ]} />
           )}
+          <Msg ok={bulk.ok} bad={bulk.bad} />
         </Card>
 
         {ready.error ? <ErrorNote error={ready.error} onRetry={ready.reload} /> : ready.data && ready.data.length > 0 && (

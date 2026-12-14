@@ -101,7 +101,7 @@ describe('Review', () => {
     render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
     const prepare = await screen.findByRole('button', { name: /^Prepare review/ })
     expect((prepare as HTMLButtonElement).disabled).toBe(true)                             // nothing chosen yet
-    fireEvent.click(screen.getByRole('button', { name: 'Choose all 2' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'Prepare review (2)' }))
     expect(await screen.findByText('The two readings differ.')).toBeTruthy()
     expect(callsTo(f, 'POST /review/assist')[0].body).toEqual({ ids: [5, 6] })
@@ -110,5 +110,22 @@ describe('Review', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Approve' }))
     expect(await screen.findByText(/1 value approved as/)).toBeTruthy()
     expect(callsTo(f, 'POST /review/assist/approve')[0].body).toEqual({ ids: [5] })
+  })
+
+  it('"Select all" then "Approve selected" approves in one confirmed step and says how many were held back', async () => {
+    const f = mockApi({
+      ...base, 'GET /review/queue': [item(5, 10), item(6, 20)],
+      'POST /review/assist/approve': { approved: [5], held: [{ id: 6, why: 'The two readings differ.' }] },
+    })
+    render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
+    const all = await screen.findByLabelText('Select all waiting values')
+    expect((screen.getByRole('button', { name: 'Approve selected' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(all)                                                                   // the box in the table's heading
+    expect(screen.getAllByLabelText('Select Acme Motors, Total energy, 2025-26').map((b) => (b as HTMLInputElement).checked)).toEqual([true, true])
+    fireEvent.click(screen.getByRole('button', { name: 'Approve selected (2)' }))
+    expect(callsTo(f, 'POST /review/assist/approve')).toHaveLength(0)                      // asks once more first
+    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }))
+    expect(await screen.findByText(/1 value approved as .* 1 value held back/)).toBeTruthy()
+    expect(callsTo(f, 'POST /review/assist/approve')[0].body).toEqual({ ids: [5, 6] })
   })
 })
