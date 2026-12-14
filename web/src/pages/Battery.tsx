@@ -5,7 +5,7 @@ import ReactECharts from 'echarts-for-react'
 import { useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Schemas } from '../api/client'
-import { Card, ChartFrame, DataTable, Field, PageShell, Segmented, Select, Stat } from '../components'
+import { Art, Card, ChartFrame, DataTable, Field, PageShell, Segmented, Select, Stat } from '../components'
 import type { ChartTheme } from '../hooks'
 import { fmtNum, fmtRange, MISSING } from '../lib/format'
 import { calc } from '../tools/calc'
@@ -116,7 +116,7 @@ export default function Battery() {
   const stale = q.stale ? 'is-stale' : undefined
 
   return (
-    <PageShell title="Battery pack"
+    <PageShell title="Battery pack" actions={<Art name="pack" className="calc-art calc-art--pack" />}
       intro="Per kWh of pack capacity, from mining to the factory gate plus end of life: LFP against NMC-811, imported cells against Indian assembly and a 2030 domestic chain, recycling against second life.">
       <Card flat className="calc-filters">
         <div className="calc-grid">

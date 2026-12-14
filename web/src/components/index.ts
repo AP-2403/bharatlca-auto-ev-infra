@@ -1,5 +1,6 @@
 // The shared kit: every screen builds from these and nothing else (see components/README.md for each one with an
 // example). Hooks are in ../hooks, formatting and error words in ../lib.
+export { Art, type ArtName } from './Art'
 export { AppSide, type SideGroup, type SideItem } from './AppSide'
 export { AppTopBar, type Area } from './AppTopBar'
 export { Badge, RoleBadge, type BadgeTone } from './Badge'

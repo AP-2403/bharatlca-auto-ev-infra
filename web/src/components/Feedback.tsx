@@ -4,6 +4,7 @@ import { useEffect, type ReactNode } from 'react'
 import { announce } from '../lib/announce'
 import { plainError } from '../lib/errors'
 import { Button } from './Button'
+import { Art, type ArtName } from './Art'
 import { cx } from './cx'
 
 /** A spinner with words. `note` is a second, quieter line for slow work ("This can take up to a minute.");
@@ -36,9 +37,17 @@ export function ErrorNote({ error, title, text, onRetry, retryLabel = 'Try again
 }
 
 /** Nothing to show, said calmly: "No submissions yet" plus the next step. Not an error. */
-export function EmptyNote({ title, hint, action, boxed, className }: { title: string; hint?: ReactNode; action?: ReactNode; boxed?: boolean; className?: string }) {
+export function EmptyNote({ title, hint, action, boxed, art, className }: {
+  title: string; hint?: ReactNode; action?: ReactNode; boxed?: boolean
+  /** the small picture above the words. A boxed note has one unless this is false: a magnifier when the title speaks
+   *  of a search or a match, an empty tray otherwise. */
+  art?: ArtName | false
+  className?: string
+}) {
+  const pic = art ?? (boxed ? (/match|search|no rows/i.test(title) ? 'note-search' : 'note-empty') : false)
   return (
     <div className={cx('empty', boxed && 'empty--boxed', className)}>
+      {pic && <Art name={pic} className="empty__art" />}
       <p className="empty__title">{title}</p>
       {hint && <p className="empty__hint">{hint}</p>}
       {action && <div className="empty__action">{action}</div>}

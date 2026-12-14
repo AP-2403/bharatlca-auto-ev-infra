@@ -33,17 +33,15 @@
 .db-hero-facts > span { padding: 4px 12px; border: 1px solid var(--line); border-radius: var(--r-pill); background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--text-muted); font-size: var(--fs-sm); }
 .db-hero-facts strong { color: var(--text); }
 .db-trace { width: 100%; max-width: 380px; justify-self: center; overflow: visible; }
-.db-trace .node rect, .db-trace .node circle { fill: var(--surface); stroke: var(--line); stroke-width: 1.2; filter: drop-shadow(0 6px 14px color-mix(in srgb, var(--text) 12%, transparent)); }
+.db-trace .node rect, .db-trace .node circle { fill: var(--surface); stroke: var(--art-ink); stroke-width: 2.6; }
 .db-trace text { fill: var(--text-muted); font: 11px var(--font-sans); }
 .db-trace text.big { fill: var(--text); font-size: 20px; font-weight: var(--fw-bold); }
-.db-trace .ln { stroke: var(--line); stroke-width: 4; stroke-linecap: round; }
-.db-trace .hl { fill: color-mix(in srgb, var(--warning) 40%, transparent); }
-.db-trace .n3 circle { fill: var(--accent-soft); stroke: var(--accent); }
-.db-trace .tick { fill: none; stroke: var(--accent); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-.db-trace .car { fill: none; stroke: var(--series-1); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
-.db-trace .flow { fill: none; stroke: color-mix(in srgb, var(--accent) 35%, transparent); stroke-width: 2; }
-.db-trace .flow.f2 { stroke: var(--accent); stroke-dasharray: 6 14; animation: db-flow 2.4s linear infinite; }
-.db-trace .dash { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-dasharray: 3 5; opacity: 0.7; }
+.db-trace .ln { stroke: var(--art-ink); stroke-width: 3.4; stroke-linecap: round; opacity: 0.55; }
+.db-trace .hl { fill: var(--art-mark); }
+.db-trace .tick { fill: none; stroke: var(--art-mark); stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.db-trace .flow { fill: none; stroke: color-mix(in srgb, var(--art-ink) 30%, transparent); stroke-width: 2.6; stroke-linecap: round; }
+.db-trace .flow.f2 { stroke: var(--art-ink); stroke-dasharray: 6 14; animation: db-flow 2.4s linear infinite; }
+.db-trace .dash { fill: none; stroke: var(--art-ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 3 6; opacity: 0.8; }
 .db-trace .node { animation: db-float 6s ease-in-out infinite; transform-box: fill-box; }
 .db-trace .n2 { animation-delay: -1.5s; }
 .db-trace .n3 { animation-delay: -3s; }
@@ -59,7 +57,7 @@
 .db-steps .tone-b { --tone: var(--series-1); }
 .db-steps .tone-c { --tone: var(--series-4); }
 .db-steps .tone-d { --tone: var(--series-2); }
-.db-step-icon { display: grid; place-items: center; width: 42px; height: 42px; margin-bottom: 12px; border-radius: var(--r-md); background: color-mix(in srgb, var(--tone) 14%, var(--surface)); color: var(--tone); }
+.db-step-art { display: flex; align-items: center; width: 58px; height: 46px; margin-bottom: 12px; }
 .db-step-n { position: absolute; top: 16px; right: 20px; color: color-mix(in srgb, var(--tone) 22%, transparent); font-size: 30px; font-weight: var(--fw-bold); line-height: 1; }
 :root[data-theme="dark"] .db-step-n { color: color-mix(in srgb, var(--tone) 38%, transparent); }
 @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .db-step-n { color: color-mix(in srgb, var(--tone) 38%, transparent); } }

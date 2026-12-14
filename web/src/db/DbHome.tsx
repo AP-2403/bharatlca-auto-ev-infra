@@ -2,38 +2,39 @@
 // so they are not repeated here.
 import { Link, useOutletContext } from 'react-router-dom'
 import { api } from '../api/client'
-import { PageShell } from '../components'
+import { Art, PageShell, type ArtName } from '../components'
+import carDark from '../assets/art/car-bev-dark.webp'
+import carLight from '../assets/art/car-bev-light.webp'
 import { useLoad } from '../hooks'
 import { fmtInt } from '../lib/format'
 import type { DbOutlet } from './shared'
 
-type Step = { title: string; body: string; to: string; link: string; icon: string; tone: string }
+type Step = { title: string; body: string; to: string; link: string; art: ArtName; tone: string }
 
-// icons: 24px line drawings, one path each
 const STEPS: Step[] = [
   {
     title: 'Open a table',
     body: 'Pick one in the side bar. Sort, filter or search it, and click a row to see the whole record.',
     to: '/db/t/process', link: 'Start with process', tone: 'a',
-    icon: 'M4 5h16v14H4zM4 10h16M4 15h16M10 5v14',
+    art: 'data-table',
   },
   {
     title: 'Search everything',
     body: 'Use the search box, or press / on a keyboard. Every table at once, small spelling mistakes forgiven.',
     to: '/db/search', link: 'Open search', tone: 'b',
-    icon: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14ZM16.5 16.5 21 21',
+    art: 'note-search',
   },
   {
     title: 'Follow a number to its source',
     body: 'Each value keeps its document, page, quoted text and the person who approved it.',
     to: '/db/t/provenance', link: 'See provenance', tone: 'c',
-    icon: 'M7 3h7l5 5v13H7zM14 3v5h5M10 13h6M10 17h4',
+    art: 'data-linked',
   },
   {
     title: 'Ask your own question',
     body: 'Write a read-only SQL query or start from an example, then chart or download the result.',
     to: '/db/query', link: 'Open Query', tone: 'd',
-    icon: 'm8 8-4 4 4 4m8-8 4 4-4 4m-5 3 2-14',
+    art: 'data-console',
   },
 ]
 
@@ -71,9 +72,7 @@ export default function DbHome() {
         {STEPS.map((s, i) => (
           <li key={s.title} className={`tone-${s.tone}`} style={{ '--i': i } as React.CSSProperties}>
             <Link to={s.to}>
-              <span className="db-step-icon" aria-hidden="true">
-                <svg viewBox="0 0 24 24" width="22" height="22"><path d={s.icon} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
-              </span>
+              <Art name={s.art} className="db-step-art" />
               <span className="db-step-n" aria-hidden="true">{i + 1}</span>
               <h3>{s.title}</h3>
               <p>{s.body}</p>
@@ -98,8 +97,8 @@ export default function DbHome() {
 function TraceArt() {
   return (
     <svg className="db-trace" viewBox="0 0 360 260" aria-hidden="true">
-      <path className="flow" d="M70 62 C 150 62, 120 130, 190 130 S 250 205, 300 205" />
-      <path className="flow f2" d="M70 62 C 150 62, 120 130, 190 130 S 250 205, 300 205" />
+      <path className="flow" d="M70 62 C 150 62, 120 130, 190 130 S 230 192, 262 192" />
+      <path className="flow f2" d="M70 62 C 150 62, 120 130, 190 130 S 230 192, 262 192" />
       <g transform="translate(18 26)"><g className="node n1">
         <rect width="104" height="72" rx="12" />
         <path className="ln" d="M16 22h52M16 34h70M16 46h40" />
@@ -115,9 +114,9 @@ function TraceArt() {
         <circle cx="26" cy="26" r="24" />
         <path className="tick" d="M15 27l8 8 14-16" />
       </g></g>
-      <g transform="translate(246 170)"><g className="node n4">
-        <rect width="96" height="62" rx="12" />
-        <path className="car" d="M16 40h64M22 40l8-14h34l8 14M30 46a5 5 0 1 0 0 .1M66 46a5 5 0 1 0 0 .1" />
+      <g transform="translate(228 162)"><g className="node n4 pic">
+        <image className="pic__light" href={carLight} width="124" height="58" />
+        <image className="pic__dark" href={carDark} width="124" height="58" />
       </g></g>
       <path className="dash" d="M244 118 C 262 100, 272 86, 278 76" />
     </svg>

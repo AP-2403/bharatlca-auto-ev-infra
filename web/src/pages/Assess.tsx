@@ -5,7 +5,7 @@
 import ReactECharts from 'echarts-for-react'
 import { useMemo, useState } from 'react'
 import { api, type BomOverride, type ScenarioIn, type Schemas } from '../api/client'
-import { Button, Card, ChartFrame, DataTable, ErrorNote, Field, Loading, PageShell, Segmented, Select, Stat, type Column } from '../components'
+import { Art, Button, Card, ChartFrame, DataTable, ErrorNote, Field, Loading, PageShell, Segmented, Select, Stat, type ArtName, type Column } from '../components'
 import { useLoad, type ChartTheme } from '../hooks'
 import { fmtNum, fmtPct, fmtRange, fmtSig, fmtUnit, MISSING } from '../lib/format'
 import { labelOf, STAGE_LABEL } from '../lib/labels'
@@ -60,6 +60,13 @@ function stageOption(t: ChartTheme, stages: Stage[], scale: number, unit: string
     }],
   }
 }
+
+// the life of a vehicle in five pictures, above the chart of its stages
+const LIFE: [ArtName, string][] = [['stage-materials', 'Materials'], ['stage-parts', 'Parts'], ['stage-assembly', 'Assembly'], ['stage-use', 'Use'], ['stage-recycle', 'End of life']]
+const CAR: Record<string, ArtName> = { BEV: 'car-bev', CNG: 'car-cng', 'strong-hybrid': 'car-hybrid' }
+/** the drawing for a vehicle: by what drives it, and a three-wheeler has its own */
+const carArt = (v: { id: string; powertrain: string; segment?: string }): ArtName =>
+  /3w/i.test(`${v.id} ${v.segment ?? ''}`) ? 'car-e3w' : CAR[v.powertrain] ?? 'car-petrol'
 
 function SupplierFootprints({ vehicleId, built }: { vehicleId: string; built: boolean }) {
   const q = useLoad(`components:${vehicleId}`, (signal) => calc.components(vehicleId, { signal }))
@@ -122,7 +129,8 @@ export default function Assess() {
   const built = overrides.length && !q.stale && res?.built_vehicle?.base_vehicle_id === vehicleId ? res.built_vehicle : null
 
   return (
-    <PageShell title="Assess" intro="The life-cycle greenhouse gases of one vehicle, in one Indian state, bought in one year.">
+    <PageShell title="Assess" intro="The life-cycle greenhouse gases of one vehicle, in one Indian state, bought in one year."
+      actions={chosen && <Art name={carArt(chosen)} className="calc-art" />}>
       <Card flat className="calc-filters">
         {cat.error ? <ErrorNote error={cat.error} onRetry={cat.reload} title="The vehicles could not be loaded." /> : (
           <div className="calc-grid">
@@ -181,6 +189,9 @@ export default function Assess() {
           </Card>
 
           <Card title="By life-cycle stage" intro={`${unit} · bar: middle value · line: 9 runs in 10`}>
+            <ol className="calc-life" aria-hidden="true">
+              {LIFE.map(([art, word]) => <li key={art}><Art name={art} /><span>{word}</span></li>)}
+            </ol>
             <ChartFrame height={40 + stages.length * 36}
               summary={top ? `Life-cycle emissions by stage; the largest is ${labelOf(STAGE_LABEL, top.stage)} at ${fmtUnit(top.value.median * scale, unit, d)}.` : 'Life-cycle emissions by stage.'}
               table={<DataTable caption="Emissions by life-cycle stage" plain rowKey={(s) => s.stage} rows={stages} columns={[

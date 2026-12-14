@@ -5,17 +5,19 @@ import { useLocation } from 'react-router-dom'
 import { accessOf, type Access } from '../auth/access'
 import { loginPath } from '../auth/next'
 import { useTitle } from '../hooks/useTitle'
+import { Art, type ArtName } from './Art'
 import { Brand } from './Brand'
 import { Button } from './Button'
 import { cx } from './cx'
 
 /** The shared card. `full` fills the screen and shows the brand (no top bar is on screen); otherwise it sits inside
  *  a layout that already has one. */
-export function StateCard({ title, children, actions, full, brand }: { title: string; children?: ReactNode; actions?: ReactNode; full?: boolean; brand?: boolean }) {
+export function StateCard({ title, children, actions, full, brand, art }: { title: string; children?: ReactNode; actions?: ReactNode; full?: boolean; brand?: boolean; art?: ArtName }) {
   return (
     <div className={cx('state-page', full && 'state-page--full')}>
       <section className="state-card">
         {(brand ?? full) && <Brand className="state-card__brand" />}
+        {art && <Art name={art} className="state-card__art" />}
         <h1 className="state-card__title" tabIndex={-1}>{title}</h1>
         {children}
         {actions && <div className="state-card__actions">{actions}</div>}
@@ -30,7 +32,7 @@ export function NotFound({ title = 'That page could not be found', text = 'The a
 }) {
   useTitle('Page not found')
   return (
-    <StateCard title={title} full={full} actions={actions ?? (
+    <StateCard title={title} full={full} art="note-lost" actions={actions ?? (
       <>
         <Button variant="primary" to={backTo ?? '/'}>{backLabel ?? 'Go to the home page'}</Button>
         {!backTo && <Button to="/db">Open the database</Button>}

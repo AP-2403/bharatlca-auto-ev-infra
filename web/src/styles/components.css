@@ -417,3 +417,16 @@ a.card--link:hover, .card--link:hover { box-shadow: var(--shadow-2); border-colo
   .stat__value { font-size: var(--fs-2xl); }
   .confirm { display: flex; }
 }
+
+/* Art: a flat drawing with a light and a dark version; the theme shows one (same three cases as the tokens) */
+.pic { display: inline-block; flex: none; line-height: 0; }
+.pic img { display: block; width: 100%; height: auto; }
+.pic .pic__dark { display: none; }
+:root[data-theme="dark"] .pic .pic__light { display: none; }
+:root[data-theme="dark"] .pic .pic__dark { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pic .pic__light { display: none; }
+  :root:not([data-theme="light"]) .pic .pic__dark { display: block; }
+}
+.empty__art { width: 84px; margin-bottom: var(--s-2); opacity: 0.9; }
+.state-card__art { width: 132px; margin-bottom: var(--s-4); }

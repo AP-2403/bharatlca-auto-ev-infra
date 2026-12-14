@@ -55,6 +55,7 @@ Breakpoints are literals, because CSS cannot read a variable inside @media. Only
      accent. Slots 2-4 are under 3:1 on white, so every chart carries labels and a table view. */
   --series-1: #257de0;
   --series-2: #f47230;
+  --art-ink: #0bb3a2; --art-mark: #f28c1e;   /* the two colours of the line drawings (components/Art), for diagrams drawn to match */
   --series-3: #00b894;
   --series-4: #f2a600;
   --chart-rest: #c5cbc7;
@@ -186,6 +187,7 @@ Breakpoints are literals, because CSS cannot read a variable inside @media. Only
   --sql-f: #e3b566;
   --series-1: #338ced;
   --series-2: #e76624;
+  --art-ink: #19dcc8; --art-mark: #ffa030;
   --series-3: #00a888;
   --series-4: #d28e05;
   --chart-rest: #4a544f;
@@ -236,6 +238,7 @@ Breakpoints are literals, because CSS cannot read a variable inside @media. Only
     --sql-f: #e3b566;
     --series-1: #338ced;
     --series-2: #e76624;
+    --art-ink: #19dcc8; --art-mark: #ffa030;
     --series-3: #00a888;
     --series-4: #d28e05;
     --chart-rest: #4a544f;
@@ -291,6 +294,7 @@ Breakpoints are literals, because CSS cannot read a variable inside @media. Only
   --key: #cf9bea;
   --series-1: #338ced;
   --series-2: #e76624;
+  --art-ink: #19dcc8; --art-mark: #ffa030;
   --series-3: #00a888;
   --series-4: #d28e05;
   --chart-rest: #4a544f;

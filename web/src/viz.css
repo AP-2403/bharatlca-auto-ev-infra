@@ -75,3 +75,11 @@
   .calc-facts dd { margin-bottom: var(--s-2); }
   .calc-range { min-height: var(--h-tap); }
 }
+
+/* the drawing beside a calculator page's title, and the five pictures of a vehicle's life above the stage chart */
+.calc-art { width: 150px; }
+.calc-art--pack { width: 120px; }
+.calc-life { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s-3); margin: 0 0 var(--s-4); padding: 0; list-style: none; }
+.calc-life li { display: flex; flex-direction: column; align-items: center; gap: var(--s-1); flex: 1 1 64px; font-size: var(--fs-xs); color: var(--text-muted); }
+.calc-life .pic { width: 52px; }
+@media (max-width: 600px) { .calc-art { display: none; } .calc-life .pic { width: 40px; } }
