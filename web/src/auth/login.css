@@ -15,12 +15,13 @@
 .lg-bg span:nth-child(1) { width: 520px; height: 520px; left: -120px; top: -120px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .lg-bg span:nth-child(2) { width: 560px; height: 560px; right: -160px; bottom: -180px; background: color-mix(in srgb, var(--teal) 18%, transparent); animation-delay: -8s; }
 .lg-bg span:nth-child(3) { width: 360px; height: 360px; left: 40%; top: 30%; background: color-mix(in srgb, var(--info) 14%, transparent); animation-delay: -15s; }
-/* two thin rings turning slowly behind the text, and the logo's glow breathing */
-.lg-bg i { position: absolute; left: 22%; top: 50%; width: 720px; height: 720px; margin: -360px 0 0 -360px; border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--teal) 16%, transparent); border-top-color: color-mix(in srgb, var(--accent) 55%, transparent);
-  animation: lg-turn 46s linear infinite; }
-.lg-bg i:last-child { width: 480px; height: 480px; margin: -240px 0 0 -240px; border-color: color-mix(in srgb, var(--accent) 12%, transparent);
-  border-bottom-color: color-mix(in srgb, var(--teal) 60%, transparent); animation-duration: 30s; animation-direction: reverse; }
+/* the orbits picture sits behind the headline, centred on it and sized in the headline's own em so the rings
+   stay inside the left column and never reach the card; it sways and breathes slowly */
+.lg-pitch { position: relative; isolation: isolate; }
+.lg-orbit { position: absolute; z-index: var(--z-behind); font-size: clamp(2.2rem, 4.4vw, 3.4rem); left: 4.2em; top: 1.15em; width: 14.5em; max-width: none; height: auto;
+  translate: -50% -50%; opacity: 0.55; pointer-events: none;
+  mask-image: radial-gradient(closest-side, currentColor 70%, transparent); -webkit-mask-image: radial-gradient(closest-side, currentColor 70%, transparent);
+  animation: lg-sway 22s ease-in-out infinite alternate; }
 .lg-top { display: flex; align-items: center; min-height: 64px; padding: 0 clamp(18px, 5vw, 56px); }
 .lg-top .brand { font-size: var(--fs-2xl); gap: 12px; }
 .lg-top .brand__mark { width: 28px; height: 28px; border-radius: 9px; animation: lg-breathe 5s ease-in-out infinite; }
@@ -92,7 +93,7 @@
 .lg-roles-fold .lg-roles { margin-top: var(--s-3); max-width: none; }
 .lg-roles-fold .lg-roles li { grid-template-columns: 96px 1fr; }
 @keyframes lg-drift { to { transform: translate(60px, 40px) scale(1.1); } }
-@keyframes lg-turn { to { transform: rotate(360deg); } }
+@keyframes lg-sway { from { transform: rotate(-2deg) scale(1); } to { transform: rotate(2deg) scale(1.03); } }
 @keyframes lg-blink { 50% { opacity: 0; } }
 @keyframes lg-breathe { 50% { box-shadow: 0 0 34px var(--glow-accent); } }
 @keyframes lg-letter { from { opacity: 0; filter: blur(6px); color: var(--accent-2); text-shadow: 0 0 18px var(--glow-accent); }
@@ -101,7 +102,6 @@
 @media (max-width: 860px) {
   .lg-main { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .lg-pitch { display: none; }
-  .lg-bg i { left: 50%; top: 30%; opacity: 0.6; }
 }
 /* phone: 40px tap targets for the small links and the show-password button */
 @media (max-width: 600px) {

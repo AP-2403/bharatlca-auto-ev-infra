@@ -293,7 +293,8 @@ a.card--link:hover, .card--link:hover { box-shadow: var(--shadow-2); border-colo
 /* =================================================================== brand and top bar */
 .brand { display: inline-flex; align-items: center; gap: 10px; min-height: var(--h-tap); color: var(--text); font-size: var(--fs-xl); font-weight: var(--fw-bold); letter-spacing: -0.01em; line-height: 1; text-decoration: none; white-space: nowrap; }
 .brand:hover { text-decoration: none; }
-.brand__mark { flex: none; width: 22px; height: 22px; border-radius: 7px; background: conic-gradient(from 210deg, var(--brand-1), var(--brand-2), var(--brand-3), var(--brand-1)); }
+/* the logo (assets/art/logo-mark.webp): a rounded tile with its own colours, the same in both themes */
+.brand__mark { flex: none; width: 24px; height: 24px; border-radius: 7px; background: url('../assets/art/logo-mark.webp') center / cover no-repeat; }
 .brand__area { color: var(--text-muted); font-size: var(--fs-md); font-weight: var(--fw-medium); letter-spacing: 0; padding-left: 10px; border-left: 1px solid var(--line); line-height: 1.4; }
 .skin-night .brand__mark { box-shadow: 0 0 18px var(--glow-accent); }
 

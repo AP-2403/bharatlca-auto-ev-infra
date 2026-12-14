@@ -13,6 +13,7 @@ import { localPrefs, NAME_MAX, normalize } from '../settings/prefs'
 import { useAuth, type AuthUser } from './useAuth'
 import { safeNext, signInReason, type SignInReason } from './next'
 import './login.css'
+import artOrbits from '../assets/art/orbits.webp'
 
 type Mode = 'in' | 'up'
 
@@ -93,11 +94,12 @@ export default function Login() {
   return (
     <div className="lg skin-night">
       <SkipLink />
-      <div className="lg-bg" aria-hidden="true"><span /><span /><span /><i /><i /></div>
+      <div className="lg-bg" aria-hidden="true"><span /><span /><span /></div>
       <header className="lg-top"><Brand /></header>
 
       <main className="lg-main" id={MAIN_ID} tabIndex={-1}>
         <section className="lg-pitch" aria-labelledby="lg-pitch-title">
+          <img className="lg-orbit" src={artOrbits} alt="" decoding="async" />
           <Typed id="lg-pitch-title" lines={PITCH} />
           <ul className="lg-has" aria-label="What is inside">
             <li>Open database</li>

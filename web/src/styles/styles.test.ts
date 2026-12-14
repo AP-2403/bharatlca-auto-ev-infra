@@ -142,7 +142,7 @@ describe('the boot page', () => {
   it('has a name, a description, an icon and a line to show while the app loads or when scripts are off', () => {
     expect(html).toMatch(/<title>BharatLCA<\/title>/)
     expect(html).toMatch(/<meta name="description"\s+content="[^"]{40,}"/)
-    expect(html).toMatch(/<link rel="icon"[^>]+favicon\.svg/)
+    expect(html).toMatch(/<link rel="icon"[^>]+favicon-48\.png/)
     expect(html).toMatch(/<div class="boot" role="status">/)
     expect(html).toContain('<noscript>')
     expect(html).toMatch(/<html lang="en/)
