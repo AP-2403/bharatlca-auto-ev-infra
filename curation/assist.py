@@ -3,8 +3,9 @@ queue, and a question assistant (PDF Fig. 2 step 5 "Approve: human sign-off, DQI
 
   suggest(item, siblings)      scores, decision, note and explanation of one value: written rules, no model call
   suggest_all(conn, ids)       the same for chosen values of the queue (all waiting values when ids is empty)
-  approve(conn, ids, who)      a signed-in person approves the chosen values the rules suggest approving; the others
-                               are held back with the reason
+  decide_suggested(conn, ids, who, decision)
+                               a signed-in person approves, rejects or sends back the chosen values for which the
+                               rules suggest that same decision; the others are held back with the reason
   ask(conn, id, question, who) one question about one value, answered by the language model from that value's
                                record; the exchange is kept in audit_log
   questions(conn, id)          the exchanges kept for a value
@@ -27,10 +28,12 @@ Assumptions register:
            before in the same report by more than a factor of two, or when the same report gives two different
            numbers for the same quantity and year. Otherwise approve; a value with no second source is approved with
            a note that says so.
-  A-N3-13  An assisted approval is a person's approval: it is made by a signed-in admin, recorded under that
-           account, and applies only to the values that admin chose. The rules never approve by themselves, and a
-           value held back by A-N3-12 can only be decided on its own card. The audit log marks these approvals as
-           assisted.
+  A-N3-13  An assisted decision is a person's decision: it is made by a signed-in admin, recorded under that
+           account, and applies only to the values that admin chose. One press takes one decision (approve, reject
+           or needs another look) and applies it only to the chosen values for which the rules suggest that same
+           decision; the rules never decide by themselves, and a value they leave for a person can only be decided
+           on its own card. An approval takes the suggested scores and note; a rejection or a send-back takes the
+           reason as its note. The audit log marks these decisions as assisted.
   A-N3-14  The question assistant answers from one value's record only: the value, the page text recorded when the
            report was read, the checks, the suggestion and the earlier exchanges on that value. It may propose other
            scores, another decision or another note; it cannot change the value, and nothing it proposes is applied
@@ -257,8 +260,13 @@ def suggest_all(conn: psycopg.Connection, ids: list[int] | None = None, today: d
     return [suggest(i, everything, today) for i in everything if i["id"] in want]
 
 
-def approve(conn: psycopg.Connection, ids: list[int], reviewer: str, today: dt.date | None = None) -> dict:
-    """A-N3-13: the signed-in admin approves the chosen values the rules suggest approving."""
+def decide_suggested(conn: psycopg.Connection, ids: list[int], reviewer: str, decision: str = "approve",
+                     today: dt.date | None = None) -> dict:
+    """A-N3-13: the signed-in admin takes one decision (approve, reject or re_extract) for the chosen values, and it
+    is applied only to those for which the rules suggest that same decision. The others are held back with the
+    reason. An approval takes the suggested scores and note; a rejection or a send-back takes the reason as note."""
+    if decision not in queue.DECISIONS:
+        raise AssistError(f"decision must be one of {queue.DECISIONS}")
     if not ids:
         raise AssistError("choose at least one value")
     done, held = [], []
@@ -266,15 +274,22 @@ def approve(conn: psycopg.Connection, ids: list[int], reviewer: str, today: dt.d
         it = queue.get(conn, s["id"])
         if it["status"] != "pending":
             held.append({"id": s["id"], "why": f"already {it['status']}"})
-        elif s["decision"] != "approve":
-            held.append({"id": s["id"], "why": s["reasons"][0] if s["reasons"] else s["decision_label"]})
+        elif s["decision"] != decision:
+            held.append({"id": s["id"], "why": f"suggested: {s['decision_label']}. {s['summary']}"})
         else:
+            note = s["note"] or f"Assisted review (A-N3-12): {s['summary']}"[:500]
             try:
-                queue.decide(conn, s["id"], reviewer, "approve", s["pedigree"], s["note"], assisted=True)
+                queue.decide(conn, s["id"], reviewer, decision, s["pedigree"], note, assisted=True)
                 done.append(s["id"])
             except queue.ReviewError as e:
                 held.append({"id": s["id"], "why": str(e)})
-    return {"approved": done, "held": held}
+    return {"decision": decision, "decided": done, "held": held}
+
+
+def approve(conn: psycopg.Connection, ids: list[int], reviewer: str, today: dt.date | None = None) -> dict:
+    """The approvals of decide_suggested, in the shape of POST /review/assist/approve."""
+    out = decide_suggested(conn, ids, reviewer, "approve", today)
+    return {"approved": out["decided"], "held": out["held"]}
 
 
 # ---------------------------------------------------------------- the question assistant (A-N3-14)

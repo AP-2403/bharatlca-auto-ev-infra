@@ -258,7 +258,7 @@ function Prepared({ ids, items, reviewer, onOpen, onClose, onDone }: {
             { key: 'w', header: 'Why', render: (r) => <span className="text-muted">{r.summary}</span> },
             { key: 'o', header: <span className="sr-only">Open</span>, render: (r) => {
               const it = byId.get(r.id)
-              return it ? <Button size="sm" variant="ghost" onClick={() => onOpen(it)} aria-label={`Open ${String(ex(it).entity)}, ${quantity(ex(it).quantity)}`}>Open</Button> : null
+              return it ? <Button size="sm" onClick={() => onOpen(it)} aria-label={`Open ${String(ex(it).entity)}, ${quantity(ex(it).quantity)}`}>Open</Button> : null
             } },
           ]} />
           <Msg bad={act.bad} />
@@ -321,12 +321,25 @@ export default function Review() {
   const pick = (id: number, on: boolean) => setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n })
   const allPicked = waiting.length > 0 && chosen.length === waiting.length
   const pickAll = (on: boolean) => setPicked(on ? new Set(waiting.map((it) => it.id)) : new Set())
+  // what the rules suggest for every waiting value, so the list can show it and the three buttons can count
+  const hints = useLoad(status === 'pending' && waiting.length > 0 ? `review-hints:${waiting.map((it) => it.id).join(',')}` : null, (signal) => api.reviewAssist([], signal))
+  const hint = new Map((hints.data?.items ?? []).map((a) => [a.id, a]))
+  const count = (d: Assist['decision']) => chosen.filter((id) => hint.get(id)?.decision === d).length
   const bulk = useAction()
-  // approve the selected values in one step: the API approves those the rules suggest approving and holds the rest
-  const approveAll = () => {
-    void bulk.run('approve', () => api.reviewAssistApprove(chosen),
-      (r) => `${fmtCount(r.approved.length, 'value')} approved as ${reviewer}.${r.held.length ? ` ${fmtCount(r.held.length, 'value')} held back: they have a failed check or need a look. Prepare the review to see why.` : ''}`)
+  // one decision for the selected values: the API applies it only where the rules suggest that same decision
+  const DONE = { approve: 'approved', reject: 'rejected', re_extract: 'sent back for another look' } as const
+  const decideAll = (decision: keyof typeof DONE) => {
+    void bulk.run(decision, () => api.reviewAssistDecide(chosen, decision),
+      (r) => `${fmtCount(r.decided.length, 'value')} ${DONE[decision]} as ${reviewer}.${r.held.length ? ` ${fmtCount(r.held.length, 'other selected value')} left in the queue.` : ''}`)
       .then((r) => { if (r) { setPicked(new Set()); setPlan(null); items.reload(); ready.reload() } })
+  }
+  const bulkButton = (decision: keyof typeof DONE, label: string, verb: string, danger?: boolean) => {
+    const n = count(decision)
+    return (
+      <ConfirmButton size="sm" label={`${label}${chosen.length ? ` (${fmtInt(n)})` : ''}`} yes={verb} danger={danger} disabled={!reviewer || n === 0} busy={bulk.busy === decision}
+        question={`${verb} the ${fmtCount(n, 'selected value')} for which the rules suggest it, recorded as ${reviewer}? The other selected values stay in the queue.`}
+        onYes={() => decideAll(decision)} />
+    )
   }
   const openOne = (it: Item) => { setOpen(it); window.scrollTo?.({ top: 0, behavior: 'smooth' }) }
   const words = SHOW.find((s) => s.value === status)?.label.toLowerCase()
@@ -343,7 +356,7 @@ export default function Review() {
         {plan && <Prepared ids={plan} items={items.data ?? []} reviewer={reviewer} onOpen={openOne} onClose={() => setPlan(null)}
           onDone={() => { setPicked(new Set()); items.reload(); ready.reload() }} />}
         <Card title="Values"
-          intro={waiting.length > 0 ? 'Select values, then either prepare the review to read what the rules suggest for each and why, or approve the selected ones straight away. Approving takes the suggested scores and note; a value with a failed check or a doubt is never approved this way and stays in the queue.' : undefined}
+          intro={waiting.length > 0 ? 'The Suggested column shows what the rules propose for each value. Select values, then approve, send back or reject them in one step: each button acts only on the selected values with that same suggestion, and the number on it says how many. Prepare the review to read the reasons first.' : undefined}
           actions={waiting.length > 0 ? (
             <div className="cluster">
               <Button size="sm" variant="ghost" onClick={() => pickAll(!allPicked)}>
@@ -352,8 +365,9 @@ export default function Review() {
               <Button size="sm" disabled={chosen.length === 0} onClick={() => { setPlan(chosen); setOpen(null) }}>
                 Prepare review{chosen.length ? ` (${fmtInt(chosen.length)})` : ''}
               </Button>
-              <ConfirmButton size="sm" label={`Approve selected${chosen.length ? ` (${fmtInt(chosen.length)})` : ''}`} yes="Approve" disabled={!reviewer || chosen.length === 0} busy={bulk.busy === 'approve'}
-                question={`Of the ${fmtCount(chosen.length, 'selected value')}, approve those the rules suggest approving, with the suggested scores and note, recorded as ${reviewer}? The others stay in the queue.`} onYes={approveAll} />
+              {bulkButton('approve', 'Approve selected', 'Approve')}
+              {bulkButton('re_extract', 'Another look for selected', 'Send back')}
+              {bulkButton('reject', 'Reject selected', 'Reject', true)}
             </div>
           ) : undefined}>
           {items.error ? <ErrorNote error={items.error} onRetry={items.reload} /> : (
@@ -370,13 +384,14 @@ export default function Review() {
                 { key: 'c', header: 'Company', rowHeader: true, render: (it) => String(ex(it).entity) },
                 { key: 'q', header: 'Quantity', render: (it) => quantity(ex(it).quantity) },
                 { key: 'fy', header: 'Year', nowrap: true, render: (it) => String(ex(it).period) },
-                { key: 'v', header: 'Value', numeric: true, render: (it) => shown(ex(it).value) },
-                { key: 'u', header: 'Unit', render: (it) => String(ex(it).unit ?? '') },
+                { key: 'v', header: 'Value', numeric: true, render: (it) => <>{shown(ex(it).value)}<br /><span className="text-muted">{String(ex(it).unit ?? '')}</span></> },
                 { key: 'p', header: 'Page', numeric: true, render: (it) => it.page ?? MISSING },
                 { key: 'k', header: 'Checks', render: (it) => <Tally checks={it.checks} /> },
-                { key: 's', header: 'Status', render: (it) => <StatusBadge status={it.status} /> },
+                ...(status === 'pending' ? [{ key: 'g', header: 'Suggested', render: (it: Item) => (hint.get(it.id) ? <Suggested decision={hint.get(it.id)!.decision} /> : <span className="text-muted">{MISSING}</span>) }] : []),
+                // every row of the Waiting view has the same status, so the column gives way to the suggestion
+                ...(status === 'pending' ? [] : [{ key: 's', header: 'Status', render: (it: Item) => <StatusBadge status={it.status} /> }]),
                 { key: 'o', header: <span className="sr-only">Open</span>, render: (it) => (
-                  <Button size="sm" variant={open?.id === it.id ? 'primary' : 'ghost'} onClick={() => openOne(it)}
+                  <Button size="sm" variant={open?.id === it.id ? 'primary' : undefined} onClick={() => openOne(it)}
                     aria-label={`Open ${String(ex(it).entity)}, ${quantity(ex(it).quantity)}`}>Open</Button>
                 ) },
               ]} />

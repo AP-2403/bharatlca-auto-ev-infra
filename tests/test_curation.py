@@ -544,6 +544,21 @@ def test_assisted_approval_and_questions(conn):
         assert cur.fetchone()[0]["assisted"] is True
     assert assist.approve(conn, [fine["id"]], "Meera") == {"approved": [], "held": [{"id": fine["id"],
                                                                                     "why": "already approved"}]}
+    # one decision for chosen values, applied only where the rules suggest that same decision
+    with pytest.raises(assist.AssistError):
+        assist.decide_suggested(conn, [wrong["id"]], "Meera", "delete")
+    other = rows[("scope2", "2024-25")]
+    sug = plan[wrong["id"]]["decision"]
+    assert sug in ("reject", "re_extract")
+    sent = assist.decide_suggested(conn, [wrong["id"], other["id"]], "Meera", sug)
+    assert sent["decided"] == [wrong["id"]] and sent["held"][0]["id"] == other["id"]
+    assert sent["held"][0]["why"].startswith("suggested: Approve")
+    back = queue.get(conn, wrong["id"])
+    assert back["status"] == queue.STATUS[sug] and back["note"].startswith("Assisted review") and back["pedigree"] is None
+    assert queue.get(conn, other["id"])["status"] == "pending"
+    with conn.cursor() as cur:
+        cur.execute("UPDATE review_item SET status = 'pending', reviewer = NULL, decided_at = NULL, note = NULL "
+                    "WHERE id = %s", (wrong["id"],))                 # back in the queue for the questions below
     with pytest.raises(queue.ReviewError, match="person"):         # the rules never approve by themselves
         queue.decide(conn, rows[("scope2", "2025-26")]["id"], "n3", "approve", PED, assisted=True)
 
@@ -594,6 +609,11 @@ def test_assisted_review_api(conn, monkeypatch):
     assert cl.post("/review/assist/approve", json={"ids": []}).status_code == 422
     done = cl.post("/review/assist/approve", json={"ids": [one]})
     assert done.status_code == 200 and done.json() == {"approved": [one], "held": []}
+    two = r["items"][1]["id"]
+    assert cl.post("/review/assist/decide", json={"ids": [two], "decision": "bogus"}).status_code == 422
+    held = cl.post("/review/assist/decide", json={"ids": [two], "decision": "reject"}).json()
+    assert held["decided"] == [] and held["held"][0]["id"] == two          # the rules suggest approving it
+    assert cl.post("/review/assist/decide", json={"ids": [two], "decision": "approve"}).json()["decided"] == [two]
     assert cl.get(f"/review/{one}/questions").json() == [] and cl.get("/review/999999/questions").status_code == 404
     assert cl.post(f"/review/{one}/ask", json={}).status_code == 422
     off = cl.post(f"/review/{one}/ask", json={"question": "why 2?"})

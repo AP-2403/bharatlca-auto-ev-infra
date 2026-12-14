@@ -223,6 +223,9 @@ export const api = {
     request<{ assistant: boolean; items: Schemas['ReviewAssist'][] }>('/review/assist', { method: 'POST', body: JSON.stringify({ ids }), signal }),
   reviewAssistApprove: (ids: number[]) =>
     request<{ approved: number[]; held: { id: number; why: string }[] }>('/review/assist/approve', { method: 'POST', body: JSON.stringify({ ids }) }),
+  /** One decision for the chosen values, applied only where the rules suggest that same decision. */
+  reviewAssistDecide: (ids: number[], decision: 'approve' | 'reject' | 're_extract') =>
+    request<{ decision: string; decided: number[]; held: { id: number; why: string }[] }>('/review/assist/decide', { method: 'POST', body: JSON.stringify({ ids, decision }) }),
   reviewQuestions: (id: number, signal?: AbortSignal) => request<Schemas['ReviewAnswer'][]>(`/review/${id}/questions`, { signal }),
   reviewAsk: (id: number, question: string) =>
     request<Schemas['ReviewAnswer']>(`/review/${id}/ask`, { method: 'POST', body: JSON.stringify({ question }) }),

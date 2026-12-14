@@ -104,7 +104,7 @@ describe('Review', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Select all 2' }))
     fireEvent.click(screen.getByRole('button', { name: 'Prepare review (2)' }))
     expect(await screen.findByText('The two readings differ.')).toBeTruthy()
-    expect(callsTo(f, 'POST /review/assist')[0].body).toEqual({ ids: [5, 6] })
+    expect(callsTo(f, 'POST /review/assist').map((c) => c.body)).toContainEqual({ ids: [5, 6] })
     fireEvent.click(screen.getByRole('button', { name: 'Approve the 1 suggested value' }))
     expect(callsTo(f, 'POST /review/assist/approve')).toHaveLength(0)                      // asks once more first
     fireEvent.click(await screen.findByRole('button', { name: 'Approve' }))
@@ -112,20 +112,24 @@ describe('Review', () => {
     expect(callsTo(f, 'POST /review/assist/approve')[0].body).toEqual({ ids: [5] })
   })
 
-  it('"Select all" then "Approve selected" approves in one confirmed step and says how many were held back', async () => {
+  it('"Select all", then one button per suggestion: each decides only the selected values with that suggestion', async () => {
     const f = mockApi({
-      ...base, 'GET /review/queue': [item(5, 10), item(6, 20)],
-      'POST /review/assist/approve': { approved: [5], held: [{ id: 6, why: 'The two readings differ.' }] },
+      ...base, 'GET /review/queue': [item(5, 10), item(6, 20), item(7, 30)],
+      'POST /review/assist': { assistant: false, items: [assist(5, 'approve'), assist(6, 'reject'), assist(7, 'reject')] },
+      'POST /review/assist/decide': { decision: 'reject', decided: [6, 7], held: [{ id: 5, why: 'suggested: Approve.' }] },
     })
     render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
     const all = await screen.findByLabelText('Select all waiting values')
-    expect((screen.getByRole('button', { name: 'Approve selected' }) as HTMLButtonElement).disabled).toBe(true)
+    expect((screen.getByRole('button', { name: 'Reject selected' }) as HTMLButtonElement).disabled).toBe(true)      // nothing selected
     fireEvent.click(all)                                                                   // the box in the table's heading
-    expect(screen.getAllByLabelText('Select Acme Motors, Total energy, 2025-26').map((b) => (b as HTMLInputElement).checked)).toEqual([true, true])
-    fireEvent.click(screen.getByRole('button', { name: 'Approve selected (2)' }))
-    expect(callsTo(f, 'POST /review/assist/approve')).toHaveLength(0)                      // asks once more first
-    fireEvent.click(await screen.findByRole('button', { name: 'Approve' }))
-    expect(await screen.findByText(/1 value approved as .* 1 value held back/)).toBeTruthy()
-    expect(callsTo(f, 'POST /review/assist/approve')[0].body).toEqual({ ids: [5, 6] })
+    expect(screen.getAllByLabelText('Select Acme Motors, Total energy, 2025-26').map((b) => (b as HTMLInputElement).checked)).toEqual([true, true, true])
+    expect(await screen.findByRole('button', { name: 'Approve selected (1)' })).toBeTruthy()         // the counts follow the suggestions
+    expect((screen.getByRole('button', { name: 'Another look for selected (0)' }) as HTMLButtonElement).disabled).toBe(true)
+    fireEvent.click(screen.getByRole('button', { name: 'Reject selected (2)' }))
+    expect(callsTo(f, 'POST /review/assist/decide')).toHaveLength(0)                       // asks once more first
+    expect(await screen.findByText(/Reject the 2 selected values for which the rules suggest it/)).toBeTruthy()
+    fireEvent.click(screen.getByRole('button', { name: 'Reject' }))
+    expect(await screen.findByText(/2 values rejected as .* 1 other selected value left in the queue/)).toBeTruthy()
+    expect(callsTo(f, 'POST /review/assist/decide')[0].body).toEqual({ ids: [5, 6, 7], decision: 'reject' })
   })
 })

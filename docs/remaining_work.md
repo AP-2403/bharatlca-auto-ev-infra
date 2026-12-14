@@ -79,13 +79,16 @@ published the same day (DOI 10.5281/zenodo.25188295) and the review queue was lo
         Loaded on the local and the hosted database on 14 Dec (247 pending, 23 reports).
         Assisted review (14 Dec, A-N3-11 to A-N3-14): tick values, "Prepare review", and written rules suggest
         the five scores, a decision and a note for each, with the reasons. On the 247 values they suggest
-        approving 116, rejecting 47 (not on the cited page, or not the number that balances), another look for 82
-        and leave 2 for a person. One confirmed press approves the suggested ones under the reviewer's name.
+        approving 116, rejecting 64 (not on the cited page, or not the number that balances), another look for 49
+        and leave 18 for a person (16 with no plausible range for their output yet, 2 with a large change on the
+        year before). The list shows each suggestion; "Select all" and one confirmed press per decision
+        (approve, another look, reject) decide the selected values with that suggestion under the reviewer's
+        name.
         Each value's card explains the suggestion and has a question box answered by the AI model from that
         value's record (needs `GEMINI_API_KEY`; set it on Vercel to use it on the hosted site).
 - [x] **Review queue page** (`/tools/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`; assisted review: `/review/assist`,
-      `/review/assist/approve`, `/review/{id}/ask`, `/review/{id}/questions`).
+      `/review/assist/approve`, `/review/assist/decide`, `/review/{id}/ask`, `/review/{id}/questions`).
 - [x] **AI-extraction validation.** Scored on 10 Dec (`python -m curation.gold score`): Gemini precision 80.2 %
       (95 % interval 67–94), recall 100 %, precision after the checks 95.0 % on 182 gold values; in validation
       report section 3. Below the 300-value target and single-labelled (see A).

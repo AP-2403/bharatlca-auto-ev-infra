@@ -3630,6 +3630,62 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/review/assist/decide": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** One decision for the chosen values, applied only where the rules suggest that same decision (A-N3-13); admins only */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": {
+                        ids: number[];
+                        /** @enum {string} */
+                        decision: "approve" | "reject" | "re_extract";
+                    };
+                };
+            };
+            responses: {
+                /** @description OK */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            /** @enum {string} */
+                            decision: "approve" | "reject" | "re_extract";
+                            decided: number[];
+                            held: {
+                                id: number;
+                                why: string;
+                            }[];
+                        };
+                    };
+                };
+                401: components["responses"]["NoSession"];
+                403: components["responses"]["NotAdmin"];
+                404: components["responses"]["NotFound"];
+                422: components["responses"]["Invalid"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/review/{item_id}/questions": {
         parameters: {
             query?: never;

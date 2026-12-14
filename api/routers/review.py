@@ -94,6 +94,14 @@ def review_assist_approve(body: dict, _admin: auth.Admin):
     return _assist(assist.approve, _ids(body), recorded_label(_admin))
 
 
+@router.post("/review/assist/decide")
+def review_assist_decide(body: dict, _admin: auth.Admin):
+    """The signed-in admin takes one decision (approve, reject or re_extract) for the chosen values; it is applied
+    only to those for which the rules suggest that same decision, and the others are held back (A-N3-13)."""
+    from curation import assist
+    return _assist(assist.decide_suggested, _ids(body), recorded_label(_admin), str(body.get("decision") or ""))
+
+
 @router.get("/review/{item_id}/questions")
 def review_questions(item_id: int, _admin: auth.Admin):
     """The questions asked about one value and the answers given (A-N3-14)."""

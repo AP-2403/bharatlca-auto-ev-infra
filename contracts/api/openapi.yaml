@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BharatLCA-Auto API
-  version: "1.4.0"
+  version: "1.5.0"
   description: |
     The contract between the dashboard (web/, whose types web/src/api/schema.d.ts are generated from this
     file) and the API (api/). tests/test_contract.py checks that the API serves exactly the operations listed
@@ -9,6 +9,8 @@ info:
     Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
 
     Changes
+    - 1.5.0 (additive): POST /review/assist/decide takes one decision (approve, reject or re_extract) for chosen
+      values and applies it only to those for which the rules suggest that same decision.
     - 1.4.0 (additive): assisted review. POST /review/assist gives suggested scores, a suggested decision, a
       note and a written explanation for chosen values of the review queue (written rules, no model call);
       POST /review/assist/approve lets the signed-in admin approve the chosen values the rules suggest
@@ -1215,6 +1217,43 @@ paths:
                 required: [approved, held]
                 properties:
                   approved: { type: array, items: { type: integer } }
+                  held:
+                    type: array
+                    items:
+                      type: object
+                      required: [id, why]
+                      properties:
+                        id: { type: integer }
+                        why: { type: string }
+  /review/assist/decide:
+    post:
+      tags: [review]
+      summary: One decision for the chosen values, applied only where the rules suggest that same decision (A-N3-13); admins only
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ids, decision]
+              properties:
+                ids: { type: array, items: { type: integer }, minItems: 1 }
+                decision: { type: string, enum: [approve, reject, re_extract] }
+      responses:
+        "401": { $ref: "#/components/responses/NoSession" }
+        "403": { $ref: "#/components/responses/NotAdmin" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "422": { $ref: "#/components/responses/Invalid" }
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [decision, decided, held]
+                properties:
+                  decision: { type: string, enum: [approve, reject, re_extract] }
+                  decided: { type: array, items: { type: integer } }
                   held:
                     type: array
                     items:
