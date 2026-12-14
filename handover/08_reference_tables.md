@@ -1,6 +1,6 @@
 # 08 Reference tables (generated)
 
-Last updated: 14 Dec 2026 at commit e6bc962, by hand from the repository files (tables are exact; update them after changes).
+Last updated: 14 Dec 2026 at commit 05a6919, by hand from the repository files (tables are exact; update them after changes).
 
 ## Contents
 1. Repository map: every Python module
@@ -38,7 +38,7 @@ First line of each module's docstring.
 | `api/routers/meta.py` | About the service and its data: health, the release record, the source register, documents, states and the public landing page's showcase (A-AUTH-07: /health, /health/ready, /meta/release and /showcase answer without a session; the rest need one, a guest one is enough). | 185 |
 | `api/routers/provenance.py` | Where every value comes from: the trace of one value to its source, processes with their values, and the sign-off of sources by a reviewer (PDF §3: human approval of every value). | 154 |
 | `api/routers/quality.py` | Data quality: the summary of pedigree scores, sources and gap-filling, and the N4 data-gap ranking (read from the precomputed files, A-G-08), also as a spreadsheet. | 53 |
-| `api/routers/review.py` | N3, the review queue (PDF Fig. 2 "Approve"): values an AI extracted from company reports wait here for a person to approve, reject or send back; approved values of one company-year become a process template. The assisted review suggests scores and a decision by written rules and explains them, and a question assistant answers ab | 158 |
+| `api/routers/review.py` | N3, the review queue (PDF Fig. 2 "Approve"): values an AI extracted from company reports wait here for a person to approve, reject or send back; approved values of one company-year become a process template. The assisted review suggests scores and a decision by written rules and explains them, and a question assistant answers ab | 166 |
 | `api/routers/vault.py` | N8, the confidential supplier vault: one value in, only a receipt back; aggregates are shown only where enough suppliers contributed and none dominates (ingestion/vault.py). | 59 |
 | `api/service.py` | Computation behind the Assess / Compare / grid endpoints (contracts/api/openapi.yaml). | 746 |
 | `api/settings.py` | Site settings an admin can change from the app: sign-in and access, console and rate limits, the site banner and read-only maintenance. | 339 |
@@ -142,13 +142,13 @@ First line of each module's docstring.
 
 | File | What it does | Lines |
 |---|---|---|
-| `curation/assist.py` | N3 assisted review: suggested scores, a suggested decision and a written explanation for each value in the review queue, and a question assistant (PDF Fig. 2 step 5 "Approve: human sign-off, DQI set"). | 447 |
+| `curation/assist.py` | N3 assisted review: suggested scores, a suggested decision and a written explanation for each value in the review queue, and a question assistant (PDF Fig. 2 step 5 "Approve: human sign-off, DQI set"). | 462 |
 | `curation/checks.py` | N3 checks and triangulation (PDF Fig. 2 steps 3-4: "units, ranges, verbatim span"; "≥2 sources or flag"). | 244 |
 | `curation/extract.py` | N3 ingest and extract (PDF Fig. 2 steps 1-2; §6.2 "Working within Gemini free-tier rate limits"). | 238 |
 | `curation/gold.py` | N3 accuracy on the gold set (PDF §4.3 item 3: "a held-out gold set of ≥300 values from ≥20 documents, double-labelled. We report precision, recall and abstention before human review, with 95% confidence intervals"). | 166 |
 | `curation/label_tool.py` | Gold-set labelling helper (N3): a local page that shows each gold page of each report beside its blank rows. | 139 |
 | `curation/pipeline.py` | N3 verified AI curation, end to end (PDF Fig. 2): ingest -> extract -> check -> triangulate -> review queue. | 263 |
-| `curation/queue.py` | N3 review queue (PDF Fig. 2 step 5 "Approve: human sign-off, DQI set"; dashboard /review). | 274 |
+| `curation/queue.py` | N3 review queue (PDF Fig. 2 step 5 "Approve: human sign-off, DQI set"; dashboard /review). | 335 |
 | `curation/spec.py` | N3 extraction spec: what is extracted from a BRSR report, in which units, and what is plausible (PDF §3 N3, Fig. 2). | 137 |
 
 ### `insights/`
@@ -218,7 +218,7 @@ First line of each module's docstring.
 | `tests/test_contribute.py` | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid (Excel) submissions go template -> checks -> data-quality score -> reviewer approval -> release, every step is in the audit log, and the released data reaches the engine without a code change. | 615 |
 | `tests/test_cs_c_body.py` | CS-C body materials (validation/cs_c_body.py): elasticities, taxonomy bands, the per-car arithmetic. | 34 |
 | `tests/test_cs_e3w.py` | e-3W case (validation/cs_e3w.py): BOMs match the kerb masses, the deterministic run is consistent, ITF benchmark. | 68 |
-| `tests/test_curation.py` | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake transport), cache and throttle, replay, gold-set scoring, and the review queue with its API. | 606 |
+| `tests/test_curation.py` | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake transport), cache and throttle, replay, gold-set scoring, and the review queue with its API. | 681 |
 | `tests/test_cutoff.py` | PDF §4.1 cut-off rule on the CS-A vehicles (validation/cutoff.py). | 15 |
 | `tests/test_dbexplorer.py` | Database explorer (api/dbexplorer.py): every /db route against the CS-A catalogue in the test database, through the read-only login. The security tests are the point of the file: what the public query console can reach is decided by PostgreSQL (db/migrations/001_explorer.sql), and each refusal is checked here (A-DB-01 to A-DB-03 | 995 |
 | `tests/test_deploy.py` | Deployment pieces (docs/deploy.md): pooler-safe connections (db/connect.py, A-DEP-04), the Secure session cookie behind a TLS proxy (api/auth.py, A-AUTH-06), the hosted entry point (api/hosted.py) and the Neon loader's guards (scripts/neon_load.py). Only the loader's refusal of a database that holds data uses PostgreSQL (a throw | 223 |
@@ -369,17 +369,18 @@ First line of each module's docstring.
 | POST | `/review/{item_id}/decision` | review_decision | Human sign-off: approve (pedigree required; not on a failed check; a flag needs a note), reject, re_extract. The reviewer is the signed-in admin (A-C-03). |
 | POST | `/review/assist` | review_assist | Suggested scores, decision, note and a written explanation for the chosen values, by written rules and with no model call (A-N3-11, A-N3-12); every waiting value when `ids` is empty. `assistant` says whether the question assistant is set up on this copy. |
 | POST | `/review/assist/approve` | review_assist_approve | The signed-in admin approves the chosen values that the rules suggest approving, with the suggested scores and note; the others are held back with the reason (A-N3-13). |
+| POST | `/review/assist/decide` | review_assist_decide | One decision (approve, reject or another look) for the chosen values, applied only to those for which the rules suggest that same decision; the others are held back with the reason (A-N3-13). |
 | GET | `/review/{item_id}/questions` | review_questions | The questions asked about one value and the answers given (A-N3-14). |
 | POST | `/review/{item_id}/ask` | review_ask | One question about one value, answered by the language model from that value's record. It may propose other scores, another decision or note; nothing is applied until the reviewer decides (A-N3-14). |
 | GET | `/review/runs` | review_runs | Recorded extraction runs (curation/runs): what was sent, every check, the values abstained on. |
 | GET | `/review/runs/{run_id}/replay` | review_replay | Replay a recorded run: the same recorded outputs, checks re-run now (no PDF, no API key, no model call). |
-| GET | `/review/ready` | review_ready | Company-years whose approved values are enough for a process template (A-N3-08). |
-| POST | `/review/contribute` | review_to_contribute | Approved values of one company-year -> process template -> the five Contribute steps. |
+| GET | `/review/ready` | review_ready | Company-years whose approved values are enough for a process template (A-N3-08, A-N3-15); a company-year whose documents disagree is listed once per document with `conflict` true (A-N3-16). |
+| POST | `/review/contribute` | review_to_contribute | Approved values of one company-year (vehicle maker or steel maker) -> process template -> the five Contribute steps; `source_id` chooses the document when the documents disagree. |
 | GET | `/export/openlca` | export_openlca | openLCA JSON-LD zip of the current release (exports/openlca.py). |
 
 Two routes sit outside this list because they are not part of the API itself. On the hosted site `api/hosted.py` mounts the API under its prefix and answers `GET /` with a short status reply. In the offline image `api/offline.py` answers `GET /{path}` with the built dashboard: a path without a file extension gets `index.html`, and a missing file gets a plain 404.
 
-## 3 Assumption families (278 assumptions)
+## 3 Assumption families (280 assumptions)
 
 Ids are `A-<family>-<number>`; each is stated in the docstring of the module that applies it and collected into `../docs/assumptions_register.md` by `scripts/build_assumptions.py`.
 
@@ -392,7 +393,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-N2 | N2 fuel pathways | 16 |
 | A-AUTH | Sign-in and roles | 16 |
 | A-N1 | N1 grid layer | 15 |
-| A-N3 | N3 verified AI curation | 14 |
+| A-N3 | N3 verified AI curation | 16 |
 | A-B | Case study B: battery | 12 |
 | A-DB | Database explorer and query console | 12 |
 | A-DEP | Deployment | 12 |
@@ -415,7 +416,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-EF | EF 3.1 reference package | 2 |
 | A-PV | Provenance check and sign-off | 2 |
 
-## 4 Tests (69 files, 578 test functions; parametrised cases bring the collected total to 924)
+## 4 Tests (69 files, 579 test functions; parametrised cases bring the collected total to 925)
 
 Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; give it its own test database, see `tests/conftest.py`).
 
@@ -441,7 +442,7 @@ Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; giv
 | `tests/test_contribute.py` | 19 | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid |
 | `tests/test_cs_c_body.py` | 3 | CS-C body materials (validation/cs_c_body.py): elasticities, taxonomy bands, the per-car arithmetic. |
 | `tests/test_cs_e3w.py` | 4 | e-3W case (validation/cs_e3w.py): BOMs match the kerb masses, the deterministic run is consistent, ITF benchmark. |
-| `tests/test_curation.py` | 23 | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake |
+| `tests/test_curation.py` | 24 | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake |
 | `tests/test_cutoff.py` | 1 | PDF §4.1 cut-off rule on the CS-A vehicles (validation/cutoff.py). |
 | `tests/test_dbexplorer.py` | 54 | Database explorer (api/dbexplorer.py): every /db route against the CS-A catalogue in the test database, through the |
 | `tests/test_deploy.py` | 13 | Deployment pieces (docs/deploy.md): pooler-safe connections (db/connect.py, A-DEP-04), the Secure session cookie |
@@ -550,7 +551,7 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | uno-minda-iar-2025-26 | 10 | 10 | 304, 307 |  |
 | endurance-brsr-2025-26 | 26 | 6 | 19, 51, 53, 54 |  |
 
-## 7 Commit history (67 commits)
+## 7 Commit history (71 commits)
 
 `git show --stat <hash>` lists the files of each.
 
@@ -623,23 +624,27 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | 65 | `74c5d12` | 2026-12-14 | Handover tables brought up to 14 Dec: data inventory, database contents, reference tables |  |
 | 66 | `47df8e5` | 2026-12-14 | Handover: template files and fuel pathways in the inventory, the two page routes, local versus hosted counts |  |
 | 67 | `e6bc962` | 2026-12-14 | Assisted review: suggested scores and decision with reasons, one-press approval, a question box (A-N3-11 to A-N3-14) |  |
+| 68 | `2721ec2` | 2026-12-14 | Handover tables: the assisted review module, its four routes, 278 assumptions, 924 tests |  |
+| 69 | `6677221` | 2026-12-14 | Review queue: select all, and approve the selected values in one confirmed step |  |
+| 70 | `d70b43e` | 2026-12-14 | Review queue: the suggestion on every row, one-step reject and another look for selected values, clearer Open buttons |  |
+| 71 | `05a6919` | 2026-12-14 | Review queue: steel makers become a crude-steel process; one document per template (A-N3-15, A-N3-16) |  |
 
 ## 8 Documentation files (`docs/`)
 
 | File | Title | Lines |
 |---|---|---|
 | [api_conventions.md](../docs/api_conventions.md) | API conventions | 179 |
-| [assumptions_register.csv](../docs/assumptions_register.csv) | CSV form of the register | 279 |
-| [assumptions_register.md](../docs/assumptions_register.md) | BharatLCA-Auto: assumptions register | 428 |
+| [assumptions_register.csv](../docs/assumptions_register.csv) | CSV form of the register | 281 |
+| [assumptions_register.md](../docs/assumptions_register.md) | BharatLCA-Auto: assumptions register | 430 |
 | [cafe_cross_check.md](../docs/cafe_cross_check.md) | CAFE III cross-check: life-cycle evidence vs super credits and neutrality factors | 61 |
 | [cs_c_body_materials.md](../docs/cs_c_body_materials.md) | CS-C body materials: lighter body-in-white vs its production emissions | 127 |
 | [cs_e3w.md](../docs/cs_e3w.md) | e-3W case: L5 electric three-wheeler vs CNG auto-rickshaw | 61 |
-| [data_collection_framework.md](../docs/data_collection_framework.md) | BharatLCA-Auto: data-collection framework | 190 |
+| [data_collection_framework.md](../docs/data_collection_framework.md) | BharatLCA-Auto: data-collection framework | 191 |
 | [demo_script.md](../docs/demo_script.md) | BharatLCA-Auto: Grand Finale demo script (8 minutes) | 57 |
 | [deploy.md](../docs/deploy.md) | Putting BharatLCA-Auto on the web | 254 |
 | [ef31_indicators.md](../docs/ef31_indicators.md) | EF 3.1 indicators beyond climate change | 135 |
-| [methodology.md](../docs/methodology.md) | BharatLCA-Auto: methodology | 173 |
+| [methodology.md](../docs/methodology.md) | BharatLCA-Auto: methodology | 180 |
 | [n5_io_closure.md](../docs/n5_io_closure.md) | N5: closing the truncated supply chain with EXIOBASE India | 54 |
-| [remaining_work.md](../docs/remaining_work.md) | BharatLCA-Auto: remaining work to the Grand Finale | 186 |
+| [remaining_work.md](../docs/remaining_work.md) | BharatLCA-Auto: remaining work to the Grand Finale | 193 |
 | [scalability_roadmap.md](../docs/scalability_roadmap.md) | BharatLCA-Auto: scalability roadmap | 149 |
 | [validation_report.md](../docs/validation_report.md) | BharatLCA-Auto: validation report | 189 |

@@ -70,6 +70,9 @@ a fresh seed.
 2. Open the dashboard → Review queue. For each value compare with the quoted span and the page; reject values with a
    hard check failure unless the report clearly supports them.
 3. Approved values are sent through the Contribute checks (`/review/contribute`).
+   Vehicle makers and steel makers become a process template (A-N3-08, A-N3-15); other sectors are refused until a
+   mapping is written. When two documents of a company give different figures (Tata Steel: annual report and
+   stand-alone BRSR) the company-year is listed once per document; send the one whose boundary is wanted (A-N3-16).
 
 Done when the queue shows no pending items. Then re-run the three check scripts and the tests.
 Caution: approving values changes the database content; agree with the team lead before doing it on the demo build.
