@@ -41,6 +41,8 @@ PostgreSQL 16, database `bharatlca` (service `db` in `docker-compose.yml`). The 
 
 Empty tables are expected on a freshly seeded database: `submission` and `release` fill only when someone uses the Contribute or release functions. `review_item` holds 247 rows, all with status pending, and `exchange_candidate` holds 2 rows.
 
+These counts are from the local development database on 14 Dec. The data tables are the same on the hosted database, which is loaded from the same files. `audit_log` and the `auth` tables record use, so they differ: the hosted `audit_log` holds only its own loads and decisions.
+
 Two more schemas hold the sign-in and vault data (row counts only; see section 2): `auth.app_user` 10, `auth.app_session` 44, `auth.event` 123, `auth.api_token` 0, `auth.saved_query` 0, `auth.setting` 0, `vault.entry` 0.
 
 ## 2 Tables and columns

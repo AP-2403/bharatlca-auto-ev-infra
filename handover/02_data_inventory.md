@@ -617,9 +617,22 @@ Sources with no file in the documents register (33): these are web pages, datase
 | `data/release.json` | keys: version, git_tag, date, data_hash, doi, repository | api/routers/meta.py, scripts/release_meta.py |
 | `data/signoffs.csv` | 11 rows; columns: source_id, reviewer, approved_at, values_approved, fingerprint, note | api/hosted.py, db/seed/seed.py, ingestion/signoffs.py, scripts/neon_load.py |
 | `data/sources.csv` | 107 rows; columns: id, title, publisher, layer, tier, licence, url, status, owner, notes | api/routers/meta.py, db/seed/seed.py, integration/conflicts.py, ingestion/etl/cea_baseline.py (+5 more) |
+| `data/templates/aluminium_in_2023.json` | keys: template_version, submitter, sources, flows, processes | ingestion/etl/aluminium.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/brsr_assembly_in.json` | keys: template_version, submitter, sources, flows, processes | ingestion/etl/brsr.py, validation/cs_a_production.py |
+| `data/templates/greet_materials_in_2023.json` | keys: template_version, submitter, sources, flows, processes | ingestion/etl/greet.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/manufacturing_in_2023.json` | keys: template_version, submitter, sources, flows, processes | ingestion/etl/manufacturing.py, validation/cs_a_production.py |
+| `data/templates/material_catalogue_in_2023.json` | keys: template_version, submitter, sources, flows, processes | ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/steel_routes_mos2024.json` | keys: template_version, submitter, sources, flows, processes (the BF-BOF exchange also carries `candidates`, A-M-27) | ingestion/etl/mos_steel.py, ingestion/etl/catalogue.py, validation/cs_a_production.py, validation/cs_c_body.py |
+| `data/templates/vehicles/compact-city-ehev.json` | keys: template_version, submitter, vehicle, bom | ingestion/etl/bom_cs_a.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/vehicles/compact-dzire-cng.json` | keys: template_version, submitter, vehicle, bom | ingestion/etl/bom_cs_a.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/vehicles/compact-dzire-petrol.json` | keys: template_version, submitter, vehicle, bom | ingestion/etl/bom_cs_a.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/vehicles/compact-tigor-bev.json` | keys: template_version, submitter, vehicle, bom | ingestion/etl/bom_cs_a.py, ingestion/etl/catalogue.py, validation/cs_a_production.py |
+| `data/templates/vehicles_e3w/e3w-auto-cng.json` | keys: template_version, submitter, vehicle, bom | validation/cs_e3w.py, api/service.py |
+| `data/templates/vehicles_e3w/e3w-treo-bev.json` | keys: template_version, submitter, vehicle, bom | validation/cs_e3w.py, api/service.py |
 | `db/seed/cf_ipcc_ar6_gwp100.csv` | 9 rows; columns: impact_category_id, flow_id, value, note | db/seed/seed.py, engine/from_templates.py, ingestion/etl/ef31.py, ingestion/etl/aluminium.py (+2 more) |
 | `db/seed/sample_synthetic.json` | keys: template_version, submitter, sources, flows, processes | db/seed/seed.py |
 | `docs/assumptions_register.csv` | 274 rows; columns: id, family, status, text, file | api/routers/meta.py, scripts/build_assumptions.py |
+| `fuels/pathways.csv` | 20 rows; columns: pathway, component, value_g_per_mj, low, high, source_id, locator, rel, comp, temp, geo, tech, note | fuels/e20.py, ingestion/etl/greet_ethanol.py, ingestion/etl/indicators.py, engine/uncertainty.py, api/service.py |
 
 `curation/runs/` holds 26 recorded extraction runs (JSON, listed in 08_reference_tables.md). `data/raw.dvc` is the DVC pointer to the raw folder.
 

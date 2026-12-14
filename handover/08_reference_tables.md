@@ -372,6 +372,8 @@ First line of each module's docstring.
 | POST | `/review/contribute` | review_to_contribute | Approved values of one company-year -> process template -> the five Contribute steps. |
 | GET | `/export/openlca` | export_openlca | openLCA JSON-LD zip of the current release (exports/openlca.py). |
 
+Two routes sit outside this list because they are not part of the API itself. On the hosted site `api/hosted.py` mounts the API under its prefix and answers `GET /` with a short status reply. In the offline image `api/offline.py` answers `GET /{path}` with the built dashboard: a path without a file extension gets `index.html`, and a missing file gets a plain 404.
+
 ## 3 Assumption families (274 assumptions)
 
 Ids are `A-<family>-<number>`; each is stated in the docstring of the module that applies it and collected into `../docs/assumptions_register.md` by `scripts/build_assumptions.py`.
