@@ -197,7 +197,11 @@ async def _bad_value(request: Request, exc: Exception) -> JSONResponse:
 def install(app: FastAPI) -> None:
     """Register the envelope handlers on an app (api/main.py)."""
     import psycopg
+    from sqlalchemy.exc import DataError as ORMDataError
+
     app.add_exception_handler(StarletteHTTPException, _http_exception)
     app.add_exception_handler(RequestValidationError, _validation)
     app.add_exception_handler(psycopg.OperationalError, _db_down)       # includes psycopg_pool.PoolTimeout
     app.add_exception_handler(psycopg.errors.DataError, _bad_value)    # 99999999999999999999 for an id, say
+    # ORM queries wrap the driver's DataError, including out-of-range PostgreSQL bigint IDs.
+    app.add_exception_handler(ORMDataError, _bad_value)
