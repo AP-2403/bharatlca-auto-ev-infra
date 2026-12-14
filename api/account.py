@@ -34,7 +34,6 @@ from sqlalchemy.exc import IntegrityError
 
 from api import auth
 from api.http import ts
-from db.connect import connect
 from db.orm import ApiToken, LoginSession, SavedQuery, Session, User
 
 router = APIRouter(prefix="/me", tags=["account"])
@@ -111,8 +110,8 @@ def session_key(sid: str) -> bytes:
 def lock_active_admins(cur) -> list[int]:
     """The active admins' account numbers, locked until the transaction ends, so two admins cannot demote, switch
     off or delete each other at the same moment and leave none (A-AUTH-12)."""
-    cur.execute("SELECT id FROM auth.app_user WHERE role = 'admin' AND NOT disabled ORDER BY id FOR UPDATE")
-    return [r[0] for r in cur.fetchall()]
+    return list(cur.scalars(select(User.id).where(User.role == "admin", User.disabled.is_(False))
+                            .order_by(User.id).with_for_update()))
 
 
 def leaves_no_admin(cur, uid: int) -> bool:
@@ -473,17 +472,17 @@ def delete_me(request: Request, who: auth.Account, body: Annotated[Any, Body()] 
     key = f"pw:{uid}"
     if auth._blocked(key):
         raise HTTPException(429, TOO_MANY_TRIES, headers={"Retry-After": str(auth.FAIL_WINDOW_S)})
-    with connect() as c, c.transaction(), c.cursor() as cur:
+    with Session.begin() as cur:
         if leaves_no_admin(cur, uid):
             raise HTTPException(409, {"detail": LAST_ADMIN_SELF, "code": "last_admin"})
-        cur.execute("SELECT password_hash, name, role FROM auth.app_user WHERE id = %s FOR UPDATE", (uid,))
-        stored, name, role = cur.fetchone()
+        account = cur.get(User, uid, with_for_update=True)
+        stored, name, role = account.password_hash, account.name, account.role
         if stored is not None:
             pw = body.get("password")
             if not isinstance(pw, str) or not auth.check_password(pw, stored):
                 auth._failed(key)
                 raise HTTPException(403, {"detail": WRONG_PASSWORD, "code": "wrong_password"})
-        cur.execute("DELETE FROM auth.app_user WHERE id = %s", (uid,))
+        cur.delete(account)
         auth.log_event(cur, {"id": uid, "name": name}, "user.deleted", auth.account_label(name, uid),
                        {"by": "self", "role": role}, auth.client_ip(request))
     resp = Response(status_code=204)

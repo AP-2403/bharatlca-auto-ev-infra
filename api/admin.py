@@ -40,15 +40,17 @@ import secrets
 from decimal import Decimal
 from typing import Annotated, Any
 
-import psycopg
 from fastapi import APIRouter, Body, HTTPException, Query, Request, Response
 from fastapi.responses import JSONResponse, StreamingResponse
 from psycopg import sql
 from pydantic import StringConstraints
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
 
 from api import auth, settings
 from api.account import NO_STORE, body_object, clean_name, iso, leaves_no_admin, provider, session_id, session_key
 from db.connect import connect
+from db.orm import ApiToken, LoginSession, Session, User
 
 router = APIRouter(prefix="/admin", tags=["admin"])
 
@@ -83,8 +85,18 @@ def _temp_password() -> str:
 
 
 # ---------------------------------------------------------------- users and roles
-_U = """u.id, u.email, u.name, u.role, u.password_hash, u.google_sub, u.disabled, u.created_at, u.last_login_at,
-        (SELECT count(*) FROM auth.app_session s WHERE s.user_id = u.id AND s.expires_at > now())"""
+def _users():
+    count = select(func.count()).select_from(LoginSession).where(
+        LoginSession.user_id == User.id, LoginSession.expires_at > func.now()).scalar_subquery()
+    return select(User.id, User.email, User.name, User.role, User.password_hash, User.google_sub,
+                  User.disabled, User.created_at, User.last_login_at, count)
+
+
+def _revoke(db, uid):
+    ended = db.execute(delete(LoginSession).where(LoginSession.user_id == uid)).rowcount
+    revoked = db.execute(update(ApiToken).where(ApiToken.user_id == uid, ApiToken.revoked_at.is_(None))
+                         .values(revoked_at=func.now())).rowcount
+    return {"sessions_ended": ended, "tokens_revoked": revoked}
 
 
 def _user_out(r) -> dict:
@@ -93,8 +105,7 @@ def _user_out(r) -> dict:
 
 
 def _user(cur, uid: int) -> dict:
-    cur.execute(f"SELECT {_U} FROM auth.app_user u WHERE u.id = %s", (uid,))
-    r = cur.fetchone()
+    r = cur.execute(_users().where(User.id == uid)).first()
     if r is None:
         raise HTTPException(404, NO_USER)
     return _user_out(r)
@@ -105,21 +116,16 @@ def users(_who: auth.Admin,
           q: Annotated[str | None, Query(max_length=200, description="part of the email or name")] = None,
           role: Annotated[str | None, Query(pattern="^(user|editor|admin)$")] = None,
           status: Annotated[str | None, Query(pattern="^(active|disabled)$")] = None):
-    where, args = [], []
+    stmt = _users()
     if q and q.strip():
-        like = "%" + q.strip().replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
-        where.append("(u.email ILIKE %s OR u.name ILIKE %s)")
-        args += [like, like]
+        stmt = stmt.where(User.email.icontains(q.strip(), autoescape=True) |
+                          User.name.icontains(q.strip(), autoescape=True))
     if role:
-        where.append("u.role = %s")
-        args.append(role)
+        stmt = stmt.where(User.role == role)
     if status:
-        where.append("u.disabled = %s")
-        args.append(status == "disabled")
-    with connect() as c, c.cursor() as cur:
-        cur.execute(f"SELECT {_U} FROM auth.app_user u" + (" WHERE " + " AND ".join(where) if where else "")
-                    + " ORDER BY u.id", args)
-        return [_user_out(r) for r in cur.fetchall()]
+        stmt = stmt.where(User.disabled == (status == "disabled"))
+    with Session.begin() as cur:
+        return [_user_out(r) for r in cur.execute(stmt.order_by(User.id))]
 
 
 @router.post("/users", status_code=201)
@@ -137,17 +143,17 @@ def add_user(request: Request, who: auth.Admin, body: Annotated[Any, Body()] = N
         password = temp
     else:
         password = auth.check_new_password(given)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT 1 FROM auth.app_user WHERE lower(email) = lower(%s)", (email,))
-        if cur.fetchone():
-            raise HTTPException(409, {"detail": EMAIL_TAKEN, "code": "duplicate"})
+    with Session.begin() as cur:
+        account = User(email=email, name=name, password_hash=auth.hash_password(password), role=role,
+                       password_changed_at=func.now())
+        cur.add(account)
         try:
-            cur.execute("""INSERT INTO auth.app_user (email, name, password_hash, role, password_changed_at)
-                           VALUES (%s, %s, %s, %s, now()) RETURNING id""",
-                        (email, name, auth.hash_password(password), role))
-        except psycopg.errors.UniqueViolation as e:
+            cur.flush()
+        except IntegrityError as e:
+            if getattr(e.orig, "sqlstate", None) != "23505":
+                raise
             raise HTTPException(409, {"detail": EMAIL_TAKEN, "code": "duplicate"}) from e
-        uid = cur.fetchone()[0]
+        uid = account.id
         auth.log_event(cur, who, "user.created", auth.account_label(name, uid),
                        {"role": role, "temporary": temp is not None}, _ip(request))
         user = _user(cur, uid)
@@ -168,13 +174,12 @@ def change_user(user_id: int, request: Request, who: auth.Admin, body: Annotated
         raise HTTPException(422, "Switched off is yes or no.")
     name = clean_name(body["name"]) if "name" in body else None
     me, ip = int(who["id"]), _ip(request)
-    with connect() as c, c.transaction(), c.cursor() as cur:
+    with Session.begin() as cur:
         only_admin = leaves_no_admin(cur, user_id)                  # locks the active admins first (A-AUTH-12)
-        cur.execute("SELECT name, role, disabled FROM auth.app_user WHERE id = %s FOR UPDATE", (user_id,))
-        r = cur.fetchone()
-        if r is None:
+        account = cur.get(User, user_id, with_for_update=True)
+        if account is None:
             raise HTTPException(404, NO_USER)
-        old_name, old_role, old_disabled = r
+        old_name, old_role, old_disabled = account.name, account.role, account.disabled
         role, disabled = body.get("role", old_role), body.get("disabled", old_disabled)
         if user_id == me and role != old_role:
             raise HTTPException(403, {"detail": OWN_ROLE, "code": "forbidden"})
@@ -184,20 +189,14 @@ def change_user(user_id: int, request: Request, who: auth.Admin, body: Annotated
             raise HTTPException(409, {"detail": LAST_ADMIN, "code": "last_admin"})
         label = auth.account_label(name or old_name, user_id)
         if name is not None and name != old_name:
-            cur.execute("UPDATE auth.app_user SET name = %s WHERE id = %s", (name, user_id))
+            account.name = name
             auth.log_event(cur, who, "user.updated", label, {"name": {"old": old_name, "new": name}}, ip)
         if role != old_role:
-            cur.execute("UPDATE auth.app_user SET role = %s WHERE id = %s", (role, user_id))
+            account.role = role
             auth.log_event(cur, who, "role.changed", label, {"old": old_role, "new": role}, ip)
         if disabled != old_disabled:
-            cur.execute("UPDATE auth.app_user SET disabled = %s WHERE id = %s", (disabled, user_id))
-            detail: dict[str, Any] = {}
-            if disabled:
-                cur.execute("DELETE FROM auth.app_session WHERE user_id = %s", (user_id,))
-                detail["sessions_ended"] = cur.rowcount
-                cur.execute("UPDATE auth.api_token SET revoked_at = now() WHERE user_id = %s AND revoked_at IS NULL",
-                            (user_id,))
-                detail["tokens_revoked"] = cur.rowcount
+            account.disabled = disabled
+            detail = _revoke(cur, user_id) if disabled else None
             auth.log_event(cur, who, "user.disabled" if disabled else "user.enabled", label, detail or None, ip)
         return _user(cur, user_id)
 
@@ -207,20 +206,14 @@ def reset_password(user_id: int, request: Request, who: auth.Admin):
     if user_id == int(who["id"]):
         raise HTTPException(403, {"detail": OWN_PASSWORD, "code": "forbidden"})
     temp = _temp_password()
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("SELECT name FROM auth.app_user WHERE id = %s FOR UPDATE", (user_id,))
-        r = cur.fetchone()
-        if r is None:
+    with Session.begin() as cur:
+        account = cur.get(User, user_id, with_for_update=True)
+        if account is None:
             raise HTTPException(404, NO_USER)
-        cur.execute("UPDATE auth.app_user SET password_hash = %s, password_changed_at = now() WHERE id = %s",
-                    (auth.hash_password(temp), user_id))
-        cur.execute("DELETE FROM auth.app_session WHERE user_id = %s", (user_id,))
-        ended = cur.rowcount
-        cur.execute("UPDATE auth.api_token SET revoked_at = now() WHERE user_id = %s AND revoked_at IS NULL",
-                    (user_id,))
-        revoked = cur.rowcount
-        auth.log_event(cur, who, "password.reset", auth.account_label(r[0], user_id),
-                       {"sessions_ended": ended, "tokens_revoked": revoked}, _ip(request))
+        account.password_hash = auth.hash_password(temp)
+        account.password_changed_at = func.now()
+        auth.log_event(cur, who, "password.reset", auth.account_label(account.name, user_id),
+                       _revoke(cur, user_id), _ip(request))
     return JSONResponse({"temp_password": temp}, headers=NO_STORE)
 
 
@@ -228,16 +221,16 @@ def reset_password(user_id: int, request: Request, who: auth.Admin):
 def delete_user(user_id: int, request: Request, who: auth.Admin):
     if user_id == int(who["id"]):
         raise HTTPException(403, {"detail": OWN_DELETE, "code": "forbidden"})
-    with connect() as c, c.transaction(), c.cursor() as cur:
+    with Session.begin() as cur:
         only_admin = leaves_no_admin(cur, user_id)
-        cur.execute("SELECT name, role FROM auth.app_user WHERE id = %s FOR UPDATE", (user_id,))
-        r = cur.fetchone()
-        if r is None:
+        account = cur.get(User, user_id, with_for_update=True)
+        if account is None:
             raise HTTPException(404, NO_USER)
         if only_admin:
             raise HTTPException(409, {"detail": LAST_ADMIN, "code": "last_admin"})
-        cur.execute("DELETE FROM auth.app_user WHERE id = %s", (user_id,))
-        auth.log_event(cur, who, "user.deleted", auth.account_label(r[0], user_id), {"role": r[1]}, _ip(request))
+        cur.delete(account)
+        auth.log_event(cur, who, "user.deleted", auth.account_label(account.name, user_id),
+                       {"role": account.role}, _ip(request))
     return Response(status_code=204)
 
 
@@ -245,13 +238,14 @@ def delete_user(user_id: int, request: Request, who: auth.Admin):
 @router.get("/sessions")
 def sessions(request: Request, _who: auth.Admin):
     mine = auth.session_hash(request)
-    with connect() as c, c.cursor() as cur:
-        cur.execute("""SELECT s.token_hash, s.user_id, u.name, coalesce(u.role, s.role), s.created_at, s.last_seen_at,
-                              s.expires_at, s.ip, s.user_agent
-                       FROM auth.app_session s LEFT JOIN auth.app_user u ON u.id = s.user_id
-                       WHERE s.expires_at > now()
-                       ORDER BY coalesce(s.last_seen_at, s.created_at) DESC LIMIT %s""", (SESSIONS_MAX,))
-        rows = cur.fetchall()
+    with Session.begin() as cur:
+        rows = cur.execute(select(LoginSession.token_hash, LoginSession.user_id, User.name,
+                                  func.coalesce(User.role, LoginSession.role), LoginSession.created_at,
+                                  LoginSession.last_seen_at, LoginSession.expires_at, LoginSession.ip,
+                                  LoginSession.user_agent).outerjoin(User, User.id == LoginSession.user_id)
+                           .where(LoginSession.expires_at > func.now())
+                           .order_by(func.coalesce(LoginSession.last_seen_at, LoginSession.created_at).desc())
+                           .limit(SESSIONS_MAX)).all()
     return [{"id": session_id(r[0]), "user_id": r[1],
              "user_label": auth.account_label(r[2], r[1]) if r[1] is not None else "Guest", "role": r[3],
              "created_at": iso(r[4]), "last_seen_at": iso(r[5]), "expires_at": iso(r[6]), "ip": r[7],
@@ -261,14 +255,13 @@ def sessions(request: Request, _who: auth.Admin):
 @router.delete("/sessions/{sid}", status_code=204)
 def end_session(sid: str, request: Request, who: auth.Admin):
     key = session_key(sid)
-    with connect() as c, c.transaction(), c.cursor() as cur:
-        cur.execute("""DELETE FROM auth.app_session s WHERE substring(s.token_hash FROM 1 FOR %s) = %s
-                       RETURNING s.user_id, (SELECT name FROM auth.app_user u WHERE u.id = s.user_id)""",
-                    (len(key), key))
-        gone = cur.fetchall()
+    with Session.begin() as cur:
+        gone = cur.scalars(delete(LoginSession).where(func.substr(LoginSession.token_hash, 1, len(key)) == key)
+                           .returning(LoginSession.user_id)).all()
         if not gone:
             raise HTTPException(404, "That session is not signed in any more.")
-        for uid, name in gone:
+        for uid in gone:
+            name = cur.scalar(select(User.name).where(User.id == uid)) if uid is not None else None
             auth.log_event(cur, who, "session.revoked",
                            auth.account_label(name, uid) if uid is not None else "Guest", {"session": sid},
                            _ip(request))
