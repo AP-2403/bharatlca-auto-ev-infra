@@ -27,3 +27,20 @@ jobs:
       - run: python -m scripts.build_documents --check   # document hashes on record (PDF §3 provenance)
       - run: python scripts/build_assumptions.py --check # assumptions register up to date
       - run: pytest -q
+
+  # The web app: types, lint, the style rules, the tests and a production build. Some tests read README.md and
+  # docs/ from the repository root, so the whole repository is checked out.
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run: { working-directory: web }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24", cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npm run lint
+      - run: npm run check:styles
+      - run: npm test
+      - run: npx vite build
