@@ -273,7 +273,7 @@ export default function Landing() {
       )}
 
       <section className="lp-section" id="features">
-        <Heading kicker="Features" title="Everything you need to trust a number">Built so that a reviewer, a student or an engineer can check any result back to where it came from.</Heading>
+        <Heading title="Everything you need to trust a number">Built so that a reviewer, a student or an engineer can check any result back to where it came from.</Heading>
         <div className="lp-features">
           {FEATURES.map((f, i) => (
             <article key={f.title} data-spot data-reveal style={{ '--d': `${(i % 3) * 90}ms` } as React.CSSProperties}>
@@ -289,7 +289,6 @@ export default function Landing() {
       {preview && preview.rows.length > 0 && (
         <section className="lp-section lp-split">
           <div data-reveal>
-            <p className="lp-kicker">The database</p>
             <h2>Look inside, not just at the result</h2>
             <p className="lp-body">Open any table. Filter it, sort it, follow a material to the process that makes it and on to the document the figure was read from. Download any view.</p>
             <Button to={TRY_DB} variant="primary" size="lg">Open the database</Button>
@@ -311,7 +310,7 @@ export default function Landing() {
       )}
 
       <section className="lp-section" id="how">
-        <Heading kicker="How it works" title="How a number gets in">Five steps, each one written to the change history.</Heading>
+        <Heading title="How a number gets in">Five steps, each one written to the change history.</Heading>
         <ol className="lp-steps" ref={steps}>
           {STEPS.map((s, i) => (
             <li key={s.title} style={{ '--at': (i + 0.5) / STEPS.length } as React.CSSProperties}>
@@ -326,7 +325,7 @@ export default function Landing() {
 
       <section className="lp-section lp-data" id="data">
         <img className="lp-india" src={artIndia} alt="" decoding="async" />
-        <Heading kicker="Data" title="Built on public Indian sources">From ministries and regulators to company reports. International data is used only where no Indian figure exists, and is flagged.</Heading>
+        <Heading title="Built on public Indian sources">From ministries and regulators to company reports. International data is used only where no Indian figure exists, and is flagged.</Heading>
         {publishers.length > 0 && (
           <ul className="lp-publishers" aria-label="Some of the publishers">
             {publishers.slice(0, 6).map((p) => <li key={p}>{p}</li>)}
@@ -369,10 +368,9 @@ export default function Landing() {
   )
 }
 
-function Heading({ kicker, title, children }: { kicker: string; title: string; children: ReactNode }) {
+function Heading({ title, children }: { title: string; children: ReactNode }) {
   return (
     <div className="lp-heading" data-reveal>
-      <p className="lp-kicker">{kicker}</p>
       <h2>{title}</h2>
       <p className="lp-body">{children}</p>
     </div>

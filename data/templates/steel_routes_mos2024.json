@@ -11,6 +11,16 @@
       "licence": "public-gov-publication",
       "sha256": "feaa0b01dd65c1cc746b7773d8c4a54fa7e91b79716441cac0a876aba10e913d",
       "notes": "Table 1.7 national average 2.54 tCO2/tcs; route values are range midpoints"
+    },
+    {
+      "id": "sail-brsr-2025-26",
+      "title": "Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26",
+      "publisher": "Steel Authority of India Ltd",
+      "year": 2026,
+      "tier": 2,
+      "licence": "public-disclosure",
+      "sha256": "95210e9e8422218aa92d9e98f2a2d03bccb9828ff3e2ab66237fb516c1d703a7",
+      "notes": "Scope 1 + 2 intensity per tonne of crude steel, FY 2024-25; second value of the BF-BOF route (A-M-27)"
     }
   ],
   "flows": [
@@ -124,7 +134,26 @@
             "page": "52",
             "table_ref": "Table 1.7",
             "quoted_span": "3 BF \u2013 BOF 2.20 - 2.60"
-          }
+          },
+          "candidates": [
+            {
+              "amount": 3.01,
+              "unit": "t",
+              "pedigree": {
+                "reliability": 2,
+                "completeness": 4,
+                "temporal": 1,
+                "geographic": 1,
+                "technological": 3
+              },
+              "provenance": {
+                "source_id": "sail-brsr-2025-26",
+                "page": "37",
+                "table_ref": "Principle 6, Essential Indicator 7",
+                "quoted_span": "Tonne of Crude Steel 3.0005 3.01"
+              }
+            }
+          ]
         }
       ]
     },

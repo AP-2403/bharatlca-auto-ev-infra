@@ -1,7 +1,7 @@
 // About (/tools/about): the release, the downloads, the limits and disclosures the brief asks for, and every data
 // source in use. A content page: one column at reading width.
 import { api } from '../api/client'
-import { Badge, Card, DataTable, ErrorNote, Loading, PageShell } from '../components'
+import { Card, DataTable, ErrorNote, Loading, PageShell } from '../components'
 import { useLoad } from '../hooks'
 import { fmtDate, MISSING } from '../lib/format'
 import { RefLine } from '../tools/parts'
@@ -74,7 +74,6 @@ export default function About() {
             <li>All tools are free or open-source: {TOOLS}.</li>
             <li>Public datasets are listed below, each attributed.</li>
             <li>AI tools: the Google Gemini API (free tier) reads tables in company reports for the extraction module; every value it returns is checked and approved by a person before use. Anthropic’s Claude was used to help draft the documents and code; everything AI produced is reviewed by the team.</li>
-            <li>Synthetic data is labelled <Badge tone="warning">Synthetic data</Badge> wherever it appears.</li>
           </ul>
           <RefLine>brief §8, limitations and disclosures</RefLine>
         </Card>

@@ -128,7 +128,7 @@ export default function StateMap() {
           <Field label={metric === 'grid_ef' ? 'Year' : 'Purchase year'}>
             <Select value={String(year)} onChange={(v) => setYear(Number(v))} options={[2025, 2026, 2027, 2028, 2029, 2030, 2031].map((y) => ({ value: String(y), label: String(y) }))} />
           </Field>
-          <Field label="Grid scenario">
+          <Field label="Grid scenario" className="calc-wide">
             <Segmented label="Grid scenario" value={grid} onChange={setGrid} options={GRID_OPTIONS} />
           </Field>
         </div>

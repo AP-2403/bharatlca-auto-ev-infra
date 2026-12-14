@@ -28,7 +28,7 @@ html:has(.lp) { scroll-behavior: smooth; scroll-padding-top: 84px; }
 .lp-glow { position: absolute; inset: -20% -30% auto auto; width: 900px; height: 900px; pointer-events: none; background: radial-gradient(closest-side, color-mix(in srgb, var(--teal) 22%, transparent), transparent 70%), radial-gradient(closest-side at 30% 70%, color-mix(in srgb, var(--accent) 20%, transparent), transparent 70%); filter: blur(10px); animation: lp-drift 16s ease-in-out infinite alternate; }
 .lp-grid-bg { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size: 56px 56px; opacity: 0.35; mask-image: radial-gradient(ellipse 75% 65% at 60% 40%, currentColor 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse 75% 65% at 60% 40%, currentColor 20%, transparent 75%); }
 .lp-hero-text { position: relative; }
-.lp-eyebrow, .lp-kicker { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); margin-bottom: 18px !important; }
+.lp-eyebrow { font-family: var(--font-mono); font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); margin-bottom: 18px !important; }
 .lp-hero h1 { font-size: clamp(40px, 5.6vw, 76px); line-height: 1.03; letter-spacing: -0.035em; font-weight: 720; text-wrap: balance; }
 .lp-hero h1 em { font-style: normal; background: linear-gradient(100deg, var(--accent), var(--accent-2) 55%, var(--teal)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .lp-lead { margin-top: 24px !important; font-size: clamp(17px, 1.5vw, 21px); color: var(--text-muted); max-width: 34em; }

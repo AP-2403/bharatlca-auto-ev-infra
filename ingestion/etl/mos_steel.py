@@ -26,6 +26,14 @@ Assumptions register:
           national-average check (2.54), not as a separate process.
   A-M-03  Automotive flat steel in India comes from integrated BF-BOF plants -> BF-BOF is the default route
           for car body steel; others are scenario switches (CS-C).
+  A-M-27  Conflicting source for the BF-BOF route (Round 1 PDF §5, integration/conflicts.py): Steel Authority of
+          India's BRSR 2025-26, Principle 6 question 7 (p. 37), reports 3.01 t CO2e per tonne of crude steel for
+          FY 2024-25 (Scope 1 + Scope 2). It is kept beside the Ministry's 2.20-2.60 as a second value of the same
+          exchange, read from the verified gold set (curation/gold/gold.csv). SAIL makes nearly all its steel in
+          integrated BF-BOF plants, but the figure is one company's, is CO2e with purchased power, and covers its
+          special steel plants, mines and townships -> completeness 4, technological 3 (reliability 2, temporal 1,
+          geographic 1). The Ministry value has the better mean score and stays the one used; the spread between the
+          two widens the uncertainty of BF-BOF steel (A-INT-02). The amount is not changed.
 
 Run:  python -m ingestion.etl.mos_steel
 """
@@ -42,6 +50,11 @@ PDF = ROOT / "data" / "raw" / "materials" / "MoS_Greening_Steel_Roadmap_2024.pdf
 SHA256 = "feaa0b01dd65c1cc746b7773d8c4a54fa7e91b79716441cac0a876aba10e913d"
 SOURCE_ID = "mos-greening-steel-roadmap-2024"
 OUT = ROOT / "data" / "templates" / "steel_routes_mos2024.json"
+GOLD = ROOT / "curation" / "gold" / "gold.csv"
+# the second value of the BF-BOF route (A-M-27): which gold row, and the words on the page that carry it
+SAIL = {"source_id": "sail-brsr-2025-26", "quantity": "ghg_intensity_physical", "period": "2024-25",
+        "table_ref": "Principle 6, Essential Indicator 7", "quoted_span": "Tonne of Crude Steel 3.0005 3.01",
+        "pedigree": {"reliability": 2, "completeness": 4, "temporal": 1, "geographic": 1, "technological": 3}}
 
 ROUTES = {   # Table 1.7 label (start) -> process id suffix, tech_route
     "Coal-based DRI": ("coal-dri-if", "coal DRI-IF"),
@@ -118,10 +131,31 @@ def national_average(r: dict[str, dict]) -> float:
     return (p["BF-BOF"] * r["bf-bof"]["mid"] + p["IF"] * r["coal-dri-if"]["mid"] + p["EAF"] * eaf) / sum(p.values())
 
 
+def sail_candidate() -> tuple[dict, dict]:
+    """The SAIL value as a candidate of the BF-BOF exchange, and its entry for the template's sources (A-M-27)."""
+    import csv
+
+    with GOLD.open() as f:
+        rows = [r for r in csv.DictReader(f) if r["source_id"] == SAIL["source_id"] and r["quantity"] == SAIL["quantity"]
+                and r["period"] == SAIL["period"] and r["value"]]
+    if len(rows) != 1 or rows[0]["unit"] != "tCO2e/tonne":
+        raise MoSFormatError(f"gold.csv: expected one verified {SAIL['quantity']} {SAIL['period']} of {SAIL['source_id']} in tCO2e/tonne")
+    g = rows[0]
+    cand = {"amount": float(g["value"]), "unit": "t", "pedigree": SAIL["pedigree"],
+            "provenance": {"source_id": SAIL["source_id"], "page": g["page"], "table_ref": SAIL["table_ref"],
+                           "quoted_span": SAIL["quoted_span"]}}
+    src = {"id": SAIL["source_id"], "title": "Steel Authority of India Ltd Business Responsibility & Sustainability Report 2025-26",
+           "publisher": "Steel Authority of India Ltd", "year": 2026, "tier": 2, "licence": "public-disclosure",
+           "sha256": g["doc_sha256"],
+           "notes": "Scope 1 + 2 intensity per tonne of crude steel, FY 2024-25; second value of the BF-BOF route (A-M-27)"}
+    return cand, src
+
+
 def build_template() -> dict:
     routes, avg, pno = read_route_intensities()
     check_production_labels()
     ped = {"reliability": 2, "completeness": 3, "temporal": 1, "geographic": 1, "technological": 2}
+    cand, sail_source = sail_candidate()
     procs = []
     for key, r in routes.items():
         procs.append({
@@ -135,6 +169,7 @@ def build_template() -> dict:
                 "pedigree": ped,
                 "provenance": {"source_id": SOURCE_ID, "page": str(pno), "table_ref": "Table 1.7",
                                "quoted_span": r["label"]},
+                **({"candidates": [cand]} if key == "bf-bof" else {}),
             }],
         })
     return {
@@ -143,7 +178,8 @@ def build_template() -> dict:
         "sources": [{"id": SOURCE_ID, "title": "Greening the Steel Sector in India: Roadmap and Action Plan",
                      "publisher": "Ministry of Steel, Government of India", "year": 2024, "tier": 1,
                      "licence": "public-gov-publication", "sha256": SHA256,
-                     "notes": f"Table 1.7 national average {avg} tCO2/tcs; route values are range midpoints"}],
+                     "notes": f"Table 1.7 national average {avg} tCO2/tcs; route values are range midpoints"},
+                    sail_source],
         "flows": [
             {"id": "steel-crude", "name": "Steel, crude (liquid steel cast)", "kind": "technosphere", "unit": "kg"},
             {"id": "co2-fossil-air", "name": "Carbon dioxide, fossil", "kind": "elementary", "unit": "kg",
