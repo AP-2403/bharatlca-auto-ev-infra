@@ -98,14 +98,20 @@ import time
 import urllib.parse
 import urllib.request
 from collections import defaultdict
+from datetime import timedelta
 from typing import Annotated, Any
 
 from fastapi import APIRouter, Body, Depends, HTTPException, Request, Response
 from psycopg.types.json import Jsonb
+from sqlalchemy import delete, func, select, update
+from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session as ORMSession
 
 from api import messages, settings
 from api.errors import ApiError
 from db.connect import connect
+from db.orm import ApiToken, Event, LoginSession, User
+from db.orm import Session as Writer
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -262,6 +268,10 @@ def log_event(conn_or_cur, actor: dict | str | None, action: str, target: str | 
     else:
         aid, label = None, (actor[:200] if isinstance(actor, str) else None)
     clean = None if detail is None else {k: v for k, v in detail.items() if k not in _SECRET_KEYS}
+    if isinstance(conn_or_cur, ORMSession):
+        conn_or_cur.add(Event(actor_id=aid, actor_label=label, action=action[:80],
+                              target=None if target is None else str(target)[:300], detail=clean, ip=ip))
+        return
     stmt = ("INSERT INTO auth.event (actor_id, actor_label, action, target, detail, ip) "
             "VALUES (%s, %s, %s, %s, %s, %s)")
     args = (aid, label, action[:80], None if target is None else str(target)[:300],
@@ -293,11 +303,11 @@ _last_sweep = 0.0
 
 
 def _start(response: Response, request: Request, user_id: int | None, role: str, cur=None) -> None:
-    """Begin a session and set its cookie; in the caller's transaction when given a cursor. Expired sessions are
+    """Begin a session and set its cookie; in the caller's ORM transaction. Expired sessions are
     swept out on the way, at most once every SWEEP_S seconds per running copy (also: Maintenance, A-AUTH-03)."""
     global _last_sweep
     if cur is None:
-        with connect() as c, c.transaction(), c.cursor() as own:
+        with Writer.begin() as own:
             return _start(response, request, user_id, role, own)
     token = secrets.token_urlsafe(32)
     vals = settings.get_all()
@@ -305,12 +315,12 @@ def _start(response: Response, request: Request, user_id: int | None, role: str,
     agent = (request.headers.get("user-agent") or "")[:300] or None
     if time.monotonic() - _last_sweep > SWEEP_S:
         _last_sweep = time.monotonic()
-        cur.execute("DELETE FROM auth.app_session WHERE expires_at < now()")
-    cur.execute("INSERT INTO auth.app_session (token_hash, user_id, role, expires_at, last_seen_at, user_agent, ip) "
-                "VALUES (%s, %s, %s, now() + make_interval(secs => %s), now(), %s, %s)",
-                (_digest(token), user_id, role, seconds, agent, client_ip(request)))
+        cur.execute(delete(LoginSession).where(LoginSession.expires_at < func.now()))
+    cur.add(LoginSession(token_hash=_digest(token), user_id=user_id, role=role,
+                         expires_at=func.now() + timedelta(seconds=seconds), last_seen_at=func.now(),
+                         user_agent=agent, ip=client_ip(request)))
     if user_id is not None:
-        cur.execute("UPDATE auth.app_user SET last_login_at = now() WHERE id = %s", (user_id,))
+        cur.execute(update(User).where(User.id == user_id).values(last_login_at=func.now()))
     response.set_cookie(COOKIE, token, max_age=seconds, httponly=True, samesite="lax",
                         secure=secure_cookie(request), path="/")
 
@@ -331,7 +341,6 @@ def secure_cookie(request: Request) -> bool:
     return any(p.strip().lower() == "proto=https" for p in fwd.split(";"))
 
 
-_USER_COLS = "u.id, u.email, u.name, u.role, u.password_hash, u.google_sub, u.prefs, u.disabled"
 _USER_KEYS = ("id", "email", "name", "role", "password_hash", "google_sub", "prefs", "disabled")
 
 
@@ -383,19 +392,19 @@ def _lookup(request: Request, token: str | None) -> dict | None:
     if token.startswith(TOKEN_PREFIX):
         return _token_user(request, token)
     digest = _digest(token)
-    with connect() as c, c.cursor() as cur:
-        cur.execute(f"""SELECT s.last_seen_at IS NULL OR s.last_seen_at < now() - make_interval(secs => %s),
-                               s.user_id IS NOT NULL, {_USER_COLS}
-                        FROM auth.app_session s LEFT JOIN auth.app_user u ON u.id = s.user_id
-                        WHERE s.token_hash = %s AND s.expires_at > now()""", (TOUCH_S, digest))
-        r = cur.fetchone()
+    with Writer.begin() as db:
+        r = db.execute(select(LoginSession, User, _stale(LoginSession.last_seen_at))
+                       .outerjoin(User, User.id == LoginSession.user_id)
+                       .where(LoginSession.token_hash == digest, LoginSession.expires_at > func.now())).one_or_none()
         if not r:
             return None
-        stale, has_user, user = r[0], r[1], dict(zip(_USER_KEYS, r[2:]))
-        if has_user and (user["id"] is None or user["disabled"]):
+        session, account, stale = r
+        has_user = session.user_id is not None
+        if has_user and (account is None or account.disabled):
             return None
+        user = _user_dict(account)
         if stale:
-            cur.execute("UPDATE auth.app_session SET last_seen_at = now() WHERE token_hash = %s", (digest,))
+            db.execute(update(LoginSession).where(LoginSession.token_hash == digest).values(last_seen_at=func.now()))
     _mark(request, "session", digest)
     if not has_user:
         return _public(None, "guest")
@@ -403,19 +412,18 @@ def _lookup(request: Request, token: str | None) -> dict | None:
 
 
 def _token_user(request: Request, token: str) -> dict | None:
-    with connect() as c, c.cursor() as cur:
-        cur.execute(f"""SELECT t.id, t.last_used_at IS NULL OR t.last_used_at < now() - make_interval(secs => %s),
-                               {_USER_COLS}
-                        FROM auth.api_token t JOIN auth.app_user u ON u.id = t.user_id
-                        WHERE t.token_hash = %s AND t.revoked_at IS NULL AND t.expires_at > now()
-                          AND NOT u.disabled""", (TOUCH_S, _digest(token)))
-        r = cur.fetchone()
+    with Writer.begin() as db:
+        r = db.execute(select(ApiToken.id, User, _stale(ApiToken.last_used_at))
+                       .join(User, User.id == ApiToken.user_id)
+                       .where(ApiToken.token_hash == _digest(token), ApiToken.revoked_at.is_(None),
+                              ApiToken.expires_at > func.now(), User.disabled.is_(False))).one_or_none()
         if not r:
             return None
-        if r[1]:
-            cur.execute("UPDATE auth.api_token SET last_used_at = now() WHERE id = %s", (r[0],))
-    user = dict(zip(_USER_KEYS, r[2:]))
-    _mark(request, "token", r[0])
+        token_id, account, stale = r
+        if stale:
+            db.execute(update(ApiToken).where(ApiToken.id == token_id).values(last_used_at=func.now()))
+        user = _user_dict(account)
+    _mark(request, "token", token_id)
     return _public(user, cap(user["role"], TOKEN_ROLE_CAP))
 
 
@@ -531,10 +539,28 @@ Admin = Annotated[dict, Depends(require_admin)]
 
 
 # ---------------------------------------------------------------- accounts
-def _row(cur, where: str, arg: Any) -> dict | None:
-    cur.execute(f"SELECT {_USER_COLS} FROM auth.app_user u WHERE {where}", (arg,))
-    r = cur.fetchone()
-    return None if r is None else dict(zip(_USER_KEYS, r))
+def _stale(column):
+    return column.is_(None) | (column < func.now() - timedelta(seconds=TOUCH_S))
+
+
+def _user_dict(account):
+    return {k: getattr(account, k) for k in _USER_KEYS} if account is not None else None
+
+
+def _by_email(db, email):
+    return _user_dict(db.scalar(select(User).where(func.lower(User.email) == func.lower(email))))
+
+
+def _create(db, **fields):
+    account = User(**fields)
+    db.add(account)
+    try:
+        db.flush()
+    except IntegrityError as exc:
+        if getattr(exc.orig, "sqlstate", None) == "23505":
+            raise ApiError(409, messages.EMAIL_TAKEN, "duplicate") from exc
+        raise
+    return _user_dict(account)
 
 
 def _email(v: Any) -> str:
@@ -596,17 +622,16 @@ def register(request: Request, response: Response, body: Annotated[dict, Body()]
     email, password = _email(body.get("email")), _password(body.get("password"))
     name = signup_name(body.get("name"), email)
     role = _new_role()
-    with connect() as c, c.cursor() as cur:
-        if _row(cur, "lower(email) = lower(%s)", email):
+    with Writer.begin() as cur:
+        if _by_email(cur, email):
             _failed(*keys)
             raise ApiError(409, messages.EMAIL_TAKEN, "duplicate")
-        cur.execute("INSERT INTO auth.app_user (email, name, password_hash, role, password_changed_at) "
-                    "VALUES (%s, %s, %s, %s, now()) RETURNING id", (email, name, hash_password(password), role))
-        uid = cur.fetchone()[0]
-        row = _row(cur, "id = %s", uid)
+        row = _create(cur, email=email, name=name, password_hash=hash_password(password), role=role,
+                      password_changed_at=func.now())
+        uid = row["id"]
         log_event(cur, row, "account.registered", account_label(name, uid), {"provider": "password", "role": role},
                   client_ip(request))
-    _start(response, request, uid, role)
+        _start(response, request, uid, role, cur)
     return {"user": _public(row, role)}
 
 
@@ -618,8 +643,8 @@ def login(request: Request, response: Response, body: Annotated[dict, Body()]):
     if _blocked(*keys):
         raise ApiError(429, messages.TOO_MANY_SIGN_INS, "too_many_tries", {"Retry-After": str(FAIL_WINDOW_S)},
                        retry_after=FAIL_WINDOW_S)
-    with connect() as c, c.cursor() as cur:
-        row = _row(cur, "lower(email) = lower(%s)", email)
+    with Writer.begin() as cur:
+        row = _by_email(cur, email)
     # every failed sign-in costs one scrypt, also for an account that only uses Google (no timing hint)
     ok = check_password(password, row["password_hash"] if row and row["password_hash"] else _DUMMY) and row is not None
     if not ok:
@@ -632,7 +657,7 @@ def login(request: Request, response: Response, body: Annotated[dict, Body()]):
             log_event(c, row, "sign_in.failed", None, {"method": "password", "reason": "switched off"},
                       client_ip(request))
         raise HTTPException(403, DISABLED)
-    with connect() as c, c.transaction(), c.cursor() as cur:      # the session and its event together
+    with Writer.begin() as cur:      # the session and its event together
         _start(response, request, row["id"], row["role"], cur)
         log_event(cur, row, "sign_in.ok", None, {"method": "password"}, client_ip(request))
     return {"user": _public(row, row["role"])}
@@ -666,23 +691,23 @@ def google(request: Request, response: Response, body: Annotated[dict, Body()]):
     name = signup_name(claims.get("name"), email)
     ip = client_ip(request)
     team = email.lower() in admin_emails()                           # A-AUTH-05: Google has proved this email
-    with connect() as c, c.cursor() as cur:
-        row = _row(cur, "google_sub = %s", sub) or _row(cur, "lower(email) = lower(%s)", email)
+    with Writer.begin() as cur:
+        row = _user_dict(cur.scalar(select(User).where(User.google_sub == sub))) or _by_email(cur, email)
         if row is not None and row["google_sub"] and row["google_sub"] != sub:
             # the email's account is tied to another Google identity: never switch it over
             log_event(cur, row, "sign_in.failed", None, {"method": "google", "reason": "other google account"}, ip)
+            cur.commit()  # retain the failed-login event before raising
             raise ApiError(403, messages.GOOGLE_OTHER_ACCOUNT, "forbidden")
         if row is None:
             if not team and not settings.get("access.sign_up"):
                 raise HTTPException(403, NO_SIGN_UP)
             role = "admin" if team else _new_role()
-            cur.execute("INSERT INTO auth.app_user (email, name, google_sub, role) VALUES (%s, %s, %s, %s) "
-                        "RETURNING id", (email, name, sub, role))
-            row = _row(cur, "id = %s", cur.fetchone()[0])
+            row = _create(cur, email=email, name=name, google_sub=sub, role=role)
             log_event(cur, row, "account.registered", account_label(name, row["id"]),
                       {"provider": "google", "role": role}, ip)
         elif row["disabled"]:
             log_event(cur, row, "sign_in.failed", None, {"method": "google", "reason": "switched off"}, ip)
+            cur.commit()  # retain the failed-login event before raising
             raise HTTPException(403, DISABLED)
         elif not row["google_sub"]:
             # First Google sign-in to an account made with a password (A-AUTH-04). Sign-up never proves the email,
@@ -690,28 +715,24 @@ def google(request: Request, response: Response, body: Annotated[dict, Body()]):
             # API tokens end here; the owner can set a new password under Password & security.
             detail: dict[str, Any] = {"how": "google-link"}
             if row["password_hash"]:
-                with c.transaction():                     # all of it or nothing
-                    cur.execute("UPDATE auth.app_user SET google_sub = %s, password_hash = NULL WHERE id = %s",
-                                (sub, row["id"]))
-                    cur.execute("DELETE FROM auth.app_session WHERE user_id = %s", (row["id"],))
-                    detail["sessions_ended"] = cur.rowcount
-                    cur.execute("UPDATE auth.api_token SET revoked_at = now() "
-                                "WHERE user_id = %s AND revoked_at IS NULL", (row["id"],))
-                    detail["tokens_revoked"] = cur.rowcount
-                    log_event(cur, row, "password.reset", account_label(row["name"], row["id"]), detail, ip)
+                uid = row["id"]
+                cur.execute(update(User).where(User.id == uid).values(google_sub=sub, password_hash=None))
+                detail["sessions_ended"] = cur.execute(delete(LoginSession).where(LoginSession.user_id == uid)).rowcount
+                detail["tokens_revoked"] = cur.execute(update(ApiToken).where(
+                    ApiToken.user_id == uid, ApiToken.revoked_at.is_(None)).values(revoked_at=func.now())).rowcount
+                log_event(cur, row, "password.reset", account_label(row["name"], uid), detail, ip)
                 row["password_hash"] = None
             else:
-                cur.execute("UPDATE auth.app_user SET google_sub = %s WHERE id = %s", (sub, row["id"]))
+                cur.execute(update(User).where(User.id == row["id"]).values(google_sub=sub))
             row["google_sub"] = sub
         # the account's own email decides, not the token's: an account found by its Google identity keeps its email
         if team and row["role"] != "admin" and str(row["email"]).lower() in admin_emails():
-            cur.execute("UPDATE auth.app_user SET role = 'admin' WHERE id = %s", (row["id"],))
+            cur.execute(update(User).where(User.id == row["id"]).values(role="admin"))
             log_event(cur, row, "role.changed", account_label(row["name"], row["id"]),
                       {"old": row["role"], "new": "admin", "how": "team-list"}, ip)
             row["role"] = "admin"
-    _start(response, request, row["id"], row["role"])
-    with connect() as c:
-        log_event(c, row, "sign_in.ok", None, {"method": "google"}, ip)
+        _start(response, request, row["id"], row["role"], cur)
+        log_event(cur, row, "sign_in.ok", None, {"method": "google"}, ip)
     return {"user": _public(row, row["role"])}
 
 
@@ -727,13 +748,11 @@ def guest(request: Request, response: Response):
 def logout(request: Request, response: Response):
     token = request.cookies.get(COOKIE)
     if token:
-        with connect() as c, c.cursor() as cur:
-            cur.execute("""DELETE FROM auth.app_session s WHERE s.token_hash = %s
-                           RETURNING (SELECT json_build_object('id', u.id, 'name', u.name)
-                                      FROM auth.app_user u WHERE u.id = s.user_id)""", (_digest(token),))
-            r = cur.fetchone()
-            if r and r[0]:
-                log_event(cur, r[0], "sign_out", None, None, client_ip(request))
+        with Writer.begin() as cur:
+            uid = cur.scalar(delete(LoginSession).where(LoginSession.token_hash == _digest(token))
+                             .returning(LoginSession.user_id))
+            if uid is not None:
+                log_event(cur, _user_dict(cur.get(User, uid)), "sign_out", None, None, client_ip(request))
     response.delete_cookie(COOKIE, path="/")
     response.status_code = 204
     return response
@@ -775,15 +794,15 @@ def main(argv: list[str] | None = None) -> int:
               "so use the direct address (the host without -pooler), as in docs/deploy.md step 3.", file=sys.stderr)
     with connect() as c:
         apply(c)
-        with c.cursor() as cur:
+        with Writer.begin() as cur:
             if args.cmd == "set-role":
-                row = _row(cur, "lower(email) = lower(%s)", args.email)
+                row = _by_email(cur, args.email)
                 if not row:
                     return _fail(f"There is no account with the email {args.email}.")
                 if row["role"] == args.role:
                     print(f"{row['email']} already has {ACCESS[args.role]}.")
                     return 0
-                cur.execute("UPDATE auth.app_user SET role = %s WHERE id = %s", (args.role, row["id"]))
+                cur.execute(update(User).where(User.id == row["id"]).values(role=args.role))
                 log_event(cur, "command line", "role.changed", account_label(row["name"], row["id"]),
                           {"old": row["role"], "new": args.role})
                 print(f"{row['email']} now has {ACCESS[args.role]}.")
@@ -793,19 +812,18 @@ def main(argv: list[str] | None = None) -> int:
                 email, password = _email(args.email), _password(password)
             except HTTPException as e:
                 return _fail(_detail(e))
-            row = _row(cur, "lower(email) = lower(%s)", email)
+            row = _by_email(cur, email)
             if row is None:
-                cur.execute("""INSERT INTO auth.app_user (email, name, password_hash, role, password_changed_at)
-                               VALUES (%s, %s, %s, 'admin', now()) RETURNING id, name""",
-                            (email, signup_name(args.name, email), hash_password(password)))
-                uid, name = cur.fetchone()
+                name = signup_name(args.name, email)
+                uid = _create(cur, email=email, name=name, role="admin", password_hash=hash_password(password),
+                              password_changed_at=func.now())["id"]
                 log_event(cur, "command line", "user.created", account_label(name, uid),
                           {"role": "admin", "how": "create-admin"})
                 print(f"Admin account created for {email}. It has {ACCESS['admin']}.")
                 return 0
             # the email has an account already: its password is replaced and it becomes an admin
-            cur.execute("UPDATE auth.app_user SET password_hash = %s, role = 'admin', password_changed_at = now() "
-                        "WHERE id = %s", (hash_password(password), row["id"]))
+            cur.execute(update(User).where(User.id == row["id"]).values(
+                password_hash=hash_password(password), role="admin", password_changed_at=func.now()))
             target = account_label(row["name"], row["id"])
             log_event(cur, "command line", "password.reset", target, {"how": "create-admin"})
             if row["role"] != "admin":

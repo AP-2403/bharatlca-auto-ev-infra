@@ -107,18 +107,34 @@ def _reset_reader(conn: psycopg.Connection) -> None:
     conn.read_only = None
 
 
+def _reset_writer(conn: psycopg.Connection) -> None:
+    conn.autocommit = True
+
+
+def orm_connection() -> psycopg.Connection:
+    """SQLAlchemy owns this checkout. close_returns gives it back to the existing writer pool."""
+    u = url()
+    pool = _pools.get(("writer", u))
+    if pool is None:
+        return psycopg.connect(u, **connect_kwargs(u))
+    conn = pool.getconn(timeout=POOL_TIMEOUT_S)
+    conn.autocommit = False
+    return conn
+
+
 def _new_pool(conninfo: str, kind: str):
     try:
         from psycopg_pool import ConnectionPool
     except ImportError as e:
         raise PoolsUnavailable("psycopg_pool is not installed") from e
     if kind == "writer":
-        kwargs, size, reset = {"autocommit": True, **connect_kwargs(conninfo)}, _pool_max(), None
+        kwargs, size, reset = {"autocommit": True, **connect_kwargs(conninfo)}, _pool_max(), _reset_writer
     else:
         kwargs = {"connect_timeout": 10, "prepare_threshold": None}     # reset with DISCARD ALL: prepare nothing
         size, reset = max(2, _pool_max() // 2), _reset_reader
     return ConnectionPool(conninfo, kwargs=kwargs, min_size=1, max_size=size, open=False, timeout=POOL_TIMEOUT_S,
-                          check=ConnectionPool.check_connection, reset=reset, max_idle=300, name=f"bharatlca-{kind}")
+                          close_returns=kind == "writer", check=ConnectionPool.check_connection,
+                          reset=reset, max_idle=300, name=f"bharatlca-{kind}")
 
 
 def open_pools() -> list[str]:

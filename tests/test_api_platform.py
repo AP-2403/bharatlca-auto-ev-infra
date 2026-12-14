@@ -262,6 +262,29 @@ def test_pools_lend_the_same_connection_and_switch_with_the_url(authdb, monkeypa
     assert dbc.pool_stats() == {}
 
 
+def test_orm_rollback_and_pool_handoff(authdb):
+    from sqlalchemy import func, select
+
+    from db import connect as dbc
+    from db.orm import Session, User
+
+    try:
+        dbc.open_pools()
+        with pytest.raises(RuntimeError, match="cancel"), Session.begin() as db:
+            db.add(User(email="rollback@example.org", name="Rollback", role="user"))
+            db.flush()
+            raise RuntimeError("cancel")
+        # More checkouts than the pool limit exercise close_returns and the autocommit reset.
+        for _ in range(12):
+            with Session.begin() as db:
+                assert db.scalar(select(func.count()).select_from(User)) == 0
+            with dbc.connect() as conn:
+                assert conn.autocommit
+                assert conn.execute("SELECT count(*) FROM auth.app_user").fetchone() == (0,)
+    finally:
+        dbc.close_pools()
+
+
 def test_without_open_pools_connections_are_direct(authdb):
     from db import connect as dbc
     dbc.close_pools()
