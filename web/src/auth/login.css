@@ -33,6 +33,9 @@
 .lg-card h1 { font-size: var(--fs-2xl); letter-spacing: -0.015em; margin: 0 0 var(--s-1); }
 .lg-sub { color: var(--text-muted); margin: 0 0 var(--s-4); font-size: var(--fs-md); }
 .lg-google-box { width: 100%; min-height: 44px; display: flex; justify-content: center; }
+/* Google's button is a frame with a light colour scheme: on a dark page the browser paints a white box behind such a
+   frame unless the frame's own scheme is declared the same */
+.lg-google-box, .lg-google-box iframe { color-scheme: light; }
 .lg-google-box.off { opacity: 0.5; pointer-events: none; }
 .lg-google-note { margin: 0; color: var(--text-muted); font-size: var(--fs-sm); }
 .lg-or { display: flex; align-items: center; gap: var(--s-3); margin: var(--s-4) 0; color: var(--text-muted); font-size: var(--fs-xs); }
