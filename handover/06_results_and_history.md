@@ -118,8 +118,9 @@ Concept DOI (all versions): 10.5281/zenodo.24971624. Recorded in `CITATION.cff` 
 webhook. Licence: Apache-2.0 for the code (`pyproject.toml`); data licences per source in `data/sources.csv`.
 The gold set and labelling tool (commit 316e81d) are in v1.0.3.
 
-Offline bundle: `dist/bharatlca-auto-offline.tar.gz` (git-ignored, 801 MB), rebuilt 14 Dec 16:43 IST from v1.0.3 and
-checked from an empty database (v1.0.3 with its DOI, guest sign-in, all data). Left: the clean-laptop test (see 07).
+Offline bundle: `dist/bharatlca-auto-offline.tar.gz` (git-ignored, 801 MB, 64-bit Intel/AMD), rebuilt 14 Dec 23:15 IST from v1.0.3
+data and the current code, and checked from an empty database (v1.0.3 with its DOI, guest and presenter sign-in, all
+data, 247 values waiting in the review queue with their suggestions). Left: the clean-laptop test (see 07).
 
 ## 5 What was delivered
 

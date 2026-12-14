@@ -5,7 +5,8 @@ the demo are instant (PDF §6.3: "Offline Docker build, cached results").
     python scripts/offline_start.py
 
 Every API route needs a sign-in, so the warm-up signs in as a guest first. Set BHARATLCA_DEMO_ADMIN_EMAIL and
-BHARATLCA_DEMO_ADMIN_PASSWORD to have a presenter admin made on start (needed for the Review queue).
+BHARATLCA_DEMO_ADMIN_PASSWORD to have a presenter admin made on start (needed for the Review queue). The first start
+also puts the recorded AI extraction runs in the review queue (load_review_queue), so the queue has values waiting.
 """
 from __future__ import annotations
 
@@ -141,11 +142,35 @@ def make_demo_admin() -> None:
           "not made (" + (r.stderr.strip() or "see the log") + ")"), flush=True)
 
 
+def load_review_queue() -> int:
+    """Put the recorded AI extraction runs (curation/runs/*-gemini.json) in the review queue, so the Review queue
+    of the demo has values waiting. A replay needs no PDF, no key and no network (curation/pipeline.py). A run
+    whose values are already queued adds nothing; a run that cannot be loaded is reported and skipped."""
+    import json
+    from pathlib import Path
+
+    from curation import pipeline, queue
+    from db.connect import connect
+    n = 0
+    with connect() as conn:
+        for f in sorted(Path(pipeline.RUNS).glob("*-gemini.json")):
+            try:
+                n += queue.load(conn, pipeline.replay(json.loads(f.read_text())))
+            except Exception as e:  # noqa: BLE001  one run must not stop the demo from starting
+                print(f"review queue: {f.name} skipped ({type(e).__name__}: {e})", flush=True)
+    print(f"review queue: {n} values waiting for review", flush=True)
+    return n
+
+
 def main() -> int:
     wait_db()
     if not seeded():
         print("first start: seeding the CS-A catalogue", flush=True)
         subprocess.run([sys.executable, "-m", "db.seed.seed", "--reset", "--cs-a"], check=True)
+        try:
+            load_review_queue()
+        except Exception as e:  # noqa: BLE001  the demo starts without a review queue rather than not at all
+            print(f"review queue: not loaded ({type(e).__name__}: {e})", flush=True)
     # reader login, grants and search index for the database explorer; repeatable, and needed on a database
     # that was seeded by an older image
     subprocess.run([sys.executable, "-m", "db.migrate"], check=True)

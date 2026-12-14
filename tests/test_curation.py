@@ -420,6 +420,24 @@ def test_steel_maker_template_and_documents_that_disagree(conn):
         queue.to_template(conn, "Some Cement Ltd", "2025-26")
 
 
+def test_offline_start_puts_recorded_runs_in_the_review_queue(conn, monkeypatch):
+    """scripts/offline_start.load_review_queue: the demo's Review queue has values waiting after the first start."""
+    import contextlib
+
+    import db.connect
+    from curation import queue
+    from scripts import offline_start
+    real = sorted((pipeline.ROOT / "curation" / "runs").glob("*-msil-integrated-report-2025-26-*.json"))
+    pipeline.RUNS.mkdir(parents=True)
+    for f in real:                                     # one model run and one rule-parser run of the same report
+        (pipeline.RUNS / f.name).write_text(f.read_text())
+    monkeypatch.setattr(db.connect, "connect", lambda: contextlib.nullcontext(conn))
+    n = offline_start.load_review_queue()
+    assert n > 0 and len(queue.queue(conn)) == n
+    assert {i["run_id"] for i in queue.queue(conn)} == {real[-1].stem}             # the model run only
+    assert offline_start.load_review_queue() == 0                                    # repeatable
+
+
 def test_review_api(conn, monkeypatch):
     from fastapi.testclient import TestClient
 

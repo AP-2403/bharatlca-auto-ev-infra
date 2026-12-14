@@ -167,7 +167,10 @@ published the same day (DOI 10.5281/zenodo.25188295) and the review queue was lo
       mandatory sign-in: its warm-up failed on the 401 and the demo had no admin. Rebuild it (the warm-up now signs in
       as a guest; `BHARATLCA_DEMO_ADMIN_EMAIL` / `_PASSWORD` make a presenter admin). Rebuilt 14 Dec 16:43 IST from
       v1.0.3 (801 MB) and checked from an empty database: warm-up done in 6 s, About data shows v1.0.3 with DOI
-      10.5281/zenodo.25188295, guest sign-in works, 49 processes, 354 provenance rows, both steel values. Left: the
+      10.5281/zenodo.25188295, guest sign-in works, 49 processes, 354 provenance rows, both steel values. Rebuilt again 14 Dec 23:15 IST
+      (801 MB, 64-bit Intel/AMD) with the assisted review and the steel templates; the first start now puts the
+      recorded AI runs in the review queue. Checked from an empty database: 247 values waiting with their
+      suggestions, 26 recorded runs, presenter sign-in works. Linux steps are in docs/demo_script.md. Left: the
       clean-laptop test with Wi-Fi off, signed in (team).
 - [x] **Final checks.** 9 Dec, after N5, the provenance check and the pedigree rule (A-INT-05: a Tier 3 value
       cannot score geographic 1 or 2; seven GREET yield factors rescored 2 → 3): full test suite, ruff, web build,
