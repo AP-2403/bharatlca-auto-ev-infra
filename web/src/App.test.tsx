@@ -35,7 +35,7 @@ const GUARDED = [
 describe('signed out, every data page sends the visitor to sign in first', () => {
   it.each(GUARDED)('%s', async (address) => {
     const f = openSignedOut(address)
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy()
     expect(here()).toBe(loginFor(address))
     const asked = f.mock.calls.map(([u]) => new URL(String(u)).pathname)
     expect(asked.every((p) => p.startsWith('/auth/') || p === '/site/banner')).toBe(true)
@@ -44,7 +44,7 @@ describe('signed out, every data page sends the visitor to sign in first', () =>
   it.each(['compare', 'battery', 'scenarios', 'map', 'quality', 'contribute', 'provenance', 'review', 'about'])(
     'the old address /%s goes the same way', async (old) => {
       openSignedOut(`/${old}`)
-      await screen.findByRole('heading', { name: 'Welcome back' })
+      await screen.findByRole('heading', { name: 'Welcome' })
       expect(here()).toBe(loginFor(`/tools/${old}`))
     })
 

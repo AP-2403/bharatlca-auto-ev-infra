@@ -1,6 +1,7 @@
 /* Sign-in page: layout. The palette is the night skin (styles/tokens.css .skin-night), the same as the landing page, so
    the step from home to sign-in is seamless. Controls are the kit's (Button, Field, TextInput, Msg, Disclosure); this
-   file holds only where things sit and the page's own glow. The top bar is the shared one (components/AppTopBar.tsx). */
+   file holds only where things sit and the page's own motion: drifting glows, two slow rings, a line that types itself.
+   There is no site menu here, only the name and logo (they lead home). */
 .lg {
   min-height: 100vh; position: relative; overflow: hidden; isolation: isolate; background: var(--bg); color: var(--text);
   text-align: left;
@@ -14,12 +15,27 @@
 .lg-bg span:nth-child(1) { width: 520px; height: 520px; left: -120px; top: -120px; background: color-mix(in srgb, var(--accent) 22%, transparent); }
 .lg-bg span:nth-child(2) { width: 560px; height: 560px; right: -160px; bottom: -180px; background: color-mix(in srgb, var(--teal) 18%, transparent); animation-delay: -8s; }
 .lg-bg span:nth-child(3) { width: 360px; height: 360px; left: 40%; top: 30%; background: color-mix(in srgb, var(--info) 14%, transparent); animation-delay: -15s; }
+/* two thin rings turning slowly behind the text, and the logo's glow breathing */
+.lg-bg i { position: absolute; left: 22%; top: 50%; width: 720px; height: 720px; margin: -360px 0 0 -360px; border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--teal) 16%, transparent); border-top-color: color-mix(in srgb, var(--accent) 55%, transparent);
+  animation: lg-turn 46s linear infinite; }
+.lg-bg i:last-child { width: 480px; height: 480px; margin: -240px 0 0 -240px; border-color: color-mix(in srgb, var(--accent) 12%, transparent);
+  border-bottom-color: color-mix(in srgb, var(--teal) 60%, transparent); animation-duration: 30s; animation-direction: reverse; }
+.lg-top { display: flex; align-items: center; min-height: 64px; padding: 0 clamp(18px, 5vw, 56px); }
+.lg-top .brand { font-size: var(--fs-2xl); gap: 12px; }
+.lg-top .brand__mark { width: 28px; height: 28px; border-radius: 9px; animation: lg-breathe 5s ease-in-out infinite; }
 .lg-main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 440px); gap: clamp(28px, 6vw, 90px); align-items: center;
   width: 100%; max-width: 1120px; margin: 0 auto; padding: var(--s-5) clamp(18px, 5vw, 56px) var(--s-8); }
 .lg-main:focus { outline: none; }
 
 /* the pitch beside the card (wide screens) */
-.lg-pitch h2 { font-size: var(--fs-3xl); line-height: 1.1; letter-spacing: -0.025em; margin: 0 0 var(--s-4); max-width: 14ch; color: var(--text); }
+.lg-pitch h2 { font-size: clamp(2.2rem, 4.4vw, 3.4rem); line-height: 1.08; letter-spacing: -0.03em; margin: 0 0 var(--s-4); max-width: 13ch;
+  min-height: 3.3em; color: var(--text); }
+/* each letter arrives out of a soft blur, lit in saffron, and settles to the text colour */
+.lg-ch { display: inline; white-space: pre-wrap; animation: lg-letter 0.6s var(--ease) both; }
+.lg-caret { display: inline-block; width: 3px; height: 0.95em; margin-left: 4px; vertical-align: -0.1em; border-radius: 2px;
+  background: var(--accent-2); box-shadow: 0 0 14px var(--glow-accent); animation: lg-blink 1.05s steps(1) infinite; }
+.lg-caret--still { display: none; }
 .lg-pitch p { color: var(--text-muted); font-size: var(--fs-lg); line-height: var(--lh-read); margin: 0 0 var(--s-5); max-width: 42ch; }
 .lg-roles { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-2); max-width: 420px; }
 .lg-roles li { display: grid; grid-template-columns: 96px 1fr; gap: var(--s-3); align-items: baseline; padding: var(--s-3) var(--s-4); border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface); }
@@ -31,7 +47,8 @@
   background: var(--surface); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px);
   box-shadow: var(--shadow-2); animation: rise 0.5s var(--ease) both; }
 .lg-card h1 { font-size: var(--fs-2xl); letter-spacing: -0.015em; margin: 0 0 var(--s-1); }
-.lg-sub { color: var(--text-muted); margin: 0 0 var(--s-4); font-size: var(--fs-md); }
+.lg-sub { color: var(--text-muted); margin: 0 0 var(--s-4); font-size: var(--fs-md); text-align: center; }
+.lg-card > h1 { text-align: center; }
 .lg-google-box { width: 100%; min-height: 44px; display: flex; justify-content: center; }
 /* Google's button is a frame with a light colour scheme: on a dark page the browser paints a white box behind such a
    frame unless the frame's own scheme is declared the same */
@@ -62,15 +79,20 @@
 .lg-already h1 { overflow-wrap: anywhere; }
 .lg-mail { color: var(--text-muted); margin: 2px 0 0; font-size: var(--fs-md); overflow-wrap: anywhere; }
 .lg-badge { margin: var(--s-3) 0 var(--s-4); align-self: flex-start; }
-.lg-roles-fold { display: none; }
+.lg-roles-fold { display: block; }
 .lg-roles-fold .lg-roles { margin-top: var(--s-3); max-width: none; }
 .lg-roles-fold .lg-roles li { grid-template-columns: 96px 1fr; }
 @keyframes lg-drift { to { transform: translate(60px, 40px) scale(1.1); } }
+@keyframes lg-turn { to { transform: rotate(360deg); } }
+@keyframes lg-blink { 50% { opacity: 0; } }
+@keyframes lg-breathe { 50% { box-shadow: 0 0 34px var(--glow-accent); } }
+@keyframes lg-letter { from { opacity: 0; filter: blur(6px); color: var(--accent-2); text-shadow: 0 0 18px var(--glow-accent); }
+  60% { opacity: 1; filter: blur(0); color: var(--accent-2); } to { color: inherit; text-shadow: none; } }
 /* tablet and phone: the card alone, with the four levels folded under it (nothing is lost) */
 @media (max-width: 860px) {
   .lg-main { grid-template-columns: minmax(0, 1fr); align-items: start; }
   .lg-pitch { display: none; }
-  .lg-roles-fold { display: block; }
+  .lg-bg i { left: 50%; top: 30%; opacity: 0.6; }
 }
 /* phone: 40px tap targets for the small links and the show-password button */
 @media (max-width: 600px) {

@@ -1,9 +1,11 @@
 // Sign-in page (/login): email and password, Google, or continue as a guest. Afterwards the visitor goes back to
 // where they were heading (?next=), or to their own start page (Settings > Appearance; the database unless set).
+// The page carries only the name and logo (which lead home), no site menu: one thing to do here. Beside the form a
+// line of text types itself out one letter at a time; people who ask for less motion get the sentence as it is.
 import { useEffect, useRef, useState, type FormEvent } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { ApiError } from '../api/client'
-import { AppTopBar, Button, Disclosure, Field, Msg, RoleBadge, SkipLink, TextInput } from '../components'
+import { Brand, Button, Disclosure, Field, Msg, RoleBadge, SkipLink, TextInput } from '../components'
 import { problem } from '../lib/errors'
 import { MAIN_ID, useTitle } from '../hooks'
 import { displayName, ROLE_ORDER, ROLES, type Access } from './access'
@@ -91,14 +93,13 @@ export default function Login() {
   return (
     <div className="lg skin-night">
       <SkipLink />
-      <div className="lg-bg" aria-hidden="true"><span /><span /><span /></div>
-      <AppTopBar skin="night" />
+      <div className="lg-bg" aria-hidden="true"><span /><span /><span /><i /><i /></div>
+      <header className="lg-top"><Brand /></header>
 
       <main className="lg-main" id={MAIN_ID} tabIndex={-1}>
         <section className="lg-pitch" aria-labelledby="lg-pitch-title">
-          <h2 id="lg-pitch-title">Every number, traced to its source.</h2>
+          <Typed id="lg-pitch-title" lines={PITCH} />
           <p>Sign in to browse the database, run queries and use the vehicle calculator.</p>
-          <RoleList />
         </section>
 
         <div className="lg-side">
@@ -115,7 +116,7 @@ export default function Login() {
               </div>
             ) : (
               <>
-                <h1 id="lg-title">{mode === 'in' ? 'Welcome back' : 'Create your account'}</h1>
+                <h1 id="lg-title">{mode === 'in' ? 'Welcome' : 'Create your account'}</h1>
                 <p className="lg-sub">{mode === 'in' ? 'Sign in to open the database and the calculator.' : 'Free. You can browse the database and use the calculator. An admin can give you write access.'}</p>
                 {reason && <Msg tone="info">{REASON[reason]}</Msg>}
                 {status === 'unreachable' && (
@@ -180,7 +181,7 @@ export default function Login() {
             )}
           </section>
 
-          {/* the same four levels as the panel on the left, for the screens too narrow to show it */}
+          {/* the four levels of access, behind a click so the page stays quiet */}
           <Disclosure summary="What can I do with each kind of access?" className="lg-roles-fold">
             <RoleList />
           </Disclosure>
@@ -190,8 +191,35 @@ export default function Login() {
   )
 }
 
-/** The four levels of access, in the words of auth/access.ts. Shown beside the form on wide screens and folded under
- *  it on narrow ones (login.css chooses which). */
+const PITCH = ['Every number, traced to its source.', 'Carbon numbers for India’s vehicles.', 'Open data, checked by people.']
+
+/** A heading that types its lines out one letter at a time, holds, takes the line back and types the next. Screen
+ *  readers get the first line as the heading's name and none of the motion; so does anyone who asked for less motion
+ *  (and a browser without matchMedia), who sees that line whole. */
+function Typed({ id, lines }: { id: string; lines: string[] }) {
+  const [still] = useState(() => typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  const [at, setAt] = useState({ line: 0, n: still ? lines[0].length : 0, back: false })
+  useEffect(() => {
+    if (still) return
+    const full = lines[at.line].length
+    const [ms, next] = !at.back && at.n < full ? [55, { ...at, n: at.n + 1 }]
+      : !at.back ? [2800, { ...at, back: true }]
+      : at.n > 0 ? [24, { ...at, n: at.n - 1 }]
+      : [400, { line: (at.line + 1) % lines.length, n: 0, back: false }]
+    const t = setTimeout(() => setAt(next), ms)
+    return () => clearTimeout(t)
+  }, [at, still, lines])
+  return (
+    <h2 id={id} aria-label={lines[0]}>
+      <span aria-hidden="true" className="lg-typed">
+        {[...lines[at.line].slice(0, at.n)].map((ch, i) => <span key={`${at.line}-${i}`} className="lg-ch">{ch}</span>)}
+        <span className={still ? 'lg-caret lg-caret--still' : 'lg-caret'} />
+      </span>
+    </h2>
+  )
+}
+
+/** The four levels of access, in the words of auth/access.ts, folded under the form. */
 function RoleList() {
   return (
     <ul className="lg-roles">

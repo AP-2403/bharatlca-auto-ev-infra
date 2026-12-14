@@ -35,7 +35,7 @@ const submitButton = (name: string) => screen.getByRole('button', { name }) as H
 describe('Login', () => {
   it('opens in sign-in mode with the button off until email and password are filled', async () => {
     renderLogin()
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy()
     await waitFor(() => expect(document.title).toBe('Sign in · BharatLCA'))
     expect(submitButton('Sign in').disabled).toBe(true)
     type(email(), 'reader@example.org')
@@ -59,7 +59,7 @@ describe('Login', () => {
     expect(password().getAttribute('autocomplete')).toBe('new-password')
 
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeTruthy()
     expect(screen.queryByLabelText('Name')).toBeNull()
   })
 
@@ -70,7 +70,7 @@ describe('Login', () => {
 
   it('shows and hides the password', async () => {
     renderLogin()
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     expect(password().type).toBe('password')
     fireEvent.click(screen.getByRole('button', { name: 'Show password' }))
     expect(password().type).toBe('text')
@@ -80,7 +80,7 @@ describe('Login', () => {
 
   it('signs in with the trimmed email and goes where the visitor was heading', async () => {
     const f = renderLogin(undefined, { 'POST /auth/login': { user: USERS.admin } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), '  admin@example.org ')
     type(password(), 'secret-pass')
     fireEvent.click(submitButton('Sign in'))
@@ -101,7 +101,7 @@ describe('Login', () => {
 
   it('shows the server message on a 401 and stays on the page', async () => {
     renderLogin(undefined, { 'POST /auth/login': { status: 401, body: { detail: 'Wrong email or password.' } } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'admin@example.org')
     type(password(), 'wrong')
     fireEvent.click(submitButton('Sign in'))
@@ -112,7 +112,7 @@ describe('Login', () => {
 
   it('clears the error when switching mode', async () => {
     renderLogin(undefined, { 'POST /auth/login': { status: 401, body: { detail: 'Wrong email or password.' } } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
@@ -123,7 +123,7 @@ describe('Login', () => {
 
   it('says the server cannot be reached, in plain words, when the request fails outright', async () => {
     renderLogin(undefined, { 'POST /auth/login': { network: true } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
@@ -140,14 +140,14 @@ describe('Login', () => {
     fireEvent.click(submitButton('Create account'))
     expect((await screen.findByRole('alert')).textContent).toBe('An account with this email already exists.')
     fireEvent.click(screen.getByRole('button', { name: 'Sign in instead' }))
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeTruthy()
     expect(email().value).toBe('taken@example.org')
     expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('the button says what it is doing while it works', async () => {
     renderLogin(undefined, { 'POST /auth/login': { pending: true } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
@@ -165,12 +165,12 @@ describe('Login', () => {
   it('hides the guest button when the server turns guests off', async () => {
     renderLogin(undefined, { 'GET /auth/config': { ...CONFIG, guest: false } })
     await waitFor(() => expect(screen.queryByRole('button', { name: /Continue as a guest/ })).toBeNull())
-    expect(screen.getByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(screen.getByRole('heading', { name: 'Welcome' })).toBeTruthy()
   })
 
   it('shows no Google button at all when Google is not set up', async () => {
     renderLogin()
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     expect(screen.queryByRole('button', { name: /Google/ })).toBeNull()
     expect(screen.queryByText(/or with email/)).toBeNull()
     expect(document.querySelector('script[src*="accounts.google.com"]')).toBeNull()
@@ -178,28 +178,36 @@ describe('Login', () => {
 
   it('when new accounts are switched off, no create-account link: it says accounts are by invitation', async () => {
     renderLogin('/login?mode=up', { 'GET /auth/config': { ...CONFIG, sign_up: false } })
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy() // ?mode=up is ignored
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy() // ?mode=up is ignored
     expect(screen.queryByRole('button', { name: 'Create an account' })).toBeNull()
     expect(screen.getByText(/New accounts are by invitation/)).toBeTruthy()
   })
 
   it('explains what to do when the password is forgotten', async () => {
     renderLogin()
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     const fold = screen.getByText('Forgot your password?').closest('details')!
     expect(fold.textContent).toMatch(/An admin can set a new one for you/)
   })
 
   it('shows what each kind of access means on every screen size, in the words of the roles table', async () => {
     renderLogin()
-    await screen.findByRole('heading', { name: 'Welcome back' })
-    for (const name of ['Guest', 'Read-only', 'Read & write', 'Admin']) expect(screen.getAllByText(name).length).toBe(2) // beside the card, and folded under it
+    await screen.findByRole('heading', { name: 'Welcome' })
+    for (const name of ['Guest', 'Read-only', 'Read & write', 'Admin']) expect(screen.getAllByText(name).length).toBe(1) // folded under the card
     expect(screen.getByText('What can I do with each kind of access?')).toBeTruthy()
+  })
+
+  it('carries only the name and logo, no site menu, and its typed line has a plain name for screen readers', async () => {
+    renderLogin()
+    await screen.findByRole('heading', { name: 'Welcome' })
+    expect(screen.queryByRole('navigation')).toBeNull()
+    expect(screen.getByRole('link', { name: 'BharatLCA: home page' }).getAttribute('href')).toBe('/')
+    expect(screen.getByRole('heading', { name: 'Every number, traced to its source.', level: 2 })).toBeTruthy()
   })
 
   it('uses the role names of the roles table: no "Editor" level on the page', async () => {
     renderLogin()
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     expect(screen.queryByText('Editor')).toBeNull()
   })
 
@@ -216,7 +224,7 @@ describe('Login', () => {
 
   it('ignores a next that points to another site', async () => {
     renderLogin('/login?next=%2F%2Fevil.example', { 'POST /auth/login': { user: USERS.user } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
@@ -225,7 +233,7 @@ describe('Login', () => {
 
   it('lands on /db after signing in with a next of "/\\evil.example"', async () => {
     renderLogin(`/login?next=${encodeURIComponent('/\\evil.example')}`, { 'POST /auth/login': { user: USERS.user } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'a@example.org')
     type(password(), 'x')
     fireEvent.click(submitButton('Sign in'))
@@ -262,7 +270,7 @@ describe('Login', () => {
   it('a guest refused a page sees why, signs in with an account and goes back to that page', async () => {
     const f = renderLogin('/login?next=%2Fsettings%2Fusers&reason=denied',
       { 'GET /auth/me': { user: USERS.guest }, 'POST /auth/login': { user: USERS.admin } })
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy()
     expect(screen.getByText(/needs an account with more access/)).toBeTruthy()
     type(email(), 'admin@example.org')
     type(password(), 'a-password')
@@ -275,7 +283,7 @@ describe('Login', () => {
     const f = renderLogin(undefined, { 'GET /auth/me': { user: USERS.admin }, 'POST /auth/logout': { user: null } })
     await screen.findByRole('heading', { name: 'You are signed in as Asha Admin' })
     fireEvent.click(screen.getByRole('button', { name: 'Use a different account' }))
-    expect(await screen.findByRole('heading', { name: 'Welcome back' })).toBeTruthy()
+    expect(await screen.findByRole('heading', { name: 'Welcome' })).toBeTruthy()
     expect(screen.getByLabelText('Email')).toBeTruthy()
     expect(screen.queryByText('Full access (admin)')).toBeNull()
     const out = callsTo(f, 'POST /auth/logout')
@@ -286,7 +294,7 @@ describe('Login', () => {
 
   it('goes to the account\'s own start page after signing in when no page asked', async () => {
     renderLogin('/login', { 'POST /auth/login': { user: { ...USERS.user, prefs: { start_page: '/db/query' } } } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'reader@example.org')
     type(password(), 'a-password')
     fireEvent.click(submitButton('Sign in'))
@@ -295,7 +303,7 @@ describe('Login', () => {
 
   it('a page that asked (?next=) wins over the start page', async () => {
     renderLogin('/login?next=%2Fdb%2Ft%2Fvehicle', { 'POST /auth/login': { user: { ...USERS.user, prefs: { start_page: '/db/query' } } } })
-    await screen.findByRole('heading', { name: 'Welcome back' })
+    await screen.findByRole('heading', { name: 'Welcome' })
     type(email(), 'reader@example.org')
     type(password(), 'a-password')
     fireEvent.click(submitButton('Sign in'))
