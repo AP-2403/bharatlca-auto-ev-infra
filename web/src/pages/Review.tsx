@@ -401,9 +401,11 @@ export default function Review() {
 
         {ready.error ? <ErrorNote error={ready.error} onRetry={ready.reload} /> : ready.data && ready.data.length > 0 && (
           <Card title="Ready for a second review"
-            intro="A company and year with approved direct emissions, electricity emissions and an intensity becomes a plant-gate process template. Sending it opens a submission in Add data, where a second admin approves it before release.">
-            <DataTable caption="Company years ready for a second review" plain rows={ready.data} rowKey={(r) => `${r.entity}|${r.period}`} columns={[
-              { key: 'c', header: 'Company', rowHeader: true, render: (r) => r.entity },
+            intro="A vehicle maker or steel maker with approved direct emissions, electricity emissions and an intensity for a year becomes a process template. Sending it opens a submission in Add data, where a second admin approves it before release. When two documents of a company give different figures, each is listed and you send the one whose boundary you want.">
+            <DataTable caption="Company years ready for a second review" plain rows={ready.data} rowKey={(r) => `${r.entity}|${r.period}|${r.source_id}`} columns={[
+              { key: 'c', header: 'Company', rowHeader: true, render: (r) => (
+                r.conflict ? <>{r.entity}<br /><span className="text-muted">from {r.source_id}</span></> : r.entity
+              ) },
               { key: 'fy', header: 'Year', render: (r) => r.period },
               { key: 'q', header: 'Approved', render: (r) => r.quantities.map(quantity).join(', ') },
               { key: 'go', header: <span className="sr-only">Send</span>, render: (r) => {
@@ -412,15 +414,15 @@ export default function Review() {
                 const sid = r.submission ?? sent[k]
                 if (sid) return <span className="text-muted">Sent as submission {sid}</span>
                 return (
-                  <Button size="sm" disabled={!reviewer || !!send.busy} busy={send.busy === k}
-                    onClick={() => void send.run(k, () => api.reviewContribute(r.entity, r.period),
+                  <Button size="sm" disabled={!reviewer || !!send.busy} busy={send.busy === `${k}|${r.source_id}`}
+                    onClick={() => void send.run(`${k}|${r.source_id}`, () => api.reviewContribute(r.entity, r.period, r.conflict ? r.source_id : undefined),
                       (s) => `Submission ${s.id} created. Open Add data (templates) for the second review.`)
                       .then((s) => { if (s) setSent((m) => ({ ...m, [k]: s.id })) })}>Send for second review</Button>
                 )
               } },
             ]} />
             <Msg ok={send.ok} bad={send.bad} />
-            <RefLine>assumption A-N3-08</RefLine>
+            <RefLine>assumptions A-N3-08, A-N3-15, A-N3-16</RefLine>
           </Card>
         )}
 

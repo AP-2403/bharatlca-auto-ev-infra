@@ -144,7 +144,7 @@ def review_replay(run_id: str, _admin: auth.Admin):
 
 @router.get("/review/ready")
 def review_ready(_admin: auth.Admin):
-    """Company-years whose approved values are enough for a process template (A-N3-08)."""
+    """Company-years whose approved values are enough for a process template (A-N3-08, A-N3-15, A-N3-16)."""
     from curation import queue
     return _review(queue.ready)
 
@@ -159,7 +159,7 @@ def review_to_contribute(body: dict, _admin: auth.Admin):
         raise HTTPException(422, {"detail": messages.ENTITY_PERIOD, "code": "invalid_input",
                                   "fields": [{"path": k, "message": "This value is required."}
                                              for k in ("entity", "period") if not body.get(k)]})
-    payload = _review(queue.to_template, body["entity"], body["period"])
+    payload = _review(queue.to_template, body["entity"], body["period"], body.get("source_id") or None)
     sent = _review(queue.open_submission, str(body["entity"]), str(body["period"]))
     if sent is not None:                 # one open submission per company-year: a second press must not add another
         raise HTTPException(409, {"detail": messages.already_sent(sent), "code": "duplicate"})

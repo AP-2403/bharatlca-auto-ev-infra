@@ -86,6 +86,10 @@ published the same day (DOI 10.5281/zenodo.25188295) and the review queue was lo
         name.
         Each value's card explains the suggestion and has a question box answered by the AI model from that
         value's record (needs `GEMINI_API_KEY`; set it on Vercel to use it on the hosted site).
+        Steel makers (14 Dec, A-N3-15, A-N3-16): their approved values become a crude-steel process of the
+        company (Scope 1 + 2 per tonne of crude steel), kept beside the Ministry of Steel route values and not
+        used by any calculation unless chosen. One template uses one document; a company-year whose documents
+        give different figures (Tata Steel: annual report and stand-alone BRSR) is listed once per document.
 - [x] **Review queue page** (`/tools/review`) and API (`/review/queue`, `/review/{id}/decision`, `/review/runs`,
       `/review/runs/{id}/replay`, `/review/ready`, `/review/contribute`; assisted review: `/review/assist`,
       `/review/assist/approve`, `/review/assist/decide`, `/review/{id}/ask`, `/review/{id}/questions`).

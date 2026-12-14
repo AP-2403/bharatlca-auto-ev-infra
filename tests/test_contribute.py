@@ -350,7 +350,7 @@ def test_identity_for_review_vault_and_signoff_routes(cl, monkeypatch):
     assert cl.post("/review/1/decision", json={"decision": "reject", "reviewer": "Mallory"}).status_code == 200
     assert seen["args"][:2] == (1, "Ravi (#902)")
     assert cl.post("/review/1/decision", json={"reviewer": "Mallory"}).status_code == 422
-    monkeypatch.setattr(queue, "to_template", lambda _c, e, p: _process_payload())
+    monkeypatch.setattr(queue, "to_template", lambda _c, e, p, s=None: _process_payload())
     calls = []
     monkeypatch.setattr(ct, "submit", lambda _c, kind, payload, who: calls.append(who) or {"id": 1})
     monkeypatch.setattr(queue, "open_submission", lambda _c, e, p: None)

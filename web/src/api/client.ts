@@ -233,9 +233,9 @@ export const api = {
   reviewReplay: (runId: string, signal?: AbortSignal) =>
     request<{ run_id: string; log: string[]; summary: Schemas['ExtractionSummary'] }>(`/review/runs/${encodeURIComponent(runId)}/replay`, { signal }),
   reviewReady: (signal?: AbortSignal) =>
-    request<{ entity: string; period: string; source_id: string; quantities: string[]; ready: boolean; submission: number | null }[]>('/review/ready', { signal }),
-  reviewContribute: (entity: string, period: string) =>
-    request<Schemas['Submission']>('/review/contribute', { method: 'POST', body: JSON.stringify({ entity, period }) }),
+    request<{ entity: string; period: string; source_id: string; quantities: string[]; ready: boolean; submission: number | null; conflict: boolean }[]>('/review/ready', { signal }),
+  reviewContribute: (entity: string, period: string, sourceId?: string) =>
+    request<Schemas['Submission']>('/review/contribute', { method: 'POST', body: JSON.stringify(sourceId ? { entity, period, source_id: sourceId } : { entity, period }) }),
   vaultAggregates: (signal?: AbortSignal) => request<Schemas['VaultAggregate'][]>('/vault/aggregates', { signal }),
   vaultSubmit: (body: { contributor: string; product: string; product_unit: string; metric: string; value: number; year: number }) =>
     request<{ receipt: number; received_at: string }>('/vault/entries', { method: 'POST', body: JSON.stringify(body) }),

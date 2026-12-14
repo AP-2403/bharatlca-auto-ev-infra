@@ -147,6 +147,13 @@ model answers from that value's record and the recorded page text, may propose a
 (A-N3-14). An approval made from the suggestions is recorded under the reviewer's account and marked as assisted
 in the audit log (A-N3-13). The rules never approve by themselves.
 
+The approved values of one company and year become a process template that a second admin approves before
+release: for a vehicle maker the plant-gate process per vehicle (A-N3-08), for a steel maker a crude-steel process
+of that company, (Scope 1 + Scope 2) per tonne of crude steel (A-N3-15). The steel maker's process is a company
+average over all its routes and includes purchased electricity, so it sits beside the Ministry of Steel route
+values and does not replace them. One template uses the values of one document; where two documents of a company
+report different boundaries, the reviewer chooses which to send (A-N3-16).
+
 Conflicting sources for the same exchange are kept side by side: the value with the best mean pedigree score is
 used (ties to the lower source tier) and the spread of the logarithms of all values is added to its uncertainty
 (integration/conflicts.py, A-INT-01, A-INT-02). Every process carries its gap-filling level (1 Indian value at

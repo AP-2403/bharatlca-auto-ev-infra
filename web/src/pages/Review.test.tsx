@@ -13,7 +13,7 @@ describe('Review', () => {
     const f = mockApi({
       'GET /auth/me': { user: USERS.admin }, 'GET /auth/config': CONFIG,
       'GET /review/queue': [], 'GET /review/runs': [],
-      'GET /review/ready': [{ entity: 'Acme Steel', period: 'FY2024', source_id: 'S-1', quantities: ['scope1'], ready: true, submission: null }],
+      'GET /review/ready': [{ entity: 'Acme Steel', period: 'FY2024', source_id: 'S-1', quantities: ['scope1'], ready: true, submission: null, conflict: false }],
       'POST /review/contribute': { id: 42, kind: 'process', status: 'checks_passed', checks: [], steps: [] },
     })
     render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
@@ -29,12 +29,30 @@ describe('Review', () => {
     const f = mockApi({
       'GET /auth/me': { user: USERS.admin }, 'GET /auth/config': CONFIG,
       'GET /review/queue': [], 'GET /review/runs': [],
-      'GET /review/ready': [{ entity: 'Acme Steel', period: 'FY2024', source_id: 'S-1', quantities: ['scope1'], ready: true, submission: 7 }],
+      'GET /review/ready': [{ entity: 'Acme Steel', period: 'FY2024', source_id: 'S-1', quantities: ['scope1'], ready: true, submission: 7, conflict: false }],
     })
     render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
     expect(await screen.findByText('Sent as submission 7')).toBeTruthy()
     expect(screen.queryByRole('button', { name: 'Send for second review' })).toBeNull()
     expect(callsTo(f, 'POST /review/contribute')).toHaveLength(0)
+  })
+
+  it('a company-year whose documents disagree is listed per document and sends the chosen one', async () => {
+    const row = (source_id: string) => ({ entity: 'Acme Steel', period: '2025-26', source_id, quantities: ['scope1'], ready: true, submission: null, conflict: true })
+    const f = mockApi({
+      'GET /auth/me': { user: USERS.admin }, 'GET /auth/config': CONFIG,
+      'GET /review/queue': [], 'GET /review/runs': [],
+      'GET /review/ready': [row('acme-brsr'), row('acme-annual-report')],
+      'POST /review/contribute': { id: 43, kind: 'process', status: 'checks_passed', checks: [], steps: [] },
+    })
+    render(<MemoryRouter><AuthProvider><Review /></AuthProvider></MemoryRouter>)
+    expect(await screen.findByText('from acme-annual-report')).toBeTruthy()
+    const buttons = await screen.findAllByRole('button', { name: 'Send for second review' })
+    expect(buttons).toHaveLength(2)
+    await waitFor(() => expect((buttons[1] as HTMLButtonElement).disabled).toBe(false))
+    fireEvent.click(buttons[1])
+    await waitFor(() => expect(callsTo(f, 'POST /review/contribute')).toHaveLength(1))
+    expect(callsTo(f, 'POST /review/contribute')[0].body).toEqual({ entity: 'Acme Steel', period: '2025-26', source_id: 'acme-annual-report' })
   })
 
   const CHECKS = [{ check: 'unit', passed: true, message: 'GJ -> GJ x 1', severity: 'hard' }, { check: 'triangulation', passed: false, message: 'single source', severity: 'flag' }]

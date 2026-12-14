@@ -128,7 +128,8 @@ BRSR PDFs. The pipeline (PDF Fig. 2) is:
    - A flagged value needs a written note.
    - Every decision is in `audit_log`.
 6. **Release.** The approved values of one company-year become a process template (vehicle makers: plant-gate
-   Scope 1 + 2 per vehicle, A-N3-08). The template goes through the five steps of §3, so a second reviewer approves
+   Scope 1 + 2 per vehicle, A-N3-08; steel makers: Scope 1 + 2 per tonne of crude steel, A-N3-15). One template
+   uses one document: when two documents of a company give different figures the reviewer chooses (A-N3-16). The template goes through the five steps of §3, so a second reviewer approves
    it before it is released.
 
 No output from the language model enters the database without passing the checks and a human approver.

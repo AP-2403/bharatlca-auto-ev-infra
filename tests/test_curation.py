@@ -336,7 +336,7 @@ def test_flag_needs_note_and_template_reaches_contribute(conn):
         queue.decide(conn, i["id"], "Meera", "approve", PED)
     r = queue.ready(conn)
     assert r == [{"entity": "Maruti Suzuki India Ltd", "period": "2025-26", "source_id": DOC["source_id"],
-                  "quantities": r[0]["quantities"], "ready": True, "submission": None}]
+                  "quantities": r[0]["quantities"], "ready": True, "submission": None, "conflict": False}]
     t = queue.to_template(conn, "Maruti Suzuki India Ltd", "2025-26")
     p = t["processes"][0]
     assert p["id"] == "vehicle-assembly-maruti-suzuki-india-ltd-n3-in-2025" and p["gapfill_level"] == 3
@@ -363,6 +363,61 @@ def test_flag_needs_note_and_template_reaches_contribute(conn):
     with pytest.raises(queue.ReviewError, match="note"):
         queue.decide(conn, f["id"], "Meera", "approve", PED)
     assert queue.decide(conn, f["id"], "Meera", "approve", PED, "checked on p.164")["status"] == "approved"
+
+
+def _steel_run(source_id, s1, s2, gi, energy=None, ei=None, entity="Tata Steel Ltd", per="2025-26"):
+    """A recorded run of a steel maker's BRSR with every check passed (no checks to fail)."""
+    vals = [("scope1", s1, "tCO2e", None), ("scope2", s2, "tCO2e", None),
+            ("ghg_intensity_physical", gi, "tCO2e/tcs", "t crude steel")]
+    if energy:
+        vals += [("energy_total", energy, "GJ", None), ("energy_intensity_physical", ei, "GJ/tcs", "t crude steel")]
+    items = [{"entity": entity, "quantity": q, "period": per, "value": x, "unit": u, "output": out,
+              "value_canonical": x, "quoted_span": f"{q} {x}", "extractor": "gemini", "page": 118,
+              "table_ref": "BRSR P6 Q7", "model_version": "fake-1", "checks": []} for q, x, u, out in vals]
+    return {"run_id": f"run-{source_id}", "doc": {"source_id": source_id, "sha256": "cd" * 32}, "items": items}
+
+
+def test_steel_maker_template_and_documents_that_disagree(conn):
+    """A-N3-15, A-N3-16: a steel maker becomes a crude-steel process; two documents with different figures are
+    never mixed in one template."""
+    from curation import queue
+    from ingestion import contribute as ct
+    iar, brsr = "tata-steel-iar-2025-26", "tata-steel-brsr-2025-26"
+    queue.load(conn, _steel_run(iar, 64_000_000, 5_000_000, 3.1, 600_000_000, 30.0))
+    for i in queue.queue(conn):
+        queue.decide(conn, i["id"], "Meera", "approve", PED)
+    r = queue.ready(conn)
+    assert [(d["source_id"], d["ready"], d["conflict"]) for d in r] == [(iar, True, False)]
+    p = queue.to_template(conn, "Tata Steel Ltd", "2025-26")["processes"][0]
+    assert p["id"] == "steel-crude-tata-steel-ltd-n3-in-2025" and p["reference_flow_id"] == "steel-crude"
+    assert p["reference_unit"] == "t" and p["gapfill_level"] == 3 and "A-N3-15" in p["tech_route"]
+    assert p["exchanges"][0]["amount"] == pytest.approx(69_000_000 / (600_000_000 / 30.0), abs=1e-6)   # 3.45 t/t
+    # the stand-alone BRSR reports another boundary: the year is listed once per document, and neither is guessed
+    queue.load(conn, _steel_run(brsr, 78_000_000, 6_000_000, 2.7))
+    for i in queue.queue(conn):
+        queue.decide(conn, i["id"], "Meera", "approve", PED)
+    r = queue.ready(conn)
+    assert [(d["source_id"], d["ready"], d["conflict"]) for d in r] == [(brsr, True, True), (iar, True, True)]
+    with pytest.raises(queue.ReviewError, match="choose the document"):
+        queue.to_template(conn, "Tata Steel Ltd", "2025-26")
+    with pytest.raises(LookupError):
+        queue.to_template(conn, "Tata Steel Ltd", "2025-26", "msil-integrated-report-2025-26")
+    t = queue.to_template(conn, "Tata Steel Ltd", "2025-26", brsr)
+    x = t["processes"][0]["exchanges"][0]
+    assert x["amount"] == pytest.approx(2.7) and x["provenance"]["source_id"] == brsr and t["sources"][0]["id"] == brsr
+    s = ct.submit(conn, "process", t, "Meera")
+    assert s["status"] == "checks_passed", s
+    assert {d["submission"] for d in queue.ready(conn)} == {s["id"]}      # one open submission for the company-year
+    # other sectors still wait for a mapping
+    queue.load(conn, _steel_run(iar, 10, 5, 1.0, entity="Some Cement Ltd") | {"run_id": "cem"})
+    for i in queue.queue(conn):
+        if i["extracted"]["entity"] == "Some Cement Ltd":
+            queue.decide(conn, i["id"], "Meera", "approve", PED)
+    with conn.cursor() as cur:
+        cur.execute("UPDATE review_item SET extracted = extracted || '{\"output\": \"t cement\"}' "
+                    "WHERE run_id = 'cem' AND extracted->>'quantity' = 'ghg_intensity_physical'")
+    with pytest.raises(queue.ReviewError, match="vehicle makers and steel makers"):
+        queue.to_template(conn, "Some Cement Ltd", "2025-26")
 
 
 def test_review_api(conn, monkeypatch):

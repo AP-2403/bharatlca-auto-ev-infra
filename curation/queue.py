@@ -14,6 +14,19 @@ Assumptions register:
            (Scope 1 + Scope 2) / production, with production = total energy / energy intensity when both are
            approved (the more precise printed intensity), else the printed GHG intensity. Gap-filling level 3
            (Indian disclosure via N3); pedigree = the worst score per indicator across the values used.
+  A-N3-15  A steel maker's approved values become a crude-steel process of that company: 1 tonne of crude steel
+           with (Scope 1 + Scope 2) / crude steel made as CO2, the tonnage worked out as for a vehicle maker (total
+           energy / energy intensity when both are approved, else from the printed GHG intensity). It is a company
+           average over every route and site the company reports, includes purchased electricity (Scope 2) and is
+           CO2e stored as CO2, so it is not one of the Ministry of Steel route values (A-M-01), which are CO2 only
+           and by route. It is kept beside them as company data at gap-filling level 3; the BF-BOF route stays the
+           default for car body steel (A-M-03) and no calculation uses the company process unless it is chosen.
+  A-N3-16  One template uses the values of one document. When two documents of a company give approved values for
+           the same quantity and year that differ by more than 1 % (an annual report for the Indian operations and
+           a BRSR for the consolidated group, as Tata Steel FY 2024-25), the company-year is listed once per
+           document and the reviewer sends the one whose boundary is wanted; only one can be open at a time.
+           Documents that agree (the same table printed in the annual report and in the stand-alone BRSR) stay one
+           row.
 """
 from __future__ import annotations
 
@@ -174,72 +187,117 @@ def _slug(s: str) -> str:
 OPEN_STATUSES = ("submitted", "checks_passed", "approved")      # a submission still on its way to a release
 
 
-def template_id(entity: str, period: str) -> str:
+KINDS = {"vehicle": "vehicle-assembly", "t crude steel": "steel-crude"}      # physical output -> process id prefix
+
+
+def template_id(entity: str, period: str, output: str = "vehicle") -> str:
     """The id of the process a company-year becomes (to_template): one per company and reporting year."""
-    return f"vehicle-assembly-{_slug(entity)}-n3-in-{int(period[:4])}"
+    return f"{KINDS[output]}-{_slug(entity)}-n3-in-{int(period[:4])}"
 
 
 def open_submission(conn: psycopg.Connection, entity: str, period: str) -> int | None:
     """The submission this company-year was already sent as and that is still open (waiting for checks, the second
     review or a release), or None. A rejected or failed one does not count: the year can be sent again."""
     try:
-        pid = template_id(entity, period)
+        pids = [template_id(entity, period, k) for k in KINDS]
     except (TypeError, ValueError):
         return None
     with conn.cursor() as cur:
         cur.execute("SELECT id FROM submission WHERE template_kind = 'process' AND status = ANY(%s) "
-                    "AND payload->'processes' @> %s::jsonb ORDER BY id DESC LIMIT 1",
-                    (list(OPEN_STATUSES), json.dumps([{"id": pid}])))
+                    "AND (payload->'processes' @> %s::jsonb OR payload->'processes' @> %s::jsonb) "
+                    "ORDER BY id DESC LIMIT 1",
+                    (list(OPEN_STATUSES), *(json.dumps([{"id": p}]) for p in pids)))
         row = cur.fetchone()
     return row[0] if row else None
 
 
-def ready(conn: psycopg.Connection) -> list[dict]:
-    """Company-years whose approved values are enough for a template; `submission` is the open submission a year
-    was already sent as (None when it can be sent)."""
-    out: dict[tuple, dict] = {}
+def _approved(conn: psycopg.Connection, entity: str | None = None, period: str | None = None) -> dict:
+    """Approved values by (company, year) and then by document."""
+    out: dict[tuple, dict[str, list[dict]]] = {}
     for it in queue(conn, "approved"):
         e = it["extracted"]
-        d = out.setdefault((e["entity"], e["period"]), {"entity": e["entity"], "period": e["period"],
-                                                        "source_id": it["source_id"], "quantities": []})
-        d["quantities"].append(e["quantity"])
-    for d in out.values():
-        q = set(d["quantities"])
-        d["ready"] = {"scope1", "scope2"} <= q and bool(q & {"ghg_intensity_physical", "energy_intensity_physical"}) \
-            and ("ghg_intensity_physical" in q or "energy_total" in q)
-        d["submission"] = open_submission(conn, d["entity"], d["period"])
-    return sorted(out.values(), key=lambda d: (d["entity"], d["period"]))
+        if (entity is None or e["entity"] == entity) and (period is None or e["period"] == period):
+            out.setdefault((e["entity"], e["period"]), {}).setdefault(it["source_id"], []).append(it)
+    return out
 
 
-def to_template(conn: psycopg.Connection, entity: str, period: str) -> dict:
-    """A-N3-08: approved values of one company-year -> process template (vehicle makers)."""
+def _disagree(docs: dict[str, list[dict]]) -> bool:
+    """A-N3-16: two documents give values for the same quantity that differ by more than 1 %."""
+    seen: dict[str, float] = {}
+    for items in docs.values():
+        for it in items:
+            q, x = it["extracted"]["quantity"], it["extracted"].get("value_canonical")
+            if x is None:
+                continue
+            if q in seen and abs(seen[q] - x) > 0.01 * max(abs(seen[q]), abs(x), 1e-12):
+                return True
+            seen.setdefault(q, x)
+    return False
+
+
+def _enough(quantities: set[str]) -> bool:
+    return {"scope1", "scope2"} <= quantities and bool(quantities & {"ghg_intensity_physical",
+                                                                     "energy_intensity_physical"}) \
+        and ("ghg_intensity_physical" in quantities or "energy_total" in quantities)
+
+
+def ready(conn: psycopg.Connection) -> list[dict]:
+    """Company-years whose approved values are enough for a template; `submission` is the open submission a year
+    was already sent as (None when it can be sent). A company-year whose documents disagree is listed once per
+    document, with `conflict` true (A-N3-16)."""
+    out = []
+    for (entity, period), docs in _approved(conn).items():
+        sent = open_submission(conn, entity, period)
+        split = _disagree(docs)
+        for group in ([{sid: items} for sid, items in docs.items()] if split else [docs]):
+            items = [it for its in group.values() for it in its]
+            q = [it["extracted"]["quantity"] for it in items]
+            out.append({"entity": entity, "period": period, "source_id": items[0]["source_id"], "quantities": q,
+                        "ready": _enough(set(q)), "submission": sent, "conflict": split})
+    return sorted(out, key=lambda d: (d["entity"], d["period"], d["source_id"]))
+
+
+def to_template(conn: psycopg.Connection, entity: str, period: str, source_id: str | None = None) -> dict:
+    """A-N3-08, A-N3-15: approved values of one company-year -> process template (vehicle makers, steel makers).
+    `source_id` chooses the document when the company's documents disagree (A-N3-16)."""
     import csv
 
     from ingestion.etl.brsr import ROOT
-    items = {}
-    for it in queue(conn, "approved"):
-        e = it["extracted"]
-        if e["entity"] == entity and e["period"] == period:
-            items.setdefault(e["quantity"], it)
-    if not items:
+    docs = _approved(conn, entity, period).get((entity, period), {})
+    if not docs:
         raise LookupError(f"no approved values for {entity} {period}")
+    if source_id is not None:
+        if source_id not in docs:
+            raise LookupError(f"no approved values for {entity} {period} in {source_id}")
+        docs = {source_id: docs[source_id]}
+    elif _disagree(docs):
+        raise ReviewError("two documents give different approved values for this company and year ("
+                          + ", ".join(sorted(docs)) + "): choose the document to use (A-N3-16)")
+    items = {}
+    for its in docs.values():
+        for it in its:
+            items.setdefault(it["extracted"]["quantity"], it)
     need = {"scope1", "scope2"}
     if not need <= set(items):
         raise ReviewError(f"approve Scope 1 and Scope 2 first (have: {sorted(items)})")
     outs = {spec.output(i["extracted"].get("output")) for q, i in items.items() if q.endswith("_physical")}
-    if outs != {"vehicle"}:
-        raise ReviewError(f"templates are built for vehicle makers only so far (output {outs}); "
+    if len(outs) != 1 or not outs <= set(KINDS):
+        raise ReviewError(f"templates are built for vehicle makers and steel makers only so far (output {outs}); "
                           "other sectors need a flow mapping (A-N3-08)")
+    kind = next(iter(outs))
+    steel = kind == "t crude steel"
+    per = "tonne of crude steel" if steel else "vehicle"
     v = {q: i["extracted"]["value_canonical"] for q, i in items.items()}
     ghg = v["scope1"] + v["scope2"]
     if "energy_total" in v and "energy_intensity_physical" in v:
         prod = v["energy_total"] / v["energy_intensity_physical"]
         used = ["scope1", "scope2", "energy_total", "energy_intensity_physical"]
-        how = f"({v['scope1']:,.0f} + {v['scope2']:,.0f}) t / ({v['energy_total']:,.0f} GJ / {v['energy_intensity_physical']} GJ per vehicle)"
+        how = (f"({v['scope1']:,.0f} + {v['scope2']:,.0f}) t / ({v['energy_total']:,.0f} GJ / "
+               f"{v['energy_intensity_physical']} GJ per {per})")
     elif "ghg_intensity_physical" in v:
         prod = ghg / v["ghg_intensity_physical"]
         used = ["scope1", "scope2", "ghg_intensity_physical"]
-        how = f"printed GHG intensity {v['ghg_intensity_physical']} t per vehicle"
+        how = f"printed GHG intensity {v['ghg_intensity_physical']} t per {per}"
     else:
         raise ReviewError("approve the energy total and intensity, or the GHG intensity")
     ped = {k: max(items[q]["pedigree"][k] for q in used) for k in PEDIGREE}
@@ -257,17 +315,20 @@ def to_template(conn: psycopg.Connection, entity: str, period: str) -> dict:
             "doc_sha256": items["scope1"]["doc_sha256"],
             "extractor": items["scope1"]["extracted"].get("extractor")}
     from validation import cs_a_production as csp
+    ref = KINDS[kind]
+    name = (f"Crude steel, {entity} company average, FY {period} (BRSR Scope 1 + 2, N3)" if steel else
+            f"Car manufacturing at the OEM plant gate, {entity}, FY {period} (BRSR Scope 1 + 2, N3)")
+    route = ("steel maker company average, all routes and sites reported (A-N3-15): " if steel else
+             "OEM company average (A-M-23), N3 (A-N3-08): ") + how
     return {
         "template_version": "1.0", "submitter": "n3",
         "sources": [{"id": src, "title": s["title"], "publisher": s["publisher"], "tier": int(s["tier"]),
                      "licence": s["licence"]}],
         "flows": [next(f for t in csp.templates() for f in t["flows"] if f["id"] == i)
-                  for i in ("vehicle-assembly", "co2-fossil-air")],
-        "processes": [{"id": template_id(entity, period),
-                       "name": f"Car manufacturing at the OEM plant gate, {entity}, FY {period} (BRSR Scope 1 + 2, N3)",
-                       "reference_flow_id": "vehicle-assembly", "reference_amount": 1, "reference_unit": "item",
-                       "state_code": "IN", "year": year, "tech_route": "OEM company average (A-M-23), N3 (A-N3-08): "
-                       + how, "gapfill_level": 3,
+                  for i in (ref, "co2-fossil-air")],
+        "processes": [{"id": template_id(entity, period, kind), "name": name,
+                       "reference_flow_id": ref, "reference_amount": 1, "reference_unit": "t" if steel else "item",
+                       "state_code": "IN", "year": year, "tech_route": route, "gapfill_level": 3,
                        "exchanges": [{"flow_id": "co2-fossil-air", "direction": "output",
                                       "amount": round(ghg / prod, 6), "unit": "t", "pedigree": ped,
                                       "provenance": prov}]}],

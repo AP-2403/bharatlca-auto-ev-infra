@@ -3895,6 +3895,8 @@ export interface paths {
                             source_id: string;
                             quantities: string[];
                             ready: boolean;
+                            /** @description Two documents give different approved values for this company-year; it is listed once per document and source_id says which. */
+                            conflict: boolean;
                             /** @description The open submission this company-year was already sent as; null when it can be sent. */
                             submission: number | null;
                         }[];
@@ -3921,7 +3923,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Approved values of one company-year -> process template -> Contribute step 2 */
+        /** Approved values of one company-year (vehicle or steel maker) -> process template -> Contribute step 2 */
         post: {
             parameters: {
                 query?: never;
@@ -3935,6 +3937,8 @@ export interface paths {
                         entity: string;
                         /** @example 2025-26 */
                         period: string;
+                        /** @description Use only the approved values of this document; needed when the documents of the company-year disagree (conflict in GET /review/ready). */
+                        source_id?: string;
                     };
                 };
             };
@@ -3958,7 +3962,7 @@ export interface paths {
                         "application/json": components["schemas"]["Error"];
                     };
                 };
-                /** @description Not enough approved values */
+                /** @description Not enough approved values, not a vehicle or steel maker, or documents that disagree and no source_id */
                 422: {
                     headers: {
                         [name: string]: unknown;

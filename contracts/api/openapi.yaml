@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: BharatLCA-Auto API
-  version: "1.5.0"
+  version: "1.6.0"
   description: |
     The contract between the dashboard (web/, whose types web/src/api/schema.d.ts are generated from this
     file) and the API (api/). tests/test_contract.py checks that the API serves exactly the operations listed
@@ -9,6 +9,10 @@ info:
     Round 1 PDF: Fig. 1 (Interfaces layer), §3 (dashboard views), §4.4 (uncertainty), §6.3 (demo).
 
     Changes
+    - 1.6.0 (additive): steel makers' approved values become a crude-steel process template. GET /review/ready
+      carries conflict (true when two documents of the company-year give different approved values; the
+      company-year is then listed once per document) and POST /review/contribute takes source_id to choose the
+      document (422 when the documents disagree and none is chosen).
     - 1.5.0 (additive): POST /review/assist/decide takes one decision (approve, reject or re_extract) for chosen
       values and applies it only to those for which the rules suggest that same decision.
     - 1.4.0 (additive): assisted review. POST /review/assist gives suggested scores, a suggested decision, a
@@ -1339,18 +1343,19 @@ paths:
                 type: array
                 items:
                   type: object
-                  required: [entity, period, source_id, quantities, ready, submission]
+                  required: [entity, period, source_id, quantities, ready, submission, conflict]
                   properties:
                     entity: { type: string }
                     period: { type: string }
                     source_id: { type: string }
                     quantities: { type: array, items: { type: string } }
                     ready: { type: boolean }
+                    conflict: { type: boolean, description: "Two documents give different approved values for this company-year; it is listed once per document and source_id says which." }
                     submission: { type: [integer, "null"], description: "The open submission this company-year was already sent as; null when it can be sent." }
   /review/contribute:
     post:
       tags: [review]
-      summary: Approved values of one company-year -> process template -> Contribute step 2
+      summary: Approved values of one company-year (vehicle or steel maker) -> process template -> Contribute step 2
       requestBody:
         required: true
         content:
@@ -1362,11 +1367,12 @@ paths:
               properties:
                 entity: { type: string }
                 period: { type: string, examples: ["2025-26"] }
+                source_id: { type: string, description: "Use only the approved values of this document; needed when the documents of the company-year disagree (conflict in GET /review/ready)." }
       responses:
         "401": { $ref: "#/components/responses/NoSession" }
         "201": { description: Created, content: { application/json: { schema: { $ref: "#/components/schemas/Submission" } } } }
         "409": { description: "Already sent as a submission that is still open (submitted, checks passed or approved)", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
-        "422": { description: Not enough approved values, or not a vehicle maker }
+        "422": { description: "Not enough approved values, not a vehicle or steel maker, or documents that disagree and no source_id" }
 
   /insights:
     post:
