@@ -220,13 +220,30 @@ def apply_files(conn: psycopg.Connection, password: str | None = None) -> list[t
 
 def apply(conn: psycopg.Connection, password: str | None = None) -> list[str]:
     """Bring the database up to date (apply_files); -> the names of every migration file, all now in place."""
-    return [name for name, _ in apply_files(conn, password)]
+    done = apply_files(conn, password)
+    upgrade_revisions(conn)
+    return [name for name, _ in done]
+
+
+def upgrade_revisions(conn: psycopg.Connection) -> None:
+    """Run forward revisions after the five legacy scripts on the caller's transaction."""
+    from alembic import command
+    from alembic.config import Config
+
+    from db.transaction import transaction_connection
+
+    cfg = Config()
+    cfg.set_main_option("script_location", str(Path(__file__).with_name("alembic")).replace("%", "%%"))
+    with transaction_connection(conn) as connection:
+        cfg.attributes["connection"] = connection
+        command.upgrade(cfg, "head")
 
 
 def main() -> int:
     from db.connect import connect
     with connect() as conn:
         done = apply_files(conn)
+        upgrade_revisions(conn)
         for name, state in done:
             print(f"{name}: {state}")
     return 0

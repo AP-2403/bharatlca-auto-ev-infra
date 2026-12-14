@@ -293,3 +293,18 @@ def test_logins_have_their_limits(owner):
     assert {k: conf(me).get(k) for k in migrate.APP_SETTINGS} == migrate.APP_SETTINGS
     assert conf(dbc.READER_ROLE)["search_path"] == "public, extensions"
     assert conf(dbc.READER_ROLE)["statement_timeout"] == "5s"
+
+
+def test_alembic_upgrade_preserves_existing_data_and_is_repeatable(owner):
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    cfg = Config()
+    cfg.set_main_option("script_location", str(migrate.MIGRATIONS.parent / "alembic"))
+    head = ScriptDirectory.from_config(cfg).get_current_head()
+    with owner.transaction(force_rollback=True):
+        owner.execute("INSERT INTO auth.event (action) VALUES ('test.alembic')")
+        for _ in range(2):
+            migrate.upgrade_revisions(owner)
+            assert owner.execute("SELECT version_num FROM public.alembic_version").fetchall() == [(head,)]
+            assert owner.execute("SELECT count(*) FROM auth.event WHERE action = 'test.alembic'").fetchone() == (1,)

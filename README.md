@@ -242,3 +242,17 @@ their own licences; each is listed with its licence in `data/sources.csv`.
 ## Disclosures
 
 All tools are free or open-source (PDF §8). AI tools: the Google Gemini API (free tier) is used for N3 extraction (`curation/`; key in the git-ignored `.env`); Anthropic's Claude is used for coding assistance. Every change is reviewed by a second team member.
+
+
+## Database changes on an existing installation
+
+Use Python 3.12 with the project dependencies and set `DATABASE_URL` to the direct PostgreSQL
+writer connection. Run `python -m db.migrate` to apply the existing SQL setup and upgrade to
+Alembic head. This preserves the catalogue and accounts. For a fresh database, follow the normal
+schema and seed setup first. The five SQL migrations remain the compatibility baseline.
+
+Check the installed revision with `python -m alembic current`. For future changes, run
+`python -m alembic revision -m "describe the change"`, edit the generated file in
+`db/alembic/versions/`, and test `python -m alembic upgrade head` on a disposable database.
+Write revisions explicitly because the ORM maps only part of the database. The baseline has
+no downgrade. Reader permissions remain opt-in for new tables.
