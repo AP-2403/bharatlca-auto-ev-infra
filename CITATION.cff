@@ -6,6 +6,9 @@ version: 1.0.3
 doi: "10.5281/zenodo.24971624"
 identifiers:
   - type: doi
+    value: "10.5281/zenodo.25188295"
+    description: "v1.0.3"
+  - type: doi
     value: "10.5281/zenodo.25021793"
     description: "v1.0.2"
   - type: doi

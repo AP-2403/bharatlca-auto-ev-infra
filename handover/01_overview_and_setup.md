@@ -59,7 +59,7 @@ Grand Finale 16–18 Dec.
 | Exports | openLCA 2.x JSON-LD package with EF 3.1 flow ids | Done; desktop import test left | `exports/` |
 | Web app | Sign-in, then Database (Tables, Search, Query, Charts, How tables connect, Data changes, Add data, Submissions), Calculator (ten pages: Assess, Compare, Battery, Scenarios, State map, Data quality, Add data (templates), Provenance, Review queue, About), Docs and Settings | Done | `web/` |
 | Offline image | One Docker image, no network needed | Built; clean-laptop test left | `scripts/offline_bundle.sh` |
-| Release with DOI | GitHub release + Zenodo | Done: v1.0.2 | `CITATION.cff`, `data/release.json` |
+| Release with DOI | GitHub release + Zenodo | Done: v1.0.3 | `CITATION.cff`, `data/release.json` |
 | Documents | Methodology, validation report, data-collection framework, scalability roadmap, demo script | Done | `docs/` |
 
 ## 3 Technology

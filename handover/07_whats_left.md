@@ -28,7 +28,7 @@ current short list with steps. Nothing below needs new modelling; it is testing,
 | 6 | Outside review of assumptions | Faculty or ICAT contact | External | No |
 | 7 | Demo script updates, three rehearsals, backup video | Presenter | Half a day | Yes |
 | 8 | Maker price pages for Dzire CNG and Tigor EV | Anyone | 30 min | No |
-| 9 | Release v1.0.3 | Team lead (GitHub and Zenodo access) | 30 min | No |
+| 9 | Release v1.0.3 (done 14 Dec, DOI 10.5281/zenodo.25188295) | Team lead (GitHub and Zenodo access) | Done | No |
 
 ## 2 Rebuild and test the offline bundle on a clean laptop
 

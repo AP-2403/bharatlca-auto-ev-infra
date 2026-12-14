@@ -111,6 +111,7 @@ provenance check passes all 353 values; all 11 real sources signed off.
 | v1.0.0 | 10.5281/zenodo.24971625 | First release |
 | v1.0.1 | 10.5281/zenodo.24973759 | Three-wheeler case on Compare |
 | v1.0.2 | 10.5281/zenodo.25021793 | EF 3.1 indicators, N5, sign-offs (Grand Finale build) |
+| v1.0.3 | 10.5281/zenodo.25188295 | Website, sign-in and roles, add data and review, second steel value, artwork (14 Dec) |
 
 Concept DOI (all versions): 10.5281/zenodo.24971624. Recorded in `CITATION.cff` and `data/release.json`
 (`scripts/release_meta.py` writes the latter; the About page shows it). A GitHub release triggers Zenodo through a

@@ -8,9 +8,9 @@ Deadlines from PDF §6.1:
 
 Updated 14 December 2026: the app is live at <https://bharatlca-auto-ev-infra.vercel.app> (docs/deploy.md), with
 sign-in, Google sign-in for the team and the artwork. The data now has a worked conflicting-sources example
-(BF-BOF steel, A-M-27); the data-gap rankings and the result documents were regenerated after it. Still to do from
-this update: release v1.0.3 so the published version matches the running one, rebuild the offline image from it,
-and load the review queue on the hosted database (it is empty after every reload, see section C).
+(BF-BOF steel, A-M-27); the data-gap rankings and the result documents were regenerated after it. Release v1.0.3 was
+published the same day (DOI 10.5281/zenodo.25188295) and the review queue was loaded on the hosted database
+(247 values, all pending; it is empty after every reload, see section C).
 
 "Team" means a person has to do it. "Input" means a file or account we don't have yet.
 
@@ -144,6 +144,8 @@ and load the review queue on the hosted database (it is empty after every reload
 - [x] **v1.0 release.** Tag v1.0.0, GitHub release, Zenodo DOI 10.5281/zenodo.24971625 (concept DOI
       10.5281/zenodo.24971624), shown on the About page from `data/release.json`. v1.0.1 (e-3W on Compare):
       10.5281/zenodo.24973759. v1.0.2 (Grand Finale build: EF 3.1 indicators, N5, sign-offs): 10.5281/zenodo.25021793.
+      v1.0.3 (14 Dec: website, sign-in and roles, add data and review, second steel value, artwork):
+      10.5281/zenodo.25188295.
 - [ ] **Offline Docker image.** Built: dashboard + API on port 8080, seeds itself, re-applies the sign-offs, warms
       every demo view in about 20 s (docker-compose.offline.yml, scripts/offline_bundle.sh). Final bundle built
       10 Dec 00:29 IST from v1.0.2 (`dist/bharatlca-auto-offline.tar.gz`, 741 MB, git-ignored); checked from an empty

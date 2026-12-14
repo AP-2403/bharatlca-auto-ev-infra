@@ -32,8 +32,8 @@ above. The others are written by hand from the code and the documents in [`../do
 - **Database:** 49 processes, 49 flows, 130 exchanges, 353 provenance records (all signed off), 4 vehicles, 75 sources
   loaded; 107 sources and 89 documents registered; 207 numbered assumptions.
 - **Quality gates at this commit:** 251 tests pass; `ruff` clean; sources, documents and assumptions checks pass.
-- **Release:** v1.0.2 on GitHub with Zenodo DOI 10.5281/zenodo.25021793. The gold-set work came after it and is not in
-  a release yet.
+- **Release:** v1.0.3 on GitHub with Zenodo DOI 10.5281/zenodo.25188295 (14 Dec). It includes the gold-set work,
+  the website, sign-in and the second steel value.
 - **AI extraction accuracy (new on 10 Dec):** on 182 human-labelled values from 21 reports, precision 80.2 %
   (95 % interval 67–94), recall 100 %, precision after the automatic checks 95.0 % (84–100).
 - **Not yet met:** the proposal asks for at least 300 gold values, double-labelled. We have 182, labelled by one person.
