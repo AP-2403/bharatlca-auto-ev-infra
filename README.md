@@ -243,6 +243,11 @@ If you use BharatLCA-Auto, please cite the release you used. The DOI
 [10.5281/zenodo.24971624](https://doi.org/10.5281/zenodo.24971624) always points to the latest one; the details are
 in [CITATION.cff](CITATION.cff) (GitHub shows them under "Cite this repository").
 
+## Licence
+
+The code is under the [Apache License 2.0](LICENSE). The source documents are not part of the repository and keep
+their own licences; each is listed with its licence in `data/sources.csv`.
+
 ## Disclosures
 
 All tools are free or open-source (PDF §8). AI tools: the Google Gemini API (free tier) is used for N3 extraction (`curation/`; key in the git-ignored `.env`); Anthropic's Claude is used for coding assistance. Every change is reviewed by a second team member.

@@ -5,7 +5,11 @@ database on **Neon** (hosted PostgreSQL). Everything that can be prepared withou
 repository and was checked locally (see [What was checked](#what-was-checked-locally)). The steps that need your
 own accounts are in [Step by step](#step-by-step); they take about half an hour.
 
-Nothing here has been deployed yet: no Vercel or Neon project exists until you create one.
+**The team's deployment is live at <https://bharatlca-auto-ev-infra.vercel.app>** (since 14 Dec 2026): Vercel
+project `bharatlca-auto-ev-infra` with the services `web` and `api`, and a Neon project `bharatlca` on PostgreSQL 16
+in Singapore. Every push to `main` redeploys it. Google sign-in is on, and a Google sign-in whose email is on
+`BHARATLCA_ADMIN_EMAILS` becomes an admin (checked on the live site with a listed account). The steps below are how
+it was set up, and how to make another deployment of your own.
 
 ## The shape, and why
 
