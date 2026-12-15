@@ -631,7 +631,7 @@ Sources with no file in the documents register (33): these are web pages, datase
 | `data/templates/vehicles_e3w/e3w-treo-bev.json` | keys: template_version, submitter, vehicle, bom | validation/cs_e3w.py, api/service.py |
 | `db/seed/cf_ipcc_ar6_gwp100.csv` | 9 rows; columns: impact_category_id, flow_id, value, note | db/seed/seed.py, engine/from_templates.py, ingestion/etl/ef31.py, ingestion/etl/aluminium.py (+2 more) |
 | `db/seed/sample_synthetic.json` | keys: template_version, submitter, sources, flows, processes | db/seed/seed.py |
-| `docs/assumptions_register.csv` | 280 rows; columns: id, family, status, text, file | api/routers/meta.py, scripts/build_assumptions.py |
+| `docs/assumptions_register.csv` | 284 rows; columns: id, family, status, text, file | api/routers/meta.py, scripts/build_assumptions.py |
 | `fuels/pathways.csv` | 20 rows; columns: pathway, component, value_g_per_mj, low, high, source_id, locator, rel, comp, temp, geo, tech, note | fuels/e20.py, ingestion/etl/greet_ethanol.py, ingestion/etl/indicators.py, engine/uncertainty.py, api/service.py |
 
 `curation/runs/` holds 26 recorded extraction runs (JSON, listed in 08_reference_tables.md). `data/raw.dvc` is the DVC pointer to the raw folder.

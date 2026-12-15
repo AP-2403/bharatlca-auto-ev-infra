@@ -1,6 +1,6 @@
 # 08 Reference tables (generated)
 
-Last updated: 14 Dec 2026 at commit d019595, by hand from the repository files (tables are exact; update them after changes).
+Last updated: 15 Dec 2026 at commit cd6346d, by hand from the repository files (tables are exact; update them after changes).
 
 ## Contents
 1. Repository map: every Python module
@@ -83,13 +83,14 @@ First line of each module's docstring.
 | `integration/geo.py` | State codes per ISO 3166-2:IN (PDF §3, §5). | 101 |
 | `integration/pedigree.py` | Pedigree score (1 best ... 5 worst) -> lognormal uncertainty (PDF §3, §4.4). | 71 |
 | `integration/units.py` | Unit normalisation with pint (PDF §5: every value converted to SI / reference units). | 50 |
-| `integration/validate.py` | Integration checks run on every incoming template (PDF §5, step 2 of adding a dataset). | 177 |
+| `integration/validate.py` | Integration checks run on every incoming template (PDF §5, step 2 of adding a dataset). | 197 |
+| `integration/plausibility.py` | Checks that send a submitted template to the reviewer's eyes: outlier comparison and quote on the cited page (A-C-10 to A-C-12). | 182 |
 
 ### `ingestion/`
 
 | File | What it does | Lines |
 |---|---|---|
-| `ingestion/contribute.py` | Adding a dataset in five steps (Round 1 PDF §5), every step logged in audit_log, no code change: | 742 |
+| `ingestion/contribute.py` | Adding a dataset in five steps (Round 1 PDF §5), every step logged in audit_log, no code change: | 754 |
 | `ingestion/etl/aluminium.py` | Aluminium, India, FY 2023-24: primary (refining + smelting on captive coal power) and secondary. Round 1 PDF Table 4 'primary and secondary aluminium' (Full); Table 3 N2 'captive coal in metals'; N6 CCTS. | 184 |
 | `ingestion/etl/bom_cs_a.py` | CS-A vehicle + BOM templates: Indian OEM specifications (tier 2) x GREET BOM structure (tier 3). | 143 |
 | `ingestion/etl/brsr.py` | ETL connector: OEM BRSR (Business Responsibility & Sustainability Report) Principle 6 -> vehicle assembly per car. | 260 |
@@ -380,7 +381,7 @@ First line of each module's docstring.
 
 Two routes sit outside this list because they are not part of the API itself. On the hosted site `api/hosted.py` mounts the API under its prefix and answers `GET /` with a short status reply. In the offline image `api/offline.py` answers `GET /{path}` with the built dashboard: a path without a file extension gets `index.html`, and a missing file gets a plain 404.
 
-## 3 Assumption families (280 assumptions)
+## 3 Assumption families (284 assumptions)
 
 Ids are `A-<family>-<number>`; each is stated in the docstring of the module that applies it and collected into `../docs/assumptions_register.md` by `scripts/build_assumptions.py`.
 
@@ -397,7 +398,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-B | Case study B: battery | 12 |
 | A-DB | Database explorer and query console | 12 |
 | A-DEP | Deployment | 12 |
-| A-C | Contribute: adding a dataset | 9 |
+| A-C | Contribute: adding a dataset | 12 |
 | A-E3W | e-3W case | 9 |
 | A-G | Uncertainty and data-gap ranking | 8 |
 | A-IND | EF 3.1 indicators beyond GWP100 (PM, acidification, water, minerals and metals) | 8 |
@@ -405,7 +406,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-CSC | Case study C: body materials | 7 |
 | A-L | Logistics stage | 7 |
 | A-N5 | N5 input-output closure (EXIOBASE) | 6 |
-| A-INT | Integration: conflicting sources and gap-filling | 5 |
+| A-INT | Integration: conflicting sources, gap-filling and plausibility ranges | 6 |
 | A-X | Exports (openLCA JSON-LD) | 5 |
 | A-N8 | N8 confidential supplier vault | 5 |
 | A-API | API platform | 5 |
@@ -416,7 +417,7 @@ Ids are `A-<family>-<number>`; each is stated in the docstring of the module tha
 | A-EF | EF 3.1 reference package | 2 |
 | A-PV | Provenance check and sign-off | 2 |
 
-## 4 Tests (69 files, 580 test functions; parametrised cases bring the collected total to 926)
+## 4 Tests (69 files, 583 test functions; parametrised cases bring the collected total to 929)
 
 Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; give it its own test database, see `tests/conftest.py`).
 
@@ -439,7 +440,7 @@ Run: `docker compose run --rm -T api python -m pytest -q` (about 20 minutes; giv
 | `tests/test_ccts.py` | 3 | CCTS GEI target rules parser (N6 / materials calibration). Skipped without the raw PDFs. |
 | `tests/test_cea_baseline.py` | 5 | CEA CO2 Baseline Database v22 connector (N1 input). |
 | `tests/test_contract.py` | 5 | The API serves exactly what contracts/api/openapi.yaml lists, and nothing else: the same operations (method and |
-| `tests/test_contribute.py` | 19 | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid |
+| `tests/test_contribute.py` | 22 | Adding a dataset in five steps (PDF §5, ingestion/contribute.py): process (JSON), vehicle BOM (Excel) and grid |
 | `tests/test_cs_c_body.py` | 3 | CS-C body materials (validation/cs_c_body.py): elasticities, taxonomy bands, the per-car arithmetic. |
 | `tests/test_cs_e3w.py` | 4 | e-3W case (validation/cs_e3w.py): BOMs match the kerb masses, the deterministic run is consistent, ITF benchmark. |
 | `tests/test_curation.py` | 25 | N3 verified AI curation (curation/): page selection, checks, triangulation, the Gemini client (no network: a fake |
@@ -551,7 +552,7 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | uno-minda-iar-2025-26 | 10 | 10 | 304, 307 |  |
 | endurance-brsr-2025-26 | 26 | 6 | 19, 51, 53, 54 |  |
 
-## 7 Commit history (73 commits)
+## 7 Commit history (75 commits)
 
 `git show --stat <hash>` lists the files of each.
 
@@ -630,6 +631,8 @@ Files in `curation/runs/`. Replay any run on the Review queue page (`/tools/revi
 | 71 | `05a6919` | 2026-12-14 | Review queue: steel makers become a crude-steel process; one document per template (A-N3-15, A-N3-16) |  |
 | 72 | `3d4110a` | 2026-12-14 | Handover tables: steel maker templates, the bulk-decision route, 280 assumptions, 925 tests |  |
 | 73 | `d019595` | 2026-12-14 | Offline demo: the review queue is filled on first start; demo script for ten minutes with Linux steps |  |
+| 74 | `e763717` | 2026-12-14 | Handover tables: offline queue loading, the ten-minute demo script, 926 tests |  |
+| 75 | `cd6346d` | 2026-12-15 | Add data: more plausibility ranges, outlier and quote checks that need a reviewer's note; table rules in plain words |  |
 
 ## 8 Documentation files (`docs/`)
 
