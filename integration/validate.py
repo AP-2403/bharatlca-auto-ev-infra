@@ -1,7 +1,20 @@
 """Integration checks run on every incoming template (PDF §5, step 2 of adding a dataset).
 
 Returns a list of CheckResult dicts matching `CheckResult` in contracts/api/openapi.yaml.
-A submission may only be approved when every check passed.
+A submission may only be approved when every check passed (flags for the reviewer, integration/plausibility.py,
+are the one exception, A-C-10).
+
+Assumptions register:
+  A-INT-06  Plausibility ranges of process values beyond aluminium smelting electricity (RANGES), per unit of
+          product. Alumina per kg of primary aluminium 1.889-2.1 kg: the floor is the chemistry of Al2O3 to 2 Al
+          (101.96 / 53.96), the ceiling allows about 10 % loss. Process CO2 of smelting 1.2-2.5 kg/kg: a carbon
+          anode burnt to CO2 gives 1.22 kg/kg (3 x 44.01 / 4 x 26.98); the ceiling is twice that. Crude steel per
+          kg of steel product 1.0-1.5 kg: mass conservation, and at most one third lost as scrap. CO2 per kg of
+          crude steel 0.3-4.0 kg: half the lowest route value loaded from the Ministry of Steel 2024 report
+          (0.6, scrap-based) up to the ceiling of the review range (A-N3-03). CO2 of vehicle assembly 50-1500 kg
+          per vehicle: the review range (A-N3-03). CO2 per kWh of an electricity process 0-1.5 kg: the bound of
+          the grid layer check. A value outside is a unit or transcription error until shown otherwise; a product
+          with no range here is covered by the comparison with earlier values (A-C-11).
 """
 from __future__ import annotations
 
@@ -21,6 +34,13 @@ CONTRACTS = Path(__file__).resolve().parent.parent / "contracts" / "templates"
 RANGES: dict[tuple[str, str], tuple[float, float, str]] = {
     # PDF Fig. 2: aluminium smelting must fall within 12.5-16 kWh/kg (theoretical floor ~6.3)
     ("aluminium-primary-ingot", "electricity-medium-voltage"): (12.5, 16.0, "PDF Fig. 2"),
+    # A-INT-06: bounds from chemistry, mass conservation and ranges already in the register
+    ("aluminium-primary-ingot", "alumina"): (1.889, 2.1, "A-INT-06: Al2O3 to 2 Al needs at least 1.889 kg/kg"),
+    ("aluminium-primary-ingot", "co2-fossil-air"): (1.2, 2.5, "A-INT-06: carbon anode, about 1.22 kg/kg by chemistry"),
+    ("steel", "steel-crude"): (1.0, 1.5, "A-INT-06: a product cannot weigh more than the crude steel it is made of"),
+    ("steel-crude", "co2-fossil-air"): (0.3, 4.0, "A-INT-06: half the lowest route of MoS 2024 to the A-N3-03 ceiling"),
+    ("vehicle-assembly", "co2-fossil-air"): (50.0, 1500.0, "A-INT-06: A-N3-03, 0.05-1.5 t per vehicle"),
+    ("electricity-medium-voltage", "co2-fossil-air"): (0.0, 1.5, "A-INT-06: the grid layer's bound, kg CO2 per kWh"),
 }
 
 

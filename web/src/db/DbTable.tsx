@@ -8,6 +8,7 @@ import { useLoad } from '../hooks'
 import { fmtCount, fmtInt } from '../lib/format'
 import { currentPrefs } from '../settings/prefs'
 import { linkTargets } from './read'
+import { ruleText } from './ruleText'
 import { Json, Value, type DbOutlet } from './shared'
 
 type View = 'grid' | 'json' | 'schema'
@@ -386,7 +387,10 @@ function SchemaView({ t }: { t: DbTable }) {
       {t.checks.length > 0 && (
         <section>
           <h2 className="db-section-title">Rules every record must pass</h2>
-          <ul className="db-rules">{t.checks.map((c) => <li key={c.name}><code>{c.definition}</code></li>)}</ul>
+          <ul className="db-rules">{t.checks.map((c) => {
+            const r = ruleText(c.definition)                  // plain words; the database's own wording is the tooltip
+            return <li key={c.name} title={r.plain ? c.definition : undefined}>{r.plain ? r.text : <code>{r.text}</code>}</li>
+          })}</ul>
         </section>
       )}
       {t.indexes.length > 0 && (

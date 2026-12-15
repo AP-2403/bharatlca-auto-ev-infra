@@ -2,7 +2,7 @@
 import type { Schemas } from '../../api/client'
 import { Badge, type BadgeTone } from '../../components'
 import { fmtCount, fmtWhen } from '../../lib/format'
-import { checkTitle, plainMessage, STATUS } from './labels'
+import { checkTitle, flagCount, isFlag, plainMessage, STATUS } from './labels'
 
 export type Submission = Schemas['Submission']
 
@@ -10,20 +10,22 @@ export type Submission = Schemas['Submission']
  *  rows counted from 1, fields named as the form names them); the server's text is the tooltip. */
 export function CheckList({ checks }: { checks: Schemas['CheckResult'][] }) {
   const sorted = [...checks].sort((a, b) => Number(a.passed) - Number(b.passed))
-  const failed = checks.filter((c) => !c.passed).length
+  const flagged = flagCount(checks)
+  const failed = checks.filter((c) => !c.passed).length - flagged
   return (
     <div className="dbw-checks">
-      <p className={`dbw-checks__sum ${failed ? 'is-bad' : 'is-ok'}`} role="status">
+      <p className={`dbw-checks__sum ${failed ? 'is-bad' : flagged ? 'is-flag' : 'is-ok'}`} role="status">
         {failed ? `${failed} of ${fmtCount(checks.length, 'check')} need${failed === 1 ? 's' : ''} attention`
-          : `All ${fmtCount(checks.length, 'check')} passed`}
+          : flagged ? `Nothing refused. ${fmtCount(flagged, 'check')} ask${flagged === 1 ? 's' : ''} the reviewer for a note`
+            : `All ${fmtCount(checks.length, 'check')} passed`}
       </p>
       <ul>
         {sorted.map((c, i) => (
-          <li key={i} className={c.passed ? 'is-ok' : 'is-bad'}>
-            <span className="dbw-checks__mark" aria-hidden="true">{c.passed ? '✓' : '!'}</span>
+          <li key={i} className={c.passed ? 'is-ok' : isFlag(c) ? 'is-flag' : 'is-bad'}>
+            <span className="dbw-checks__mark" aria-hidden="true">{c.passed ? '✓' : isFlag(c) ? '?' : '!'}</span>
             <span>
               <strong>{checkTitle(c.check)}</strong>
-              <span className="sr-only">{c.passed ? ' (passed)' : ' (failed)'}</span>
+              <span className="sr-only">{c.passed ? ' (passed)' : isFlag(c) ? ' (for the reviewer)' : ' (failed)'}</span>
               {c.message && <span className="dbw-checks__text" title={plainMessage(c) !== c.message ? c.message : undefined}>{plainMessage(c)}</span>}
             </span>
           </li>

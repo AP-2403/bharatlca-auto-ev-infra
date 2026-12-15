@@ -59,6 +59,22 @@ describe('DbPending', () => {
     expect(await screen.findByText('yes, made-up test data')).toBeTruthy()
   })
 
+  it('asks the reviewer for a note before approving a submission a check has flagged (A-C-10)', async () => {
+    narrow(false)
+    const checks = [
+      { check: 'schema', passed: true },
+      { check: 'outlier', passed: false, severity: 'flag', message: 'process p exchange 0 (co2-fossil-air): 17.05 kg per kg: more than twice the highest.' },
+    ]
+    const flagged = sub(5, 'checks_passed', 'process', { checks, dq_proposed: 2.4, payload: {} })
+    renderPending('/db/pending?open=5', { 'GET /contribute': [flagged], 'GET /releases': [], 'GET /contribute/5/payload': flagged })
+    expect(await screen.findByText('Nothing refused. 1 check asks the reviewer for a note')).toBeTruthy()
+    expect(screen.getByText('Compared with earlier values')).toBeTruthy()
+    const approve = screen.getByRole('button', { name: 'Approve' }) as HTMLButtonElement
+    expect(approve.disabled).toBe(true)
+    fireEvent.change(screen.getByLabelText(/Note \(needed\)/), { target: { value: 'A different plant; checked with the sender.' } })
+    expect(approve.disabled).toBe(false)
+  })
+
   it.each([[true, 1], [false, 0]])('scrolls the opened submission into view only on a narrow screen (narrow: %s)', async (isNarrow, calls) => {
     narrow(isNarrow)
     Element.prototype.scrollIntoView = scrolled

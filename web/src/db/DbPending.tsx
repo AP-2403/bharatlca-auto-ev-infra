@@ -9,7 +9,7 @@ import { isMine, recordedAs } from '../auth/recordedAs'
 import { Button, Card, ConfirmButton, EmptyNote, ErrorNote, Field, Loading, PageShell, Select, TextArea, TextInput } from '../components'
 import { MAIN_ID, useAction, useLoad } from '../hooks'
 import { fmtCount, fmtInt, fmtNum, fmtWhen, MISSING } from '../lib/format'
-import { KIND, kindLabel } from './add/labels'
+import { flagCount, KIND, kindLabel } from './add/labels'
 import { CheckList, StatusChip, Timeline, type Submission } from './add/ui'
 import { Json } from './shared'
 import './work.css'
@@ -208,6 +208,8 @@ function Decide({ sub, onDone }: { sub: Submission; onDone: () => void }) {
   const [err, setErr] = useState<Error | null>(null)
   const score = Number(dq)
   const scoreOk = dq.trim() === '' ? !needsScore : Number.isFinite(score) && score >= 1 && score <= 5
+  const flagged = flagCount(sub.checks)                       // these need a written note to approve (A-C-10)
+  const noteMissing = flagged > 0 && !note.trim()
   const go = (decision: 'approve' | 'reject') => {
     setErr(null)
     void act.run(decision, () => api.decide(sub.id, { decision, dq_score: dq.trim() && decision === 'approve' ? score : null, note: note.trim() || null })
@@ -227,12 +229,13 @@ function Decide({ sub, onDone }: { sub: Submission; onDone: () => void }) {
           help={`1 best, 5 worst.${needsScore ? ' This kind of data carries no scores, so the reviewer gives one.' : ' The average of the scores sent with the values; change it only with a reason in the note.'}`}>
           <TextInput type="number" min={1} max={5} step={0.1} inputMode="decimal" value={dq} onChange={setDq} disabled={own} />
         </Field>
-        <Field label="Note (optional)" className="dbw-span-all">
+        <Field label={flagged ? 'Note (needed)' : 'Note (optional)'} className="dbw-span-all"
+          help={flagged ? `${fmtCount(flagged, 'check')} flagged this for you. Say why it is accepted.` : undefined}>
           <TextArea rows={2} value={note} onChange={setNote} disabled={own} />
         </Field>
       </div>
       <div className="dbw-actions">
-        <Button variant="primary" disabled={own || !scoreOk || (needsScore && !dq.trim())} busy={act.busy === 'approve'} onClick={() => go('approve')}
+        <Button variant="primary" disabled={own || !scoreOk || (needsScore && !dq.trim()) || noteMissing} busy={act.busy === 'approve'} onClick={() => go('approve')}
           title={own ? 'Another admin must approve this (four-eyes rule)' : undefined}>Approve</Button>
         <ConfirmButton label="Reject" question="Reject this submission? The sender sees your note." yes="Reject" danger
           disabled={own || !!act.busy} busy={act.busy === 'reject'} onYes={() => go('reject')} />

@@ -2414,10 +2414,10 @@ components:
       type: object
       required: [check, passed]
       properties:
-        check: { type: string, examples: [unit, range, balance, verbatim_span, triangulation, schema] }
+        check: { type: string, examples: [unit, range, balance, verbatim_span, triangulation, schema, outlier, quote] }
         passed: { type: boolean }
         message: { type: string }
-        severity: { type: string, enum: [hard, flag], description: "N3: hard blocks approval; flag needs a note" }
+        severity: { type: string, enum: [hard, flag], description: "hard blocks approval; flag needs a reviewer's note (N3 values; outlier and quote checks of a submitted template, A-C-10)" }
 
     Submission:
       type: object

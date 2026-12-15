@@ -38,7 +38,11 @@ const CHECK_TITLE: Record<string, string> = {
   balance: 'Hourly shares add up',
   mass_balance: 'The parts add up to the vehicle weight',
   semantic: 'Overall consistency',
+  outlier: 'Compared with earlier values', quote: 'Quote on the cited page',
 }
+/** A check that only flags a value for the reviewer: it does not refuse the template, the reviewer writes a note (A-C-10). */
+export const isFlag = (c: { passed: boolean; severity?: string }) => !c.passed && c.severity === 'flag'
+export const flagCount = (checks: { passed: boolean; severity?: string }[] | null | undefined) => (checks ?? []).filter(isFlag).length
 export const checkTitle = (c: string) => CHECK_TITLE[c] ?? c.replace(/_/g, ' ')
 
 const PART: Record<string, string> = {

@@ -5480,12 +5480,14 @@ export interface components {
              * @example verbatim_span
              * @example triangulation
              * @example schema
+             * @example outlier
+             * @example quote
              */
             check: string;
             passed: boolean;
             message?: string;
             /**
-             * @description N3: hard blocks approval; flag needs a note
+             * @description hard blocks approval; flag needs a reviewer's note (N3 values; outlier and quote checks of a submitted template, A-C-10)
              * @enum {string}
              */
             severity?: "hard" | "flag";

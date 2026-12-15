@@ -613,3 +613,75 @@ def test_a_fresh_hosted_copy_loads_every_released_template(conn, tmp_path, monke
 def test_a_damaged_workbook_gets_a_plain_answer():
     with pytest.raises(ct.ContributeError, match="not a readable Excel workbook"):
         ct.read_template("process", "filled.xlsx", b"this is not a zip file", "Asha")
+
+
+# ---------------------------------------------------------------- flags for the reviewer (A-C-10, A-C-11, A-C-12)
+def _like_catalogue(ref: str, new_id: str, times: float = 1.0, flows: bool = False) -> dict:
+    """A copy of the catalogue process that makes `ref`, under a new id, with its CO2 multiplied."""
+    t = next(t for t in csp.templates() if any(p["reference_flow_id"] == ref for p in t["processes"]))
+    p = json.loads(json.dumps(next(p for p in t["processes"] if p["reference_flow_id"] == ref)))
+    p["id"] = new_id
+    for e in p["exchanges"]:
+        if e["flow_id"] == "co2-fossil-air":
+            e["amount"] *= times
+    return {"template_version": "1.0", "submitter": "x", "sources": t["sources"], "flows": t["flows"] if flows else [],
+            "processes": [p]}
+
+
+def test_outlier_is_flagged_and_needs_a_reviewer_note(conn):
+    from integration import plausibility
+    same = ct.check(conn, "process", _like_catalogue("plastic-pp", "pp-same-test"), "Asha")
+    assert same["passed"] and not plausibility.flags(same["checks"])
+    assert any(c["check"] == "outlier" and c["passed"] and "compared" in c["message"] for c in same["checks"])
+
+    s = ct.submit(conn, "process", _like_catalogue("plastic-pp", "pp-outlier-test", 10), "Asha")
+    flagged = plausibility.flags(s["checks"])
+    assert s["status"] == "checks_passed", s["checks"]           # a flag does not refuse the template
+    assert [c["check"] for c in flagged] == ["outlier"] and "more than twice the highest" in flagged[0]["message"]
+    with pytest.raises(ct.ContributeError, match="write a note"):
+        ct.decide(conn, s["id"], "Ravi", True)
+    with pytest.raises(ct.ContributeError, match="write a note"):
+        ct.decide(conn, s["id"], "Ravi", True, note="   ")
+    done = ct.decide(conn, s["id"], "Ravi", True, note="A different plant with its own boiler; checked with the sender.")
+    assert done["status"] == "approved" and "different plant" in done["note"]
+    with conn.cursor() as cur:        # leave nothing approved behind: a later release would publish this test value
+        cur.execute("DELETE FROM process WHERE id = 'pp-outlier-test'")
+        cur.execute("UPDATE submission SET status = 'rejected' WHERE id = %s", (s["id"],))
+
+    low = ct.check(conn, "process", _like_catalogue("plastic-pp", "pp-low-test", 0.1), "Asha")
+    assert low["passed"] and "less than half the lowest" in plausibility.flags(low["checks"])[0]["message"]
+
+
+def test_new_ranges_refuse_impossible_process_values():
+    from integration.validate import RANGES, check_process_payload
+    for t in csp.templates():                                    # the catalogue itself is inside every range
+        assert not [c for c in check_process_payload(t) if c["check"] == "range" and not c["passed"]]
+    assert len(RANGES) >= 7
+    t = _like_catalogue("steel-crude", "steel-crude-impossible-test", 10, flows=True)
+    bad = [c for c in check_process_payload(t) if not c["passed"]]
+    assert [c["check"] for c in bad] == ["range"] and "A-INT-06" in bad[0]["message"] and "severity" not in bad[0]
+
+
+def test_quote_check_reads_the_cited_page(conn, tmp_path, monkeypatch):
+    from integration import plausibility
+    pdf = tmp_path / "report.pdf"
+    pdf.write_bytes(b"%PDF-1.4")
+    monkeypatch.setattr(plausibility, "_documents", lambda: {"greet-2025-rev1": pdf})
+    monkeypatch.setattr(plausibility, "_page_texts",
+                        lambda path, pages: "Steel used per bracket 1.05 kg, of 12,340 t made" if list(pages) == [12] else "")
+    p = _process_payload()
+    p["flows"][0]["id"] = p["processes"][0]["reference_flow_id"] = "quote-bracket"      # ids no other test uses
+    p["processes"][0]["id"] = "quote-bracket-in-2026"
+    prov = p["processes"][0]["exchanges"][0]["provenance"]
+    prov |= {"page": "12", "quoted_span": "1.05 kg of 12,340 t"}
+    ok = plausibility.quotes("process", p)
+    assert [(c["passed"], c["message"][:7]) for c in ok] == [(True, "1 quote")]
+    prov["quoted_span"] = "1.05 kg of 99,999 t"
+    bad = plausibility.quotes("process", p)
+    assert plausibility.flags(bad) == bad and "99,999" in bad[0]["message"] and "page 12" in bad[0]["message"]
+    r = ct.check(conn, "process", p, "Asha")
+    assert r["passed"], [c for c in r["checks"] if not c["passed"]]
+    assert [c["check"] for c in plausibility.flags(r["checks"])] == ["quote"]
+    prov["page"] = "see annex"                                   # no page number: not checked, said so, no flag
+    skipped = plausibility.quotes("process", p)
+    assert skipped[0]["passed"] and "1 not checked" in skipped[0]["message"]

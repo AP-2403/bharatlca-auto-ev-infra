@@ -11,6 +11,7 @@ import { isMine, recordedAs } from '../auth/recordedAs'
 import { Badge, Button, Card, ConfirmButton, DataTable, EmptyNote, ErrorNote, Field, Msg, PageShell, Select, TextInput } from '../components'
 import { useAction, useLoad } from '../hooks'
 import { fmtDate, fmtInt, fmtNum, fmtPct, fmtSig, fmtWhen, MISSING } from '../lib/format'
+import { flagCount, isFlag } from '../db/add/labels'
 import { RefLine } from '../tools/parts'
 import { SUBMISSION_STATUS } from '../tools/words'
 
@@ -63,12 +64,12 @@ function Timeline({ s }: { s: Sub }) {
 
 function Checks({ s }: { s: Sub }) {
   const checks = s.checks ?? []
-  const failed = checks.filter((c) => !c.passed)
+  const failed = checks.filter((c) => !c.passed && !isFlag(c))
   return (
     <DataTable caption={failed.length ? 'Checks that failed' : 'Automatic checks'} plain rows={failed.length ? failed : checks} rowKey={(c, i) => `${c.check}-${i}`}
       empty="No checks have run yet." columns={[
         { key: 'c', header: 'Check', rowHeader: true, render: (c) => c.check },
-        { key: 'r', header: 'Result', render: (c) => (c.passed ? <Badge tone="success">Passed</Badge> : <Badge tone="danger">Failed</Badge>) },
+        { key: 'r', header: 'Result', render: (c) => (c.passed ? <Badge tone="success">Passed</Badge> : isFlag(c) ? <Badge tone="warning">For the reviewer</Badge> : <Badge tone="danger">Failed</Badge>) },
         { key: 'd', header: 'Detail', render: (c) => <span className="text-muted">{c.message}</span> },
       ]} />
   )
@@ -80,6 +81,7 @@ function Decide({ s, onDone }: { s: Sub; onDone: () => void }) {
   const own = isMine(user, s.submitter)
   const [dq, setDq] = useState(s.dq_proposed != null ? String(s.dq_proposed) : '')
   const [note, setNote] = useState('')
+  const flagged = flagCount(s.checks)                          // these need a written note to approve (A-C-10)
   const act = useAction()
   const go = (decision: 'approve' | 'reject', done: string) =>
     act.run(decision, () => api.decide(s.id, { decision, dq_score: dq ? Number(dq) : null, note: note || null }), done).then((r) => { if (r) onDone() })
@@ -89,10 +91,13 @@ function Decide({ s, onDone }: { s: Sub; onDone: () => void }) {
         <Field label="Data quality score" help={`1 best, 5 worst. ${s.dq_proposed != null ? `Proposed: ${fmtNum(s.dq_proposed, 1)}.` : 'None proposed: give one.'}`}>
           <TextInput type="number" min={1} max={5} step={0.1} value={dq} onChange={setDq} width="xs" />
         </Field>
-        <Field label="Note" className="calc-wide"><TextInput value={note} onChange={setNote} /></Field>
+        <Field label={flagged ? 'Note (needed)' : 'Note'} className="calc-wide"
+          help={flagged ? `${flagged === 1 ? '1 check' : `${flagged} checks`} flagged this for you. Say why it is accepted.` : undefined}>
+          <TextInput value={note} onChange={setNote} />
+        </Field>
       </div>
       <div className="cluster">
-        <Button variant="primary" disabled={own} busy={act.busy === 'approve'} onClick={() => go('approve', 'Approved.')}>Approve</Button>
+        <Button variant="primary" disabled={own || (flagged > 0 && !note.trim())} busy={act.busy === 'approve'} onClick={() => go('approve', 'Approved.')}>Approve</Button>
         <ConfirmButton label="Reject" danger disabled={own} busy={act.busy === 'reject'} question={`Reject submission ${s.id}?`} yes="Reject"
           onYes={() => go('reject', 'Rejected.')} />
       </div>

@@ -68,7 +68,7 @@ after.
 | Step | What happens | Dashboard | API | Command line |
 |---|---|---|---|---|
 | 1. Fill the template | Fill the template, or let AI curation propose the values (§5 below) | Database > Add data (or Calculator > Add data (templates)): upload | `POST /contribute` | `python -m ingestion.contribute add FILE --kind process --submitter NAME` |
-| 2. Automatic checks | Schema, units, references, ranges, balances, licence, unique ids, conflicting sources, gap-filling level | Database > Add data: check list | (part of step 1) | (part of `add`) |
+| 2. Automatic checks | Schema, units, references, ranges, balances, licence, unique ids, conflicting sources, gap-filling level; outliers and quotes not on their page are flagged for the reviewer (A-C-10) | Database > Add data: check list | (part of step 1) | (part of `add`) |
 | 3. Data-quality score | Proposed as the mean pedigree (process); assigned by the reviewer (BOM, grid; A-C-01) | Database > Submissions: review box (admin) | `POST /contribute/{id}/decision` | `decide ID --dq 2.5` |
 | 4. Reviewer approval | A second person approves or rejects; the reviewer cannot be the submitter (A-C-02) | Database > Submissions: approve / reject (another admin) | `POST /contribute/{id}/decision` | `decide ID --reviewer NAME --approve` |
 | 5. Versioned release | Approved data is written for the engine; the release records the git commit and a hash of the released data | Database > Submissions: publish a release (admin) | `POST /releases` | `release --actor NAME --version v1.0.0` |
@@ -92,6 +92,16 @@ These are the rules in PDF §5, implemented in `integration/` and run in step 2 
   - Every exchange must point to a registered source.
   - The full validation suite (mass, energy and carbon balance; benchmarks) runs on every release; see
     `docs/validation_report.md`.
+  - Plausibility ranges of process values (`RANGES` in `integration/validate.py`, A-INT-06): aluminium smelting
+    electricity, alumina per kg of aluminium, smelting CO2, crude steel per kg of steel product, CO2 per kg of crude
+    steel, CO2 of vehicle assembly, CO2 per kWh. A value outside its range refuses the template.
+- **Flags for the reviewer** (`integration/plausibility.py`). These cannot prove a value wrong, only unusual, so
+  they do not refuse the template. A flagged submission can be approved only with a written note (A-C-10).
+  - *Compared with earlier values* (A-C-11): an amount more than twice the highest, or less than half the lowest,
+    of the values already in the database for the same product and flow.
+  - *Quote on the cited page* (A-C-12): when the source's PDF is held on this copy and a page number is given,
+    every number of the quoted words must be on that page. Quotes that could not be checked are counted in the
+    result, so the reviewer knows to open the source.
 - **Conflicting sources** (`integration/conflicts.py`).
   - All candidate values are kept side by side.
   - The value with the best mean pedigree is used; a tie goes to the lower tier.

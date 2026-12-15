@@ -2,6 +2,8 @@
 
     1. fill the template (process, bom or grid; .xlsx or .json)      submit()
     2. run the automatic integration checks                           submit() -> check_results.checks
+       (a check that only flags a value, an outlier or a quote not on its page, does not refuse the template:
+        the reviewer must write a note to approve it, A-C-10, integration/plausibility.py)
     3. assign a data-quality score                                    submit() proposes it; the reviewer confirms
     4. get reviewer approval (reviewer != submitter)                  decide()
     5. publish in the next versioned release                          release()
@@ -80,7 +82,7 @@ from typing import Any
 import psycopg
 from psycopg.types.json import Jsonb
 
-from integration import geo
+from integration import geo, plausibility
 from integration.validate import check_bom_payload, check_process_payload, check_schema
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -318,6 +320,8 @@ def run_checks(cur, kind: str, payload: dict) -> list[dict]:
                 ok = lic in ALLOWED and not any(w in lic.lower() for w in FORBIDDEN_WORDS)
                 res.append(_r("licence", ok, f"source {src['id']}: licence {lic!r}"
                               + ("" if ok else " not allowed (PDF §5: no licensed database is redistributed)")))
+        if all(c["passed"] for c in res):                   # only a template nothing refuses is flagged (A-C-10)
+            res += plausibility.outliers(cur, payload, flows) + plausibility.quotes("process", payload)
         return res
     if kind == "bom":
         res = check_bom_payload(payload, flows, sources)
@@ -325,6 +329,8 @@ def run_checks(cur, kind: str, payload: dict) -> list[dict]:
             vid = payload["vehicle"]["id"]
             res.append(_r("unique_id", vid not in vehicles | cat_v,
                           f"vehicle {vid!r} already in the catalogue" if vid in vehicles | cat_v else "new vehicle id"))
+        if all(c["passed"] for c in res):
+            res += plausibility.quotes("bom", payload)
         return res
     if kind == "grid":
         res = check_schema("grid", payload)
@@ -385,7 +391,7 @@ def check(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) ->
     payload["submitter"] = submitter
     with conn.transaction(force_rollback=True), conn.cursor() as cur:
         checks = run_checks(cur, kind, payload)
-    ok = all(c["passed"] for c in checks)
+    ok = plausibility.hard_ok(checks)
     return {"kind": kind, "submitter": submitter, "passed": ok, "checks": checks,
             "dq_proposed": proposed_dq(kind, payload) if ok else None, "payload": payload}
 
@@ -472,10 +478,12 @@ def submit(conn: psycopg.Connection, kind: str, payload: dict, submitter: str) -
         sid = cur.fetchone()[0]
         _log(cur, submitter, "1_template_submitted", sid, None, {"kind": kind})
         checks = run_checks(cur, kind, payload)
-        ok = all(c["passed"] for c in checks)
+        ok = plausibility.hard_ok(checks)
         status = "checks_passed" if ok else "checks_failed"
+        noted = plausibility.flags(checks)
         _log(cur, "system", "2_checks_run", sid, None,
-             {"passed": ok, "failed": [c["message"] for c in checks if not c["passed"]][:20]})
+             {"passed": ok, "failed": [c["message"] for c in checks if not c["passed"] and c not in noted][:20]}
+             | ({"for_the_reviewer": [c["message"] for c in noted][:20]} if noted else {}))
         dq = proposed_dq(kind, payload) if ok else None
         if ok:
             _log(cur, "system", "3_dq_scored", sid, None,
@@ -508,6 +516,10 @@ def decide(conn: psycopg.Connection, sid: int, reviewer: str, approve: bool, dq_
             raise ContributeError("assign a data-quality score (1-5) for this template kind (A-C-01)")
         if not 1.0 <= float(dq) <= 5.0:
             raise ContributeError("data-quality score must be between 1 (best) and 5 (worst)")
+        noted = plausibility.flags(s["checks"] or [])
+        if noted and not (note or "").strip():
+            raise ContributeError(f"{len(noted)} check{'s' if len(noted) != 1 else ''} flagged this for the reviewer: "
+                                  "write a note saying why it is accepted, then approve (A-C-10)")
         cr["dq_score"] = float(dq)
         p = s["payload"]
         cur.execute("SELECT coalesce(max(id), 0) FROM provenance")

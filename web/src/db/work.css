@@ -201,12 +201,14 @@
 .dbw-checks__sum { margin: 0; padding: var(--s-2) var(--s-3); border-radius: var(--r-sm); font-weight: var(--fw-semibold); }
 .dbw-checks__sum.is-ok { background: var(--success-soft); color: var(--success); }
 .dbw-checks__sum.is-bad { background: var(--danger-soft); color: var(--danger); }
+.dbw-checks__sum.is-flag { background: var(--warning-soft); color: var(--warning); }
 .dbw-checks ul { display: flex; flex-direction: column; gap: 2px; margin: 0; padding: 0; list-style: none; }
 .dbw-checks li { display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: var(--s-2); padding: 7px 4px; border-bottom: 1px solid var(--line-soft); }
 .dbw-checks li:last-child { border-bottom: 0; }
 .dbw-checks__mark { display: grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: var(--fs-xs); font-weight: var(--fw-bold); }
 .dbw-checks li.is-ok .dbw-checks__mark { background: var(--success-soft); color: var(--success); }
 .dbw-checks li.is-bad .dbw-checks__mark { background: var(--danger-soft); color: var(--danger); }
+.dbw-checks li.is-flag .dbw-checks__mark { background: var(--warning-soft); color: var(--warning); }
 .dbw-checks__text { display: block; color: var(--text-muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
 .dbw-done { display: flex; flex-direction: column; align-items: center; gap: var(--s-2); margin: var(--s-6) auto; text-align: center; }
 .dbw-done__title { margin: 0; font-size: var(--fs-2xl); line-height: 1.2; overflow-wrap: anywhere; outline: none; }
